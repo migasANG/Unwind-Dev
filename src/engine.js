@@ -704,7 +704,9 @@
     var out = [];
     boards.forEach(function (l, b) {
       legalMoves(l, states[b]).forEach(function (id) {
-        var a = l.arrows[id];
+        var a = l.arrows[id], gold = states[b].freed && states[b].freed[id];
+        if (!gold && sealedNow(states, a)) return;
+        if (!gold && a.portal && !portalWay(boards, states, b, a).clear) return;
         if (a.coopGroup !== undefined && groups && groups[a.coopGroup]) {
           var ok = groups[a.coopGroup].members.every(function (m) {
             if (m[0] === b) return true;
@@ -1222,6 +1224,48 @@
     return true;
   }
   /* ---------- Co-op rooms: 4 boards in a 2 x 2 grid ---------- */
+
+  /* Portal and courier arrows (multiple boards only).
+     A portal arrow does not leave its board for good: it slides on into the next board, entering at the matching
+     edge, and must be able to cross that board too. A courier carries an envelope to another board: the arrow it
+     is addressed to there stays sealed until the courier has left. */
+  function portalWay(boards, states, b, a) {
+    var L = boards[b], S = states[b], c = check(L, S, a);
+    if (!c.clear) return { clear: false, own: true };
+    var corner = c.path && c.path.length ? c.path[c.path.length - 1] : headOf(a), to = coopNeighbour(b, c.endDir, boards.length);
+    if (to < 0) return { clear: true, to: -1 };
+    var T = boards[to], TS = states[to], d = c.endDir;
+    var x = d === 1 ? -1 : d === 3 ? T.w : corner[0], y = d === 2 ? -1 : d === 0 ? T.h : corner[1], pts = [[x, y]], guard = 0;
+    while (guard++ < 400) {
+      x += DX[d]; y += DY[d];
+      if (x < 0 || y < 0 || x >= T.w || y >= T.h) { pts.push([x, y]); return { clear: true, to: to, dir: c.endDir, entry: pts[0], pts: pts }; }
+      var k = y * T.w + x;
+      if (T.mirrorAt && T.mirrorAt[k]) { d = TURN[T.mirrorAt[k]][d]; pts.push([x, y]); continue; }
+      if (TS.burning && TS.burning[k] > TS.launches) return { clear: false, to: to, why: 'fire', at: [x, y], pts: pts.concat([[x, y]]) };
+      if (T.flowerAt && T.flowerAt[k] >= TS.launches && !(TS.picked && TS.picked[k])) return { clear: false, to: to, why: 'flower', at: [x, y], pts: pts.concat([[x, y]]) };
+      var o = T.grid[k];
+      if (o !== -1 && !TS.removed[o] && !isGhost(TS, T.arrows[o])) return { clear: false, to: to, why: 'arrow', id: o, at: [x, y], pts: pts.concat([[x, y]]) };
+    }
+    return { clear: true, to: to, pts: pts };
+  }
+  function sealedNow(states, a) { return !!a.sealFrom && !!states[a.sealFrom[0]] && !states[a.sealFrom[0]].removed[a.sealFrom[1]]; }
+  // Plays a room through, any free move at a time (twins with their partners), to check it can be cleared.
+  function roomClearable(boards, groups, tries) {
+    for (var t = 0; t < (tries || 3); t++) {
+      var r = rng32(9001 + t * 77), states = boards.map(function (l) { return newState(l); }), guard = 0;
+      states.forEach(function (S) { S.lives = null; });
+      while (guard++ < 2000) {
+        if (states.every(isWon)) return true;
+        var moves = roomMoves(boards, states, groups);
+        if (!moves.length) break;
+        var m = moves[Math.floor(r() * moves.length)], a = boards[m[0]].arrows[m[1]];
+        tap(boards[m[0]], states[m[0]], m[1]);
+        if (a.coopGroup !== undefined && groups[a.coopGroup]) groups[a.coopGroup].members.forEach(function (q) { if (q[0] !== m[0] && !states[q[0]].removed[q[1]]) tap(boards[q[0]], states[q[0]], q[1]); });
+      }
+      if (states.every(isWon)) return true;
+    }
+    return false;
+  }
   // Board b sits at row b >> 1, column b & 1. A shot leaving in direction d goes to this neighbour, or nowhere.
   // Boards sit in a 2 x 2 grid (0 1 / 2 3). A room of 2 uses the top row only, so shots there go sideways.
   function coopNeighbour(b, d, n) {
@@ -1275,6 +1319,46 @@
       members.forEach(function (m) { boards[m[0]].arrows[m[1]].coopGroup = groups.length; last[m[0]] = m[2]; });
       groups.push({ id: groups.length, members: members.map(function (m) { return [m[0], m[1]]; }) });
     });
+    // Portals and couriers. So that no two boards can ever wait on each other, every wait points the same way: a
+    // portal only flies into a later board, and a courier only carries its envelope to an earlier one.
+    var hop = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined && !a.portal && !a.courier && !a.sealFrom; };
+    var place = function (rr, nP, nC) {
+      var placed = [];
+      if (nP && !spec.noPortals) {
+        var wantP = nP, order = [];
+        for (var k = 0; k < wantP * 2; k++) order = order.concat(shuffle(boards.map(function (l, b) { return b; }), rr));
+        order.forEach(function (b) {
+          if (wantP <= 0) return;
+          var lvl = boards[b], cand = shuffle(lvl.arrows.slice(), rr).filter(function (a) { if (!hop(a)) return false; var c = check(lvl, empty(lvl), a); return coopNeighbour(b, c.endDir, n) > b; });
+          if (!cand.length) return;
+          cand[0].portal = true; placed.push(cand[0]); wantP--;
+        });
+      }
+      if (nC && !spec.noCouriers) {
+        var wantC = nC;
+        for (var tryC = 0; tryC < 16 && wantC > 0; tryC++) {
+          var from = 1 + Math.floor(rr() * (n - 1)), to2 = Math.floor(rr() * from);
+          var cl = shuffle(boards[from].arrows.slice(), rr).filter(hop), sl = shuffle(boards[to2].arrows.slice(), rr).filter(hop);
+          if (!cl.length || !sl.length) continue;
+          cl[0].courier = { b: to2, id: sl[0].id }; sl[0].sealFrom = [from, cl[0].id]; placed.push(cl[0], sl[0]); wantC--;
+        }
+      }
+      return placed;
+    };
+    var strip = function (list) { list.forEach(function (a) { delete a.portal; delete a.courier; delete a.sealFrom; }); };
+    // A layout that could get the room stuck is undone and tried again; after a few tries the room keeps its boards
+    // without the new arrows.
+    if ((spec.portals && !spec.noPortals) || (spec.couriers && !spec.noCouriers)) {
+      var P0 = spec.portals || 0, C0 = spec.couriers || 0, ok = false;
+      [[P0, C0], [Math.ceil(P0 / 2), Math.ceil(C0 / 2)], [Math.min(1, P0), Math.min(1, C0)]].forEach(function (want) {
+        for (var att = 0; att < 6 && !ok; att++) {
+          var got = place(r, want[0], want[1]);
+          if (!got.length) return;
+          if (roomClearable(boards, groups)) { ok = true; return; }
+          strip(got);
+        }
+      });
+    }
     return { seed: seed, boards: boards, groups: groups, big: !!spec.big, n: n, lives: lives };
   }
   // Hard boards: some arrows carry several effects at once (up to 3, season effects not counted).
@@ -1290,6 +1374,8 @@
     if (off.ghost && off.reverse && off.phase && off.patient && off.red) spec.combos = 0;
     if (off.sniper) spec.noSnipers = true;
     if (off.twinshared) spec.noTwins = true;
+    if (off.portal) spec.noPortals = true;
+    if (off.courier) spec.noCouriers = true;
     return spec;
   }
   function assignCombos(level, spec, r) {
@@ -1528,6 +1614,6 @@
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
-    isStuck: isStuck, roomMoves: roomMoves, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, trapRate: trapRate, depthOf: depthOf, generate: generate
+    isStuck: isStuck, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });
