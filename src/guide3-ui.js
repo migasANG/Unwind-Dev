@@ -542,7 +542,10 @@
     else {
       ox = g3w / 2 - g3.vx * cs; oy = g3h / 2 - g3.vy * cs;
       var fit = function (o, view) { var size = n * cs; if (size + cs * 1.1 <= view) return (view - size) / 2 + cs * 0.3; return Math.min(cs * 0.8, Math.max(view - size - cs * 0.15, o)); };
-      ox = fit(ox, g3w); oy = fit(oy, g3h);
+      // The painted chart pans over the whole picture, not only the squares, so the margins can be reached sideways too.
+      var fitPic = function (o, view, a, b) { var size = (b - a) * cs; if (size <= view) return (view - (a + b) * cs) / 2; return Math.min(-a * cs, Math.max(view - b * cs, o)); };
+      if (pic) { ox = fitPic(ox, g3w, -n * KC.gx / KC.gw, n * (KC.w - KC.gx) / KC.gw); oy = fitPic(oy, g3h, -n * KC.gy / KC.gh, n * (KC.h - KC.gy) / KC.gh); }
+      else { ox = fit(ox, g3w); oy = fit(oy, g3h); }
       g3.vx = (g3w / 2 - ox) / cs; g3.vy = (g3h / 2 - oy) / cs;
     }
     return { cs: cs, ox: ox, oy: oy, base: base };
@@ -572,6 +575,7 @@
     else if (g3.role === 'boat') view = 'radar';
     else view = G.phase === 'light' && !g3.cover ? 'light' : 'paper';
     var around = view === 'radar' ? G3_RADAR.bg : view === 'paper' ? (g3PicMode() && g3ChartPic().naturalWidth ? '#160e08' : G3_PAPER.table) : '#060a1c';
+    if (!el.querySelector('.g-cover').hidden) around = '#060a1c';   // the pass-the-phone screens are night blue
     if (el.dataset.bg !== around) { el.dataset.bg = around; el.style.background = around; }
     if (view === 'radar') g3DrawRadar(c, cam, now);
     else if (view === 'paper') g3DrawPaper(c, cam, now);

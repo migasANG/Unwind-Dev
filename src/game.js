@@ -866,11 +866,11 @@
     // A swoop: out, a wide turn, and across the screen to the far side.
     function (f, t) {
       var o = flyOut(f), right = f.dir === 1 || (f.dir !== 3 && f.x0 < vw / 2);
-      return bez4(t, [f.x0, f.y0], [f.x0 + o[0] * vw * 0.3, f.y0 + o[1] * vh * 0.2 - vh * 0.18], [vw * (right ? 0.55 : 0.45), vh * 0.12], [right ? -vw * 0.25 : vw * 1.25, vh * 0.3]);
+      return bez4(t, [f.x0, f.y0], [f.x0 + o[0] * vw * 0.3, f.y0 + o[1] * vh * 0.2 - vh * 0.1], [vw * (right ? 0.55 : 0.45), vh * 0.32], [right ? -vw * 0.25 : vw * 1.25, vh * 0.42]);
     },
     // A loop the loop, then away up past the top corner.
     function (f, t) {
-      var o = flyOut(f), cx = Math.max(vw * 0.25, Math.min(vw * 0.75, f.x0 + o[0] * vw * 0.12)), cy = Math.max(vh * 0.3, f.y0 - vh * 0.22), r = Math.min(vw, vh) * 0.17;
+      var o = flyOut(f), cx = Math.max(vw * 0.25, Math.min(vw * 0.75, f.x0 + o[0] * vw * 0.12)), cy = Math.max(vh * 0.42, f.y0 - vh * 0.22), r = Math.min(vw, vh) * 0.17;
       if (t < 0.22) { var u = t / 0.22; return [f.x0 + (cx - f.x0) * u, f.y0 + (cy + r - f.y0) * u]; }
       if (t < 0.68) { var a = Math.PI / 2 + (t - 0.22) / 0.46 * Math.PI * 2 * (o[0] < 0 ? 1 : -1); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
       var v = (t - 0.68) / 0.32, side = o[0] < 0 ? -1 : 1;
@@ -901,6 +901,9 @@
     var t = (now - f.start) / f.dur;
     if (t < 0 || t > 1) return;
     var path = FLIGHTS[f.pattern || 0], p = path(f, t), q = path(f, Math.min(1, t + 0.01));
+    // Keep the bird below the top bar (where only its feet would show) until it finally leaves.
+    var floor = function (u) { return vh * 0.26 * (u < 0.72 ? 1 : Math.max(0, (1 - u) / 0.28)); };
+    p = [p[0], Math.max(p[1], floor(t))]; q = [q[0], Math.max(q[1], floor(Math.min(1, t + 0.01)))];
     var size = cs * (0.45 + Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * 1.5);
     ctx.save(); ctx.globalAlpha = t < 0.06 ? t / 0.06 : 1;
     drawBird(p[0], p[1], size, f.color || '#3d8bf2', q[0] >= p[0] ? 1 : -1, true, now);
@@ -2072,7 +2075,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.28-q';
+  var BUILD = '2026.11.28-r';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
