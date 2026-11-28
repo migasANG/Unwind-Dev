@@ -142,7 +142,8 @@
       // Birds crossing the sky, pollen floating up in the warm air, and fireflies glowing in the bushes.
       // A few of the Fowl Play birds, flapping just as they do on the board. Their wingbeat is drawn once into a
       // strip of frames with the same drawing code, then stepped through like a flipbook.
-      [[0.2, 3, 34, 0], [0.31, 2, 47, 3]].forEach(function (fl, j) {
+      // [height, birds, seconds to cross, first colour, direction (1: left to right, -1: right to left), start offset]
+      [[0.2, 3, 34, 0, 1, 0], [0.31, 2, 47, 3, -1, -19], [0.26, 2, 41, 1, -1, -6], [0.37, 3, 55, 2, 1, -31]].forEach(function (fl, j) {
         var by2 = H * (port ? fl[0] + 0.04 : fl[0]), bs = 0.55 * U, birds = '';
         var spots2 = [[0, 0, 1], [-120, -60, 0.85], [-140, 60, 0.9]];
         for (var q = 0; q < fl[1]; q++) {
@@ -150,7 +151,9 @@
           birds += '<g transform="translate(' + spots2[q][0] + ' ' + spots2[q][1] + ') scale(' + spots2[q][2] + ')"><svg x="-60" y="-55" width="120" height="110" viewBox="0 0 120 110" overflow="hidden">' +
             '<image class="pstrip" style="animation-delay:' + (-q * 0.08 - j * 0.11).toFixed(2) + 's" href="' + strip + '" width="' + (120 * 12) + '" height="110"/></svg></g>';
         }
-        out += '<g class="pbird" style="--fx:' + Math.round(W * 1.35) + ';animation-duration:' + fl[2] + 's;animation-delay:' + (-j * 19) + 's"><g transform="translate(' + f(-W * 0.15) + ' ' + f(by2) + ') scale(' + f(bs) + ')">' + birds + '</g></g>';
+        var flock = '<g class="pbird" style="--fx:' + Math.round(W * 1.35) + ';animation-duration:' + fl[2] + 's;animation-delay:' + fl[5] + 's"><g transform="translate(' + f(-W * 0.15) + ' ' + f(by2) + ') scale(' + f(bs) + ')">' + birds + '</g></g>';
+        // A flock flying the other way is the same flock mirrored: it sets off from the right and faces left.
+        out += fl[4] < 0 ? '<g transform="translate(' + f(W) + ' 0) scale(-1 1)">' + flock + '</g>' : flock;
       });
       out += photoSheet('prise', 34, W, H, r, function (x, y, a) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f((1.6 + a * 1.6) * U) + '" fill="#fff6c8" opacity="' + f(0.45 + a * 0.4) + '"/>'; }, '--g:120;animation-duration:38s');
       var bushes = port ? [[120, 1450], [520, 1560], [1120, 1500]] : [[150, 1450], [520, 1560], [3050, 1450], [2700, 1600]];

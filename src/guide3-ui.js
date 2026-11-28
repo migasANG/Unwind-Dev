@@ -348,6 +348,61 @@
     else if (ms) g3.until = performance.now() + ms;
     g3Hud();
   }
+  // The night sea behind the pass-the-phone card, drawn for the screen's own size: stars and a moon, the horizon low
+  // down, and below the card the lighthouse on its rock sweeping its beam (keeper) or the boat with its lantern (captain).
+  function g3CoverScene(c, keeper) {
+    var r = c.getBoundingClientRect(), W = Math.max(280, Math.round(r.width)), H = Math.max(320, Math.round(r.height));
+    var hz = Math.round(H * (W < 640 ? 0.9 : 0.84)), k = Math.min(1.25, Math.max(0.5, Math.min(W / 620, H / 720) * (W < 640 ? 0.9 : 1))), rnd = guideRand(7), f = function (v) { return Math.round(v * 10) / 10; };
+    var stars = '';
+    for (var i = 0; i < Math.round(W * H / 9000) + 20; i++) {
+      var sx = rnd() * W, sy = rnd() * hz * 0.9, sr = 0.5 + rnd() * 1.3;
+      stars += '<circle cx="' + f(sx) + '" cy="' + f(sy) + '" r="' + f(sr) + '" fill="#fff"' + (i % 4 === 0 ? ' class="g3tw" style="animation-delay:-' + f(rnd() * 3) + 's"' : '') + ' opacity="' + f(0.35 + rnd() * 0.55) + '"/>';
+    }
+    // on a narrow screen the card fills the width, so the moon sits low on the right, under it
+    var narrow = W < 640, mx = narrow ? (keeper ? W * 0.84 : W * 0.16) : W * 0.8, my = narrow ? hz - 46 * k - 24 : Math.min(H * 0.16, 120), mr = (narrow ? 15 : 22) * k;
+    var waves = '';
+    for (var w = 0; w < 5; w++) {
+      var wy = hz + (H - hz) * (0.15 + w * 0.19), amp = 2 + w, d = 'M-120 ' + f(wy);
+      for (var x = -120; x < W + 240; x += 60) d += ' q15 ' + (-amp) + ' 30 0 t30 0';
+      waves += '<path class="g3wv" style="animation-duration:' + (6 + w * 1.6) + 's" d="' + d + '" fill="none" stroke="rgba(170,200,255,' + f(0.1 + w * 0.03) + ')" stroke-width="' + f(1.2 + w * 0.3) + '"/>';
+    }
+    var glow = '', hero = '';
+    if (keeper) {
+      var lx = W * 0.5 - Math.min(W * 0.26, 230), ty = hz - 112 * k, lamp = ty - 10 * k;
+      glow = '<g class="g3beam" style="transform-origin:' + f(lx) + 'px ' + f(lamp) + 'px"><path d="M' + f(lx) + ' ' + f(lamp) + ' L' + f(lx + W * 1.2) + ' ' + f(lamp - 90 * k) + ' L' + f(lx + W * 1.2) + ' ' + f(lamp + 70 * k) + 'Z" fill="url(#g3cvBeam)"/></g>';
+      hero = '<path d="M' + f(lx - 70 * k) + ' ' + (hz + 2) + ' Q' + f(lx - 40 * k) + ' ' + f(hz - 24 * k) + ' ' + f(lx) + ' ' + f(hz - 22 * k) + ' Q' + f(lx + 48 * k) + ' ' + f(hz - 20 * k) + ' ' + f(lx + 78 * k) + ' ' + (hz + 2) + 'Z" fill="#050a1e"/>' +
+        '<path d="M' + f(lx - 13 * k) + ' ' + f(hz - 20 * k) + ' L' + f(lx - 8 * k) + ' ' + f(ty) + ' L' + f(lx + 8 * k) + ' ' + f(ty) + ' L' + f(lx + 13 * k) + ' ' + f(hz - 20 * k) + 'Z" fill="#0a1130"/>' +
+        '<path d="M' + f(lx - 11.6 * k) + ' ' + f(hz - 48 * k) + ' L' + f(lx + 11.6 * k) + ' ' + f(hz - 48 * k) + ' L' + f(lx + 10.8 * k) + ' ' + f(hz - 62 * k) + ' L' + f(lx - 10.8 * k) + ' ' + f(hz - 62 * k) + 'Z M' + f(lx - 9.8 * k) + ' ' + f(hz - 80 * k) + ' L' + f(lx + 9.8 * k) + ' ' + f(hz - 80 * k) + ' L' + f(lx + 9 * k) + ' ' + f(hz - 94 * k) + ' L' + f(lx - 9 * k) + ' ' + f(hz - 94 * k) + 'Z" fill="#2a1b3a" opacity=".9"/>' +
+        '<circle cx="' + f(lx) + '" cy="' + f(lamp) + '" r="' + f(26 * k) + '" fill="url(#g3cvLamp)"/>' +
+        '<rect x="' + f(lx - 8 * k) + '" y="' + f(lamp - 6 * k) + '" width="' + f(16 * k) + '" height="' + f(12 * k) + '" rx="' + f(2 * k) + '" fill="#ffe6a0"/>' +
+        '<path d="M' + f(lx - 11 * k) + ' ' + f(lamp - 6 * k) + ' L' + f(lx) + ' ' + f(lamp - 17 * k) + ' L' + f(lx + 11 * k) + ' ' + f(lamp - 6 * k) + 'Z" fill="#0a1130"/>' +
+        '<path d="M' + f(lx - 12 * k) + ' ' + f(lamp + 6 * k) + ' h' + f(24 * k) + '" stroke="#0a1130" stroke-width="' + f(2.4 * k) + '"/>';
+      hero += '<g opacity=".55">' + [0, 1, 2].map(function (q) { return '<path d="M' + f(lx - 18 * k + q * 6 * k) + ' ' + f(hz + 10 + q * 9) + ' h' + f(36 * k - q * 12 * k) + '" stroke="#ffe6a0" stroke-width="2" stroke-linecap="round" opacity="' + f(0.5 - q * 0.13) + '"/>'; }).join('') + '</g>';
+    } else {
+      var bx = W * 0.5 + Math.min(W * 0.24, 220), by = hz + 6 * k;
+      hero = '<g class="g3bob" style="transform-origin:' + f(bx) + 'px ' + f(by) + 'px">' +
+        '<path d="M' + f(bx - 34 * k) + ' ' + f(by - 10 * k) + ' L' + f(bx + 36 * k) + ' ' + f(by - 10 * k) + ' L' + f(bx + 24 * k) + ' ' + f(by + 4 * k) + ' L' + f(bx - 26 * k) + ' ' + f(by + 4 * k) + 'Z" fill="#050a1e"/>' +
+        '<path d="M' + f(bx) + ' ' + f(by - 10 * k) + ' V' + f(by - 74 * k) + '" stroke="#050a1e" stroke-width="' + f(2.6 * k) + '"/>' +
+        '<path d="M' + f(bx + 2 * k) + ' ' + f(by - 70 * k) + ' L' + f(bx + 30 * k) + ' ' + f(by - 16 * k) + ' L' + f(bx + 2 * k) + ' ' + f(by - 16 * k) + 'Z" fill="#141d48"/>' +
+        '<path d="M' + f(bx - 2 * k) + ' ' + f(by - 62 * k) + ' L' + f(bx - 24 * k) + ' ' + f(by - 16 * k) + ' L' + f(bx - 2 * k) + ' ' + f(by - 16 * k) + 'Z" fill="#101840"/>' +
+        '<circle cx="' + f(bx - 30 * k) + '" cy="' + f(by - 20 * k) + '" r="' + f(22 * k) + '" fill="url(#g3cvLamp)"/><circle cx="' + f(bx - 30 * k) + '" cy="' + f(by - 20 * k) + '" r="' + f(3.6 * k) + '" fill="#ffd27a"/></g>' +
+        '<g opacity=".6">' + [0, 1].map(function (q) { return '<path d="M' + f(bx - 40 * k + q * 10 * k) + ' ' + f(by + 12 + q * 9) + ' h' + f(26 * k - q * 10 * k) + '" stroke="#ffd27a" stroke-width="2" stroke-linecap="round" opacity="' + f(0.45 - q * 0.15) + '"/>'; }).join('') + '</g>' +
+        '<circle cx="' + f(bx) + '" cy="' + f(by - 30 * k) + '" r="' + f(70 * k) + '" fill="none" stroke="rgba(125,255,176,.12)" stroke-width="1.5"/><circle cx="' + f(bx) + '" cy="' + f(by - 30 * k) + '" r="' + f(120 * k) + '" fill="none" stroke="rgba(125,255,176,.07)" stroke-width="1.5"/>';
+    }
+    var svg = '<svg class="g3-coverbg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
+      '<linearGradient id="g3cvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset=".7" stop-color="#16225a"/><stop offset="1" stop-color="#26366f"/></linearGradient>' +
+      '<linearGradient id="g3cvSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16245a"/><stop offset="1" stop-color="#081128"/></linearGradient>' +
+      '<radialGradient id="g3cvMoon"><stop offset="0" stop-color="#fff3cf" stop-opacity=".35"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="g3cvLamp"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="g3cvBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".32"/><stop offset=".6" stop-color="#ffe6a0" stop-opacity=".06"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></linearGradient>' +
+      '</defs><rect width="' + W + '" height="' + hz + '" fill="url(#g3cvSky)"/>' + stars +
+      '<circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + f(mr * 4) + '" fill="url(#g3cvMoon)"/><circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + f(mr) + '" fill="#fff3cf"/><circle cx="' + f(mx + mr * 0.4) + '" cy="' + f(my - mr * 0.2) + '" r="' + f(mr * 0.9) + '" fill="#16225a" opacity=".18"/>' +
+      glow + '<rect y="' + hz + '" width="' + W + '" height="' + (H - hz) + '" fill="url(#g3cvSea)"/>' +
+      '<g opacity=".5">' + [0, 1, 2, 3].map(function (q) { return '<path d="M' + f(mx - (16 - q * 3) * k) + ' ' + f(hz + 8 + q * 11) + ' h' + f((32 - q * 6) * k) + '" stroke="#fff3cf" stroke-width="2" stroke-linecap="round" opacity="' + f(0.55 - q * 0.12) + '"/>'; }).join('') + '</g>' +
+      waves + hero + '</svg>';
+    var old = c.querySelector('.g3-coverbg'); if (old) old.remove();
+    c.insertAdjacentHTML('afterbegin', svg);
+  }
   function g3Cover(ms) {
     var c = g3El().querySelector('.g-cover'), keeper = g3.role === 'keeper';
     g3.until = 0; g3.cover = true; g3.picker = null;
@@ -357,6 +412,8 @@
     c.querySelector('.g-passicon').innerHTML = guideIconSvg(keeper ? 'keeper' : 'boat');
     c.dataset.role = keeper ? 'keeper' : 'boat';
     c.hidden = false;
+    g3CoverScene(c, keeper);
+    if (!g3.coverResize) { g3.coverResize = function () { if (g3 && g3.cover) g3CoverScene(g3El().querySelector('.g-cover'), g3.role === 'keeper'); }; window.addEventListener('resize', g3.coverResize); }
     c.querySelector('.primary').onclick = function () { if (!g3) return; c.hidden = true; g3.cover = null; if (ms) g3.until = performance.now() + ms; g3Hud(); };
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
   }
