@@ -866,11 +866,11 @@
     // A swoop: out, a wide turn, and across the screen to the far side.
     function (f, t) {
       var o = flyOut(f), right = f.dir === 1 || (f.dir !== 3 && f.x0 < vw / 2);
-      return bez4(t, [f.x0, f.y0], [f.x0 + o[0] * vw * 0.3, f.y0 + o[1] * vh * 0.2 - vh * 0.1], [vw * (right ? 0.55 : 0.45), vh * 0.32], [right ? -vw * 0.25 : vw * 1.25, vh * 0.42]);
+      return bez4(t, [f.x0, f.y0], [f.x0 + o[0] * vw * 0.3, f.y0 + o[1] * vh * 0.2 - vh * 0.18], [vw * (right ? 0.55 : 0.45), vh * 0.12], [right ? -vw * 0.25 : vw * 1.25, vh * 0.3]);
     },
     // A loop the loop, then away up past the top corner.
     function (f, t) {
-      var o = flyOut(f), cx = Math.max(vw * 0.25, Math.min(vw * 0.75, f.x0 + o[0] * vw * 0.12)), cy = Math.max(vh * 0.42, f.y0 - vh * 0.22), r = Math.min(vw, vh) * 0.17;
+      var o = flyOut(f), cx = Math.max(vw * 0.25, Math.min(vw * 0.75, f.x0 + o[0] * vw * 0.12)), cy = Math.max(vh * 0.3, f.y0 - vh * 0.22), r = Math.min(vw, vh) * 0.17;
       if (t < 0.22) { var u = t / 0.22; return [f.x0 + (cx - f.x0) * u, f.y0 + (cy + r - f.y0) * u]; }
       if (t < 0.68) { var a = Math.PI / 2 + (t - 0.22) / 0.46 * Math.PI * 2 * (o[0] < 0 ? 1 : -1); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
       var v = (t - 0.68) / 0.32, side = o[0] < 0 ? -1 : 1;
@@ -901,9 +901,6 @@
     var t = (now - f.start) / f.dur;
     if (t < 0 || t > 1) return;
     var path = FLIGHTS[f.pattern || 0], p = path(f, t), q = path(f, Math.min(1, t + 0.01));
-    // Keep the bird below the top bar (where only its feet would show) until it finally leaves.
-    var floor = function (u) { return vh * 0.26 * (u < 0.72 ? 1 : Math.max(0, (1 - u) / 0.28)); };
-    p = [p[0], Math.max(p[1], floor(t))]; q = [q[0], Math.max(q[1], floor(Math.min(1, t + 0.01)))];
     var size = cs * (0.45 + Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * 1.5);
     ctx.save(); ctx.globalAlpha = t < 0.06 ? t / 0.06 : 1;
     drawBird(p[0], p[1], size, f.color || '#3d8bf2', q[0] >= p[0] ? 1 : -1, true, now);
@@ -2075,7 +2072,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.28-r';
+  var BUILD = '2026.11.28-s';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3755,7 +3752,7 @@
           '<ellipse rx="17" ry="12" fill="' + c + '"/><path d="M-16 3C-10 12 10 12 16 3 10 7-10 7-16 3Z" fill="' + c2 + '" opacity=".5"/></g></g>';
       };
       return svgWrap('<defs>' + gradient('uSky', [[0, '#2fa6e0'], [0.55, '#8ddcf2'], [1, '#fff3c6']]) + gradient('uSea', [[0, '#1aa6d0'], [0.45, '#1fc4d3'], [1, '#7ceee0']]) + gradient('uSand', [[0, '#fff0bd'], [1, '#eec27a']]) + gradient('uBall', [[0, '#ff6b6b'], [1, '#d9404e']]) + '</defs>' +
-        '<rect width="1000" height="800" fill="url(#uSky)"/><circle cx="745" cy="96" r="52" fill="#fff4a8"/><circle cx="745" cy="96" r="82" fill="#fff4a8" opacity=".35"/><circle cx="745" cy="96" r="120" fill="#fff4a8" opacity=".16"/>' + cloud(170, 84, 1.1) + cloud(470, 60, 0.85) + cloud(620, 165, 0.6, 0.75) + cloud(885, 170, 0.7, 0.8) + gull(320, 120, 0.9, 0) + gull(390, 95, 0.65, 1.3) + gull(585, 118, 0.7, 2.1) +
+        '<rect width="1000" height="800" fill="url(#uSky)"/><circle cx="745" cy="96" r="52" fill="#fff4a8"/><circle cx="745" cy="96" r="82" fill="#fff4a8" opacity=".35"/><circle cx="745" cy="96" r="120" fill="#fff4a8" opacity=".16"/>' + cloud(170, 84, 1.1) + cloud(470, 60, 0.85) + cloud(620, 165, 0.6, 0.75) + cloud(885, 170, 0.7, 0.8) + gull(320, 178, 0.9, 0) + gull(390, 152, 0.65, 1.3) + gull(585, 175, 0.7, 2.1) +
         '<path d="M120 230Q180 160 250 192 300 150 360 230Z" fill="#4c9a8a"/><path d="M180 230Q210 195 245 212 275 192 300 230Z" fill="#37806f"/>' +
         '<rect y="228" width="1000" height="262" fill="url(#uSea)"/>' + glints +
         '<g transform="translate(690 262)"><g class="drift b"><path d="M-30 0H34L24 13H-20Z" fill="#fff"/><path d="M2-3V-58L34-6Z" fill="#fff"/><path d="M0-3V-46L-23-6Z" fill="#ff7b6b"/></g></g>' +

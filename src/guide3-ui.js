@@ -355,6 +355,7 @@
     c.querySelector('p').textContent = keeper ? 'Captain, look away! The light is about to shine on the real sea.' : 'Keeper, hand over. The captain has 30 seconds to plan the route.';
     c.querySelector('.primary').textContent = keeper ? 'I am the keeper' : 'I am the captain';
     c.querySelector('.g-passicon').innerHTML = guideIconSvg(keeper ? 'keeper' : 'boat');
+    c.dataset.role = keeper ? 'keeper' : 'boat';
     c.hidden = false;
     c.querySelector('.primary').onclick = function () { if (!g3) return; c.hidden = true; g3.cover = null; if (ms) g3.until = performance.now() + ms; g3Hud(); };
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
@@ -575,7 +576,7 @@
     else if (g3.role === 'boat') view = 'radar';
     else view = G.phase === 'light' && !g3.cover ? 'light' : 'paper';
     var around = view === 'radar' ? G3_RADAR.bg : view === 'paper' ? (g3PicMode() && g3ChartPic().naturalWidth ? '#160e08' : G3_PAPER.table) : '#060a1c';
-    if (!el.querySelector('.g-cover').hidden) around = '#060a1c';   // the pass-the-phone screens are night blue
+    if (!el.querySelector('.g-cover').hidden) around = 'linear-gradient(180deg,#0b1233 0 50%,#081128 50% 100%)';   // the pass-the-phone screens: their sky above, their sea below
     if (el.dataset.bg !== around) { el.dataset.bg = around; el.style.background = around; }
     if (view === 'radar') g3DrawRadar(c, cam, now);
     else if (view === 'paper') g3DrawPaper(c, cam, now);

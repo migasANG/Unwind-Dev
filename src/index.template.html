@@ -185,6 +185,21 @@ body.season #caption.on{left:50%;right:auto;transform:translateX(-50%);width:max
 #guide .g-toast.on,#guide2 .g-toast.on,#guide3 .g-toast.on{animation:gToast 2.8s ease both}
 @keyframes gToast{0%{opacity:0;transform:translate(-50%,-8px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}
 #guide .g-cover,#guide2 .g-cover,#guide3 .g-cover{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#16204a,#060a1c 70%);padding:24px}
+/* Guiding Light 3.0's pass-the-phone screens: a night sea, the sky the same colour as the bar above so it runs on
+   seamlessly; a warm lighthouse glow for the keeper, a green radar glow for the captain. */
+#guide3 .g-cover{background:
+  radial-gradient(1.6px 1.6px at 12% 14%,rgba(255,255,255,.85),transparent 60%),radial-gradient(1.2px 1.2px at 27% 31%,rgba(255,255,255,.6),transparent 60%),
+  radial-gradient(1.4px 1.4px at 44% 9%,rgba(255,255,255,.75),transparent 60%),radial-gradient(1.2px 1.2px at 63% 24%,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(1.7px 1.7px at 81% 12%,rgba(255,255,255,.85),transparent 60%),radial-gradient(1.1px 1.1px at 91% 36%,rgba(255,255,255,.5),transparent 60%),
+  radial-gradient(1.2px 1.2px at 6% 44%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1.3px 1.3px at 72% 46%,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(ellipse 70% 22% at 50% 74%,rgba(255,210,130,.16),transparent 70%),
+  repeating-linear-gradient(180deg,transparent 0 13px,rgba(140,170,255,.05) 13px 15px) 0 74%/100% 26% no-repeat,
+  linear-gradient(180deg,#0b1233 0%,#121c48 50%,#1d2a5c 73.5%,#0c1736 74%,#081128 100%)}
+#guide3 .g-cover[data-role=keeper]{background-color:#0b1233}
+#guide3 .g-cover[data-role=keeper]::before,#guide3 .g-cover[data-role=boat]::before{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 74%,#000 35%,transparent 80%);mask-image:radial-gradient(ellipse 60% 70% at 50% 74%,#000 35%,transparent 80%)}
+#guide3 .g-cover[data-role=keeper]::before{background:radial-gradient(ellipse 45% 30% at 50% 74%,rgba(255,222,150,.22),transparent 70%),conic-gradient(from 200deg at 50% 74%,transparent 0deg,rgba(255,226,160,.09) 14deg,transparent 28deg,transparent 140deg,rgba(255,226,160,.07) 152deg,transparent 166deg)}
+#guide3 .g-cover[data-role=boat]::before{background:radial-gradient(circle at 50% 74%,transparent 0 18%,rgba(90,255,160,.08) 18.4%,transparent 19% 33%,rgba(90,255,160,.06) 33.4%,transparent 34%),radial-gradient(ellipse 50% 28% at 50% 74%,rgba(90,255,160,.12),transparent 70%)}
+#guide3 .g-pass{position:relative;padding:22px 20px;border-radius:22px;background:rgba(9,14,40,.62);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.07);backdrop-filter:blur(3px)}
 #guide .g-pass,#guide2 .g-pass,#guide3 .g-pass{text-align:center;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #guide .g-pass h2,#guide2 .g-pass h2,#guide3 .g-pass h2{margin:0;font-size:1.5rem}
 #guide .g-pass p,#guide2 .g-pass p,#guide3 .g-pass p{margin:0;opacity:.85;line-height:1.45}

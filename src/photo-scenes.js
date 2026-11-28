@@ -142,7 +142,7 @@
       // Birds crossing the sky, pollen floating up in the warm air, and fireflies glowing in the bushes.
       // A few of the Fowl Play birds, flapping just as they do on the board. Their wingbeat is drawn once into a
       // strip of frames with the same drawing code, then stepped through like a flipbook.
-      [[0.12, 3, 34, 0], [0.24, 2, 47, 3]].forEach(function (fl, j) {
+      [[0.2, 3, 34, 0], [0.31, 2, 47, 3]].forEach(function (fl, j) {
         var by2 = H * (port ? fl[0] + 0.04 : fl[0]), bs = 0.55 * U, birds = '';
         var spots2 = [[0, 0, 1], [-120, -60, 0.85], [-140, 60, 0.9]];
         for (var q = 0; q < fl[1]; q++) {
