@@ -7253,7 +7253,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zc';
+  var BUILD = '2026.11.29-zd';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -8246,7 +8246,7 @@ window.UnwindI18n = (function () {
         setStroke(color, width, alpha);
         chevron(res.end, res.tan, head * (0.4 + 0.6 * f) * (0.4 + 0.6 * flipF + 0.35 * Math.sin(flipT * Math.PI)));
       } else chevron(res.end, res.tan, head * (0.4 + 0.6 * f));
-      var centre = pointAlong(pts, shift + len / 2);
+      var centre = pointAlong(pts, shift + Math.max(0, len - 0.24) / 2);
       // Badges and icons pop in once their arrow is mostly drawn.
       var pop = Math.max(0, (intro - 0.45) / 0.55); pop = ease(pop);
       traitBoost = 1 + amt * 0.4;
@@ -9497,10 +9497,10 @@ window.UnwindI18n = (function () {
     if (a.red && !a.keeper && left >= a.red && !(state.redLift && state.redLift[a.id])) items.push(function (c) { drawMiniCard(c, cs * 0.5); });
     // Short arrows with several effects shrink their symbols so they never pile on top of each other.
     var fit = items.length > 1 ? Math.max(0.5, Math.min(1, len / (items.length + 1) / 0.62)) : 1;
+    // Every symbol sits along the body from the tail to where the arrowhead begins, not counting the tip: a lone one
+    // in the middle, several spaced evenly, the same way for every kind of arrow.
     items.forEach(function (draw, i) {
-      var c = pointAlong(pts, shift + len * (i + 1) / (items.length + 1));
-      // A lone twin ball sits in the middle of the body, from the tail to where the arrowhead begins, not counting the tip.
-      if (items.length === 1 && linked) c = pointAlong(pts, shift + Math.max(0, (len - 0.24) / 2));
+      var c = pointAlong(pts, shift + Math.max(0, len - 0.24) * (i + 1) / (items.length + 1));
       scaled(c, pop * fit, function () { draw(c); });
     });
   }
@@ -11304,7 +11304,7 @@ window.UnwindI18n = (function () {
             setStroke(color, Math.max(1.5, cs * 0.05), alpha * 0.55); chevron(far, [(far.x - near.x) / gone, (far.y - near.y) / gone], cs * 0.2);
             setStroke(color, w, alpha); chevron(res.end, res.tan, cs * 0.24 * (0.4 + 0.6 * ff + 0.35 * Math.sin(ft * Math.PI)));
           } else chevron(res.end, res.tan, cs * 0.24);
-          var centre = pointAlong(pts, shift + len / 2), tail = px(a.cells[0]);
+          var centre = pointAlong(pts, shift + Math.max(0, len - 0.24) / 2), tail = px(a.cells[0]);
           drawTraits(a, pts, shift, len, color, ghostForm, 1, now);
           if (a.isKey) { drawStar(tail, cs * 0.34, now); pairTag(tail, cs * 0.34, 1); }
           if (a.key !== undefined && !sv.removed[a.key]) { drawMoon(tail, cs * 0.34, now); pairTag(tail, cs * 0.34, 1); }
