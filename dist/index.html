@@ -7253,7 +7253,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zd';
+  var BUILD = '2026.11.29-ze';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -8074,6 +8074,54 @@ window.UnwindI18n = (function () {
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
     return a.kind === 'compass' ? colors.compass : colors.ink;
   }
+  /* The effects an arrow shows, in the same order drawTraits draws their symbols, each with its own colour (effects
+     without one of their own use the arrow's plain colour). Returns null unless at least two colours differ. */
+  function sectionColors(a) {
+    var dark = litMode || colors === CHAPTERS[3] || colors === CHAPTERS[4], left = state.launches, out = [];
+    var plain = litMode ? (a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length]) : a.kind === 'compass' ? colors.compass : colors.ink;
+    var linked = (a.kind === 'twin' || a.coopGroup !== undefined) && stillLinked(a);
+    var tw = litMode ? CHAPTERS[3].twins : colors.twins;
+    if (a.kind === 'twin' && linked) out.push(tw[(a.pair || 0) % tw.length]);
+    if (a.coopGroup !== undefined && linked) out.push(colors.twins[colors.twins.length - 1 - a.coopGroup % colors.twins.length]);
+    if (a.sniper) out.push(dark ? '#ff6b6b' : '#b3122e');
+    if (a.portal) out.push(dark ? '#5fe0d0' : '#0f8a8a');
+    if (a.trigger) out.push(dark ? '#ffe14a' : '#b08d00');
+    if (a.courier) out.push(plain);
+    if (a.sealFrom) out.push(plain);
+    if (a.mail) out.push(plain);
+    if (a.wait && left < a.wait) out.push(plain);
+    if (a.ghostPhase !== undefined) out.push(plain);
+    if (a.uno !== undefined) out.push(dark ? '#ffc069' : '#c85a00');
+    if (a.phase) out.push(dark ? '#d7b4ff' : '#7a3fd0');
+    if (a.keeper || (a.red && left < a.red)) out.push(plain);
+    if (a.red && !a.keeper && left >= a.red && !(state.redLift && state.redLift[a.id])) out.push(plain);
+    if (out.length < 2 || out.every(function (c) { return c === out[0]; })) return null;
+    return out;
+  }
+  // Strokes the body in coloured sections. Each section is centred where its symbol sits; neighbours blend over a
+  // short stretch with a diagonal gradient, so the seam runs across the body at an angle.
+  function strokeSections(pts, shift, len, drawn, palette, width, alpha) {
+    var n = palette.length, body = Math.max(0, len - 0.24), mid = [], res = null;
+    for (var i = 0; i < n; i++) mid.push(body * (i + 1) / (n + 1));
+    var cuts = [0]; for (var k = 0; k < n - 1; k++) cuts.push((mid[k] + mid[k + 1]) / 2); cuts.push(len);
+    var fade = Math.min(0.32, body / (n + 1) / 2);
+    for (var j = 0; j < n; j++) {
+      var a0 = j ? cuts[j] + fade : 0, a1 = j < n - 1 ? cuts[j + 1] - fade : len;
+      a1 = Math.min(a1, drawn);
+      if (a1 > a0) { setStroke(palette[j], width, alpha); res = strokeWindow(pts, shift + a0, shift + a1); }
+      if (j < n - 1 && cuts[j + 1] - fade < drawn) {
+        var d = cuts[j + 1], p1 = pointAlong(pts, shift + d - 0.05), p2 = pointAlong(pts, shift + d + 0.05), p = pointAlong(pts, shift + d);
+        var tx = p2.x - p1.x, ty = p2.y - p1.y, tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+        var gx = (tx - ty) / Math.SQRT2, gy = (tx + ty) / Math.SQRT2, R = fade * cs * Math.SQRT2;
+        var g = ctx.createLinearGradient(p.x - gx * R, p.y - gy * R, p.x + gx * R, p.y + gy * R);
+        g.addColorStop(0, palette[j]); g.addColorStop(1, palette[j + 1]);
+        setStroke(palette[j], width, alpha); ctx.strokeStyle = g;
+        var e1 = Math.min(d + fade, drawn);
+        if (e1 > d - fade) res = strokeWindow(pts, shift + d - fade, shift + e1);
+      }
+    }
+    return res || strokeWindow(pts, shift, shift + Math.max(0.01, drawn));
+  }
   function setStroke(color, width, alpha) {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = (alpha === undefined ? 1 : alpha) * paintAlpha;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -8231,10 +8279,13 @@ window.UnwindI18n = (function () {
         setStroke('#ffd23f', width * (2.6 + pulse * 1.8), 0.22 + pulse * 0.2); strokeWindow(pts, shift, shift + len);
         setStroke('#fff3b0', width * 1.6, 0.5); strokeWindow(pts, shift, shift + len);
       }
-      setStroke(color, width, alpha);
+      // An arrow with several effects is coloured in sections, one per effect where its symbol sits, fading into the
+      // next on a diagonal. Plain states (burning, frozen, golden, red-carded, hinted) keep one colour.
+      var palette = !burning && !isFrozen && !golden && !carded && !amt ? sectionColors(a) : null;
       if (!isReady && !isFrozen) ctx.setLineDash([cs * 0.18, cs * 0.3]);
-      var res = strokeWindow(pts, shift, shift + len * f);
+      var res = palette ? strokeSections(pts, shift, len, len * f, palette, width, alpha) : (setStroke(color, width, alpha), strokeWindow(pts, shift, shift + len * f));
       ctx.setLineDash([]);
+      if (palette) color = palette[palette.length - 1];
       setStroke(color, width, alpha);
       if (a.uno !== undefined && !shift) {
         // The tip jumps to the other end with a quick pop, and a faint mark shows where it goes next.
@@ -8250,7 +8301,7 @@ window.UnwindI18n = (function () {
       // Badges and icons pop in once their arrow is mostly drawn.
       var pop = Math.max(0, (intro - 0.45) / 0.55); pop = ease(pop);
       traitBoost = 1 + amt * 0.4;
-      drawTraits(a, pts, shift, len, color, ghostForm, pop, now);
+      drawTraits(a, pts, shift, len, palette || color, ghostForm, pop, now);
       traitBoost = 1;
       if (golden) goldSparkles(a, pts, shift, len, now);
       var tailPoint = px(a.cells[0]);
@@ -9499,7 +9550,10 @@ window.UnwindI18n = (function () {
     var fit = items.length > 1 ? Math.max(0.5, Math.min(1, len / (items.length + 1) / 0.62)) : 1;
     // Every symbol sits along the body from the tail to where the arrowhead begins, not counting the tip: a lone one
     // in the middle, several spaced evenly, the same way for every kind of arrow.
+    var palette = Array.isArray(color) && color.length === items.length ? color : null;
+    if (Array.isArray(color) && !palette) color = color[0];
     items.forEach(function (draw, i) {
+      if (palette) color = palette[i];
       var c = pointAlong(pts, shift + Math.max(0, len - 0.24) * (i + 1) / (items.length + 1));
       scaled(c, pop * fit, function () { draw(c); });
     });
@@ -14513,6 +14567,7 @@ window.UnwindI18n = (function () {
       return -1;
     },
     stateNow: function () { return state; },
+    levelNow: function () { return current && current.level; },
     setTime: function (ms) { timeLeft = ms; },
     counts: function () { var o = {}; Object.keys(SETS).forEach(function (k) { o[k] = SETS[k].length; }); return o; },
     legal: function () { return E.legalMoves(current.level, state); },
