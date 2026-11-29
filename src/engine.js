@@ -1527,8 +1527,11 @@
     if (!off) return spec;
     Object.keys(TYPE_KEYS).forEach(function (k) { if (off[k]) TYPE_KEYS[k].forEach(function (f) { spec[f] = 0; }); });
     spec.off = off;
-    // Combo arrows mix at least two of these; with fewer than two of them switched on there can be none.
-    if (['ghost', 'reverse', 'phase', 'patient', 'red'].filter(function (k) { return !off[k]; }).length < 2) spec.combos = 0;
+    // Combo arrows mix at least two effects: the ones that can be added to any arrow (ghost, reverse, phase,
+    // countdown, red card, trigger-happy), on top of each other or on a twin-linked, compass or moon arrow.
+    var addable = ['ghost', 'reverse', 'phase', 'patient', 'red', 'trigger'].filter(function (k) { return !off[k]; }).length;
+    var bases = !off.twins || !off.compass || !off.moon ? 1 : 0;
+    if (!addable || addable + bases < 2) spec.combos = 0;
     if (off.sniper) spec.noSnipers = true;
     if (off.twinshared) spec.noTwins = true;
     if (off.portal) spec.noPortals = true;
@@ -1539,26 +1542,39 @@
   function assignCombos(level, spec, r) {
     var n = level.solution.length, stepOf = {};
     level.solution.forEach(function (id, i) { stepOf[id] = i; });
-    var pool = level.arrows.filter(function (a) { return a.kind === 'plain' && a.cells.length >= 3 && stepOf[a.id] !== undefined; });
-    pool = shuffle(pool, r).sort(function (p, q) { return traitCount(q) - traitCount(p); });
+    // Any arrow can carry a combo: plain ones, twin-linked ones, compass arrows and moon arrows. A compass counts its
+    // needle as one effect.
+    var effects = function (a) { return traitCount(a) + (a.kind === 'compass' ? 1 : 0); };
+    var pool = level.arrows.filter(function (a) { return stepOf[a.id] !== undefined && (((a.kind === 'plain' || a.kind === 'twin') && a.cells.length >= 3) || a.kind === 'compass'); });
+    pool = shuffle(pool, r).sort(function (p, q) { return effects(q) - effects(p); });
     var made = 0, off = spec.off || {};
+    var could = pool.filter(function (a) {
+      var free = (!off.trigger && !a.trigger ? 1 : 0) + (!off.ghost && a.ghostPhase === undefined ? 1 : 0) + (!off.phase && !a.phase ? 1 : 0) +
+        (!off.patient && !a.wait && !a.isKey ? 1 : 0) + (!off.red && !a.red && !a.isKey ? 1 : 0) + (!off.reverse && a.kind === 'plain' && a.uno === undefined ? 1 : 0);
+      return effects(a) + free >= 2;
+    }).length;
     pool.some(function (a) {
       if (made >= spec.combos) return true;
-      var step = stepOf[a.id], want = traitCount(a) ? 2 + (r() < 0.4 ? 1 : 0) : 2 + (r() < 0.3 ? 1 : 0);
+      var step = stepOf[a.id], want = effects(a) ? 2 + (r() < 0.4 ? 1 : 0) : 2 + (r() < 0.3 ? 1 : 0), moves = a.kind === 'plain';
       var adders = shuffle([
+        function () { if (a.trigger || off.trigger) return false; a.trigger = true; return true; },
         function () { if (a.ghostPhase !== undefined || off.ghost) return false; a.ghostPhase = step % 2; return true; },
-        function () { if (a.uno !== undefined || off.reverse) return false; a.uno = step % 2; return true; },
+        function () { if (a.uno !== undefined || off.reverse || !moves) return false; a.uno = step % 2; return true; },
         function () { if (a.phase || off.phase) return false; a.phase = true; return true; },
         function () { if (a.wait || a.isKey || step < 2 || off.patient) return false; a.wait = 2 + Math.floor(r() * Math.min(step - 1, 5)); return true; },
         function () { if (a.red || a.isKey || off.red) return false; var count = Math.max(3, step + 2 + Math.floor(n * (spec.redSlack || 0))); if (count > n - 2) return false; a.red = count; return true; }
       ], r);
       // An arrow only carries as many effects as its body has room to show: one per cell after the tail, at most 3.
-      var room = Math.min(3, a.cells.length - 1);
-      for (var i = 0; i < adders.length && traitCount(a) < Math.min(room, want); i++) adders[i]();
-      if (traitCount(a) >= 2) made++;
+      var room = a.kind === 'compass' ? 3 : Math.min(3, a.cells.length - 1);
+      var before = { trigger: a.trigger, ghostPhase: a.ghostPhase, uno: a.uno, phase: a.phase, wait: a.wait, red: a.red };
+      for (var i = 0; i < adders.length && effects(a) < Math.min(room, want); i++) adders[i]();
+      if (effects(a) >= 2) made++;
+      // An arrow that could not reach two effects goes back to how it was.
+      else Object.keys(before).forEach(function (k) { if (before[k] === undefined) delete a[k]; else a[k] = before[k]; });
       return false;
     });
-    return made >= spec.combos;
+    // When few arrows can take a combo (say only the twin-linked ones), most of them is enough.
+    return made >= Math.min(spec.combos, Math.max(1, Math.ceil(could * 0.6)));
   }
   function replays(level) {
     var s = newState(level); s.lives = null;
@@ -1609,7 +1625,7 @@
       if (spec.phases && !assignPhases(lvl, spec, rng32(useSeed + 9))) continue;
       if (spec.unos && !assignReverse(lvl, spec, rng32(useSeed + 13))) continue;
       if (spec.combos && !assignCombos(lvl, spec, rng32(useSeed + 17))) continue;
-      if ((spec.unos || spec.combos) && !replays(lvl)) continue;
+      if ((spec.unos || spec.combos) && !replays(lvl) && !(lvl.arrows.some(function (x) { return x.trigger; }) && perfectRun(lvl, spec.big ? 3 : 12))) continue;
       if (spec.triggers && !assignTriggers(lvl, spec, rng32(useSeed + 21))) continue;
       var hasCompass = (spec.compass || 0) > 0;
       var start = newState(lvl);

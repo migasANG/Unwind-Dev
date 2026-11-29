@@ -2405,7 +2405,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zh';
+  var BUILD = '2026.11.29-zi';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3421,6 +3421,8 @@
         setStroke(color, width, f * alpha);
         ctx.beginPath(); ctx.moveTo(c.x - ux * r * 0.5 + ux * off, c.y - uy * r * 0.5 + uy * off); ctx.lineTo(hx, hy); ctx.stroke();
         chevron({ x: hx, y: hy }, [ux, uy], cs * (0.2 + amt * 0.06));
+        // A compass in a combo shows its other effects around its ring.
+        drawTraits(a, null, 0, 1, color, E.isGhost(state, a), Math.max(0, (intro - 0.45) / 0.55), now);
         ctx.restore();
         return;
       }
@@ -4526,6 +4528,12 @@
     // A lone symbol sits in the middle of the body, from the tail to where the arrowhead begins (not the tip),
     // like the twin-linked letter; several are spaced along the whole arrow.
     items.forEach(function (draw, i) {
+      if (a.kind === 'compass') {
+        // Around a compass ring, from its upper right going clockwise.
+        var cc = px(a.cells[0]), th = (-40 + i * 55) * Math.PI / 180, cr = cs * 0.42, cp = { x: cc.x + Math.cos(th) * cr, y: cc.y + Math.sin(th) * cr };
+        scaled(cp, pop * 0.72, function () { draw(cp); });
+        return;
+      }
       var c = pointAlong(pts, shift + (items.length === 1 ? Math.max(0, len - 0.24) / 2 : len * (i + 1) / (items.length + 1)));
       scaled(c, pop * fit, function () { draw(c); });
     });
