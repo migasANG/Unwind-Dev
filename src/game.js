@@ -105,7 +105,8 @@
   var bgCycle = { i: 0, gapUntil: 0, endAt: 0 };
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
-  function rotating() { return !!current && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
+  // Moonlight's Shine always plays at night, so its background never changes.
+  function rotating() { return !!current && current.goal !== 'mist' && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
@@ -559,22 +560,22 @@
     { set: 'light3', title: 'Guiding Light 3.0 2', guide3: { size: 1, hard: false } },
     { set: 'light3', title: 'Guiding Light 3.0 3', guide3: { size: 2, hard: true } },
     // Board hoppers, one set each: portals, codelocks and envelopes.
-    { set: 'portal', title: 'Portals 1', caption: 'Portal arrows slide on into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
-    { set: 'portal', title: 'Portals 2', caption: 'Four boards. A portal can only cross into the board it points at.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, lives: 6 } },
-    { set: 'portal', title: 'Portals 3', caption: 'Portals with twin-linked arrows and snipers. Clear the far board first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 4, lives: 6 } },
+    { set: 'portal', title: 'Warp Arrows 1', caption: 'Warp arrows go through a portal into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
+    { set: 'portal', title: 'Warp Arrows 2', caption: 'Four boards. A warp arrow can only cross into the board it points at.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, lives: 6 } },
+    { set: 'portal', title: 'Warp Arrows 3', caption: 'Warp arrows with twin-linked arrows and snipers. Clear the far board first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 4, lives: 6 } },
     { set: 'lock', title: 'Codelocks 1', caption: 'A locked arrow waits for the code arrow from the board on its padlock.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 2, lives: 5 } },
     { set: 'lock', title: 'Codelocks 2', caption: 'Four boards and their locks. Work out which board has to go first.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 3, lives: 6 } },
-    { set: 'lock', title: 'Codelocks 3', caption: 'Codelocks and portals together, with twin-linked arrows and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 3, lives: 6 } },
+    { set: 'lock', title: 'Codelocks 3', caption: 'Codelocks and warp arrows together, with twin-linked arrows and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 3, lives: 6 } },
     { set: 'mail', title: 'Envelopes 1', caption: 'An envelope arrow posts a letter to another board. Open it to find the arrow inside.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 2, lives: 5 } },
     { set: 'mail', title: 'Envelopes 2', caption: 'Four boards. Bump an arrow into an envelope to open it for free.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, couriers: 1, lives: 6 } },
     { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } },
-    { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } }
+    { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, warps, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } }
   ];
   var BOARDING_SETS = [['', 'Boarding Up', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
     ['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'],
     ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.'],
     ['light', 'Guiding Light 2.0', 'You are the lighthouse keeper. A boat is lost in the fog: the captain radios what is around it, and you have the sea chart. Work out where the boat is, then guide it home with your beam and buoys. Solo, for now.'],
-    ['portal', 'Portals', 'A portal arrow does not leave for good: it slides on through the next board, so its way must be clear there too. Blocked over there, it comes all the way back.'],
+    ['portal', 'Warp Arrows', 'A warp arrow does not leave for good: a portal opens, and it comes out of another one on the next board, so its way must be clear there too. Blocked over there, it comes all the way back.'],
     ['lock', 'Codelocks', 'A code arrow carries the code to a padlock on another board. Send it, and that lock opens at once.'],
     ['mail', 'Envelopes', 'An envelope arrow posts a letter to another board. Tap the envelope, or bump an arrow into it, and the arrow hidden inside comes out.'],
     ['light3', 'Guiding Light 3.0', 'The online memory-and-talk game, on one device. Pass the phone: the keeper glimpses the sea in the beam and draws the chart, then the captain plans the route on the radar. 1: small sea. 2: medium sea. 3: large sea, Hard.']];
@@ -1417,7 +1418,7 @@
     { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
     { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
     { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
-    { goal: 'mist', name: 'Secrets of the Mist', note: 'The board is dark. Open water joined to the sea, and one tile around it, is in the light, and an arrow lights up once any part of it is. Clear the board. Three lives and no hints.', caption: 'Challenge: the board is dark. Clear the edges to light up further in.' },
+    { goal: 'mist', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and no hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -1427,7 +1428,7 @@
     var g = challengeGroup(c), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === c.goal; }).length;
     // Challenges use Hard lives: 2 lives, no hints. Levels 1 and 2 are 1x, level 3 is 2x.
     var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'mist' ? 3 : 2, hints: 0, timeLimit: null, season: null, caption: g.caption })));
-    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: CHAPTERS[timeChapter()], sunY: 40 });
+    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'mist' ? CHAPTERS[4] : CHAPTERS[timeChapter()], sunY: 40 });
     state.safe = c.goal === 'golden'; state.keepIce = c.goal === 'thaw';
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
     boardLayer = null; refresh();
@@ -1592,12 +1593,13 @@
       if (m.portal) {
         var cp = r.check, to4 = E.coopNeighbour(from, cp.endDir, coop.n), flp = flights[flights.length - res.results.length + k];
         var pwc = to4 >= 0 ? E.portalWay(coop.boards.map(function (Q) { return Q.level; }), roomStates(), from, m) : null;
+        if (to4 >= 0 && !coop.online) { var nowW = performance.now(), flw = flights[flights.length - res.results.length + k]; warpPortal(from, exitEdgeOf(current.level, m, r.check), r.check.endDir, nowW, nowW + flw.duration * 0.75); }
         var qp = Math.min(1, (flp.rayCells + flp.len + 0.4) / flp.travel), tp = (-0.28 + Math.sqrt(0.0784 + 2.88 * qp)) / 1.44;
         setTimeout(function () {
           if (!coop) return;
-          coopEffect('portal', from, flp.edge, cp.endDir, performance.now());
+          if (to4 < 0 || coop.online) coopEffect('portal', from, flp.edge, cp.endDir, performance.now());
           pluck(587.3, 0, 0.1, 0.5); pluck(880, 0.08, 0.09, 0.6); pluck(1174.7, 0.16, 0.08, 0.7);
-          if (to4 >= 0) setCaption('The portal arrow slid on across board ' + (to4 + 1) + '.');
+          if (to4 >= 0) setCaption('The warp arrow came out on board ' + (to4 + 1) + '.');
           if (to4 >= 0 && pwc && pwc.clear && !coop.online && !reduced) portalCross(from, to4, m, pwc);
         }, Math.max(0, tp * flp.duration));
       }
@@ -1627,10 +1629,12 @@
         if (!sts[b].removed[a.id]) { delete coop.unlocked[k]; return; }
         if (coop.unlocked[k]) return;
         coop.unlocked[k] = 1;
-        var t = coop.boards[a.courier.b].level.arrows[a.courier.id];
-        if (t) t.unlockAt = now;
-        overscreen('unlock', { code: lockCode(b, a.id), title: T0('UNLOCKED'), sub: T0('Lock ' + (a.pairNo || 1) + ' is open on board ' + (a.courier.b + 1) + '.') });
-        pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); pluck(1568, 0.6, 0.1, 0.6); pluck(2093, 0.68, 0.08, 0.7); buzz(16);
+        // The unlock plays on the lock's own board: now if someone is looking at it, or when they get there.
+        var T = coop.boards[a.courier.b], t = T.level.arrows[a.courier.id];
+        if (t) t.unlockAt = Infinity;
+        (T.unlocks = T.unlocks || []).push({ id: a.courier.id, code: lockCode(b, a.id), pair: a.pairNo || 1 });
+        if (a.courier.b === coop.idx) coopMaybeUnlock(a.courier.b);
+        else { pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); }
       });
     });
     if (coop.online) { E.roomMail(lv, sts).forEach(function (m) { envLand[m[0] + ':' + m[1]] = now; }); return; }
@@ -1653,6 +1657,20 @@
     });
     coopNav();
     boardLayer = null;
+  }
+  function coopMaybeUnlock(b) {
+    if (!coop || ended || b !== coop.idx) return;
+    var B = coop.boards[b], list = B.unlocks || [];
+    if (!list.length) return;
+    B.unlocks = [];
+    setTimeout(function () {
+      if (!coop || ended) return;
+      var now = performance.now();
+      list.forEach(function (u) { var t = B.level.arrows[u.id]; if (t) t.unlockAt = now + 700; });
+      var u0 = list[0];
+      overscreen('unlock', { code: u0.code, title: T0('UNLOCKED'), sub: T0(list.length > 1 ? list.length + ' locks are open on this board.' : 'Lock ' + u0.pair + ' is open.') });
+      pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); pluck(1568, 0.6, 0.1, 0.6); pluck(2093, 0.68, 0.08, 0.7); buzz(16);
+    }, 380);
   }
   // Starts the parachutes waiting for this board, all together, once no sniper is coming in or about to.
   function coopMaybeDrop(b) {
@@ -1706,11 +1724,56 @@
     (coop.visitors = coop.visitors || []).push(v);
     return v;
   }
+  /* Warp portals: one opens where a warp arrow leaves its board, and its twin opens on the next board where the
+     arrow comes in. The arrow is hidden past a portal's mouth, so it seems to go into one and out of the other. */
+  function exitEdgeOf(l, a, c) {
+    var p = c.path && c.path.length ? c.path[c.path.length - 1] : E.headOf(a), x = p[0], y = p[1], d = c.endDir, g = 0;
+    while (g++ < 200 && x >= 0 && y >= 0 && x < l.w && y < l.h) { x += E.DX[d]; y += E.DY[d]; }
+    return [x - E.DX[d] * 0.5, y - E.DY[d] * 0.5];
+  }
+  function warpPortal(b, at, hide, start, end) { (coop.portalFx = coop.portalFx || []).push({ b: b, at: at, hide: hide, start: start, end: end }); }
+  function warpLive(now) { return (coop && coop.portalFx || []).filter(function (f) { return f.b === coop.idx && now < f.end + 320; }); }
+  // Hides whatever is past the mouth of each open portal on this board (a band as wide as one row or column).
+  function portalClip(now) {
+    var live = warpLive(now);
+    if (!live.length) return false;
+    ctx.save(); ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5);
+    live.forEach(function (f) {
+      var p = px(f.at), d = f.hide, far = cs * 80, hw = cs * 0.62;
+      if (d === 1) ctx.rect(p.x, p.y - hw, far, hw * 2); else if (d === 3) ctx.rect(p.x - far, p.y - hw, far, hw * 2);
+      else if (d === 2) ctx.rect(p.x - hw, p.y, hw * 2, far); else ctx.rect(p.x - hw, p.y - far, hw * 2, far);
+    });
+    ctx.clip('evenodd');
+    return true;
+  }
+  function drawPortals(now) {
+    if (!coop || !coop.portalFx) return;
+    coop.portalFx = coop.portalFx.filter(function (f) { return now < f.end + 320; });
+    warpLive(now).forEach(function (f) {
+      var o = now < f.start ? 0 : now < f.end ? Math.min(1, (now - f.start) / 260) : Math.max(0, 1 - (now - f.end) / 320);
+      if (o <= 0) return;
+      var e = o * o * (3 - 2 * o), p = px(f.at), vert = f.hide === 1 || f.hide === 3, ra = cs * 0.62 * e, rb = cs * 0.24 * e;
+      ctx.save(); ctx.translate(p.x, p.y); if (!vert) ctx.rotate(Math.PI / 2);
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, ra);
+      g.addColorStop(0, 'rgba(20,10,50,.95)'); g.addColorStop(0.55, 'rgba(70,40,160,.9)'); g.addColorStop(0.85, 'rgba(60,220,210,.85)'); g.addColorStop(1, 'rgba(60,220,210,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rb * 1.25, ra * 1.12, 0, 0, 7); ctx.fill();
+      // Swirling rings.
+      for (var k = 0; k < 3; k++) {
+        ctx.strokeStyle = k === 1 ? '#c9a6ff' : '#5fe0d0'; ctx.lineWidth = Math.max(1, cs * 0.05); ctx.globalAlpha = 0.85 * e;
+        ctx.setLineDash([cs * 0.18, cs * 0.12]); ctx.lineDashOffset = -now / (18 + k * 9) * (k % 2 ? -1 : 1);
+        ctx.beginPath(); ctx.ellipse(0, 0, rb * (1 - k * 0.25), ra * (1 - k * 0.22), 0, 0, 7); ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.restore();
+    });
+  }
   function portalCross(from, to, m, pw) {
     if (!coop || ended) return;
     var now = performance.now();
     coopSwitch(to);
     var v = portalVisitor(to, m, pw, false, now + 400), end = v.start + v.dur + 250;
+    // The entry portal closes once the arrow's tail is through it.
+    var thru = v.len * 2 + 1.2, tt = 1; for (var q = 0; q <= 1; q += 0.02) if (v.total * (0.25 * q + 0.75 * q * q) >= thru) { tt = q; break; }
+    warpPortal(to, [pw.pts[0][0] + E.DX[pw.dir] * 0.5, pw.pts[0][1] + E.DY[pw.dir] * 0.5], (pw.dir + 2) % 4, now + 200, v.start + tt * v.dur + 120);
     coop.lockUntil = end + 420;
     setTimeout(function () { if (coop && !ended && coop.idx === to) coopSwitch(from); }, end - now);
   }
@@ -1719,6 +1782,8 @@
     var reach = len + c.dist + 0.4, out = 180 + reach * 45;
     var vs = now + out + 380;
     var tmp = portalVisitor(pw.to, a, pw, true, vs), back = now + out + 380 + tmp.dur + 160, hold = back + 60 - (now + out), home = 340 + reach * 40;
+    warpPortal(from, exitEdgeOf(l, a, c), c.endDir, now, now + out + hold + home * 0.8);
+    warpPortal(pw.to, [pw.pts[0][0] + E.DX[pw.dir] * 0.5, pw.pts[0][1] + E.DY[pw.dir] * 0.5], (pw.dir + 2) % 4, vs - 220, vs + tmp.dur + 60);
     bounces[id] = { start: now, reach: reach, pts: trackOf(a, c), dur: out + hold + home, out: out, hold: hold };
     coop.lockUntil = now + out + hold + home + 120;
     pluck(587.3, 0, 0.08, 0.4); pluck(880, 0.06, 0.08, 0.5);
@@ -1874,7 +1939,10 @@
       if (t >= 1 && f.hit.kind !== 'none') coopEffect('impact', coop.idx, px(f.hit.pts[f.hit.pts.length - 1]), q.dir, now);
       if (t >= 1) coopResolve(B, q, now);
     });
+    var vclip = portalClip(now);
     drawVisitors(now, w);
+    if (vclip) ctx.restore();
+    drawPortals(now);
     drawCoopEffects(now);
     // The forecast of a held sniper: its path in, dashed, and a sight on what it would hit.
     if (coop.preview && coop.preview.b === coop.idx) {
@@ -2054,6 +2122,7 @@
     if (focusId !== undefined) { coopFocus = focusId; coopFocusStart = performance.now(); boardLayer = null; setCaption('Holding: this is its twin on ' + coopName(i) + "'s board."); }
     coopMaybeStart(i);
     coopMaybeDrop(i);
+    coopMaybeUnlock(i);
     pluck(523.3, 0, 0.06, 0.4);
   }
   // Buttons at the edges and corners of the board, each pointing to a neighbouring board.
@@ -2288,7 +2357,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-x';
+  var BUILD = '2026.11.29-y';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3001,6 +3070,7 @@
     return 0.75 + 0.25 * Math.cos((t - HINT_IN) / 1000 * 2 * Math.PI);
   }
   function staticArrow(a, now) {
+    if (current && current.goal === 'mist') return false;
     if (state.removed[a.id] || a.kind === 'compass' || a.isKey || a.phase || a.ghostPhase !== undefined || a.uno !== undefined || a.red || (state.freed && state.freed[a.id]) || a.rot || state.frozen[a.id] !== undefined || (a.wait && state.launches < a.wait) || introOf(a, now) < 1) return false;
     if (a.key !== undefined && !state.removed[a.key]) return false;
     if (bounces[a.id] || (nudges[a.id] && now < nudges[a.id]) || (blockerGlow[a.id] && now < blockerGlow[a.id]) || (a.burnUntil && now < a.burnUntil)) return false;
@@ -3093,7 +3163,7 @@
     var bs = sealBoards || (coop && coop.boards); if (!bs) return false;
     var B = bs[a.sealFrom[0]]; return !!(B && B.state && !B.state.removed[a.sealFrom[1]]);
   }
-  // litMode: Secrets of the Mist draws its lit arrows bright, in night colours, on the dark board.
+  // litMode: Moonlight's Shine draws each lit arrow in its own night colour.
   var litMode = false, paintAlpha = 1;
   function arrowColor(a) {
     var dark = litMode || colors === CHAPTERS[3] || colors === CHAPTERS[4];
@@ -3104,7 +3174,7 @@
     if (a.trigger) return dark ? '#ffb547' : '#c2620a';
     if (a.phase) return dark ? '#d7b4ff' : '#7a3fd0';
     if (a.kind === 'twin' && stillLinked(a)) { var tw = litMode ? CHAPTERS[3].twins : colors.twins; return tw[(a.pair || 0) % tw.length]; }
-    if (litMode) return a.kind === 'compass' ? '#c9b5ff' : '#eef6ff';
+    if (litMode) return a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length];
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
     return a.kind === 'compass' ? colors.compass : colors.ink;
   }
@@ -3433,8 +3503,18 @@
     // Trigger-happy arrows show what they are watching.
     l.arrows.forEach(function (a) { if (a.trigger && !state.removed[a.id] && !mistHides(a)) drawSight(a, arrowColor(a)); });
     // Arrows on top. On big maps, those at rest are already part of the cached board.
+    var moon = current.goal === 'mist', warpClip = current.coop && portalClip(now);
+    if (moon) moonLit(now, l);
     l.arrows.forEach(function (a, i) {
       if (layerOn && staticArrow(a, now)) return;
+      if (moon && !state.removed[a.id]) {
+        if (mistHides(a)) return;
+        litMode = true; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
+        ctx.save(); ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * (0.28 + 0.5 * Math.max(0, 1 - (now - (a.litAt || 0)) / 1100));
+        paintArrow(a, i);
+        ctx.restore(); litMode = false; paintAlpha = 1;
+        return;
+      }
       paintArrow(a, i);
     });
     drawEnvelopesHere(now, l);
@@ -3445,7 +3525,6 @@
       drawSpecialsOver(now, l, state, curIdx(), live, specialFx);
     }
 
-    if (current.goal === 'mist') drawMist(now, paintArrow);
     drawWakes(now);
     if (embers.length) drawEmbers(now);
     if (cards.length) drawRedCards(now);
@@ -3467,6 +3546,7 @@
       if (fl.gold) { ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#a86a00'; ctx.lineWidth = 0.8; for (var gi = 0; gi < 9; gi++) { var gp = pointAlong(fl.pts, Math.max(0, travel + fl.len - gi * 0.55)); ctx.globalAlpha = 1 - gi / 9; drawStarShape(gp.x + Math.sin(gi * 2.3 + now / 90) * cs * 0.25, gp.y + Math.cos(gi * 1.7 + now / 110) * cs * 0.25, cs * 0.12, now / 120 + gi); } ctx.restore(); }
       return true;
     });
+    if (warpClip) ctx.restore();
 
     ripples = ripples.filter(function (r) {
       var t = (now - r.start) / 1500;
@@ -4522,7 +4602,7 @@
         '.overfx .ring{animation:ofxRing 1.9s ease-out forwards;transform-origin:60px 92px;transform-box:view-box;opacity:0}@keyframes ofxRing{0%,44%{opacity:0;transform:scale(.4)}52%{opacity:1}100%{opacity:0;transform:scale(2.4)}}' +
         '.overfx .lips{animation:ofxLips 1.9s ease forwards;transform-origin:60px 60px;transform-box:view-box}@keyframes ofxLips{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}30%{transform:scale(.95)}38%{transform:scale(1.05)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}' +
         '.overfx .ht{animation:ofxHt 1.9s ease-out forwards;opacity:0;transform-box:view-box}@keyframes ofxHt{0%,20%{opacity:0;transform:translate(0,0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(var(--hx),-60px) scale(1.1)}}' +
-        '@media (prefers-reduced-motion:reduce){.overfx,.overfx *{animation-duration:.01s!important}}';
+        '@media (prefers-reduced-motion:reduce){.overfx *{animation:none!important;opacity:1!important}}';
       document.head.appendChild(st);
     }
     var el = document.createElement('div'); el.className = 'overfx ' + kind; el.setAttribute('aria-live', 'polite');
@@ -4773,56 +4853,15 @@
     var seen = mistSeen(), w = current.level.w;
     return !a.cells.some(function (c) { return seen[c[1] * w + c[0]]; });
   }
-  /* Secrets of the Mist is played in the dark. Arrows the rule shows (touching open water joined to the sea) are lit
-     and bright; open water is dim; everything else is pitch dark. The dark is one soft shape, not tiles, and when
-     tiles are revealed it lifts over about two thirds of a second, with a glow on each arrow as it comes into view. */
-  var MIST_R = 8, mistOff = null, mistLast = 0, MIST_WATER = 0.8;
-  function drawMist(now, paint) {
-    var l = current.level, seen = mistSeen(), w = l.w, h = l.h, lit = {}, N = w * h;
-    var vis = l.arrows.filter(function (a) { return !state.removed[a.id] && !mistHides(a); });
-    vis.forEach(function (a) { a.cells.forEach(function (c) { lit[c[1] * w + c[0]] = 1; }); if (!a.litAt && state.mistDens) a.litAt = now; });
-    var dens = state.mistDens, dt = Math.min(0.1, Math.max(0, (now - (mistLast || now)) / 1000)); mistLast = now;
-    var want = function (k) { return seen[k] || lit[k] ? MIST_WATER : 1; };
-    if (!dens || dens.length !== N) { dens = state.mistDens = new Float32Array(N); for (var q = 0; q < N; q++) dens[q] = want(q); vis.forEach(function (a) { a.litAt = 1; }); }
-    for (var k = 0; k < N; k++) { var g = want(k); if (dens[k] !== g) dens[k] = reduced ? g : dens[k] > g ? Math.max(g, dens[k] - dt / 0.65) : Math.min(g, dens[k] + dt / 0.65); }
-    var R = MIST_R, FW = w * R, FH = h * R;
-    if (!mistOff || mistOff.cv.width !== FW || mistOff.cv.height !== FH) {
-      var cv = document.createElement('canvas'); cv.width = FW; cv.height = FH;
-      mistOff = { cv: cv, g: cv.getContext('2d'), img: cv.getContext('2d').createImageData(FW, FH), field: new Float32Array(FW * FH), tmp: new Float32Array(FW * FH) };
-    }
-    var field = mistOff.field, tmp = mistOff.tmp, data = mistOff.img.data;
-    for (var y = 0; y < FH; y++) { var row = Math.floor(y / R) * w; for (var x = 0; x < FW; x++) field[y * FW + x] = dens[row + Math.floor(x / R)]; }
-    // A soft edge, about half a tile wide.
-    var rad = Math.round(R * 0.42), span = 2 * rad + 1;
-    for (var pass = 0; pass < 2; pass++) {
-      for (var y2 = 0; y2 < FH; y2++) { var acc = 0, cnt = 0; for (var x2 = -rad; x2 < FW + rad; x2++) { if (x2 + rad < FW) { acc += field[y2 * FW + x2 + rad]; cnt++; } if (x2 - rad - 1 >= 0) { acc -= field[y2 * FW + x2 - rad - 1]; cnt--; } if (x2 >= 0 && x2 < FW) tmp[y2 * FW + x2] = acc / cnt; } }
-      for (var x3 = 0; x3 < FW; x3++) { var acc2 = 0, cnt2 = 0; for (var y3 = -rad; y3 < FH + rad; y3++) { if (y3 + rad < FH) { acc2 += tmp[(y3 + rad) * FW + x3]; cnt2++; } if (y3 - rad - 1 >= 0) { acc2 -= tmp[(y3 - rad - 1) * FW + x3]; cnt2--; } if (y3 >= 0 && y3 < FH) field[y3 * FW + x3] = acc2 / cnt2; } }
-    }
-    var night = colors === CHAPTERS[3] || colors === CHAPTERS[4], dk = night ? [3, 6, 12] : [10, 16, 30];
-    for (var p = 0; p < FW * FH; p++) {
-      var f = field[p], o = p * 4, a = f <= MIST_WATER ? f * 1.1 : 0.88 + (f - MIST_WATER) / (1 - MIST_WATER) * 0.12;
-      data[o] = dk[0]; data[o + 1] = dk[1]; data[o + 2] = dk[2]; data[o + 3] = Math.round(Math.min(1, a) * 255);
-    }
-    mistOff.g.putImageData(mistOff.img, 0, 0);
-    ctx.save(); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(mistOff.cv, ox, oy, w * cs, h * cs);
-    // Lit arrows are drawn again on top, whole and sharp, on their pool of light.
-    if (paint) {
-      litMode = true;
-      l.arrows.forEach(function (a, i) { if (vis.indexOf(a) < 0) return; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 600)); paint(a, i); });
-      litMode = false; paintAlpha = 1;
-    }
-    // A glow on each arrow that has just come out of the dark.
-    if (!reduced) vis.forEach(function (a) {
-      var t = (now - a.litAt) / 900;
-      if (!(t >= 0 && t < 1)) return;
-      ctx.globalAlpha = 0.55 * Math.sin(t * Math.PI); ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = arrowColor(a); ctx.lineWidth = cs * (0.35 + t * 0.35); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * 0.6;
-      ctx.beginPath(); a.cells.forEach(function (c, i) { var q2 = px(c); if (i) ctx.lineTo(q2.x, q2.y); else ctx.moveTo(q2.x, q2.y); }); ctx.stroke();
-      ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
-    });
-    ctx.restore();
+  /* Moonlight's Shine: a night board with no board of its own. Arrows the moonlight reaches (touching open water
+     joined to the sea, or one tile from it) fade in, each in its own colour with a faint glow of it; the rest stay
+     unseen. litAt says when each arrow first came into the moonlight. */
+  var MOON_INKS = ['#8fd3ff', '#ff9ec7', '#ffd36e', '#9df5b4', '#c9b0ff', '#ffab7a', '#6fe8d8', '#f4c6ff', '#b8e986'];
+  function moonInk(a) { if (!current || current.goal !== 'mist') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
+  function moonLit(now, l) {
+    var first = !state.moonStarted;
+    l.arrows.forEach(function (a) { if (!a.litAt && !state.removed[a.id] && !mistHides(a)) a.litAt = first ? 1 : now; });
+    state.moonStarted = true;
   }
   function hintStillGood() {
     if (hintArrow < 0) return;
@@ -4929,7 +4968,7 @@
         var body = m.kind === 'compass' ? 0 : m.cells.length - 1;
         var travel = body + c.dist + screenCells() + len;
         var sc = reduced ? 0.45 : 1;
-        flights.push({ pts: pts, len: len, travel: travel, start: now, duration: sc * Math.min(1500, 480 + travel * 42), ghosty: !!m.phase, sniper: !!m.sniper, color: hintArrow === m.id || (m.kind === 'twin' && hintArrow === m.twin) ? colors.hint : arrowColor(m), edge: edge, rayCells: body + c.dist - 1 });
+        flights.push({ pts: pts, len: len, travel: travel, start: now, duration: sc * Math.min(1500, 480 + travel * 42), ghosty: !!m.phase, sniper: !!m.sniper, color: hintArrow === m.id || (m.kind === 'twin' && hintArrow === m.twin) ? colors.hint : moonInk(m), edge: edge, rayCells: body + c.dist - 1 });
       });
       if (res.triggered && res.triggered.length) playTriggered(res, l, now, flights.slice(-res.results.length));
       addPraise(l.arrows[id], now);
@@ -5529,7 +5568,7 @@
   }
   /* Arrow types: which special arrows a generated board may use. Shown as a small box over the menu. */
   var ARROW_TYPES = [['twins', 'Twins'], ['compass', 'Compass'], ['moon', 'Moon and star'], ['mirror', 'Mirror'], ['patient', 'Patient'], ['ghost', 'Ghost'], ['phase', 'Phase'], ['red', 'Red card'], ['reverse', 'Reverse'], ['trigger', 'Trigger-happy']];
-  var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Portal'], ['courier', 'Codelock'], ['envelope', 'Envelope']];
+  var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Warp'], ['courier', 'Codelock'], ['envelope', 'Envelope']];
   var SEASON_TYPES = [['winter', 'Winter', 'Ice'], ['spring', 'Spring', 'Flowers'], ['summer', 'Summer', 'Fire'], ['autumn', 'Autumn', 'Wind']];
   function seasonsLabel(list) {
     if (!list || !list.length) return 'No season effects';
@@ -5673,14 +5712,14 @@
     sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
       boards: [[[[[1, 1], [2, 1], [3, 1]], { sniper: true }], [[[0, 0], [1, 0]]]], [[[[0, 1], [1, 1]]], [[[3, 1], [2, 1]]]]],
       steps: [{ b: 1, tap: 1, say: 'These two arrows block each other' }, { b: 0, tap: 0, say: 'A sniper flies on to the next board' }, { b: 1, tap: 1, say: 'It destroyed the first arrow it hit' }, { b: 0, tap: 1, say: '' }] },
-    portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it slides on into the next board and must cross that one too. If its way there is blocked, it bounces back and a life is lost.', w: 4, h: 3, gap: 1,
+    portal: { title: 'Warp arrows', text: 'Multiple boards only. A warp arrow does not leave for good: it goes into a portal and comes out of another on the next board, and must cross that one too. If its way there is blocked, it comes back and a life is lost.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1]], { portal: true }], [[[3, 0], [3, 1], [3, 2]]]], [[[[2, 2], [2, 1]]], [[[0, 0], [1, 0]]]]],
       steps: [{ b: 0, tap: 1, say: 'Clear its way on this board' }, { b: 0, tap: 0, say: 'Blocked on the next board: it bounces' }, { b: 1, tap: 0, say: 'Clear its way across that board too' }, { b: 0, tap: 0, say: 'Now it slides through both boards' }, { b: 1, tap: 1, say: '' }] },
     courier: { title: 'Codelock arrows', text: 'Multiple boards only. A code arrow carries a chip card with a board number. On that board, the arrow with the padlock stays locked until the code arrow has gone. Send it with one tap, and the lock opens at once.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { sealFrom: [1, 0] }], [[[2, 2], [3, 2]]]], [[[[1, 2], [1, 1], [1, 0]], { courier: { b: 0, id: 0 } }], [[[3, 0], [2, 0]]]]],
       steps: [{ b: 0, tap: 0, say: 'Locked: its code arrow is on board 2' }, { b: 1, tap: 0, say: 'Send the code arrow: the lock opens at once' }, { b: 0, tap: 0, say: 'Unlocked: now it can go' }, { b: 1, tap: 1, say: '' }, { b: 0, tap: 1, say: '' }] },
     envelope: { title: 'Envelope arrows', text: 'Multiple boards only. When an envelope arrow leaves, it posts an envelope to the board on its stamp. Tap the envelope, or bump an arrow into it (that costs no life), and the arrow hidden inside comes out.', w: 4, h: 3, gap: 1,
-      boards: [[[[[0, 1], [1, 1]]], [[[3, 2], [3, 1]], { hiddenBy: [1, 0] }]], [[[[1, 2], [1, 1], [1, 0]], { mail: { b: 0, id: 1 } }], [[[3, 0], [2, 0]]]]],
+      boards: [[[[[0, 1], [1, 1]]], [[[3, 2], [3, 1]], { hiddenBy: [1, 0] }]], [[[[2, 1], [1, 1], [0, 1]], { mail: { b: 0, id: 1 } }], [[[3, 0], [2, 0]]]]],
       steps: [{ b: 1, tap: 0, say: 'Send the envelope arrow' }, { b: 0, tap: 0, say: 'Bump an arrow into the envelope to open it' }, { b: 0, tap: 1, say: 'An arrow came out of it' }, { b: 0, tap: 0, say: '' }, { b: 1, tap: 1, say: '' }] },
     twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour, letter and a plus. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
       boards: [[[[[1, 3], [1, 2]], { coopGroup: 0 }], [[[0, 1], [1, 1], [2, 1]]]], [[[[2, 3], [2, 2]], { coopGroup: 0 }], [[[0, 0], [0, 1]]]]],
@@ -6341,7 +6380,7 @@
     var mp = [
       { key: 'twinshared', title: 'Twin-Linked arrows', text: 'Same colour, letter and a plus. They leave together with their twins on the other boards, so every path must be clear. Hold one to see its twins on the other boards.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V14', tw) + '<path d="M8 20L14 13L20 20" stroke="' + tw + '" stroke-width="4"/>' + line('M47 38V14', tw) + '<path d="M41 20L47 13L53 20" stroke="' + tw + '" stroke-width="4"/>' + '<circle cx="14" cy="27" r="7" fill="' + tw + '"/><text x="14" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M18.1 21.5H20.9M19.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' + '<circle cx="47" cy="27" r="7" fill="' + tw + '"/><text x="47" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="52.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M51.1 21.5H53.9M52.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' },
-      { key: 'portal', title: 'Portal arrow', text: 'Slides on into the next board instead of leaving, and must cross that board too. If its way there is blocked, it bounces back and costs a life.',
+      { key: 'portal', title: 'Warp arrow', text: 'Goes into a portal instead of leaving, and comes out of another on the next board, which it must cross too. If its way there is blocked, it comes back and costs a life.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M6 23H56', '#0f8a8a', true) + line('M6 23H22', '#0f8a8a') + head(28, 23, '#0f8a8a') + '<circle cx="14" cy="23" r="6.5" fill="' + card + '" stroke="#0f8a8a" stroke-width="2.2"/><path d="M14 19.2a3.8 3.8 0 1 1 -3.6 5" stroke="#0f8a8a" stroke-width="2"/>' },
       { key: 'courier', title: 'Codelock arrow', text: 'A code arrow carries a chip card with a board number. On that board, the arrow with the padlock of this board stays locked until the code arrow has gone. One tap sends it, and the lock opens at once.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="2" fill="#17222e" stroke="' + ink + '" stroke-width="1.6"/><rect x="9" y="24.5" width="4" height="5" rx=".8" fill="#e7b84a"/>' + line('M40 23H54', ink) + head(58, 23, ink) + '<path d="M44 21v-3a3 3 0 0 1 6 0v3" stroke="#17222e" stroke-width="2"/><rect x="42" y="20.5" width="10" height="8" rx="1.8" fill="#17222e" stroke="#3ee6c1" stroke-width="1.2"/>' },

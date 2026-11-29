@@ -1341,6 +1341,12 @@
   function sealedNow(states, a) { var S = a.sealFrom && states[a.sealFrom[0]]; return !!S && !S.removed[a.sealFrom[1]]; }
   /* Envelope arrows (multiple boards only). When one leaves, an envelope lands on another board, on the tiles of an
      arrow that was hidden there from the start. Tap the envelope, or bump an arrow into it, and the arrow comes out. */
+  // The way an arrow finally leaves its board, after any mirrors, as if nothing else were in its way.
+  function exitDir(level, a) {
+    var S = newState0(level);
+    level.arrows.forEach(function (o) { if (o !== a) S.removed[o.id] = true; });
+    return check(level, S, a).endDir;
+  }
   function envelopeKey(level, a) { var h = headOf(a); return h[1] * level.w + h[0]; }
   function mailArrive(level, state, id) {
     if (!state.hidden || state.hidden[id] !== 1) return false;
@@ -1459,14 +1465,21 @@
           cl[0].courier = { b: to2, id: sl[0].id }; sl[0].sealFrom = [from, cl[0].id]; placed.push(cl[0], sl[0]); wantC--;
         }
       }
-      // Envelopes go the same way as codelocks: from a later board to an earlier one.
+      // Envelopes land on the board the envelope arrow points at when it leaves, or on its own board when no board
+      // is there. To keep the waits one-way, they only ever go to an earlier board (or stay home).
       if (nE && !spec.noEnvelopes) {
         var wantE = nE;
-        for (var tryE = 0; tryE < 16 && wantE > 0; tryE++) {
-          var fromE = 1 + Math.floor(rr() * (n - 1)), toE = Math.floor(rr() * fromE);
-          var se = shuffle(boards[fromE].arrows.slice(), rr).filter(hop), he = shuffle(boards[toE].arrows.slice(), rr).filter(hop);
-          if (!se.length || !he.length) continue;
-          se[0].mail = { b: toE, id: he[0].id }; he[0].hiddenBy = [fromE, se[0].id]; placed.push(se[0], he[0]); wantE--;
+        for (var tryE = 0; tryE < 24 && wantE > 0; tryE++) {
+          var fromE = Math.floor(rr() * n), se = shuffle(boards[fromE].arrows.slice(), rr).filter(hop), pick = null, toE = -1;
+          for (var si = 0; si < se.length && !pick; si++) {
+            var t2 = coopNeighbour(fromE, exitDir(boards[fromE], se[si]), n);
+            if (t2 < 0) t2 = fromE;
+            if (t2 <= fromE) { pick = se[si]; toE = t2; }
+          }
+          if (!pick) continue;
+          var he = shuffle(boards[toE].arrows.slice(), rr).filter(function (a) { return hop(a) && a !== pick; });
+          if (!he.length) continue;
+          pick.mail = { b: toE, id: he[0].id }; he[0].hiddenBy = [fromE, pick.id]; placed.push(pick, he[0]); wantE--;
         }
       }
       return placed;
