@@ -106,7 +106,7 @@
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
   // Moonlight's Shine always plays at night, so its background never changes.
-  function rotating() { return !!current && current.goal !== 'mist' && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
+  function rotating() { return !!current && current.goal !== 'moon' && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
@@ -411,7 +411,7 @@
     // Big boards get extra time, since the player also has to move around them.
     if (o.timed) lvl.timeLimit = Math.round(E.timeLimitFor(lvl.solution.length) * (scale > 1 ? 1.3 : 1));
     var tags = (o.effects.length === 1 ? ' · ' + SET_INFO[o.effects[0]].label : o.effects.length ? ' · ' + o.effects.length + ' effects' : '') + (scale > 1 ? ' · ' + scale + 'x' : '') + (o.hard ? ' · Harder' : '') + (o.timed ? ' · Timed' : '');
-    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: o.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !o.moon });
+    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'moon' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: o.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !o.moon });
   }
   // A tangled, well-filled board plays better than one with many arrows free at the start.
   // A big map is judged by how full it is, how few arrows are free at the start, and how many special arrows it has,
@@ -520,7 +520,7 @@
       B.state = E.newState(B.level); B.state.safe = !room.tutorial && !room.kind; B.state.rescueEarly = !!room.endless;
     });
     if (!rotating()) resetCycle();
-    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'mist' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !room.moon });
+    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'moon' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !room.moon });
     state.safe = !room.tutorial && !room.kind; state.rescueEarly = !!room.endless;
     coop.boards[0].state = state;
     coopSyncLives();
@@ -1430,7 +1430,7 @@
     { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
     { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
     { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
-    { goal: 'mist', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and no hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
+    { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and no hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -1439,8 +1439,8 @@
     if (!c) { levelsSheet('extra'); return; }
     var g = challengeGroup(c), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === c.goal; }).length;
     // Challenges use Hard lives: 2 lives, no hints. Levels 1 and 2 are 1x, level 3 is 2x.
-    var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'mist' ? 3 : 2, hints: 0, timeLimit: null, season: null, caption: g.caption })));
-    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'mist' ? CHAPTERS[4] : CHAPTERS[timeChapter()], sunY: 40 });
+    var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'moon' ? 3 : 2, hints: 0, timeLimit: null, season: null, caption: g.caption })));
+    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'moon' ? CHAPTERS[4] : CHAPTERS[timeChapter()], sunY: 40 });
     state.safe = c.goal === 'golden'; state.keepIce = c.goal === 'thaw';
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
     boardLayer = null; refresh();
@@ -1449,13 +1449,14 @@
     var g = current.goal, l = current.level;
     if (g === 'golden') return !!(state.freed && Object.keys(state.freed).length);
     if (g === 'thaw') return Object.keys(state.frozen).length === 0;
-    if (g === 'trigger' || g === 'mist') return E.isWon(state);
+    if (g === 'trigger' || g === 'moon') return E.isWon(state);
     // Sent off: won the moment the last red card arrow leaves the board.
     if (g === 'red') { var reds = l.arrows.filter(function (a) { return a.red !== undefined; }); return reds.length > 0 && reds.every(function (a) { return state.removed[a.id]; }); }
     return false;
   }
   function challengeCheck() {
     if (ended || !current || current.mode !== 'challenge') return;
+    if (state.lives !== null && state.lives <= 0) return;
     if (challengeMet()) { setTimeout(function () { if (!ended) finish(true); }, 500); return; }
     // Sent off is lost as soon as any red card runs out while its arrow is still on the board.
     if (current.goal === 'red' && current.level.arrows.some(function (a) { return a.red !== undefined && !state.removed[a.id] && E.hasRedCard(state, a); })) { setTimeout(function () { if (!ended) finish(false, 'expired'); }, 700); return; }
@@ -2455,7 +2456,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zj';
+  var BUILD = '2026.11.29-zk';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3169,7 +3170,7 @@
     return 0.75 + 0.25 * Math.cos((t - HINT_IN) / 1000 * 2 * Math.PI);
   }
   function staticArrow(a, now) {
-    if (current && current.goal === 'mist') return false;
+    if (current && current.goal === 'moon') return false;
     if (state.removed[a.id] || a.kind === 'compass' || a.isKey || a.phase || a.ghostPhase !== undefined || a.uno !== undefined || a.red || (state.freed && state.freed[a.id]) || a.rot || state.frozen[a.id] !== undefined || (a.wait && state.launches < a.wait) || introOf(a, now) < 1) return false;
     if (a.key !== undefined && !state.removed[a.key]) return false;
     if (bounces[a.id] || (nudges[a.id] && now < nudges[a.id]) || (blockerGlow[a.id] && now < blockerGlow[a.id]) || (a.burnUntil && now < a.burnUntil)) return false;
@@ -3334,6 +3335,7 @@
   /* ---------- Frame loop ---------- */
   var lastDrawn = 0;
   // While a golden arrow is on the board: a soft, steady shimmer of sound, little chimes and a ring of light.
+  var GOLDEN = { body: '#f5b800', rim: '#4a2f00', glow: '#ffcc33' };
   var goldHum = null, nextChime = 0, nextBeacon = 0, GOLD_NOTES = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
   function setGoldHum(on) {
     if (on && !goldHum && audioPrefs.sound) {
@@ -3357,7 +3359,7 @@
     if (now > nextChime) { pluck(GOLD_NOTES[Math.floor(Math.random() * GOLD_NOTES.length)], 0, 0.045, 1.1); nextChime = now + 520 + Math.random() * 420; }
     if (now > nextBeacon) {
       nextBeacon = now + 1300;
-      Object.keys(state.freed).forEach(function (id) { if (state.removed[id]) return; var m = current.level.arrows[id]; addRipple(px(m.cells[m.cells.length >> 1]), '#e0a100', 4); });
+      Object.keys(state.freed).forEach(function (id) { if (state.removed[id]) return; var m = current.level.arrows[id], rp = px(m.cells[m.cells.length >> 1]); addRipple(rp, GOLDEN.rim, 4.2); addRipple(rp, GOLDEN.body, 4); });
     }
   }
   var flowersInLayer = false;
@@ -3448,7 +3450,8 @@
       var head = cs * (0.24 + amt * 0.1);
       var ghostForm = E.isGhost(state, a), carded = E.isRedCarded(state, a);
       var golden = !!(state.freed && state.freed[a.id]);
-      if (golden) color = '#e0a100';
+      // The golden arrow looks the same on every background and through every hint: bright gold with a dark rim.
+      if (golden) { color = GOLDEN.body; alpha = 1; }
       if (carded && !amt) { color = mixColor(arrowColor(a), '#c8202f', 0.55); }
       var alpha = (ghostForm ? 0.3 + amt * 0.7 : isReady || isFrozen ? 1 : 0.62 + amt * 0.38) * f;
       ctx.save(); ctx.translate(nudge, 0);
@@ -3482,8 +3485,9 @@
       if (golden) {
         // A pulsing halo behind the arrow.
         var pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 220);
-        setStroke('#ffd23f', width * (2.6 + pulse * 1.8), 0.22 + pulse * 0.2); strokeWindow(pts, shift, shift + len);
-        setStroke('#fff3b0', width * 1.6, 0.5); strokeWindow(pts, shift, shift + len);
+        setStroke(GOLDEN.glow, width * (2.6 + pulse * 1.8), 0.22 + pulse * 0.2); strokeWindow(pts, shift, shift + len);
+        setStroke(GOLDEN.rim, width + Math.max(3, cs * 0.09), 1); var rimEnd = strokeWindow(pts, shift, shift + len * f);
+        chevron(rimEnd.end, rimEnd.tan, head * (0.4 + 0.6 * f));
       }
       // An arrow with several effects is coloured in sections, one per effect where its symbol sits, fading into the
       // next on a diagonal. Plain states (burning, frozen, golden, red-carded, hinted) keep one colour.
@@ -3655,14 +3659,14 @@
     });
 
     // Trigger-happy arrows show what they are watching.
-    l.arrows.forEach(function (a) { if (a.trigger && !state.removed[a.id] && !mistHides(a)) drawSight(a, arrowColor(a)); });
+    l.arrows.forEach(function (a) { if (a.trigger && !state.removed[a.id] && !moonHides(a)) drawSight(a, arrowColor(a)); });
     // Arrows on top. On big maps, those at rest are already part of the cached board.
-    var moon = current.goal === 'mist', warpClip = current.coop && portalClip(now);
+    var moon = current.goal === 'moon', warpClip = current.coop && portalClip(now);
     if (moon) moonLit(now, l);
     l.arrows.forEach(function (a, i) {
       if (layerOn && staticArrow(a, now)) return;
       if (moon && !state.removed[a.id]) {
-        if (mistHides(a)) return;
+        if (moonHides(a)) return;
         litMode = true; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
         ctx.save(); ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * (0.28 + 0.5 * Math.max(0, 1 - (now - (a.litAt || 0)) / 1100));
         paintArrow(a, i);
@@ -4985,7 +4989,7 @@
     });
     // Forgiving hit test: the nearest live arrow cell within most of a cell.
     l.arrows.forEach(function (a) {
-      if (state.removed[a.id] || mistHides(a)) return;
+      if (state.removed[a.id] || moonHides(a)) return;
       a.cells.forEach(function (c) {
         var d = Math.hypot(gx - c[0] - 0.5, gy - c[1] - 0.5);
         if (d < bestD) { bestD = d; best = a.id; }
@@ -4993,13 +4997,12 @@
     });
     return best;
   }
-  /* Secrets of the Mist: fog over the board, except on empty tiles and one tile around them (the water off the
-     board counts as empty, so the outer ring starts clear). Fog never comes back, and an arrow with any part in
-     the clear shows whole. Arrows still lost in the fog can't be tapped. */
-  function mistSeen() {
+  /* Moonlight's Shine: which tiles the moonlight reaches. It never goes dark again once lit, and an arrow with
+     any part in the light shows whole. Arrows still in the dark can't be tapped. */
+  function moonSeen() {
     // Open water joined to the sea off the board (through empty tiles, side to side) is clear, and so is one tile
     // beside it. Pockets shut in by arrows stay hidden until they open onto it.
-    var l = current.level, w = l.w, h = l.h, seen = state.mistSeen || (state.mistSeen = {}), open = {}, q = [];
+    var l = current.level, w = l.w, h = l.h, seen = state.moonSeen || (state.moonSeen = {}), open = {}, q = [];
     var empty = function (k) { var o = l.grid[k]; return o === -1 || state.removed[o]; };
     for (var x = 0; x < w; x++) for (var y = 0; y < h; y++) if ((x === 0 || y === 0 || x === w - 1 || y === h - 1)) { var k0 = y * w + x; seen[k0] = 1; if (empty(k0) && !open[k0]) { open[k0] = 1; q.push(k0); } }
     while (q.length) {
@@ -5012,19 +5015,19 @@
     }
     return seen;
   }
-  function mistHides(a) {
-    if (!current || current.goal !== 'mist' || state.removed[a.id]) return false;
-    var seen = mistSeen(), w = current.level.w;
+  function moonHides(a) {
+    if (!current || current.goal !== 'moon' || state.removed[a.id]) return false;
+    var seen = moonSeen(), w = current.level.w;
     return !a.cells.some(function (c) { return seen[c[1] * w + c[0]]; });
   }
   /* Moonlight's Shine: a night board with no board of its own. Arrows the moonlight reaches (touching open water
      joined to the sea, or one tile from it) fade in, each in its own colour with a faint glow of it; the rest stay
      unseen. litAt says when each arrow first came into the moonlight. */
   var MOON_INKS = ['#8fd3ff', '#ff9ec7', '#9fb4ff', '#9df5b4', '#c9b0ff', '#ffab7a', '#6fe8d8', '#f4c6ff', '#b8e986'];
-  function moonInk(a) { if (!current || current.goal !== 'mist') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
+  function moonInk(a) { if (!current || current.goal !== 'moon') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
   function moonLit(now, l) {
     var first = !state.moonStarted;
-    l.arrows.forEach(function (a) { if (!a.litAt && !state.removed[a.id] && !mistHides(a)) a.litAt = first ? 1 : now; });
+    l.arrows.forEach(function (a) { if (!a.litAt && !state.removed[a.id] && !moonHides(a)) a.litAt = first ? 1 : now; });
     state.moonStarted = true;
   }
   function hintStillGood() {
@@ -5139,7 +5142,7 @@
       var f = noteFor(step); tune.push(f); pluck(f, 0, 0.2, 1.5);
       if (res.results.some(function (r) { return state.freed && state.freed[r.id]; })) {
         [1, 1.5, 2, 3].forEach(function (x, i) { pluck(f * x, i * 0.07, 0.11, 1.2); });
-        flights.slice(-res.results.length).forEach(function (fl) { fl.color = '#e0a100'; fl.gold = true; });
+        flights.slice(-res.results.length).forEach(function (fl) { fl.color = GOLDEN.body; fl.gold = true; });
       }
       buzz(8);
       l.arrows.forEach(function (x) { if (x.kind === 'compass' && !state.removed[x.id]) angles[x.id] += 90; if (x.uno !== undefined) unoFlip[x.id] = now; });

@@ -262,7 +262,7 @@
     }
     if (hit.length) {
       if (state.lives !== null) state.lives--;
-      return { ok: false, results: results, failed: state.lives === 0 };
+      return { ok: false, results: results, failed: state.lives !== null && state.lives <= 0 };
     }
     {
       state.snaps = state.snaps || [];
@@ -292,7 +292,7 @@
     unstickGhosts(level, state);
     // Season boards run this check after their effects, once the board has settled.
     if (state.safe && !effectsOf(level).length) ensurePlay(level, state);
-    return { ok: true, results: results, triggered: triggered, won: isWon(state), failed: state.lives === 0 };
+    return { ok: true, results: results, triggered: triggered, won: isWon(state), failed: state.lives !== null && state.lives <= 0 };
   }
   /* Trigger-happy arrows. Each one watches the tiles straight ahead of its head, up to the first thing in the way
      (an arrow, a wall, a mirror, a prop, fire or a flower): it sees that thing, but nothing behind it. The moment a
@@ -348,7 +348,7 @@
         if (c.clear) {
           state.removed[t.id] = true; entry.push(t.id); entry.n++; state.launches++;
           queue.push({ id: t.id, at: mv.at + h.when + 1 });
-        } else if (state.lives !== null) state.lives--;
+        } else if (state.lives !== null) state.lives = Math.max(0, state.lives - 1);
       });
     }
     return out;
@@ -641,7 +641,7 @@
         if (S.lives !== null) S.lives--;
         out.ballSpot = { b: b, x: pu.from[0], y: pu.from[1] };
         resetBall(boards, states, out.ballSpot, ball);
-        res.failed = S.lives === 0;
+        res.failed = S.lives !== null && S.lives <= 0;
       }
     });
     return out;
@@ -1851,6 +1851,6 @@
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
-    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, trapRate: trapRate, depthOf: depthOf, generate: generate
+    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, replays: replays, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });
