@@ -441,7 +441,7 @@
     var plan = endlessPlan();
     if ((plan.o.boards || 1) > 1) { openEndlessBoards(plan); return; }
     if (ready === true || plan.scale < 5) { if (plan.scale >= 3 && ready !== true) withLoading(function () { startEndless(plan, E.endlessBoard(plan.n, plan.o, plan.seed)); }, 'Loading board…'); else startEndless(plan, E.endlessBoard(plan.n, plan.o, plan.seed)); return; }
-    var tries = plan.scale >= 25 ? 4 : plan.scale >= 10 ? 3 : 2, done = 0, best = null, bestScore = -Infinity, started = performance.now(), STEPS = tries + 2;
+    var tries = 2, done = 0, best = null, bestScore = -Infinity, started = performance.now(), STEPS = tries + 2;
     var s = sheet('<h2>Growing the map</h2><p id="loadLine">Planting arrows</p><div class="lantern-bar"><i id="loadBar" style="width:6%;transition:width .25s ease"></i></div>');
     var mark = function (text, stepsDone) {
       var line = s.querySelector('#loadLine'), bar = s.querySelector('#loadBar');
@@ -507,6 +507,12 @@
     coopZoomK = 1; coopFocus = -1;
     coop = { room: room, make: make, n: room.boards.length, idx: 0, lives: room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [], drops: [] }; }) };
     numberLocks(room.boards);
+    var twinBase = 0;
+    // Twin pairs are lettered across the whole room (board 1 A, B; board 2 C…), every board now, not just the first.
+    room.boards.forEach(function (l) {
+      l.pairBase = twinBase;
+      l.arrows.forEach(function (a) { if (a.kind === 'twin' && a.twin > a.id) { a.pair = twinBase; l.arrows[a.twin].pair = twinBase; twinBase++; } });
+    });
     propAnims = []; specialFx = []; aim = null; specialBusy = 0; ballHiddenUntil = 0;
     coop.boards.forEach(function (B, i) {
       if (i === 0) return;
@@ -2399,7 +2405,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zg';
+  var BUILD = '2026.11.29-zh';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2870,7 +2876,8 @@
     hintsUsed = 0; rewinds = 0; activeMs = 0; lastFrame = 0; tune = []; nudges = {}; unoFlip = {}; praises = []; capMode = '';
     wakes = []; flights = []; bounces = {}; ripples = []; blockerGlow = {}; angles = {};
     numberPairs(c.level);
-    var pairNo = 0;
+    // On linked boards the letters carry on from board to board, so no two pairs in the room share a letter.
+    var pairNo = c.level.pairBase || 0;
     c.level.arrows.forEach(function (a) {
       delete a.vis; angles[a.id] = E.dirOf(a, state) * 90;
       if (a.kind === 'twin' && a.twin > a.id) { a.pair = pairNo; c.level.arrows[a.twin].pair = pairNo; pairNo++; }

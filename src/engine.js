@@ -1589,7 +1589,13 @@
     var pool = shuffle(level.arrows.filter(function (a) { return a.kind === 'plain' && !traitCount(a) && !a.portal && !a.courier && !a.sealFrom; }), r);
     var want = spec.triggers === 'all' ? pool.length : Math.min(pool.length, spec.triggers), chosen = pool.slice(0, want);
     chosen.forEach(function (a) { a.trigger = true; });
-    while (chosen.length && !perfectRun(level, 24)) { var drop = chosen.pop(); delete drop.trigger; if (spec.triggers === 'all') return false; }
+    // Big maps are slow to play through, so they try fewer runs and give up triggers in halves, not one by one.
+    var runs = spec.big ? 3 : 24;
+    while (chosen.length && !perfectRun(level, runs)) {
+      if (spec.triggers === 'all') { chosen.forEach(function (x) { delete x.trigger; }); return false; }
+      var cut = spec.big ? Math.max(1, Math.ceil(chosen.length / 2)) : 1;
+      for (var q = 0; q < cut && chosen.length; q++) delete chosen.pop().trigger;
+    }
     return chosen.length > 0 || !want;
   }
   function generate(spec, seed, tries) {
