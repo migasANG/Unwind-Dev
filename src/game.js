@@ -1993,8 +1993,13 @@
     drawPortals(now);
     drawCoopEffects(now);
     // The forecast of a held sniper: its path in, dashed, and a sight on what it would hit.
-    if (coop.preview && coop.preview.b === coop.idx) {
-      var pv = coop.preview, pcol = arrowColor({ sniper: true }), pp = pv.pts.map(px);
+    if (coop.preview && coop.preview.b === coop.idx && coop.preview.mark) {
+      // Where an envelope will land: a pulsing envelope outline on that tile.
+      var mk = px(coop.preview.mark), mp = 1 + 0.1 * Math.sin(now / 140);
+      ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#c8283a'; ctx.beginPath(); ctx.arc(mk.x, mk.y, cs * 0.6 * mp, 0, 7); ctx.fill();
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 140); drawLetter(mk.x, mk.y, cs * 0.34 * mp, now, 0); ctx.restore();
+    } else if (coop.preview && coop.preview.b === coop.idx) {
+      var pv = coop.preview, pcol = pv.color || arrowColor({ sniper: true }), pp = pv.pts.map(px);
       ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = pcol; ctx.lineWidth = Math.max(2.5, cs * 0.09); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.setLineDash([cs * 0.18, cs * 0.16]); ctx.lineDashOffset = -now / 40;
       ctx.beginPath(); pp.forEach(function (q2, n) { if (n) ctx.lineTo(q2.x, q2.y); else ctx.moveTo(q2.x, q2.y); }); ctx.stroke();
@@ -2031,6 +2036,28 @@
     var B = coop.boards[to], hit = coopWalk(B.level, B.state, coopEntry(B.level, c.endDir, corner), c.endDir);
     return { b: to, pts: hit.pts, kind: hit.kind, target: hit.kind === 'arrow' ? hit.id : -1 };
   }
+  // What holding a board-hopper shows, as a list of { b (board), focus (arrow to light up), preview, say }.
+  function hopForecast(a, from) {
+    var out = [], sts = roomStates(), lv = coop.boards.map(function (B) { return B.level; });
+    if (a.portal) {
+      var pw = E.portalWay(lv, sts, from, a);
+      if (pw.own) return [{ say: 'This portal arrow is blocked on this board.' }];
+      if (pw.to < 0) return [{ say: 'No board that way: it would just leave.' }];
+      (pw.legs || []).forEach(function (L, i) {
+        var last = i === pw.legs.length - 1, blocked = last && !pw.clear;
+        var pts = L.pts.slice(); if (!blocked) { var e = pts[pts.length - 1]; pts = pts.concat([[e[0] + E.DX[L.exitDir || L.dir], e[1] + E.DY[L.exitDir || L.dir]]]); }
+        out.push({ b: L.to, preview: { b: L.to, pts: pts, kind: blocked ? 'arrow' : 'none', color: arrowColor(a) },
+          say: blocked ? 'Its portal opens on board ' + (L.to + 1) + ', but this is in its way.' : 'Its portal opens on board ' + (L.to + 1) + (last ? ', and the way is clear.' : ', and it carries on to the next board.') });
+      });
+    }
+    if (a.courier) { var lk = coop.boards[a.courier.b]; if (lk && !lk.state.removed[a.courier.id]) out.push({ b: a.courier.b, focus: a.courier.id, say: 'Code ' + (a.pairNo || 1) + ' opens this lock on board ' + (a.courier.b + 1) + '.' }); }
+    if (a.sealFrom) { var ky = coop.boards[a.sealFrom[0]]; if (ky && !ky.state.removed[a.sealFrom[1]]) out.push({ b: a.sealFrom[0], focus: a.sealFrom[1], say: 'Its code arrow is this one, on board ' + (a.sealFrom[0] + 1) + '.' }); }
+    if (a.mail) {
+      var T = coop.boards[a.mail.b], h = T && T.level.arrows[a.mail.id];
+      if (h && T.state.hidden && T.state.hidden[a.mail.id] === 1) out.push({ b: a.mail.b, preview: { b: a.mail.b, mark: E.headOf(h) }, say: 'Its envelope will land here, on board ' + (a.mail.b + 1) + '.' });
+    }
+    return out;
+  }
   function coopHoldStart(id, pid) {
     coopHoldEnd(false);
     if (current.level.arrows[id].sniper && current.level.arrows[id].coopGroup === undefined) {
@@ -2044,6 +2071,29 @@
         coop.preview = fc;
         coopSwitch(fc.b);
         setCaption(fc.kind === 'arrow' ? 'Your sniper would hit this arrow on board ' + (fc.b + 1) + '.' : fc.kind === 'none' ? 'Your sniper would fly straight across board ' + (fc.b + 1) + '.' : 'Your sniper would stop here on board ' + (fc.b + 1) + '.');
+      }, 420);
+      return;
+    }
+    var ha = current.level.arrows[id];
+    if (ha.coopGroup === undefined || !stillLinked(ha)) {
+      // Portal, codelock and envelope arrows: holding shows what they do on the other board.
+      var from1 = coop.idx;
+      coopHold = { id: id, from: from1, partners: [], peeking: false, step: 0 };
+      coopHold.timer = setTimeout(function () {
+        if (!coopHold) return;
+        coopHold.peeking = true;
+        var shows = hopForecast(ha, from1), k = 0;
+        if (!shows.length) return;
+        var show = function () {
+          if (!coopHold) return;
+          var v = shows[k % shows.length]; k++;
+          coop.preview = v.preview || null;
+          coopSwitch(v.b, v.focus);
+          setCaption(v.say);
+          if (shows.length > 1) coopHold.timer = setTimeout(show, 2600);
+        };
+        if (shows[0].b === undefined) { setCaption(shows[0].say); return; }
+        show();
       }, 420);
       return;
     }
@@ -2405,7 +2455,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zi';
+  var BUILD = '2026.11.29-zj';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5174,11 +5224,13 @@
     cam.zoom = null; cam.anim = { cx: (x - r.x) / r.sc, cy: (y - r.y) / r.sc };
     return true;
   }
+  // Arrows whose hold shows something on another board.
+  function holdable(a) { return (a.coopGroup !== undefined && stillLinked(a)) || a.sniper || a.portal || a.courier || a.sealFrom || a.mail; }
   canvas.addEventListener('pointerdown', function (ev) {
     if (!current || $('sheetHost').firstChild) return;
     audio();
     if (!cam) {
-      var hitId = arrowAt(ev.clientX, ev.clientY), coopTwin = current.coop && coop && hitId >= 0 && ((current.level.arrows[hitId].coopGroup !== undefined && stillLinked(current.level.arrows[hitId])) || current.level.arrows[hitId].sniper) && !ended && !current.level.arrows[hitId].wait;
+      var hitId = arrowAt(ev.clientX, ev.clientY), coopTwin = current.coop && coop && hitId >= 0 && holdable(current.level.arrows[hitId]) && !ended && !current.level.arrows[hitId].wait;
       if (ev.pointerType === 'touch') {
         // Touch waits a moment before playing, so a second finger (a pinch to zoom) cancels the tap instead of costing a life.
         if (touchMulti) return;
@@ -5195,7 +5247,11 @@
     ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
     var list = ptrList();
     cam.anim = null; cam.zoom = null; cam.settling = false; cam.free = true;
-    if (list.length === 1) gesture = { x0: ev.clientX, y0: ev.clientY, cx: cam.cx, cy: cam.cy, moved: false, pinch: null };
+    if (list.length === 1) {
+      gesture = { x0: ev.clientX, y0: ev.clientY, cx: cam.cx, cy: cam.cy, moved: false, pinch: null };
+      var hId = current.coop && coop && !ended ? arrowAt(ev.clientX, ev.clientY) : -1;
+      if (hId >= 0 && holdable(current.level.arrows[hId]) && !current.level.arrows[hId].wait) coopHoldStart(hId, ev.pointerId);
+    }
     else if (gesture && list.length === 2) {
       gesture.moved = true;
       gesture.pinch = { dist: Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y), mx: (list[0].x + list[1].x) / 2, my: (list[0].y + list[1].y) / 2 };
@@ -5235,7 +5291,7 @@
     }
     if (list.length !== 1 || gesture.pinch) return;
     var dx = ev.clientX - gesture.x0, dy = ev.clientY - gesture.y0;
-    if (!gesture.moved && Math.hypot(dx, dy) > 9) gesture.moved = true;
+    if (!gesture.moved && Math.hypot(dx, dy) > 9) { gesture.moved = true; if (coopHold && !coopHold.peeking) coopHoldEnd(false); }
     if (gesture.moved) { cam.cx = gesture.cx - dx / cs; cam.cy = gesture.cy - dy / cs; applyCam(); }
   });
   function endPointer(ev) {
@@ -5248,7 +5304,8 @@
         var lim = cam.limits, tx = lim ? Math.max(lim.minX, Math.min(lim.maxX, cam.cx)) : cam.cx, ty = lim ? Math.max(lim.minY, Math.min(lim.maxY, cam.cy)) : cam.cy;
         if (lim && (tx !== cam.cx || ty !== cam.cy)) { cam.settling = true; cam.anim = { cx: tx, cy: ty }; }
       }
-      if (gesture && !gesture.moved && ev.type === 'pointerup') onTap(arrowAt(ev.clientX, ev.clientY));
+      // A held board-hopper plays (or comes back) when it is let go, so it is not tapped here as well.
+      if (gesture && !gesture.moved && ev.type === 'pointerup' && !coopHold) onTap(arrowAt(ev.clientX, ev.clientY));
       gesture = null;
     }
   }

@@ -4267,6 +4267,7 @@ window.UnwindI18n = (function () {
     'These letters can no longer all reach their slots.': 'Estas letras já não chegam todas aos seus lugares.',
     'Back to where the line can still be written. Try another order.': 'De volta ao ponto em que o verso ainda pode ser escrito. Experimenta outra ordem.',
     'Portal arrows': 'Setas portal',
+    'This portal arrow is blocked on this board.': 'Esta seta portal está bloqueada neste tabuleiro.', 'No board that way: it would just leave.': 'Não há tabuleiro para esse lado: ia simplesmente sair.',
     'You stole my heart!': 'Roubaste-me o coração!', 'Be mine, Valentine?': 'Queres ser o meu par?', 'Cupid\u2019s arrow found you!': 'A seta do Cupido encontrou-te!', 'Arrow-ly in love with you!': 'Estou de seta caída por ti!',
     'You\u2019re my favourite puzzle.': 'És o meu puzzle preferido.', 'Sealed with a kiss.': 'Selado com um beijinho.', 'Love is in the air, and on the water!': 'O amor está no ar, e na água!', 'You and me, untangled.': 'Tu e eu, desembaraçados.',
     'XOXO from the lake.': 'Beijinhos do lago.', 'My heart points to you.': 'O meu coração aponta para ti.', 'You make my heart unwind.': 'Contigo o meu coração desenrola-se.', 'Will you be my player two?': 'Queres ser o meu jogador dois?',
@@ -4795,7 +4796,7 @@ window.UnwindI18n = (function () {
     [/^Guiding Light 3\.0 · (Lighthouse keeper|Boat captain)( · one device)?$/, function (m, r, o) { return 'Luz Guia 3.0 · ' + (r === 'Boat captain' ? 'Capitão do barco' : 'Faroleiro') + (o ? ' · um dispositivo' : ''); }], [/^(\d+) sailors$/, '$1 marinheiros'], [/^Crash on a tall rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha alta em $1. Perdeu-se um marinheiro!'], [/^Crash on a rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha em $1. Perdeu-se um marinheiro!'], [/^A serpent struck at ([A-Z]\d+)\. A sailor is lost!$/, 'Uma serpente atacou em $1. Perdeu-se um marinheiro!'], [/^A gust at ([A-Z]\d+) blew the boat on!$/, 'Uma rajada em $1 empurrou o barco!'],
     [/^Plan up to (\d) moves with the arrows\.$/, 'Planeia até $1 movimentos com as setas.'], [/^Crash! A tall rock at ([A-Z]\d+)$/, 'Bum! Uma rocha alta em $1'], [/^Crash! A rock at ([A-Z]\d+)$/, 'Bum! Uma rocha em $1'], [/^A whirlpool at ([A-Z]\d+) spun the boat away!$/, 'Um remoinho em $1 atirou o barco para longe!'], [/^Treasure found at ([A-Z]\d+)!$/, 'Tesouro encontrado em $1!'], [/^A serpent bit the boat at ([A-Z]\d+)!$/, 'Uma serpente mordeu o barco em $1!'], [/^(.+) left the game, so this sea is closed\.$/, '$1 saiu do jogo, por isso este mar fechou.'], [/^(\d+) \/ (\d+)$/, '$1 / $2'],
     [/^Sealed: its envelope on board (\d) is still closed\.$/, 'Selada: o envelope no tabuleiro $1 ainda está fechado.'], [/^Its way across board (\d) is blocked\.$/, 'O caminho pelo tabuleiro $1 está bloqueado.'], [/^Its envelope reached board (\d): an arrow there is unsealed\.$/, 'O envelope chegou ao tabuleiro $1: uma seta lá ficou livre do selo.'], [/^The portal arrow slid on across board (\d)\.$/, 'A seta portal atravessou o tabuleiro $1.'],
-    [/^Locked: code (\d+) is on board (\d)\.$/, 'Trancada: o código $1 está no tabuleiro $2.'], [/^Lock (\d+) is open on board (\d)\.$/, 'O cadeado $1 abriu no tabuleiro $2.'], [/^Lock (\d+) is open\.$/, 'O cadeado $1 abriu.'], [/^(\d+) locks are open on this board\.$/, '$1 cadeados abriram neste tabuleiro.'],
+    [/^Locked: code (\d+) is on board (\d)\.$/, 'Trancada: o código $1 está no tabuleiro $2.'], [/^Lock (\d+) is open on board (\d)\.$/, 'O cadeado $1 abriu no tabuleiro $2.'], [/^Lock (\d+) is open\.$/, 'O cadeado $1 abriu.'], [/^Its portal opens on board (\d+), but this is in its way\.$/, 'O portal dela abre no tabuleiro $1, mas isto está no caminho.'], [/^Its portal opens on board (\d+), and the way is clear\.$/, 'O portal dela abre no tabuleiro $1, e o caminho está livre.'], [/^Its portal opens on board (\d+), and it carries on to the next board\.$/, 'O portal dela abre no tabuleiro $1, e ela segue para o tabuleiro seguinte.'], [/^Code (\d+) opens this lock on board (\d+)\.$/, 'O código $1 abre este cadeado no tabuleiro $2.'], [/^Its code arrow is this one, on board (\d+)\.$/, 'A seta código dela é esta, no tabuleiro $1.'], [/^Its envelope will land here, on board (\d+)\.$/, 'O envelope dela vai aterrar aqui, no tabuleiro $1.'], [/^(\d+) locks are open on this board\.$/, '$1 cadeados abriram neste tabuleiro.'],
     [/^Locked: its code arrow is on board (\d)\.$/, 'Trancada: a seta código está no tabuleiro $1.'], [/^No can do! Its way across board (\d) is blocked\.$/, 'Não dá! O caminho pelo tabuleiro $1 está bloqueado.'], [/^An envelope landed on board (\d)\.$/, 'Chegou um envelope ao tabuleiro $1.'], [/^Board (\d): a locked arrow is free\.$/, 'Tabuleiro $1: uma seta trancada está livre.'],
     [/^Envelope opened: the arrow sealed on board (\d) is free\.$/, 'Envelope aberto: a seta selada no tabuleiro $1 está livre.'], [/^(Trigger Happy|Secrets of the Mist|Moonlight\u2019s Shine) (\d+)$/, function (m, a, b) { return (a === 'Trigger Happy' ? 'Dedo no Gatilho ' : a === 'Secrets of the Mist' ? 'Segredos da Névoa ' : 'Brilho do Luar ') + b; }],
     [/^Round (\d+)$/, 'Ronda $1'], [/^The boat reached the lighthouse in (\d+) rounds\.$/, 'O barco chegou ao farol em $1 rondas.'], [/^Guiding Light 2\.0 (\d)$/, 'Luz Guia 2.0 $1'], [/^Guiding Light 3\.0 (\d)$/, 'Luz Guia 3.0 $1'],
@@ -6891,8 +6892,13 @@ window.UnwindI18n = (function () {
     drawPortals(now);
     drawCoopEffects(now);
     // The forecast of a held sniper: its path in, dashed, and a sight on what it would hit.
-    if (coop.preview && coop.preview.b === coop.idx) {
-      var pv = coop.preview, pcol = arrowColor({ sniper: true }), pp = pv.pts.map(px);
+    if (coop.preview && coop.preview.b === coop.idx && coop.preview.mark) {
+      // Where an envelope will land: a pulsing envelope outline on that tile.
+      var mk = px(coop.preview.mark), mp = 1 + 0.1 * Math.sin(now / 140);
+      ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#c8283a'; ctx.beginPath(); ctx.arc(mk.x, mk.y, cs * 0.6 * mp, 0, 7); ctx.fill();
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 140); drawLetter(mk.x, mk.y, cs * 0.34 * mp, now, 0); ctx.restore();
+    } else if (coop.preview && coop.preview.b === coop.idx) {
+      var pv = coop.preview, pcol = pv.color || arrowColor({ sniper: true }), pp = pv.pts.map(px);
       ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = pcol; ctx.lineWidth = Math.max(2.5, cs * 0.09); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.setLineDash([cs * 0.18, cs * 0.16]); ctx.lineDashOffset = -now / 40;
       ctx.beginPath(); pp.forEach(function (q2, n) { if (n) ctx.lineTo(q2.x, q2.y); else ctx.moveTo(q2.x, q2.y); }); ctx.stroke();
@@ -6929,6 +6935,28 @@ window.UnwindI18n = (function () {
     var B = coop.boards[to], hit = coopWalk(B.level, B.state, coopEntry(B.level, c.endDir, corner), c.endDir);
     return { b: to, pts: hit.pts, kind: hit.kind, target: hit.kind === 'arrow' ? hit.id : -1 };
   }
+  // What holding a board-hopper shows, as a list of { b (board), focus (arrow to light up), preview, say }.
+  function hopForecast(a, from) {
+    var out = [], sts = roomStates(), lv = coop.boards.map(function (B) { return B.level; });
+    if (a.portal) {
+      var pw = E.portalWay(lv, sts, from, a);
+      if (pw.own) return [{ say: 'This portal arrow is blocked on this board.' }];
+      if (pw.to < 0) return [{ say: 'No board that way: it would just leave.' }];
+      (pw.legs || []).forEach(function (L, i) {
+        var last = i === pw.legs.length - 1, blocked = last && !pw.clear;
+        var pts = L.pts.slice(); if (!blocked) { var e = pts[pts.length - 1]; pts = pts.concat([[e[0] + E.DX[L.exitDir || L.dir], e[1] + E.DY[L.exitDir || L.dir]]]); }
+        out.push({ b: L.to, preview: { b: L.to, pts: pts, kind: blocked ? 'arrow' : 'none', color: arrowColor(a) },
+          say: blocked ? 'Its portal opens on board ' + (L.to + 1) + ', but this is in its way.' : 'Its portal opens on board ' + (L.to + 1) + (last ? ', and the way is clear.' : ', and it carries on to the next board.') });
+      });
+    }
+    if (a.courier) { var lk = coop.boards[a.courier.b]; if (lk && !lk.state.removed[a.courier.id]) out.push({ b: a.courier.b, focus: a.courier.id, say: 'Code ' + (a.pairNo || 1) + ' opens this lock on board ' + (a.courier.b + 1) + '.' }); }
+    if (a.sealFrom) { var ky = coop.boards[a.sealFrom[0]]; if (ky && !ky.state.removed[a.sealFrom[1]]) out.push({ b: a.sealFrom[0], focus: a.sealFrom[1], say: 'Its code arrow is this one, on board ' + (a.sealFrom[0] + 1) + '.' }); }
+    if (a.mail) {
+      var T = coop.boards[a.mail.b], h = T && T.level.arrows[a.mail.id];
+      if (h && T.state.hidden && T.state.hidden[a.mail.id] === 1) out.push({ b: a.mail.b, preview: { b: a.mail.b, mark: E.headOf(h) }, say: 'Its envelope will land here, on board ' + (a.mail.b + 1) + '.' });
+    }
+    return out;
+  }
   function coopHoldStart(id, pid) {
     coopHoldEnd(false);
     if (current.level.arrows[id].sniper && current.level.arrows[id].coopGroup === undefined) {
@@ -6942,6 +6970,29 @@ window.UnwindI18n = (function () {
         coop.preview = fc;
         coopSwitch(fc.b);
         setCaption(fc.kind === 'arrow' ? 'Your sniper would hit this arrow on board ' + (fc.b + 1) + '.' : fc.kind === 'none' ? 'Your sniper would fly straight across board ' + (fc.b + 1) + '.' : 'Your sniper would stop here on board ' + (fc.b + 1) + '.');
+      }, 420);
+      return;
+    }
+    var ha = current.level.arrows[id];
+    if (ha.coopGroup === undefined || !stillLinked(ha)) {
+      // Portal, codelock and envelope arrows: holding shows what they do on the other board.
+      var from1 = coop.idx;
+      coopHold = { id: id, from: from1, partners: [], peeking: false, step: 0 };
+      coopHold.timer = setTimeout(function () {
+        if (!coopHold) return;
+        coopHold.peeking = true;
+        var shows = hopForecast(ha, from1), k = 0;
+        if (!shows.length) return;
+        var show = function () {
+          if (!coopHold) return;
+          var v = shows[k % shows.length]; k++;
+          coop.preview = v.preview || null;
+          coopSwitch(v.b, v.focus);
+          setCaption(v.say);
+          if (shows.length > 1) coopHold.timer = setTimeout(show, 2600);
+        };
+        if (shows[0].b === undefined) { setCaption(shows[0].say); return; }
+        show();
       }, 420);
       return;
     }
@@ -7303,7 +7354,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zi';
+  var BUILD = '2026.11.29-zj';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -10252,11 +10303,13 @@ window.UnwindI18n = (function () {
     cam.zoom = null; cam.anim = { cx: (x - r.x) / r.sc, cy: (y - r.y) / r.sc };
     return true;
   }
+  // Arrows whose hold shows something on another board.
+  function holdable(a) { return (a.coopGroup !== undefined && stillLinked(a)) || a.sniper || a.portal || a.courier || a.sealFrom || a.mail; }
   canvas.addEventListener('pointerdown', function (ev) {
     if (!current || $('sheetHost').firstChild) return;
     audio();
     if (!cam) {
-      var hitId = arrowAt(ev.clientX, ev.clientY), coopTwin = current.coop && coop && hitId >= 0 && ((current.level.arrows[hitId].coopGroup !== undefined && stillLinked(current.level.arrows[hitId])) || current.level.arrows[hitId].sniper) && !ended && !current.level.arrows[hitId].wait;
+      var hitId = arrowAt(ev.clientX, ev.clientY), coopTwin = current.coop && coop && hitId >= 0 && holdable(current.level.arrows[hitId]) && !ended && !current.level.arrows[hitId].wait;
       if (ev.pointerType === 'touch') {
         // Touch waits a moment before playing, so a second finger (a pinch to zoom) cancels the tap instead of costing a life.
         if (touchMulti) return;
@@ -10273,7 +10326,11 @@ window.UnwindI18n = (function () {
     ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
     var list = ptrList();
     cam.anim = null; cam.zoom = null; cam.settling = false; cam.free = true;
-    if (list.length === 1) gesture = { x0: ev.clientX, y0: ev.clientY, cx: cam.cx, cy: cam.cy, moved: false, pinch: null };
+    if (list.length === 1) {
+      gesture = { x0: ev.clientX, y0: ev.clientY, cx: cam.cx, cy: cam.cy, moved: false, pinch: null };
+      var hId = current.coop && coop && !ended ? arrowAt(ev.clientX, ev.clientY) : -1;
+      if (hId >= 0 && holdable(current.level.arrows[hId]) && !current.level.arrows[hId].wait) coopHoldStart(hId, ev.pointerId);
+    }
     else if (gesture && list.length === 2) {
       gesture.moved = true;
       gesture.pinch = { dist: Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y), mx: (list[0].x + list[1].x) / 2, my: (list[0].y + list[1].y) / 2 };
@@ -10313,7 +10370,7 @@ window.UnwindI18n = (function () {
     }
     if (list.length !== 1 || gesture.pinch) return;
     var dx = ev.clientX - gesture.x0, dy = ev.clientY - gesture.y0;
-    if (!gesture.moved && Math.hypot(dx, dy) > 9) gesture.moved = true;
+    if (!gesture.moved && Math.hypot(dx, dy) > 9) { gesture.moved = true; if (coopHold && !coopHold.peeking) coopHoldEnd(false); }
     if (gesture.moved) { cam.cx = gesture.cx - dx / cs; cam.cy = gesture.cy - dy / cs; applyCam(); }
   });
   function endPointer(ev) {
@@ -10326,7 +10383,8 @@ window.UnwindI18n = (function () {
         var lim = cam.limits, tx = lim ? Math.max(lim.minX, Math.min(lim.maxX, cam.cx)) : cam.cx, ty = lim ? Math.max(lim.minY, Math.min(lim.maxY, cam.cy)) : cam.cy;
         if (lim && (tx !== cam.cx || ty !== cam.cy)) { cam.settling = true; cam.anim = { cx: tx, cy: ty }; }
       }
-      if (gesture && !gesture.moved && ev.type === 'pointerup') onTap(arrowAt(ev.clientX, ev.clientY));
+      // A held board-hopper plays (or comes back) when it is let go, so it is not tapped here as well.
+      if (gesture && !gesture.moved && ev.type === 'pointerup' && !coopHold) onTap(arrowAt(ev.clientX, ev.clientY));
       gesture = null;
     }
   }
