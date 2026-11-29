@@ -180,6 +180,39 @@ window.UnwindI18n = (function () {
     'These letters can no longer all reach their slots.': 'Estas letras já não chegam todas aos seus lugares.',
     'Back to where the line can still be written. Try another order.': 'De volta ao ponto em que o verso ainda pode ser escrito. Experimenta outra ordem.',
     'Portal arrows': 'Setas portal',
+    'Codelock arrows': 'Setas cadeado',
+    'Codelock arrow': 'Seta cadeado',
+    'Codelock': 'Cadeado',
+    'Envelope arrows': 'Setas envelope',
+    'Envelope arrow': 'Seta envelope',
+    'Envelope': 'Envelope',
+    'Portals': 'Portais', 'Codelocks': 'Cadeados', 'Envelopes': 'Envelopes',
+    'A portal arrow does not leave for good: it slides on through the next board, so its way must be clear there too. Blocked over there, it comes all the way back.': 'Uma seta portal não sai de vez: continua pelo tabuleiro seguinte, por isso o caminho também tem de estar livre lá. Se estiver bloqueado, volta para trás até ao seu lugar.',
+    'A code arrow carries the code to a padlock on another board. Send it, and that lock opens at once.': 'Uma seta código leva o código para um cadeado noutro tabuleiro. Envia-a e esse cadeado abre logo.',
+    'An envelope arrow posts a letter to another board. Tap the envelope, or bump an arrow into it, and the arrow hidden inside comes out.': 'Uma seta envelope manda uma carta para outro tabuleiro. Toca no envelope, ou bate nele com uma seta, e a seta escondida lá dentro sai.',
+    'Portal arrows slide on into the next board: clear their way on both boards.': 'As setas portal continuam para o tabuleiro seguinte: abre-lhes caminho nos dois tabuleiros.',
+    'Four boards. A portal can only cross into the board it points at.': 'Quatro tabuleiros. Um portal só atravessa para o tabuleiro para onde aponta.',
+    'Portals with twin-linked arrows and snipers. Clear the far board first.': 'Portais com gémeas ligadas e atiradoras. Limpa primeiro o tabuleiro do outro lado.',
+    'A locked arrow waits for the code arrow from the board on its padlock.': 'Uma seta trancada espera pela seta código do tabuleiro escrito no cadeado.',
+    'Four boards and their locks. Work out which board has to go first.': 'Quatro tabuleiros e os seus cadeados. Descobre que tabuleiro tem de ir primeiro.',
+    'Codelocks and portals together, with twin-linked arrows and snipers.': 'Cadeados e portais juntos, com gémeas ligadas e atiradoras.',
+    'An envelope arrow posts a letter to another board. Open it to find the arrow inside.': 'Uma seta envelope manda uma carta para outro tabuleiro. Abre-a para encontrar a seta lá dentro.',
+    'Four boards. Bump an arrow into an envelope to open it for free.': 'Quatro tabuleiros. Bate com uma seta num envelope para o abrir sem perder vidas.',
+    'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.': 'Todos os saltimbancos ao mesmo tempo: envelopes, cadeados, portais, gémeas e atiradoras.',
+    'Bumped open: an arrow came out of the envelope.': 'Aberto com um toque: saiu uma seta do envelope.',
+    'The envelope opened: an arrow came out.': 'O envelope abriu: saiu uma seta.',
+    'A kiss! Happy Valentine\u2019s Day.': 'Um beijinho! Feliz Dia dos Namorados.',
+    'UNLOCKED': 'DESTRANCADO', 'Mwah!': 'Smack!', 'Happy Valentine\u2019s Day': 'Feliz Dia dos Namorados',
+    'Multiple boards only. A code arrow carries a chip card with a board number. On that board, the arrow with the padlock stays locked until the code arrow has gone. Send it with one tap, and the lock opens at once.': 'Só com vários tabuleiros. Uma seta código leva um cartão com o número de um tabuleiro. Nesse tabuleiro, a seta com o cadeado fica trancada até a seta código sair. Envia-a com um toque e o cadeado abre logo.',
+    'Locked: its code arrow is on board 2': 'Trancada: a seta código está no tabuleiro 2',
+    'Send the code arrow: the lock opens at once': 'Envia a seta código: o cadeado abre logo',
+    'Unlocked: now it can go': 'Destrancada: agora já pode ir',
+    'Multiple boards only. When an envelope arrow leaves, it posts an envelope to the board on its stamp. Tap the envelope, or bump an arrow into it (that costs no life), and the arrow hidden inside comes out.': 'Só com vários tabuleiros. Quando uma seta envelope sai, manda um envelope para o tabuleiro escrito no selo. Toca no envelope, ou bate nele com uma seta (não custa vidas), e a seta escondida lá dentro sai.',
+    'Send the envelope arrow': 'Envia a seta envelope',
+    'Bump an arrow into the envelope to open it': 'Bate com uma seta no envelope para o abrir',
+    'An arrow came out of it': 'Saiu uma seta lá de dentro',
+    'A code arrow carries a chip card with a board number. On that board, the arrow with the padlock of this board stays locked until the code arrow has gone. One tap sends it, and the lock opens at once.': 'Uma seta código leva um cartão com o número de um tabuleiro. Nesse tabuleiro, a seta com o cadeado deste tabuleiro fica trancada até a seta código sair. Um toque envia-a e o cadeado abre logo.',
+    'When it leaves, it posts an envelope to the board on its stamp. Tap the envelope, or bump an arrow into it at no cost, and the arrow hidden inside comes out.': 'Quando sai, manda um envelope para o tabuleiro escrito no selo. Toca no envelope, ou bate nele com uma seta sem custo, e a seta escondida lá dentro sai.',
     'Courier arrows': 'Setas mensageiras',
     'Portal arrow': 'Seta portal',
     'Courier arrow': 'Seta mensageira',
@@ -651,6 +684,7 @@ window.UnwindI18n = (function () {
     [/^Guiding Light 3\.0 · (Lighthouse keeper|Boat captain)( · one device)?$/, function (m, r, o) { return 'Luz Guia 3.0 · ' + (r === 'Boat captain' ? 'Capitão do barco' : 'Faroleiro') + (o ? ' · um dispositivo' : ''); }], [/^(\d+) sailors$/, '$1 marinheiros'], [/^Crash on a tall rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha alta em $1. Perdeu-se um marinheiro!'], [/^Crash on a rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha em $1. Perdeu-se um marinheiro!'], [/^A serpent struck at ([A-Z]\d+)\. A sailor is lost!$/, 'Uma serpente atacou em $1. Perdeu-se um marinheiro!'], [/^A gust at ([A-Z]\d+) blew the boat on!$/, 'Uma rajada em $1 empurrou o barco!'],
     [/^Plan up to (\d) moves with the arrows\.$/, 'Planeia até $1 movimentos com as setas.'], [/^Crash! A tall rock at ([A-Z]\d+)$/, 'Bum! Uma rocha alta em $1'], [/^Crash! A rock at ([A-Z]\d+)$/, 'Bum! Uma rocha em $1'], [/^A whirlpool at ([A-Z]\d+) spun the boat away!$/, 'Um remoinho em $1 atirou o barco para longe!'], [/^Treasure found at ([A-Z]\d+)!$/, 'Tesouro encontrado em $1!'], [/^A serpent bit the boat at ([A-Z]\d+)!$/, 'Uma serpente mordeu o barco em $1!'], [/^(.+) left the game, so this sea is closed\.$/, '$1 saiu do jogo, por isso este mar fechou.'], [/^(\d+) \/ (\d+)$/, '$1 / $2'],
     [/^Sealed: its envelope on board (\d) is still closed\.$/, 'Selada: o envelope no tabuleiro $1 ainda está fechado.'], [/^Its way across board (\d) is blocked\.$/, 'O caminho pelo tabuleiro $1 está bloqueado.'], [/^Its envelope reached board (\d): an arrow there is unsealed\.$/, 'O envelope chegou ao tabuleiro $1: uma seta lá ficou livre do selo.'], [/^The portal arrow slid on across board (\d)\.$/, 'A seta portal atravessou o tabuleiro $1.'],
+    [/^Locked: its code arrow is on board (\d)\.$/, 'Trancada: a seta código está no tabuleiro $1.'], [/^No can do! Its way across board (\d) is blocked\.$/, 'Não dá! O caminho pelo tabuleiro $1 está bloqueado.'], [/^An envelope landed on board (\d)\.$/, 'Chegou um envelope ao tabuleiro $1.'], [/^Board (\d): a locked arrow is free\.$/, 'Tabuleiro $1: uma seta trancada está livre.'],
     [/^Envelope opened: the arrow sealed on board (\d) is free\.$/, 'Envelope aberto: a seta selada no tabuleiro $1 está livre.'], [/^(Trigger Happy|Secrets of the Mist) (\d+)$/, function (m, a, b) { return (a === 'Trigger Happy' ? 'Dedo no Gatilho ' : 'Segredos da Névoa ') + b; }],
     [/^Round (\d+)$/, 'Ronda $1'], [/^The boat reached the lighthouse in (\d+) rounds\.$/, 'O barco chegou ao farol em $1 rondas.'], [/^Guiding Light 2\.0 (\d)$/, 'Luz Guia 2.0 $1'], [/^Guiding Light 3\.0 (\d)$/, 'Luz Guia 3.0 $1'],
     [/^Hint (\d+)$/, 'Dica $1'], [/^(\d+) lives$/, '$1 vidas'], [/^(Small|Medium|Large) · Hard$/, function (m, a) { return ({ Small: 'Pequeno', Medium: 'Médio', Large: 'Grande' })[a] + ' · Difícil'; }], [/^Play again \((\d+)\/(\d+)\)$/, 'Jogar outra vez ($1/$2)'], [/^(.+) left the game, so this sea is closed\. You can go back to the room or play again later\.$/, '$1 saiu do jogo, por isso este mar fechou. Podes voltar à sala ou jogar outra vez mais tarde.'], [/^Line 2 of (\d+): tap this message to go back to line 1\.$/, 'Verso 2 de $1: toca nesta mensagem para voltares ao verso 1.'], [/^Board (\d+) of (\d+)$/, 'Tabuleiro $1 de $2'], [/^Board (\d+) of (\d)$/, 'Tabuleiro $1 de $2'], [/^Board (\d+) cleared! Help clear the others\.$/, 'Tabuleiro $1 limpo! Ajuda a limpar os outros.'], [/^Board (\d+) is cleared\.$/, 'O tabuleiro $1 está limpo.'], [/^Something is happening on board (\d+)\.$/, 'Está a acontecer algo no tabuleiro $1.'], [/^Its twin on board (\d+) is blocked\.$/, 'A gémea no tabuleiro $1 está bloqueada.'], [/^Its twin on board (\d+) is not ready yet\.$/, 'A gémea no tabuleiro $1 ainda não está pronta.'], [/^Go to board (\d+)$/, 'Ir para o tabuleiro $1'], [/^Holding: this is its twin on (.+)'s board\.$/, 'A segurar: esta é a gémea no tabuleiro de $1.'], [/^(\d+)\/(\d+) flowers remaining$/, '$1/$2 flores restantes'],
@@ -682,7 +716,7 @@ window.UnwindI18n = (function () {
     var m = s.match(/^(Level|Hard|Timed|Winter|Spring|Summer|Autumn|Open Waters|Open Water) (\d+)$/);
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
-    var hm = s.match(/^Portals & Couriers (\d+)$/); if (hm) return 'Portais e Mensageiras ' + hm[1];
+    var hm = s.match(/^(Portals|Codelocks|Envelopes) (\d+)$/); if (hm) return ({ Portals: 'Portais ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ' })[hm[1]] + hm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];

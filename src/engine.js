@@ -47,6 +47,11 @@
     return level;
   }
   function newState(level) {
+    var S = newState0(level);
+    level.arrows.forEach(function (a) { if (a.hiddenBy) { S.removed[a.id] = true; S.hidden = S.hidden || {}; S.hidden[a.id] = 1; } });
+    return S;
+  }
+  function newState0(level) {
     return {
       removed: level.arrows.map(function () { return false; }),
       launches: 0,
@@ -177,6 +182,7 @@
       }
       var pi = state.props && state.props.length ? propAt(level, state, key) : -1;
       if (pi >= 0) return { clear: false, prop: pi, blocker: -4, dist: dist, dir: dirOf(a, state), endDir: d, path: path };
+      if (state.envAt && state.envAt[key] !== undefined) return { clear: false, envelope: state.envAt[key], blocker: -8, dist: dist, dir: dirOf(a, state), endDir: d, path: path };
       if (state.burning && state.burning[key] > state.launches) return { clear: false, fire: true, blocker: -2, dist: dist, dir: dirOf(a, state), endDir: d, path: path };
       if (level.flowerAt && flowerStands(level, state, key)) return { clear: false, flower: true, flowerKey: key, blocker: -3, dist: dist, dir: dirOf(a, state), endDir: d, path: path };
       var o = level.grid[key];
@@ -219,11 +225,9 @@
   // A tap: launches the arrow when clear, otherwise reports the collision and costs a life.
   function tap(level, state, id) {
     var me = level.arrows[id];
-    // A courier's first tap opens its envelope (the arrow sealed on its board is free); it does not move.
-    if (me.courier && !(state.opened && state.opened[id]) && !state.removed[id]) {
-      state.opened = Object.assign({}, state.opened); state.opened[id] = true;
-      return { ok: false, opened: id, results: [], failed: false };
-    }
+    // Tapping an envelope lying on the board opens it: the arrow inside comes out. No move, no life.
+    if (state.hidden && state.hidden[id] === 2) { openEnvelope(level, state, id); return { ok: false, opened: id, results: [], failed: false }; }
+    if (state.hidden && state.hidden[id]) return { ok: false, notReady: true, results: [], failed: false };
     var members = group(level, level.arrows[id], state);
     // Tapping an arrow that is not ready yet is free: nothing moves and no life is lost.
     if (!members.every(function (m) { return isReady(state, m); })) return { ok: false, notReady: true, results: [], failed: false };
@@ -249,12 +253,12 @@
       state.falls = level.gravity ? settle(level, state) : [];
       return { ok: false, pushed: pushed, results: results, failed: false };
     }
-    // Bumping into a courier whose envelope is still closed opens it, on purpose: no life is lost.
-    var mail = hit.filter(function (r) { var b = r.check.blocker; return b >= 0 && level.arrows[b].courier && !(state.opened && state.opened[b]); });
+    // Bumping into an envelope opens it, on purpose: no life is lost.
+    var mail = hit.filter(function (r) { return r.check.envelope !== undefined; });
     if (mail.length && mail.length === hit.length) {
-      state.opened = Object.assign({}, state.opened);
-      mail.forEach(function (r) { state.opened[r.check.blocker] = true; });
-      return { ok: false, opened: mail[0].check.blocker, bumped: true, results: results, failed: false };
+      var first = mail[0].check.envelope;
+      mail.forEach(function (r) { if (state.hidden && state.hidden[r.check.envelope] === 2) openEnvelope(level, state, r.check.envelope); });
+      return { ok: false, opened: first, bumped: true, results: results, failed: false };
     }
     if (hit.length) {
       if (state.lives !== null) state.lives--;
@@ -288,7 +292,7 @@
     unstickGhosts(level, state);
     // Season boards run this check after their effects, once the board has settled.
     if (state.safe && !effectsOf(level).length) ensurePlay(level, state);
-    return { ok: true, results: results, triggered: triggered, won: state.removed.every(Boolean), failed: state.lives === 0 };
+    return { ok: true, results: results, triggered: triggered, won: isWon(state), failed: state.lives === 0 };
   }
   /* Trigger-happy arrows. Each one watches the tiles straight ahead of its head, up to the first thing in the way
      (an arrow, a wall, a mirror, a prop, fire or a flower): it sees that thing, but nothing behind it. The moment a
@@ -409,7 +413,9 @@
     });
     return out;
   }
-  function isWon(state) { return state.removed.every(Boolean); }
+  function isWon(state) { return state.removed.every(Boolean) && !hasHidden(state); }
+  // Arrows still inside an envelope (not yet sent, or sent and not yet opened) keep a board from being cleared.
+  function hasHidden(state) { return !!state.hidden && Object.keys(state.hidden).length > 0; }
 
   /* ---------- Boarding Up specials: a football, birds and a slingshot, and letters that fall ---------- */
   // The edge between a tile and its neighbour in direction d, the same key from either side.
@@ -794,7 +800,7 @@
         }
         out.push([b, id]);
       });
-      l.arrows.forEach(function (a) { if (a.courier && !states[b].removed[a.id] && !(states[b].opened && states[b].opened[a.id]) && !out.some(function (m) { return m[0] === b && m[1] === a.id; })) out.push([b, a.id]); });
+      if (states[b].hidden) Object.keys(states[b].hidden).forEach(function (k) { if (states[b].hidden[k] === 2) out.push([b, +k]); });
     });
     return out;
   }
@@ -840,7 +846,12 @@
     if (units.length) { free(units[0], true); units[0].members.forEach(function (m) { log(m[0]).freed.push(m[1]); }); return true; }
     return false;
   }
-  function isStuck(level, state) { return !isWon(state) && legalMoves(level, state).length === 0 && !iceOpensPlay(level, state); }
+  function isStuck(level, state) {
+    if (isWon(state) || legalMoves(level, state).length || iceOpensPlay(level, state)) return false;
+    // An envelope can always be opened, and arrows that are still on their way in will come.
+    if (hasHidden(state) && (state.removed.every(Boolean) || Object.keys(state.hidden).some(function (k) { return state.hidden[k] === 2; }))) return false;
+    return true;
+  }
 
   /* ---------- Seasons: what happens after each successful launch ---------- */
   // The roll depends only on the level and the launch number, so a rewound move plays out the same way.
@@ -1319,14 +1330,40 @@
       if (x < 0 || y < 0 || x >= T.w || y >= T.h) { pts.push([x, y]); return { clear: true, to: to, dir: c.endDir, entry: pts[0], pts: pts }; }
       var k = y * T.w + x;
       if (T.mirrorAt && T.mirrorAt[k]) { d = TURN[T.mirrorAt[k]][d]; pts.push([x, y]); continue; }
-      if (TS.burning && TS.burning[k] > TS.launches) return { clear: false, to: to, why: 'fire', at: [x, y], pts: pts.concat([[x, y]]) };
-      if (T.flowerAt && T.flowerAt[k] >= TS.launches && !(TS.picked && TS.picked[k])) return { clear: false, to: to, why: 'flower', at: [x, y], pts: pts.concat([[x, y]]) };
+      if (TS.burning && TS.burning[k] > TS.launches) return { clear: false, to: to, dir: c.endDir, why: 'fire', at: [x, y], pts: pts.concat([[x, y]]) };
+      if (T.flowerAt && T.flowerAt[k] >= TS.launches && !(TS.picked && TS.picked[k])) return { clear: false, to: to, dir: c.endDir, why: 'flower', at: [x, y], pts: pts.concat([[x, y]]) };
+      if (TS.envAt && TS.envAt[k] !== undefined) return { clear: false, to: to, dir: c.endDir, why: 'envelope', id: TS.envAt[k], at: [x, y], pts: pts.concat([[x, y]]) };
       var o = T.grid[k];
-      if (o !== -1 && !TS.removed[o] && !isGhost(TS, T.arrows[o])) return { clear: false, to: to, why: 'arrow', id: o, at: [x, y], pts: pts.concat([[x, y]]) };
+      if (o !== -1 && !TS.removed[o] && !isGhost(TS, T.arrows[o])) return { clear: false, to: to, dir: c.endDir, why: 'arrow', id: o, at: [x, y], pts: pts.concat([[x, y]]) };
     }
-    return { clear: true, to: to, pts: pts };
+    return { clear: true, to: to, dir: c.endDir, pts: pts };
   }
-  function sealedNow(states, a) { var S = a.sealFrom && states[a.sealFrom[0]]; return !!S && !S.removed[a.sealFrom[1]] && !(S.opened && S.opened[a.sealFrom[1]]); }
+  function sealedNow(states, a) { var S = a.sealFrom && states[a.sealFrom[0]]; return !!S && !S.removed[a.sealFrom[1]]; }
+  /* Envelope arrows (multiple boards only). When one leaves, an envelope lands on another board, on the tiles of an
+     arrow that was hidden there from the start. Tap the envelope, or bump an arrow into it, and the arrow comes out. */
+  function envelopeKey(level, a) { var h = headOf(a); return h[1] * level.w + h[0]; }
+  function mailArrive(level, state, id) {
+    if (!state.hidden || state.hidden[id] !== 1) return false;
+    state.hidden = Object.assign({}, state.hidden); state.hidden[id] = 2;
+    state.envAt = Object.assign({}, state.envAt); state.envAt[envelopeKey(level, level.arrows[id])] = id;
+    return true;
+  }
+  // kiss: the envelope holds a kiss instead (a Valentine's Day treat). The arrow is simply never played.
+  function openEnvelope(level, state, id, kiss) {
+    if (!state.hidden || state.hidden[id] !== 2) return false;
+    state.hidden = Object.assign({}, state.hidden); delete state.hidden[id];
+    state.envAt = Object.assign({}, state.envAt); delete state.envAt[envelopeKey(level, level.arrows[id])];
+    if (!kiss) state.removed[id] = false;
+    return true;
+  }
+  // Sends every envelope whose arrow has left. Returns the envelopes that landed, as [board, arrow id].
+  function roomMail(boards, states) {
+    var out = [];
+    boards.forEach(function (l, b) {
+      l.arrows.forEach(function (a) { if (a.mail && states[b].removed[a.id] && mailArrive(boards[a.mail.b], states[a.mail.b], a.mail.id)) out.push([a.mail.b, a.mail.id]); });
+    });
+    return out;
+  }
   // Plays a room through, any free move at a time (twins with their partners), to check it can be cleared.
   function roomClearable(boards, groups, tries) {
     for (var t = 0; t < (tries || 3); t++) {
@@ -1339,6 +1376,7 @@
         var m = moves[Math.floor(r() * moves.length)], a = boards[m[0]].arrows[m[1]];
         tap(boards[m[0]], states[m[0]], m[1]);
         if (a.coopGroup !== undefined && groups[a.coopGroup]) groups[a.coopGroup].members.forEach(function (q) { if (q[0] !== m[0] && !states[q[0]].removed[q[1]]) tap(boards[q[0]], states[q[0]], q[1]); });
+        roomMail(boards, states);
       }
       if (states.every(isWon)) return true;
     }
@@ -1399,8 +1437,8 @@
     });
     // Portals and couriers. So that no two boards can ever wait on each other, every wait points the same way: a
     // portal only flies into a later board, and a courier only carries its envelope to an earlier one.
-    var hop = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined && !a.portal && !a.courier && !a.sealFrom; };
-    var place = function (rr, nP, nC) {
+    var hop = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined && !a.portal && !a.courier && !a.sealFrom && !a.mail && !a.hiddenBy; };
+    var place = function (rr, nP, nC, nE) {
       var placed = [];
       if (nP && !spec.noPortals) {
         var wantP = nP, order = [];
@@ -1421,16 +1459,26 @@
           cl[0].courier = { b: to2, id: sl[0].id }; sl[0].sealFrom = [from, cl[0].id]; placed.push(cl[0], sl[0]); wantC--;
         }
       }
+      // Envelopes go the same way as codelocks: from a later board to an earlier one.
+      if (nE && !spec.noEnvelopes) {
+        var wantE = nE;
+        for (var tryE = 0; tryE < 16 && wantE > 0; tryE++) {
+          var fromE = 1 + Math.floor(rr() * (n - 1)), toE = Math.floor(rr() * fromE);
+          var se = shuffle(boards[fromE].arrows.slice(), rr).filter(hop), he = shuffle(boards[toE].arrows.slice(), rr).filter(hop);
+          if (!se.length || !he.length) continue;
+          se[0].mail = { b: toE, id: he[0].id }; he[0].hiddenBy = [fromE, se[0].id]; placed.push(se[0], he[0]); wantE--;
+        }
+      }
       return placed;
     };
-    var strip = function (list) { list.forEach(function (a) { delete a.portal; delete a.courier; delete a.sealFrom; }); };
+    var strip = function (list) { list.forEach(function (a) { delete a.portal; delete a.courier; delete a.sealFrom; delete a.mail; delete a.hiddenBy; }); };
     // A layout that could get the room stuck is undone and tried again; after a few tries the room keeps its boards
     // without the new arrows.
-    if ((spec.portals && !spec.noPortals) || (spec.couriers && !spec.noCouriers)) {
-      var P0 = spec.portals || 0, C0 = spec.couriers || 0, ok = false;
-      [[P0, C0], [Math.ceil(P0 / 2), Math.ceil(C0 / 2)], [Math.min(1, P0), Math.min(1, C0)]].forEach(function (want) {
+    if ((spec.portals && !spec.noPortals) || (spec.couriers && !spec.noCouriers) || (spec.envelopes && !spec.noEnvelopes)) {
+      var P0 = spec.portals || 0, C0 = spec.couriers || 0, E0 = spec.envelopes || 0, ok = false;
+      [[P0, C0, E0], [Math.ceil(P0 / 2), Math.ceil(C0 / 2), Math.ceil(E0 / 2)], [Math.min(1, P0), Math.min(1, C0), Math.min(1, E0)]].forEach(function (want) {
         for (var att = 0; att < 6 && !ok; att++) {
-          var got = place(r, want[0], want[1]);
+          var got = place(r, want[0], want[1], want[2]);
           if (!got.length) return;
           if (roomClearable(boards, groups)) { ok = true; return; }
           strip(got);
@@ -1454,6 +1502,7 @@
     if (off.twinshared) spec.noTwins = true;
     if (off.portal) spec.noPortals = true;
     if (off.courier) spec.noCouriers = true;
+    if (off.envelope) spec.noEnvelopes = true;
     return spec;
   }
   function assignCombos(level, spec, r) {
@@ -1563,8 +1612,8 @@
     var more = function (count) { return Math.min(count * scale, 14); };
     // Every board carries new arrows. One type at first and more as you drift further, all four on big maps.
     // A salt (new for every game) shuffles which arrow types a board brings, so the same stretch of water never repeats.
-    var salt = opts.salt || 0, kinds = ['ghosts', 'unos', 'phases', 'reds'], step = (n + salt) % 4, howMany = scale > 1 ? 4 : Math.min(4, 1 + Math.floor(n / 4) + (hard ? 1 : 0)), special = {};
-    for (var q = 0; q < howMany; q++) special[kinds[(step + q) % 4]] = 1;
+    var salt = opts.salt || 0, kinds = ['ghosts', 'unos', 'phases', 'reds', 'triggers'], step = (n + salt) % 5, howMany = scale > 1 ? 4 : Math.min(4, 1 + Math.floor(n / 4) + (hard ? 1 : 0)), special = {};
+    for (var q = 0; q < howMany; q++) special[kinds[(step + q) % 5]] = 1;
     var extraOf = hard && n % 2 ? 1 : 0;
     var bonus = salt ? ['twins', 'compass', 'sleepers', 'patient'][Math.floor(salt / 4) % 4] : '';
     var spec = {
@@ -1577,7 +1626,7 @@
       ghosts: special.ghosts ? more(1 + extraOf) : 0, unos: special.unos ? more(1 + extraOf) : 0, phases: special.phases ? more(1 + extraOf) : 0,
       // Red cards can trap you, so big maps use few of them and give them more time.
       reds: special.reds ? Math.min(more(1), 1 + Math.floor(scale / 5)) : 0, redSlack: scale > 1 ? 0.12 : 0,
-      triggers: n >= 2 && (n + salt) % 3 === 1 ? more(1 + (hard ? 1 : 0)) : 0,
+      triggers: special.triggers ? more(1 + extraOf + (hard ? 1 : 0)) : 0,
       flowers: fx.indexOf('spring') >= 0 ? 0.24 : 0, gaps: Math.max(fx.indexOf('summer') >= 0 ? 0.14 : 0, fx.indexOf('autumn') >= 0 ? 0.24 : 0)
     };
     if (bonus) spec[bonus] = Math.max(spec[bonus], more(1));
@@ -1586,6 +1635,10 @@
   // Builds a board, simplifying the mix of special arrows if a seed cannot fit them all.
   function endlessBoard(n, opts, seed) {
     var spec = applyTypes(endlessSpec(n, opts), opts && opts.off);
+    // If every special arrow this stretch would bring is switched off, one the player kept comes instead.
+    var SPK = { ghosts: 'ghost', unos: 'reverse', phases: 'phase', reds: 'red', triggers: 'trigger' }, off = (opts && opts.off) || {};
+    var kept = Object.keys(SPK).filter(function (k) { return !off[SPK[k]]; });
+    if (kept.length && !kept.some(function (k) { return spec[k] > 0; })) spec[kept[(n + (opts && opts.salt || 0)) % kept.length]] = 1;
     var tries = spec.big ? 3 : 30;
     var lvl = generate(spec, seed, tries)
       || generate(Object.assign({}, spec, { mirrors: Math.ceil((spec.mirrors || 0) / 2) }), seed, tries)
@@ -1720,6 +1773,6 @@
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
-    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, trapRate: trapRate, depthOf: depthOf, generate: generate
+    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });

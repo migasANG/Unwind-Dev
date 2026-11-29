@@ -419,7 +419,7 @@
   // Big maps build on a loading screen: try several boards, keep the best, and only reveal it once it is ready to draw.
   // Open Waters on 2 or 4 linked boards, played alone. Lives follow Open Waters: none on Normal, 2 shared on Hard.
   function openEndlessBoards(plan) {
-    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1 });
+    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1 });
     withLoading(function () {
       if (o.effects.indexOf('summer') >= 0) fireSprites();
       openCoopRoom(function () {
@@ -557,17 +557,24 @@
     { set: 'light3', title: 'Guiding Light 3.0 1', guide3: { size: 0, hard: false } },
     { set: 'light3', title: 'Guiding Light 3.0 2', guide3: { size: 1, hard: false } },
     { set: 'light3', title: 'Guiding Light 3.0 3', guide3: { size: 2, hard: true } },
-    // Portals and couriers.
-    { set: 'hop', title: 'Portals & Couriers 1', caption: 'Portal arrows slide on into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
-    { set: 'hop', title: 'Portals & Couriers 2', caption: 'A sealed arrow waits for the courier from the board on its seal.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 2, lives: 5 } },
-    { set: 'hop', title: 'Portals & Couriers 3', caption: 'Four boards, portals and couriers. Work out which board has to go first.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, couriers: 2, lives: 6 } },
-    { set: 'hop', title: 'Portals & Couriers 4', caption: 'Every board hopper at once: twin-linked, snipers, portals and couriers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 3, couriers: 3, lives: 6 } }
+    // Board hoppers, one set each: portals, codelocks and envelopes.
+    { set: 'portal', title: 'Portals 1', caption: 'Portal arrows slide on into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
+    { set: 'portal', title: 'Portals 2', caption: 'Four boards. A portal can only cross into the board it points at.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, lives: 6 } },
+    { set: 'portal', title: 'Portals 3', caption: 'Portals with twin-linked arrows and snipers. Clear the far board first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 4, lives: 6 } },
+    { set: 'lock', title: 'Codelocks 1', caption: 'A locked arrow waits for the code arrow from the board on its padlock.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 2, lives: 5 } },
+    { set: 'lock', title: 'Codelocks 2', caption: 'Four boards and their locks. Work out which board has to go first.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 3, lives: 6 } },
+    { set: 'lock', title: 'Codelocks 3', caption: 'Codelocks and portals together, with twin-linked arrows and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 3, lives: 6 } },
+    { set: 'mail', title: 'Envelopes 1', caption: 'An envelope arrow posts a letter to another board. Open it to find the arrow inside.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 2, lives: 5 } },
+    { set: 'mail', title: 'Envelopes 2', caption: 'Four boards. Bump an arrow into an envelope to open it for free.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, couriers: 1, lives: 6 } },
+    { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } }
   ];
   var BOARDING_SETS = [['', 'Boarding Up', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
     ['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'],
     ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.'],
     ['light', 'Guiding Light 2.0', 'You are the lighthouse keeper. A boat is lost in the fog: the captain radios what is around it, and you have the sea chart. Work out where the boat is, then guide it home with your beam and buoys. Solo, for now.'],
-    ['hop', 'Portals & Couriers', 'Two new board hoppers. A portal arrow slides on through the next board instead of leaving, so its way must be clear there too. A courier carries an envelope to another board, where the arrow with its seal waits for it.'],
+    ['portal', 'Portals', 'A portal arrow does not leave for good: it slides on through the next board, so its way must be clear there too. Blocked over there, it comes all the way back.'],
+    ['lock', 'Codelocks', 'A code arrow carries the code to a padlock on another board. Send it, and that lock opens at once.'],
+    ['mail', 'Envelopes', 'An envelope arrow posts a letter to another board. Tap the envelope, or bump an arrow into it, and the arrow hidden inside comes out.'],
     ['light3', 'Guiding Light 3.0', 'The online memory-and-talk game, on one device. Pass the phone: the keeper glimpses the sea in the beam and draws the chart, then the captain plans the route on the radar. 1: small sea. 2: medium sea. 3: large sea, Hard.']];
   function boardingSet(b) { return b.set || ''; }
   function openBoarding(i) {
@@ -1518,23 +1525,27 @@
   // Before a tap: a sniper on its way may hold the board, and a cross-board twin needs its partners ready and clear.
   function coopAllow(id) {
     var now = performance.now(), B = coop.boards[coop.idx], q = B.queue[0], l = current.level, a = l.arrows[id];
+    // While a portal arrow is away on another board, the room waits for it.
+    if (coop.lockUntil && now < coop.lockUntil) return false;
     if (q && !q.pass) {
       if (q.extra > 0 && id !== q.targetId) q.extra--;
       else { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Wait: a sniper is coming in.'); return false; }
     }
     var gold = state.freed && state.freed[id];
-    if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Sealed: its envelope on board ' + (a.sealFrom[0] + 1) + ' is still closed.'); return false; }
+    if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Locked: its code arrow is on board ' + (a.sealFrom[0] + 1) + '.'); return false; }
     if (a.portal && !gold && E.isReady(state, a)) {
       var pw = E.portalWay(coop.boards.map(function (Q) { return Q.level; }), coop.boards.map(function (Q) { return Q.state; }), coop.idx, a);
       if (!pw.own && !pw.clear) {
-        // Its way across the next board is blocked: it bounces back and costs a shared life.
+        // Its way across the next board is blocked: it flies over, hits, comes all the way back and costs a shared life.
         if (state.lives !== null) state.lives--;
         coopSyncLives(); collisions++;
-        bounces[id] = { start: now, reach: 0.18, pts: trackOf(a, E.check(l, state, a)) };
-        thud(); buzz(26);
-        setCaption('Its way across board ' + (pw.to + 1) + ' is blocked.');
-        refresh();
-        if (state.lives === 0) finish(false, 'lives'); else setTimeout(coopRoomRescue, 700);
+        if (coop.online || reduced) {
+          bounces[id] = { start: now, reach: 0.18, pts: trackOf(a, E.check(l, state, a)) };
+          thud(); buzz(26);
+          setCaption('No can do! Its way across board ' + (pw.to + 1) + ' is blocked.');
+          refresh();
+          if (state.lives === 0) finish(false, 'lives'); else setTimeout(coopRoomRescue, 700);
+        } else portalRun(id, a, pw, now);
         return false;
       }
     }
@@ -1571,16 +1582,19 @@
       });
     }
     setTimeout(coopRoomRescue, 900);
+    coopPost();
     res.results.forEach(function (r, k) {
       var m = l.arrows[r.id];
       if (m.portal) {
         var cp = r.check, to4 = E.coopNeighbour(from, cp.endDir, coop.n), flp = flights[flights.length - res.results.length + k];
+        var pwc = to4 >= 0 ? E.portalWay(coop.boards.map(function (Q) { return Q.level; }), roomStates(), from, m) : null;
         var qp = Math.min(1, (flp.rayCells + flp.len + 0.4) / flp.travel), tp = (-0.28 + Math.sqrt(0.0784 + 2.88 * qp)) / 1.44;
         setTimeout(function () {
           if (!coop) return;
           coopEffect('portal', from, flp.edge, cp.endDir, performance.now());
           pluck(587.3, 0, 0.1, 0.5); pluck(880, 0.08, 0.09, 0.6); pluck(1174.7, 0.16, 0.08, 0.7);
           if (to4 >= 0) setCaption('The portal arrow slid on across board ' + (to4 + 1) + '.');
+          if (to4 >= 0 && pwc && pwc.clear && !coop.online && !reduced) portalCross(from, to4, m, pwc);
         }, Math.max(0, tp * flp.duration));
       }
       if (!m.sniper) return;
@@ -1595,6 +1609,93 @@
       }, Math.max(0, t * fl.duration));
     });
     coopNav();
+  }
+  /* After anything leaves a board: codelocks whose code arrow has gone open with a big unlock, and envelope arrows
+     that have gone post their envelope. */
+  function coopPost() {
+    if (!coop || !coop.boards) return;
+    var now = performance.now(), sts = roomStates(), lv = coop.boards.map(function (B) { return B.level; });
+    coop.unlocked = coop.unlocked || {};
+    coop.boards.forEach(function (B, b) {
+      B.level.arrows.forEach(function (a) {
+        if (!a.courier) return;
+        var k = b + ':' + a.id;
+        if (!sts[b].removed[a.id]) { delete coop.unlocked[k]; return; }
+        if (coop.unlocked[k]) return;
+        coop.unlocked[k] = 1;
+        var t = coop.boards[a.courier.b].level.arrows[a.courier.id];
+        if (t) t.unlockAt = now;
+        overscreen('unlock', { code: lockCode(b, a.id), title: T0('UNLOCKED'), sub: T0('Board ' + (a.courier.b + 1) + ': a locked arrow is free.') });
+        pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); pluck(1568, 0.6, 0.1, 0.6); pluck(2093, 0.68, 0.08, 0.7); buzz(16);
+      });
+    });
+    if (coop.online) return;
+    E.roomMail(lv, sts).forEach(function (m) {
+      envLand[m[0] + ':' + m[1]] = now + (m[0] === coop.idx ? 300 : 0);
+      pluck(659.3, 0.2, 0.08, 0.4); pluck(987.8, 0.3, 0.08, 0.5);
+      setTimeout(function () {
+        if (!coop || ended) return;
+        setCaption('An envelope landed on board ' + (m[0] + 1) + '.');
+        if (m[0] !== coop.idx) { $('caption').setAttribute('data-goto', m[0]); $('caption').classList.add('goto'); }
+      }, 500);
+    });
+    boardLayer = null;
+  }
+  function T0(str) { return window.UnwindI18n ? window.UnwindI18n.t(str) : str; }
+  /* Portal arrows are seen on the board they cross. The view goes there, the arrow flies through, and the view
+     comes back. A blocked one flies to whatever is in its way, hits it, and comes all the way back home. */
+  function portalVisitor(to, m, pw, back, start) {
+    var pts = pw.pts.map(function (p) { return p.slice(); }), len = lengthOf(m), first = pts[0];
+    var ent = [first[0] - E.DX[pw.dir] * (len + 1), first[1] - E.DY[pw.dir] * (len + 1)];
+    pts.unshift(ent);
+    var total = pathCells(pts) - (back ? 0.55 : 0);
+    if (!back) { var e = pts[pts.length - 1], pr = pts[pts.length - 2], dx = Math.sign(e[0] - pr[0]), dy = Math.sign(e[1] - pr[1]); pts.push([e[0] + dx * (len + 3), e[1] + dy * (len + 3)]); total = pathCells(pts); }
+    var v = { b: to, pts: pts, len: len, total: total, back: back, start: start, dur: back ? 2 * (240 + total * 55) : 300 + total * 60, color: arrowColor(m), hitAt: back ? pw.at : null, hit: false };
+    (coop.visitors = coop.visitors || []).push(v);
+    return v;
+  }
+  function portalCross(from, to, m, pw) {
+    if (!coop || ended) return;
+    var now = performance.now();
+    coopSwitch(to);
+    var v = portalVisitor(to, m, pw, false, now + 400), end = v.start + v.dur + 250;
+    coop.lockUntil = end + 420;
+    setTimeout(function () { if (coop && !ended && coop.idx === to) coopSwitch(from); }, end - now);
+  }
+  function portalRun(id, a, pw, now) {
+    var l = current.level, c = E.check(l, state, a), from = coop.idx, len = lengthOf(a);
+    var reach = len + c.dist + 0.4, out = 180 + reach * 45;
+    var vs = now + out + 380;
+    var tmp = portalVisitor(pw.to, a, pw, true, vs), back = now + out + 380 + tmp.dur + 160, hold = back + 440 - (now + out);
+    bounces[id] = { start: now, reach: reach, pts: trackOf(a, c), dur: out + hold + out, out: out, hold: hold };
+    coop.lockUntil = now + out * 2 + hold + 120;
+    pluck(587.3, 0, 0.08, 0.4); pluck(880, 0.06, 0.08, 0.5);
+    setTimeout(function () { if (coop && !ended) coopSwitch(pw.to); }, Math.max(0, out - 40));
+    setTimeout(function () { if (coop && !ended && coop.idx === pw.to) coopSwitch(from); }, back - now);
+    setTimeout(function () {
+      if (!coop || ended) return;
+      nudges[id] = performance.now() + 360;
+      setCaption('No can do! Its way across board ' + (pw.to + 1) + ' is blocked.');
+      refresh();
+      if (state.lives === 0) finish(false, 'lives'); else setTimeout(coopRoomRescue, 300);
+    }, out * 2 + hold);
+  }
+  function drawVisitors(now, w) {
+    if (!coop.visitors || !coop.visitors.length) return;
+    coop.visitors = coop.visitors.filter(function (v) {
+      var t = (now - v.start) / v.dur;
+      if (t >= 1) return false;
+      if (v.b !== coop.idx || t < 0) return true;
+      var travel;
+      if (v.back) {
+        var u = t < 0.5 ? t * 2 : (1 - t) * 2; travel = v.total * (t < 0.5 ? 1 - Math.pow(1 - u, 2) : u * u * (3 - 2 * u));
+        if (t >= 0.5 && !v.hit) { v.hit = true; if (v.hitAt) coopEffect('impact', coop.idx, px(v.hitAt), 0, now); thud(); buzz(26); }
+      } else travel = v.total * (0.25 * t + 0.75 * t * t);
+      setStroke(v.color, w, 1);
+      var res = strokeWindow(v.pts, Math.max(0, travel - v.len), Math.max(0.001, travel));
+      chevron(res.end, res.tan, cs * 0.24);
+      return true;
+    });
   }
   // What a sniper meets first on a board, entering from outside along its row or column.
   function coopWalk(L, S, entry, dir) {
@@ -1680,6 +1781,7 @@
       coop.burners.push({ b: b, a: fake });
       seasonSound('fireSound');
     }
+    coopPost();
     // A hit is not a move: only the golden arrow check runs, in case the board can no longer be cleared.
     if (S.safe && E.isStuck(L, S)) E.ensurePlay(L, S);
     setTimeout(coopRoomRescue, 700);
@@ -1718,6 +1820,7 @@
       if (t >= 1 && f.hit.kind !== 'none') coopEffect('impact', coop.idx, px(f.hit.pts[f.hit.pts.length - 1]), q.dir, now);
       if (t >= 1) coopResolve(B, q, now);
     });
+    drawVisitors(now, w);
     drawCoopEffects(now);
     // The forecast of a held sniper: its path in, dashed, and a sight on what it would hit.
     if (coop.preview && coop.preview.b === coop.idx) {
@@ -2129,7 +2232,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-v';
+  var BUILD = '2026.11.29-w';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2646,6 +2749,8 @@
   var INTRO_BIG = 800, INTRO_SMALL = 520;
   function introOf(item, now) {
     if (reduced) return 1;
+    // An arrow that just came out of an envelope grows in on its own.
+    if (item.appearAt) { var ap = Math.min(1, Math.max(0, (now - item.appearAt) / 520)); if (ap >= 1) delete item.appearAt; return ap; }
     var d = current.level.big ? INTRO_BIG : INTRO_SMALL;
     return Math.min(1, Math.max(0, (now - introStart - item.introDelay) / d));
   }
@@ -2864,6 +2969,18 @@
   function screenCells() { return Math.ceil(Math.max(vw, vh) / cs) + 4 + (current && current.level.big ? current.level.w + current.level.h : 0); }
 
   // Builds a path through the arrow's cells, around any mirrors, then on past the screen edge.
+  // How far a bouncing arrow has moved along its path. Most bounce out and back in 440 ms; a portal arrow that is
+  // blocked on the next board goes right out (out), stays away (hold), and comes all the way back.
+  function bounceShift(b, now) {
+    var D = b.dur || 440, bt = (now - b.start) / D;
+    if (bt >= 1) return null;
+    if (bt < 0) return 0;
+    if (!b.hold) return Math.sin(bt * Math.PI) * b.reach;
+    var o = b.out / D, h = b.hold / D;
+    if (bt < o) { var u = bt / o; return b.reach * u * u; }
+    if (bt < o + h) return b.reach;
+    var v = (bt - o - h) / (1 - o - h); return b.reach * (1 - (1 - Math.pow(1 - v, 2)));
+  }
   function trackOf(a, c) {
     var pts = a.kind === 'compass' ? [a.cells[0].slice()] : a.cells.map(function (x) { return x.slice(); });
     if (c.fromTail) pts.reverse();
@@ -2918,7 +3035,7 @@
   function sealedNowA(a) {
     if (!a.sealFrom) return false;
     var bs = sealBoards || (coop && coop.boards); if (!bs) return false;
-    var B = bs[a.sealFrom[0]]; return !!(B && B.state && !B.state.removed[a.sealFrom[1]] && !(B.state.opened && B.state.opened[a.sealFrom[1]]));
+    var B = bs[a.sealFrom[0]]; return !!(B && B.state && !B.state.removed[a.sealFrom[1]]);
   }
   function arrowColor(a) {
     var dark = colors === CHAPTERS[3] || colors === CHAPTERS[4];
@@ -3039,8 +3156,8 @@
       if (intro <= 0) return;
       var f = ease(intro), shift = 0, b = bounces[a.id], amt = hinted[a.id] ? hintAmt : coop && coopFocus === a.id ? focusAmt(now) : 0, isReady = ready(a);
       if (b) {
-        var bt = (now - b.start) / 440;
-        if (bt >= 1) delete bounces[a.id]; else shift = Math.sin(bt * Math.PI) * b.reach;
+        var bsh = bounceShift(b, now);
+        if (bsh === null) delete bounces[a.id]; else shift = bsh;
       }
       var nudge = nudges[a.id] && now < nudges[a.id] ? Math.sin((nudges[a.id] - now) / 40) * cs * 0.05 : 0;
       var glow = blockerGlow[a.id] && now < blockerGlow[a.id] ? 1 + 0.35 * Math.sin((blockerGlow[a.id] - now) / 420 * Math.PI) : 1;
@@ -3261,6 +3378,7 @@
       if (layerOn && staticArrow(a, now)) return;
       paintArrow(a, i);
     });
+    drawEnvelopesHere(now, l);
     if (l.special) {
       propAnims = propAnims.filter(function (an) { return now < an.start + an.dur + 400; });
       specialFx = specialFx.filter(function (f) { return f.trip ? !f.trip.done : now < f.start + f.dur + 50; });
@@ -4002,7 +4120,7 @@
   // A point on the arrow, measured back from its head, wherever the arrow is right now (even mid-bounce).
   function pointOnArrow(a, along) {
     var bo = bounces[a.id], len = lengthOf(a), pts = bo && bo.pts ? bo.pts : a.cells, shift = 0;
-    if (bo) { var bt = (performance.now() - bo.start) / 440; if (bt < 1) shift = Math.sin(bt * Math.PI) * bo.reach; }
+    if (bo) { var bsh = bounceShift(bo, performance.now()); if (bsh !== null) shift = bsh; }
     return pointAlong(pts, Math.max(0, shift + len - along));
   }
   function igniteArrow(a, now, impact) {
@@ -4151,8 +4269,10 @@
     if (a.sniper) items.push(function (c) { drawCrosshair(c, cs * 0.27, color); });
     if (a.portal) items.push(function (c) { drawPortalIcon(c, cs * 0.28, color, now); });
     if (a.trigger) items.push(function (c) { drawBolt(c, cs * 0.29, color); });
-    if (a.courier) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.courier.b + 1), !!(state.opened && state.opened[a.id])); });
-    if (a.sealFrom && sealedNowA(a)) items.push(function (c) { drawSeal(c, cs * 0.3, String(a.sealFrom[0] + 1)); });
+    if (a.courier) items.push(function (c) { drawKeycard(c, cs * 0.3, color, String(a.courier.b + 1)); });
+    if (a.sealFrom && sealedNowA(a)) items.push(function (c) { drawPadlock(c, cs * 0.3, String(a.sealFrom[0] + 1)); });
+    else if (a.sealFrom && a.unlockAt && now - a.unlockAt < 1100) items.push(function (c) { var u = Math.max(0, (now - a.unlockAt) / 1100); drawPadlock({ x: c.x, y: c.y - cs * 0.4 * u }, cs * 0.3 * (1 + u * 0.3), '\u2713', Math.min(1, u * 4), 1 - u); });
+    if (a.mail) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.mail.b + 1), false); });
     if (a.wait && left < a.wait) items.push(function (c) { badge(c, cs * 0.29, colors.card, colors.ink, String(a.wait - left), color); });
     if (a.ghostPhase !== undefined) items.push(function (c) { drawGhostIcon(c, cs * 0.3, ghostForm, now); });
     if (a.uno !== undefined) items.push(function (c) { drawReverseIcon(c, cs * 0.27, color); });
@@ -4260,6 +4380,146 @@
     ctx.beginPath(); if (open) { ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, -h * 1.05); ctx.lineTo(w / 2, -h / 2); } else { ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, h * 0.08); ctx.lineTo(w / 2, -h / 2); } ctx.stroke();
     ctx.fillStyle = color; ctx.font = '700 ' + Math.round(r * 0.72) + 'px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, 0, h * 0.24);
+    ctx.restore();
+  }
+  /* Envelopes on the board, and the paper bursting out when one opens. envLand says when each one landed (so it
+     drops in), keyed by board and arrow. */
+  var envFx = [], envLand = {};
+  function drawEnvelopesHere(now, l) {
+    var b = curIdx();
+    if (state.envAt) Object.keys(state.envAt).forEach(function (k) {
+      var id = state.envAt[k], c = px([k % l.w, Math.floor(k / l.w)]), land = envLand[b + ':' + id], t = land ? (now - land) / 560 : 1, dy = 0, sc = 1;
+      if (t < 1 && !reduced) { var e = Math.max(0, t); dy = -cs * 1.6 * Math.pow(1 - e, 2) * Math.abs(Math.cos(e * Math.PI * 1.5)); sc = 0.6 + 0.4 * Math.min(1, e * 2); }
+      if (hintArrow === id) sc *= 1 + 0.08 * Math.sin(now / 90);
+      drawLetter(c.x, c.y + dy, cs * 0.34 * sc, now, 0);
+    });
+    envFx = envFx.filter(function (f) {
+      var t = (now - f.start) / 900;
+      if (t >= 1) return false;
+      if (f.b !== b) return true;
+      var c = px(f.cell);
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t * 1.25);
+      drawLetter(c.x, c.y - cs * t * 0.5, cs * 0.34 * (1 + t * 0.3), now, Math.min(1, t * 3));
+      // Bits of paper (or little hearts, for a kiss) flutter up and fade.
+      for (var i = 0; i < 9; i++) {
+        var an = -Math.PI / 2 + (i - 4) * 0.32, d = cs * (0.3 + t * 1.6), sw = Math.sin(now / 90 + i) * cs * 0.08;
+        var x = c.x + Math.cos(an) * d + sw, y = c.y + Math.sin(an) * d;
+        ctx.fillStyle = f.kiss ? (i % 2 ? '#e8457a' : '#ff9cc0') : (i % 3 ? '#fbf6ea' : '#c8283a');
+        if (f.kiss) { var hs = cs * 0.09; ctx.beginPath(); ctx.moveTo(x, y + hs); ctx.bezierCurveTo(x - hs * 1.4, y, x - hs * 0.7, y - hs * 1.1, x, y - hs * 0.4); ctx.bezierCurveTo(x + hs * 0.7, y - hs * 1.1, x + hs * 1.4, y, x, y + hs); ctx.fill(); }
+        else { ctx.save(); ctx.translate(x, y); ctx.rotate(t * 7 + i); ctx.fillRect(-cs * 0.06, -cs * 0.04, cs * 0.12, cs * 0.08); ctx.restore(); }
+      }
+      ctx.restore();
+      return true;
+    });
+  }
+  /* Days of the year with something special. Each runs by itself on the player's own date (or ?date=MM-DD to try
+     one). Only Valentine's Day does something so far: one envelope in twenty holds a kiss instead of an arrow. */
+  var DAY_EVENTS = [{ key: 'valentine', from: '02-14', to: '02-14' }, { key: 'halloween', from: '10-31', to: '10-31' }, { key: 'christmas', from: '12-24', to: '12-26' }, { key: 'newyear', from: '12-31', to: '01-01' }];
+  function todayMD() {
+    var q = (location.search.match(/[?&]date=(\d\d-\d\d)/) || [])[1];
+    if (q) return q;
+    var d = new Date(); return ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function dayEvent() {
+    var md = todayMD();
+    for (var i = 0; i < DAY_EVENTS.length; i++) { var ev = DAY_EVENTS[i]; if (ev.from <= ev.to ? md >= ev.from && md <= ev.to : md >= ev.from || md <= ev.to) return ev.key; }
+    return '';
+  }
+  function kissNow() { return dayEvent() === 'valentine' && (/[?&]kiss=1/.test(location.search) || Math.random() < 0.05); }
+  /* Big moments over the whole screen: a codelock opening, a kiss. Drawn in HTML so they sit above everything and
+     never take a tap. */
+  function overscreen(kind, opts) {
+    opts = opts || {};
+    if (!document.getElementById('overfxCss')) {
+      var st = document.createElement('style'); st.id = 'overfxCss';
+      st.textContent = '.overfx{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;animation:ofxBg 1.9s ease forwards}' +
+        '.overfx svg{width:min(46vw,46vh,260px);height:auto;overflow:visible}.overfx .ofxT{font:800 clamp(20px,5.4vmin,34px)/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:#3ee6c1;text-shadow:0 0 14px rgba(62,230,193,.8);animation:ofxT 1.9s ease forwards}' +
+        '.overfx .ofxS{font:600 clamp(13px,3.2vmin,18px)/1.2 Figtree,system-ui,sans-serif;color:#dff;opacity:.9;animation:ofxT 1.9s ease forwards}' +
+        '.overfx.kiss .ofxT{font-family:Figtree,system-ui,sans-serif;letter-spacing:.04em;color:#ff5c8a;text-shadow:0 0 16px rgba(255,92,138,.7)}.overfx.kiss .ofxS{color:#ffe3ec}' +
+        '@keyframes ofxBg{0%{background:rgba(6,14,22,0)}12%{background:rgba(6,14,22,.66)}75%{background:rgba(6,14,22,.6)}100%{background:rgba(6,14,22,0)}}' +
+        '.overfx.kiss{animation-name:ofxBgK}@keyframes ofxBgK{0%{background:rgba(60,0,24,0)}12%{background:rgba(60,0,24,.6)}75%{background:rgba(60,0,24,.55)}100%{background:rgba(60,0,24,0)}}' +
+        '@keyframes ofxT{0%,30%{opacity:0;transform:translateY(8px)}45%,80%{opacity:1;transform:none}100%{opacity:0}}' +
+        '@keyframes ofxIn{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.04)}26%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}' +
+        '.overfx .ofxL{animation:ofxIn 1.9s ease forwards;transform-origin:50% 60%}' +
+        '.overfx .shk{animation:ofxShk 1.9s cubic-bezier(.3,1.6,.5,1) forwards;transform-origin:78px 64px;transform-box:view-box}@keyframes ofxShk{0%,42%{transform:none}58%,100%{transform:translateY(-16px) rotate(-28deg)}}' +
+        '.overfx .dg{animation:ofxDg .8s steps(1) forwards}@keyframes ofxDg{0%{opacity:1}100%{opacity:0}}.overfx .dgF{opacity:0;animation:ofxDgF .8s steps(1) forwards}@keyframes ofxDgF{0%{opacity:0}100%{opacity:1}}' +
+        '.overfx .ring{animation:ofxRing 1.9s ease-out forwards;transform-origin:60px 92px;transform-box:view-box;opacity:0}@keyframes ofxRing{0%,44%{opacity:0;transform:scale(.4)}52%{opacity:1}100%{opacity:0;transform:scale(2.4)}}' +
+        '.overfx .lips{animation:ofxLips 1.9s ease forwards;transform-origin:60px 60px;transform-box:view-box}@keyframes ofxLips{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}30%{transform:scale(.95)}38%{transform:scale(1.05)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}' +
+        '.overfx .ht{animation:ofxHt 1.9s ease-out forwards;opacity:0;transform-box:view-box}@keyframes ofxHt{0%,20%{opacity:0;transform:translate(0,0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(var(--hx),-60px) scale(1.1)}}' +
+        '@media (prefers-reduced-motion:reduce){.overfx,.overfx *{animation-duration:.01s!important}}';
+      document.head.appendChild(st);
+    }
+    var el = document.createElement('div'); el.className = 'overfx ' + kind; el.setAttribute('aria-live', 'polite');
+    if (kind === 'unlock') {
+      // A padlock with a four-digit code: the digits spin, settle on the code, and the shackle springs open.
+      var code = opts.code || '0000', digits = '';
+      for (var i = 0; i < 4; i++) {
+        var x = 27 + i * 22, spin = '';
+        for (var j = 0; j < 6; j++) spin += '<text class="dg" x="' + x + '" y="108" style="animation-delay:' + (j * 0.09 + i * 0.07) + 's;animation-duration:.09s;' + (j ? 'opacity:0;' : '') + '">' + ((+code[i] + j * 3 + 1) % 10) + '</text>';
+        digits += spin + '<text class="dgF" x="' + x + '" y="108" style="animation-delay:' + (0.55 + i * 0.07) + 's;animation-duration:.01s">' + code[i] + '</text>';
+      }
+      el.innerHTML = '<svg viewBox="0 0 120 140" class="ofxL"><circle class="ring" cx="60" cy="92" r="40" fill="none" stroke="#3ee6c1" stroke-width="3"/>' +
+        '<path class="shk" d="M34 66V44a26 26 0 0 1 52 0v22" fill="none" stroke="#9fb3c3" stroke-width="10" stroke-linecap="round"/>' +
+        '<rect x="14" y="62" width="92" height="66" rx="12" fill="#17222e" stroke="#3ee6c1" stroke-width="3"/>' +
+        '<rect x="22" y="88" width="76" height="28" rx="5" fill="#0b141c" stroke="#244150" stroke-width="1.5"/>' +
+        '<g font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="800" font-size="20" fill="#3ee6c1" text-anchor="middle">' + digits + '</g>' +
+        '<circle cx="60" cy="76" r="3.4" fill="#3ee6c1"/></svg><div class="ofxT">' + (opts.title || 'UNLOCKED') + '</div><div class="ofxS">' + (opts.sub || '') + '</div>';
+    } else {
+      var hearts = '';
+      for (var h = 0; h < 9; h++) hearts += '<g transform="translate(' + (28 + h * 7) + ' 64) scale(1.5)"><path class="ht" style="--hx:' + ((h - 4) * 10) + 'px;animation-delay:' + (0.25 + h * 0.06) + 's" d="M6 11C-2 5 0-1 3-1c2 0 3 2 3 2s1-2 3-2c3 0 5 6-3 12z" fill="' + (h % 2 ? '#ff5c8a' : '#ffb3c8') + '"/></g>';
+      el.innerHTML = '<svg viewBox="0 0 120 120">' + hearts + '<g class="lips"><path d="M14 58c12-14 26-20 34-12 6-6 10-6 12 0 2-6 6-6 12 0 8-8 22-2 34 12-14 4-26 4-34 2-4 2-6 2-12 2s-8 0-12-2c-8 2-20 2-34-2z" fill="#e0204f"/>' +
+        '<path d="M14 58c14 4 26 4 34 2 4 2 8 2 12 2s8 0 12-2c8 2 20 2 34-2-10 20-30 26-46 26S24 78 14 58z" fill="#c4103c"/><path d="M22 58c12 2 26 3 38 3s26-1 38-3" stroke="#7a0020" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="44" cy="70" rx="9" ry="3" fill="#fff" opacity=".35"/></g></svg><div class="ofxT">' + (opts.title || T0('Mwah!')) + '</div><div class="ofxS">' + (opts.sub || T0('Happy Valentine\u2019s Day')) + '</div>';
+    }
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2000);
+  }
+  // A codelock's code: four digits that are always the same for the same pair.
+  function lockCode(b, id) { var h = (b * 7919 + id * 104729 + 12345) % 10000; return ('000' + h).slice(-4); }
+  // Codelock: the code arrow carries a chip card with the number of the board it unlocks; the locked arrow wears a
+  // padlock with the number of the board its code arrow is on.
+  var TECH = { body: '#17222e', glow: '#3ee6c1', chip: '#e7b84a' };
+  function drawKeycard(c, r, color, label) {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.globalAlpha = 1; ctx.lineJoin = 'round';
+    var w = r * 1.8, h = r * 1.25;
+    ctx.fillStyle = TECH.body; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, r * 0.13);
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, r * 0.2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = TECH.chip; ctx.beginPath(); ctx.roundRect(-w * 0.38, -h * 0.24, w * 0.3, h * 0.48, r * 0.06); ctx.fill();
+    ctx.strokeStyle = TECH.body; ctx.lineWidth = Math.max(0.6, r * 0.05);
+    ctx.beginPath(); ctx.moveTo(-w * 0.38, 0); ctx.lineTo(-w * 0.08, 0); ctx.moveTo(-w * 0.23, -h * 0.24); ctx.lineTo(-w * 0.23, h * 0.24); ctx.stroke();
+    ctx.fillStyle = TECH.glow; ctx.font = '800 ' + Math.round(r * 0.78) + 'px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, w * 0.2, r * 0.04);
+    ctx.restore();
+  }
+  function drawPadlock(c, r, label, open, alpha) {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.globalAlpha = alpha === undefined ? 1 : alpha; ctx.lineCap = 'round';
+    ctx.strokeStyle = TECH.body; ctx.lineWidth = Math.max(1.4, r * 0.26);
+    ctx.save(); if (open) { ctx.translate(r * 0.5, -r * 0.05); ctx.rotate(-0.5 * open); ctx.translate(-r * 0.5, r * 0.05 - r * 0.35 * open); }
+    ctx.beginPath(); ctx.arc(0, -r * 0.3, r * 0.5, Math.PI, 0); ctx.lineTo(r * 0.5, -r * 0.05); ctx.moveTo(-r * 0.5, -r * 0.3); ctx.lineTo(-r * 0.5, -r * 0.05); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = TECH.body; ctx.beginPath(); ctx.roundRect(-r * 0.85, -r * 0.2, r * 1.7, r * 1.15, r * 0.22); ctx.fill();
+    ctx.strokeStyle = TECH.glow; ctx.lineWidth = Math.max(0.8, r * 0.08); ctx.beginPath(); ctx.roundRect(-r * 0.7, -r * 0.06, r * 1.4, r * 0.87, r * 0.14); ctx.stroke();
+    ctx.fillStyle = TECH.glow; ctx.font = '800 ' + Math.round(r * 0.72) + 'px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, 0, r * 0.4);
+    ctx.restore();
+  }
+  // An envelope lying on the board: sealed with a red heart, it drops in when it lands and bobs on the water.
+  function drawLetter(x, y, r, now, open) {
+    var a0 = ctx.globalAlpha;
+    ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round';
+    var w = r * 1.9, h = r * 1.3;
+    ctx.globalAlpha = a0 * 0.2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, h * 0.62, w * 0.46, h * 0.14, 0, 0, 7); ctx.fill(); ctx.globalAlpha = a0;
+    ctx.rotate(reduced ? 0 : Math.sin(now / 520) * 0.06);
+    ctx.fillStyle = '#fbf6ea'; ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, r * 0.1); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-w / 2, h / 2); ctx.lineTo(-w * 0.08, h * 0.02); ctx.moveTo(w / 2, h / 2); ctx.lineTo(w * 0.08, h * 0.02); ctx.stroke();
+    var fy = open ? -h * (0.5 + 0.75 * open) : h * 0.12;
+    ctx.fillStyle = '#f1e6cf'; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, fy); ctx.lineTo(w / 2, -h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (!open) {
+      ctx.fillStyle = '#c8283a'; ctx.beginPath();
+      var hs = r * 0.3, hy = h * 0.08;
+      ctx.moveTo(0, hy + hs * 0.9); ctx.bezierCurveTo(-hs * 1.4, hy - hs * 0.1, -hs * 0.7, hy - hs * 1.1, 0, hy - hs * 0.35); ctx.bezierCurveTo(hs * 0.7, hy - hs * 1.1, hs * 1.4, hy - hs * 0.1, 0, hy + hs * 0.9); ctx.fill();
+    }
     ctx.restore();
   }
   function drawSeal(c, r, label) {
@@ -4393,6 +4653,11 @@
       }
       if (Math.hypot(gx - sx, gy - sy) < 0.5) return -10;
     }
+    // Envelopes lying on the board can be tapped open.
+    if (state.envAt) Object.keys(state.envAt).forEach(function (k) {
+      var d = Math.hypot(gx - (k % l.w) - 0.5, gy - Math.floor(k / l.w) - 0.5);
+      if (d < bestD) { bestD = d; best = state.envAt[k]; }
+    });
     // Forgiving hit test: the nearest live arrow cell within most of a cell.
     l.arrows.forEach(function (a) {
       if (state.removed[a.id] || mistHides(a)) return;
@@ -4427,23 +4692,86 @@
     var seen = mistSeen(), w = current.level.w;
     return !a.cells.some(function (c) { return seen[c[1] * w + c[0]]; });
   }
-  function drawMist(now) {
-    var l = current.level, seen = mistSeen(), w = l.w, shown = {};
-    l.arrows.forEach(function (a) { if (!state.removed[a.id] && !mistHides(a)) a.cells.forEach(function (c) { shown[c[1] * w + c[0]] = 1; }); });
-    var dark = colors === CHAPTERS[3] || colors === CHAPTERS[4], base = dark ? '200,210,235' : '238,242,250';
-    ctx.save(); ctx.globalAlpha = 1;
-    for (var y = 0; y < l.h; y++) for (var x = 0; x < w; x++) {
-      var k = y * w + x; if (seen[k] || shown[k]) continue;
-      var p = px([x, y]), drift = Math.sin(now / 1700 + x * 1.3 + y * 0.7) * cs * 0.08, puff = cs * (0.62 + 0.08 * Math.sin(now / 2300 + x * 2.1 + y * 1.7));
-      ctx.fillStyle = 'rgb(' + base + ')'; ctx.fillRect(p.x - cs * 0.52, p.y - cs * 0.52, cs * 1.04, cs * 1.04);
-      // soft puffs over the edges, so the fog reads as cloud rather than squares
-      for (var pf = 0; pf < 3; pf++) {
-        var an = pf * 2.1 + x + y, qx = p.x + Math.cos(an) * cs * 0.28 + drift, qy = p.y + Math.sin(an) * cs * 0.24;
-        var g = ctx.createRadialGradient(qx, qy, 0, qx, qy, puff);
-        g.addColorStop(0, 'rgba(' + base + ',.9)'); g.addColorStop(1, 'rgba(' + base + ',0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(qx, qy, puff, 0, 7); ctx.fill();
-      }
+  /* The fog is one soft shape, not tiles: each tile's fog amount is spread over a fine grid and softened, then a
+     style turns that into colour. When tiles clear, their fog thins away over about two thirds of a second.
+     ?mist=a..e tries the five styles from the mock-ups; Rolling Bank is the default. */
+  var MIST_R = 14, mistOff = null, mistLast = 0;
+  var MIST_STYLES = { a: 'mist', b: 'bank', c: 'puff', d: 'wash', e: 'toon' };
+  var mistStyle = MIST_STYLES[((location.search.match(/[?&]mist=([a-e])/) || [])[1]) || 'b'];
+  function mHash(x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
+  function mNoise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    var a = mHash(xi, yi), b = mHash(xi + 1, yi), c = mHash(xi, yi + 1), d = mHash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function mFbm(x, y) { return mNoise(x, y) * 0.55 + mNoise(x * 2.1 + 3.7, y * 2.1 + 1.3) * 0.3 + mNoise(x * 4.3 + 7.1, y * 4.3 + 5.9) * 0.15; }
+  function mStep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  var MIST_SHADE = {
+    mist: function (x, y, f, t, F, night) {
+      var n = mFbm(x / 22 + t * 0.05, y / 22 - t * 0.02), a = mStep(0.04, 0.5, f + (n - 0.5) * 0.12);
+      return night ? [196 + n * 30, 208 + n * 28, 228 + n * 20, a] : [236 + n * 14, 242 + n * 10, 248 + n * 6, a];
+    },
+    bank: function (x, y, f, t, F, night) {
+      var n = mFbm(x / 12 + t * 0.22, y / 17 + Math.sin(t * 0.15) * 0.4), s = mFbm(x / 34 - t * 0.12, y / 8), k = 0.86 + s * 0.14;
+      var a = mStep(0.2, 0.5, f + (n - 0.5) * 0.5 * (1.1 - f));
+      return night ? [170 * k, 182 * k, 205 * k, a] : [222 * k + 20, 230 * k + 16, 238 * k + 12, a];
+    },
+    puff: function (x, y, f, t, F, night) {
+      var b = mFbm(x / 9 + t * 0.04, y / 9 + t * 0.03), g = f + (b - 0.5) * 0.3, a = mStep(0.36, 0.47, g);
+      if (a <= 0) { var sh = mStep(0.25, 0.45, F(x, y - 4) + (b - 0.5) * 0.3) * 0.2; return night ? [8, 14, 22, sh] : [40, 70, 95, sh]; }
+      var lit = Math.max(0, Math.min(1, 0.55 + (F(x, y + 4) - F(x, y - 4)) * 2.6 + (b - 0.5) * 0.5));
+      return night ? [150 + lit * 70, 162 + lit * 66, 188 + lit * 52, a] : [205 + lit * 48, 215 + lit * 38, 228 + lit * 26, a];
+    },
+    wash: function (x, y, f, t, F, night) {
+      var n = mFbm(x / 15 + 11, y / 15 + 4 + t * 0.03), g = f + (n - 0.5) * 0.36, a = mStep(0.26, 0.42, g) * 0.97, edge = 1 - mStep(0.42, 0.7, g);
+      var c = night ? [118, 136, 160] : [176, 192, 204], k = 1 - edge * 0.22 + (n - 0.5) * 0.12 - mHash(x, y) * 0.06;
+      return [c[0] * k + (1 - k) * 40, c[1] * k + (1 - k) * 60, c[2] * k + (1 - k) * 90, a];
+    },
+    toon: function (x, y, f, t, F, night) {
+      var g = f + (mNoise(x / 7 + t * 0.3, y / 7) - 0.5) * 0.14;
+      if (g <= 0.36) return null;
+      var edgeA = mStep(0.36, 0.39, g);
+      if (g < 0.45) return night ? [70, 84, 112, edgeA] : [112, 136, 160, edgeA];
+      var up = F(x, y + 5) - F(x, y - 5);
+      if (up > 0.06) return night ? [206, 216, 238, 1] : [255, 255, 255, 1];
+      if (up < -0.06) return night ? [150, 162, 192, 1] : [212, 222, 234, 1];
+      return night ? [178, 190, 216, 1] : [236, 241, 247, 1];
     }
+  };
+  function drawMist(now) {
+    var l = current.level, seen = mistSeen(), w = l.w, h = l.h, shown = {}, N = w * h;
+    l.arrows.forEach(function (a) { if (!state.removed[a.id] && !mistHides(a)) a.cells.forEach(function (c) { shown[c[1] * w + c[0]] = 1; }); });
+    var dens = state.mistDens, dt = Math.min(0.1, Math.max(0, (now - (mistLast || now)) / 1000)); mistLast = now;
+    if (!dens || dens.length !== N) { dens = state.mistDens = new Float32Array(N); for (var q = 0; q < N; q++) dens[q] = seen[q] || shown[q] ? 0 : 1; }
+    var busy = false;
+    for (var k = 0; k < N; k++) { var want = seen[k] || shown[k] ? 0 : 1; if (dens[k] > want) { dens[k] = reduced ? want : Math.max(want, dens[k] - dt / 0.65); busy = true; } else if (dens[k] < want) dens[k] = want; }
+    var any = false; for (var z = 0; z < N; z++) if (dens[z] > 0) { any = true; break; }
+    if (!any) return;
+    var R = MIST_R, FW = w * R, FH = h * R;
+    if (!mistOff || mistOff.cv.width !== FW || mistOff.cv.height !== FH) {
+      var cv = document.createElement('canvas'); cv.width = FW; cv.height = FH;
+      mistOff = { cv: cv, g: cv.getContext('2d'), img: cv.getContext('2d').createImageData(FW, FH), field: new Float32Array(FW * FH), tmp: new Float32Array(FW * FH) };
+    }
+    var field = mistOff.field, tmp = mistOff.tmp, data = mistOff.img.data;
+    for (var y = 0; y < FH; y++) { var row = Math.floor(y / R) * w; for (var x = 0; x < FW; x++) field[y * FW + x] = dens[row + Math.floor(x / R)]; }
+    // Two box blurs, about half a tile wide: the tiles melt into one soft shape. Past the board counts as clear.
+    var rad = Math.round(R * 0.45), span = 2 * rad + 1;
+    for (var pass = 0; pass < 2; pass++) {
+      for (var y2 = 0; y2 < FH; y2++) { var acc = 0; for (var x2 = -rad; x2 < FW + rad; x2++) { if (x2 + rad < FW) acc += field[y2 * FW + x2 + rad]; if (x2 - rad - 1 >= 0) acc -= field[y2 * FW + x2 - rad - 1]; if (x2 >= 0 && x2 < FW) tmp[y2 * FW + x2] = acc / span; } }
+      for (var x3 = 0; x3 < FW; x3++) { var acc2 = 0; for (var y3 = -rad; y3 < FH + rad; y3++) { if (y3 + rad < FH) acc2 += tmp[(y3 + rad) * FW + x3]; if (y3 - rad - 1 >= 0) acc2 -= tmp[(y3 - rad - 1) * FW + x3]; if (y3 >= 0 && y3 < FH) field[y3 * FW + x3] = acc2 / span; } }
+    }
+    var F = function (fx, fy) { fx = fx < 0 ? 0 : fx >= FW ? FW - 1 : fx; fy = fy < 0 ? 0 : fy >= FH ? FH - 1 : fy; return field[fy * FW + fx]; };
+    var night = colors === CHAPTERS[3] || colors === CHAPTERS[4], shade = MIST_SHADE[mistStyle] || MIST_SHADE.bank, t = reduced ? 0 : now / 1000, pf = mistStyle === 'puff';
+    for (var py = 0; py < FH; py++) for (var pxx = 0; pxx < FW; pxx++) {
+      var fv = field[py * FW + pxx], o = (py * FW + pxx) * 4;
+      if (fv < 0.02 && !pf) { data[o + 3] = 0; continue; }
+      var c = shade(pxx, py, fv, t, F, night);
+      if (!c) { data[o + 3] = 0; continue; }
+      data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = Math.round(c[3] * 255);
+    }
+    mistOff.g.putImageData(mistOff.img, 0, 0);
+    ctx.save(); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(mistOff.cv, ox, oy, w * cs, h * cs);
     ctx.restore();
   }
   function hintStillGood() {
@@ -4509,14 +4837,21 @@
       return;
     }
     if (res.opened !== undefined) {
-      // A courier's envelope opens: by its own tap, or by an arrow bumping into it on purpose (no life lost).
+      // An envelope opens: tapped, or bumped into on purpose (no life lost). The arrow inside comes out, unless it
+      // holds a Valentine's Day kiss.
       if (res.bumped) res.results.forEach(function (r) { var m = l.arrows[r.id]; bounces[r.id] = { start: now, reach: r.check.clear ? 0.18 : Math.max(0.14, r.check.dist - 0.62), pts: trackOf(m, r.check) }; });
-      var cm = l.arrows[res.opened];
-      blockerGlow[res.opened] = now + 600; addRipple(px(cm.cells[cm.cells.length - 1]), arrowColor(cm), 2);
-      pluck(784, 0, 0.1, 0.4); pluck(1046.5, 0.12, 0.1, 0.5); buzz(10);
-      if (cm.courier) { setCaption('Envelope opened: the arrow sealed on board ' + (cm.courier.b + 1) + ' is free.'); if (current.coop && coop) { $('caption').setAttribute('data-goto', cm.courier.b); $('caption').classList.add('goto'); } }
-      boardLayer = null; if (current.coop && coop) coopNav();
+      var cm = l.arrows[res.opened], kiss = kissNow();
+      if (kiss) state.removed[cm.id] = true;
+      envFx.push({ b: curIdx(), cell: E.headOf(cm), start: now, kiss: kiss });
+      if (!kiss) { blockerGlow[cm.id] = now + 900; cm.appearAt = now; }
+      addRipple(px(E.headOf(cm)), kiss ? '#e8457a' : '#c8283a', 2.2);
+      pluck(784, 0, 0.1, 0.4); pluck(1046.5, 0.12, 0.1, 0.5); pluck(1318.5, 0.24, 0.08, 0.6); buzz(10);
+      if (kiss) { overscreen('kiss'); setCaption('A kiss! Happy Valentine\u2019s Day.'); }
+      else setCaption(res.bumped ? 'Bumped open: an arrow came out of the envelope.' : 'The envelope opened: an arrow came out.');
+      boardLayer = null;
       refresh();
+      if (current.coop && coop) { coopNav(); if (coopAllWon()) { finish(true); return; } setTimeout(coopRoomRescue, 700); }
+      else if (E.isWon(state)) { finish(true); return; }
       return;
     }
     if (res.thawed && current.mode === 'challenge') setTimeout(challengeCheck, 0);
@@ -5144,7 +5479,7 @@
   }
   /* Arrow types: which special arrows a generated board may use. Shown as a small box over the menu. */
   var ARROW_TYPES = [['twins', 'Twins'], ['compass', 'Compass'], ['moon', 'Moon and star'], ['mirror', 'Mirror'], ['patient', 'Patient'], ['ghost', 'Ghost'], ['phase', 'Phase'], ['red', 'Red card'], ['reverse', 'Reverse'], ['trigger', 'Trigger-happy']];
-  var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Portal'], ['courier', 'Courier']];
+  var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Portal'], ['courier', 'Codelock'], ['envelope', 'Envelope']];
   var SEASON_TYPES = [['winter', 'Winter', 'Ice'], ['spring', 'Spring', 'Flowers'], ['summer', 'Summer', 'Fire'], ['autumn', 'Autumn', 'Wind']];
   function seasonsLabel(list) {
     if (!list || !list.length) return 'No season effects';
@@ -5171,7 +5506,8 @@
     else if (k === 'reverse') { var rc = dark ? '#ffc069' : '#c85a00'; o = '<path d="M5 13H35" stroke="' + rc + '"/><path d="M30 7.5L36 13L30 18.5" stroke="' + rc + '"/><path d="M10 7.5L4 13L10 18.5" stroke="' + rc + '"/>'; }
     else if (k === 'twinshared') { var sc = colors.twins[colors.twins.length - 1]; o = line(sc) + '<circle cx="14" cy="14" r="6" fill="' + sc + '" stroke="none"/><text x="14" y="17.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19" cy="8.5" r="3.6" fill="' + sc + '" stroke="none"/><path d="M17.6 8.5H20.4M19 7.1V9.9" stroke="' + card + '" stroke-width="1.2"/>'; }
     else if (k === 'portal') { var po = dark ? '#5fe0d0' : '#0f8a8a'; o = line(po) + '<circle cx="15" cy="13" r="6" fill="' + card + '" stroke="' + po + '" stroke-width="1.8"/><path d="M15 9.2a3.8 3.8 0 1 1 -3.6 5" stroke="' + po + '" stroke-width="1.6"/><path d="M15 11.3a1.8 1.8 0 1 1 -1.6 2.4" stroke="' + po + '" stroke-width="1.4"/>'; }
-    else if (k === 'courier') o = line(ink) + '<rect x="9" y="8" width="12" height="9" rx="1.4" fill="' + card + '" stroke="' + ink + '" stroke-width="1.6"/><path d="M9 8.4L15 13L21 8.4" stroke="' + ink + '" stroke-width="1.4"/><circle cx="25" cy="17.5" r="3.6" fill="#b8282e" stroke="none"/>';
+    else if (k === 'courier') o = line(ink) + '<rect x="8.5" y="8" width="13" height="9" rx="1.6" fill="#17222e" stroke="' + ink + '" stroke-width="1.4"/><rect x="10" y="10.3" width="3.6" height="4.4" rx=".6" fill="#e7b84a"/><path d="M22.5 17.5v-1.8a2.6 2.6 0 0 1 5.2 0v1.8" stroke="#17222e" stroke-width="1.6" fill="none"/><rect x="21.4" y="17.2" width="7.4" height="5.6" rx="1.2" fill="#17222e" stroke="#3ee6c1" stroke-width=".9"/>';
+    else if (k === 'envelope') o = line(ink) + '<rect x="8.5" y="8.5" width="13" height="9" rx="1.2" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.3"/><path d="M8.8 9L15 13.6L21.2 9" stroke="#8a6a3a" stroke-width="1.2" fill="none"/><path d="M15 15.6c-2.2-1.4-1.6-3-.6-3 .4 0 .6.4.6.4s.2-.4.6-.4c1 0 1.6 1.6-.6 3z" fill="#c8283a"/>';
     else if (k === 'sniper') { var nc = dark ? '#ff6b6b' : '#b3122e'; o = line(nc) + '<circle cx="15" cy="13" r="5.5" fill="' + card + '" stroke="' + nc + '" stroke-width="1.8"/><circle cx="15" cy="13" r="1.8" fill="' + nc + '" stroke="none"/>'; }
     else if (k === 'winter') { var wc = dark ? '#9fd0ff' : '#2f7fd0'; o = '<g stroke="' + wc + '" stroke-width="2.2"><path d="M19 3.5V22.5M10.8 8.25L27.2 17.75M10.8 17.75L27.2 8.25"/><path d="M16.5 5.5L19 8L21.5 5.5M16.5 20.5L19 18L21.5 20.5"/></g>'; }
     else if (k === 'spring') o = [[19, 7.6], [24.1, 11.3], [22.2, 17.4], [15.8, 17.4], [13.9, 11.3]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.7" fill="#ec6b9a" stroke="none"/>'; }).join('') + '<circle cx="19" cy="13" r="2.9" fill="#ffc93c" stroke="none"/>';
@@ -5247,8 +5583,9 @@
       if (coop.room.groups.length) mp.push('twinshared');
       if (coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.portal; }); })) mp.push('portal');
       if (coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.courier; }); })) mp.push('courier');
+      if (coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.mail; }); })) mp.push('envelope');
       if (!coop.online && !coop.room.tutorial && (coop.room.boarding !== undefined || coop.room.endless)) mp.unshift('boards');
-      return coop.room.tutorial === 'twins' ? mp.filter(function (k) { return k === 'twinshared'; }) : coop.room.tutorial === 'sniper' ? ['sniper'] : coop.room.tutorial === 'portal' ? ['portal'] : coop.room.tutorial === 'courier' ? ['courier'] : mp;
+      return coop.room.tutorial === 'twins' ? mp.filter(function (k) { return k === 'twinshared'; }) : coop.room.tutorial === 'sniper' ? ['sniper'] : coop.room.tutorial === 'portal' ? ['portal'] : coop.room.tutorial === 'courier' ? ['courier'] : coop.room.tutorial === 'envelope' ? ['envelope'] : mp;
     }
     var combo = (current.set === 'hard' && current.index === 0) || current.level.arrows.some(function (a) { return E.traitCount(a) >= 2 && a.kind !== 'twin'; });
     return (current.set === 'calm' && current.index === 0 ? ['goal'] : []).concat(combo ? ['combo'] : [], mechanicsOf(current.level));
@@ -5289,9 +5626,12 @@
     portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it slides on into the next board and must cross that one too. If its way there is blocked, it bounces back and a life is lost.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1]], { portal: true }], [[[3, 0], [3, 1], [3, 2]]]], [[[[2, 2], [2, 1]]], [[[0, 0], [1, 0]]]]],
       steps: [{ b: 0, tap: 1, say: 'Clear its way on this board' }, { b: 0, tap: 0, say: 'Blocked on the next board: it bounces' }, { b: 1, tap: 0, say: 'Clear its way across that board too' }, { b: 0, tap: 0, say: 'Now it slides through both boards' }, { b: 1, tap: 1, say: '' }] },
-    courier: { title: 'Courier arrows', text: 'Multiple boards only. A courier carries an envelope with a board number. On that board, the arrow with the red seal waits until the envelope is opened: tap the courier, or bump another arrow into it (that costs no life). You choose when. Tap it again to send it off.', w: 4, h: 3, gap: 1,
+    courier: { title: 'Codelock arrows', text: 'Multiple boards only. A code arrow carries a chip card with a board number. On that board, the arrow with the padlock stays locked until the code arrow has gone. Send it with one tap, and the lock opens at once.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { sealFrom: [1, 0] }], [[[2, 2], [3, 2]]]], [[[[1, 2], [1, 1], [1, 0]], { courier: { b: 0, id: 0 } }], [[[3, 0], [2, 0]]]]],
-      steps: [{ b: 0, tap: 0, say: 'Sealed: its envelope is on board 2' }, { b: 1, tap: 0, say: 'Tap the courier to open its envelope' }, { b: 0, tap: 0, say: 'The seal broke: now it can go' }, { b: 1, tap: 0, say: 'Tap the courier again to send it off' }, { b: 0, tap: 1, say: '' }, { b: 1, tap: 1, say: '' }] },
+      steps: [{ b: 0, tap: 0, say: 'Locked: its code arrow is on board 2' }, { b: 1, tap: 0, say: 'Send the code arrow: the lock opens at once' }, { b: 0, tap: 0, say: 'Unlocked: now it can go' }, { b: 1, tap: 1, say: '' }, { b: 0, tap: 1, say: '' }] },
+    envelope: { title: 'Envelope arrows', text: 'Multiple boards only. When an envelope arrow leaves, it posts an envelope to the board on its stamp. Tap the envelope, or bump an arrow into it (that costs no life), and the arrow hidden inside comes out.', w: 4, h: 3, gap: 1,
+      boards: [[[[[0, 1], [1, 1]]], [[[3, 2], [3, 1]], { hiddenBy: [1, 0] }]], [[[[1, 2], [1, 1], [1, 0]], { mail: { b: 0, id: 1 } }], [[[3, 0], [2, 0]]]]],
+      steps: [{ b: 1, tap: 0, say: 'Send the envelope arrow' }, { b: 0, tap: 0, say: 'Bump an arrow into the envelope to open it' }, { b: 0, tap: 1, say: 'An arrow came out of it' }, { b: 0, tap: 0, say: '' }, { b: 1, tap: 1, say: '' }] },
     twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour, letter and a plus. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
       boards: [[[[[1, 3], [1, 2]], { coopGroup: 0 }], [[[0, 1], [1, 1], [2, 1]]]], [[[[2, 3], [2, 2]], { coopGroup: 0 }], [[[0, 0], [0, 1]]]]],
       steps: [{ b: 1, tap: 0, say: 'Its twin on the other board is blocked' }, { b: 0, tap: 1, say: 'Clear the way on that board first' }, { b: 1, tap: 0, say: 'Now both leave together' }, { b: 1, tap: 1, say: '' }] }
@@ -5302,7 +5642,7 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     var g = canvas.getContext('2d'), alive = true, run, size, offX = [], offY;
     var restart = function () {
-      run = { at: -1, phaseEnd: 0, pending: false, tapping: false, finished: 0, flights: [], cross: null, impacts: [], boards: d.boards.map(function (arrs) {
+      run = { at: -1, phaseEnd: 0, pending: false, tapping: false, finished: 0, flights: [], cross: null, impacts: [], envLand: {}, envOpen: null, boards: d.boards.map(function (arrs) {
         var l = E.prepare({ w: d.w, h: d.h, lives: 99, mirrors: [], flowers: [], arrows: arrs.map(function (a, i) { return coopArrow(i, a[0], a[1]); }) });
         return { level: l, state: E.newState(l), bounces: {} };
       }) };
@@ -5357,7 +5697,10 @@
         }
       }
       var res = E.tap(l, B.state, a.id);
+      if (res.opened !== undefined) run.envOpen = { b: st.b, cell: E.headOf(l.arrows[res.opened]), start: now };
       if (!res.ok) { res.results.forEach(function (r) { var m = l.arrows[r.id]; B.bounces[r.id] = { start: now, reach: r.check.clear ? 0.18 : Math.max(0.14, r.check.dist - 0.62), pts: trackOf(m, r.check) }; }); return; }
+      if (a.courier) { var tl = run.boards[a.courier.b].level.arrows[a.courier.id]; if (tl) tl.unlockAt = now; }
+      E.roomMail(run.boards.map(function (Q) { return Q.level; }), run.boards.map(function (Q) { return Q.state; })).forEach(function (mm) { run.envLand[mm[0] + ':' + mm[1]] = now + 520; });
       res.results.forEach(function (r) {
         var m = l.arrows[r.id];
         if (!m.sniper) { fly(st.b, m, r, now); return; }
@@ -5421,6 +5764,14 @@
         run.boards.forEach(function (B, bi) {
           ox = offX[bi]; state = B.state; current = { level: B.level };
           B.level.arrows.forEach(function (a) { if (!B.state.removed[a.id]) drawArrowAt(B, a, now); });
+          if (B.state.envAt) Object.keys(B.state.envAt).forEach(function (k) {
+            var id = B.state.envAt[k], land = run.envLand[bi + ':' + id] || 0, t = (now - land) / 560;
+            if (t < 0) return;
+            var c = px([k % d.w, Math.floor(k / d.w)]), dy = t < 1 ? -cs * 1.4 * Math.pow(1 - t, 2) * Math.abs(Math.cos(t * Math.PI * 1.5)) : 0;
+            drawLetter(c.x, c.y + dy, cs * 0.34, now, 0);
+          });
+          var eo = run.envOpen;
+          if (eo && eo.b === bi) { var tt = (now - eo.start) / 700; if (tt >= 1) run.envOpen = null; else { var ce = px(eo.cell); ctx.save(); ctx.globalAlpha = 1 - tt; drawLetter(ce.x, ce.y - cs * tt * 0.5, cs * 0.34, now, Math.min(1, tt * 3)); ctx.restore(); } }
         });
         run.flights = run.flights.filter(function (fl) {
           var tn = (now - fl.start) / fl.duration;
@@ -5940,13 +6291,15 @@
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V14', tw) + '<path d="M8 20L14 13L20 20" stroke="' + tw + '" stroke-width="4"/>' + line('M47 38V14', tw) + '<path d="M41 20L47 13L53 20" stroke="' + tw + '" stroke-width="4"/>' + '<circle cx="14" cy="27" r="7" fill="' + tw + '"/><text x="14" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M18.1 21.5H20.9M19.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' + '<circle cx="47" cy="27" r="7" fill="' + tw + '"/><text x="47" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="52.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M51.1 21.5H53.9M52.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' },
       { key: 'portal', title: 'Portal arrow', text: 'Slides on into the next board instead of leaving, and must cross that board too. If its way there is blocked, it bounces back and costs a life.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M6 23H56', '#0f8a8a', true) + line('M6 23H22', '#0f8a8a') + head(28, 23, '#0f8a8a') + '<circle cx="14" cy="23" r="6.5" fill="' + card + '" stroke="#0f8a8a" stroke-width="2.2"/><path d="M14 19.2a3.8 3.8 0 1 1 -3.6 5" stroke="#0f8a8a" stroke-width="2"/>' },
-      { key: 'courier', title: 'Courier arrow', text: 'Carries an envelope with a board number. On that board, the arrow with the red seal of this board waits until the envelope is opened. Open it when you choose: tap the courier, or bump another arrow into it at no cost. Tap it again to send it off.',
-        art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="8" y="22" width="12" height="9" rx="1.5" fill="' + card + '" stroke="' + ink + '" stroke-width="2"/><path d="M8 22.5L14 27L20 22.5" stroke="' + ink + '" stroke-width="1.6"/>' + line('M40 23H54', ink) + head(58, 23, ink) + '<circle cx="47" cy="23" r="6" fill="#b8282e" stroke="none"/>' },
+      { key: 'courier', title: 'Codelock arrow', text: 'A code arrow carries a chip card with a board number. On that board, the arrow with the padlock of this board stays locked until the code arrow has gone. One tap sends it, and the lock opens at once.',
+        art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="2" fill="#17222e" stroke="' + ink + '" stroke-width="1.6"/><rect x="9" y="24.5" width="4" height="5" rx=".8" fill="#e7b84a"/>' + line('M40 23H54', ink) + head(58, 23, ink) + '<path d="M44 21v-3a3 3 0 0 1 6 0v3" stroke="#17222e" stroke-width="2"/><rect x="42" y="20.5" width="10" height="8" rx="1.8" fill="#17222e" stroke="#3ee6c1" stroke-width="1.2"/>' },
+      { key: 'envelope', title: 'Envelope arrow', text: 'When it leaves, it posts an envelope to the board on its stamp. Tap the envelope, or bump an arrow into it at no cost, and the arrow hidden inside comes out.',
+        art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="1.5" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.5"/><path d="M7.4 22.5L14 27L20.6 22.5" stroke="#8a6a3a" stroke-width="1.3"/><rect x="40" y="16" width="16" height="12" rx="1.6" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.6"/><path d="M40.5 16.6L48 22L55.5 16.6" stroke="#8a6a3a" stroke-width="1.4"/><path d="M48 26c-3-2-2.2-4-.8-4 .5 0 .8.5.8.5s.3-.5.8-.5c1.4 0 2.2 2-.8 4z" fill="#c8283a" stroke="none"/>' },
       { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.',
         art: line('M4 23H50', sn) + head(56, 23, sn) + '<circle cx="26" cy="23" r="9" fill="' + card + '" stroke="' + sn + '" stroke-width="2.5"/><circle cx="26" cy="23" r="3.5" stroke="' + sn + '" stroke-width="2"/>' }
     ];
     var hereMp = {};
-    if (current.coop && coop) { coop.boards.forEach(function (B) { B.level.arrows.forEach(function (a) { if (a.sniper && !B.state.removed[a.id]) hereMp.sniper = 1; if (a.coopGroup !== undefined) hereMp.twinshared = 1; if (a.portal && !B.state.removed[a.id]) hereMp.portal = 1; if (a.courier && !B.state.removed[a.id]) hereMp.courier = 1; }); }); }
+    if (current.coop && coop) { coop.boards.forEach(function (B) { B.level.arrows.forEach(function (a) { if (a.sniper && !B.state.removed[a.id]) hereMp.sniper = 1; if (a.coopGroup !== undefined) hereMp.twinshared = 1; if (a.portal && !B.state.removed[a.id]) hereMp.portal = 1; if (a.courier && !B.state.removed[a.id]) hereMp.courier = 1; if (a.mail && !B.state.removed[a.id]) hereMp.envelope = 1; }); }); }
     html += '<details class="mpx"' + (current.coop ? ' open' : '') + '><summary>Multiple board arrows</summary>' + mp.map(function (it) {
       return '<div class="guide-item"><svg viewBox="0 0 62 46" aria-hidden="true">' + it.art + '</svg><div><h3>' + it.title + (hereMp[it.key] ? '<span class="onboard">On this board</span>' : '') + '</h3><p>' + it.text + '</p><button class="watch" data-watch="' + it.key + '">▶ Watch how it works</button></div></div>';
     }).join('') + '</details>';
