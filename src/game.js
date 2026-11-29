@@ -106,7 +106,7 @@
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
   // Moonlight's Shine always plays at night, so its background never changes.
-  function rotating() { return !!current && current.goal !== 'mist' && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
+  function rotating() { return !!current && !(current.goal === 'mist' && current.mode === 'challenge') && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
@@ -411,7 +411,7 @@
     // Big boards get extra time, since the player also has to move around them.
     if (o.timed) lvl.timeLimit = Math.round(E.timeLimitFor(lvl.solution.length) * (scale > 1 ? 1.3 : 1));
     var tags = (o.effects.length === 1 ? ' · ' + SET_INFO[o.effects[0]].label : o.effects.length ? ' · ' + o.effects.length + ' effects' : '') + (scale > 1 ? ' · ' + scale + 'x' : '') + (o.hard ? ' · Harder' : '') + (o.timed ? ' · Timed' : '');
-    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: o.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !o.moon });
+    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: backgroundPalette(), sunY: 34, background: true });
   }
   // A tangled, well-filled board plays better than one with many arrows free at the start.
   function boardQuality(lvl) {
@@ -511,7 +511,7 @@
       B.state = E.newState(B.level); B.state.safe = !room.tutorial && !room.kind; B.state.rescueEarly = !!room.endless;
     });
     if (!rotating()) resetCycle();
-    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'mist' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !room.moon });
+    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'mist' : undefined, level: room.boards[0], title: coopWhere(0), chapter: backgroundPalette(), sunY: 34, background: true });
     state.safe = !room.tutorial && !room.kind; state.rescueEarly = !!room.endless;
     coop.boards[0].state = state;
     coopSyncLives();
@@ -2396,7 +2396,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-z';
+  var BUILD = '2026.11.29-za';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3548,7 +3548,7 @@
       if (layerOn && staticArrow(a, now)) return;
       if (moon && !state.removed[a.id]) {
         if (mistHides(a)) return;
-        litMode = true; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
+        litMode = current.mode === 'challenge'; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
         ctx.save(); ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * (0.28 + 0.5 * Math.max(0, 1 - (now - (a.litAt || 0)) / 1100));
         paintArrow(a, i);
         ctx.restore(); litMode = false; paintAlpha = 1;
@@ -4617,6 +4617,7 @@
     for (var i = 0; i < DAY_EVENTS.length; i++) { var ev = DAY_EVENTS[i]; if (ev.from <= ev.to ? md >= ev.from && md <= ev.to : md >= ev.from || md <= ev.to) return ev.key; }
     return '';
   }
+  var KISS_NOTES = ['You stole my heart!', 'Be mine, Valentine?', 'Cupid\u2019s arrow found you!', 'Arrow-ly in love with you!', 'You\u2019re my favourite puzzle.', 'Sealed with a kiss.', 'Love is in the air, and on the water!', 'You and me, untangled.', 'XOXO from the lake.', 'My heart points to you.', 'You make my heart unwind.', 'Will you be my player two?'];
   function kissNow() {
     if (coop && coop.room && coop.room.boarding !== undefined && BOARDING[coop.room.boarding] && BOARDING[coop.room.boarding].kiss) return true;
     return dayEvent() === 'valentine' && (/[?&]kiss=1/.test(location.search) || Math.random() < 0.05);
@@ -4639,8 +4640,9 @@
         '.overfx .shk{animation:ofxShk 1.9s cubic-bezier(.3,1.6,.5,1) forwards;transform-origin:78px 64px;transform-box:view-box}@keyframes ofxShk{0%,42%{transform:none}58%,100%{transform:translateY(-16px) rotate(-28deg)}}' +
         '.overfx .dg{animation:ofxDg .8s steps(1) forwards}@keyframes ofxDg{0%{opacity:1}100%{opacity:0}}.overfx .dgF{opacity:0;animation:ofxDgF .8s steps(1) forwards}@keyframes ofxDgF{0%{opacity:0}100%{opacity:1}}' +
         '.overfx .ring{animation:ofxRing 1.9s ease-out forwards;transform-origin:60px 92px;transform-box:view-box;opacity:0}@keyframes ofxRing{0%,44%{opacity:0;transform:scale(.4)}52%{opacity:1}100%{opacity:0;transform:scale(2.4)}}' +
-        '.overfx .lips{animation:ofxLips 1.9s ease forwards;transform-origin:60px 60px;transform-box:view-box}@keyframes ofxLips{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}30%{transform:scale(.95)}38%{transform:scale(1.05)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}' +
+        '.overfx .lips{animation:ofxLips 2.8s ease forwards;transform-origin:60px 60px;transform-box:view-box}@keyframes ofxLips{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}30%{transform:scale(.95)}38%{transform:scale(1.05)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}' +
         '.overfx .ht{animation:ofxHt 1.9s ease-out forwards;opacity:0;transform-box:view-box}@keyframes ofxHt{0%,20%{opacity:0;transform:translate(0,0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(var(--hx),-60px) scale(1.1)}}' +
+        '.overfx.kiss,.overfx.kiss .ofxT,.overfx.kiss .ofxS{animation-duration:2.8s!important}' +
         '@media (prefers-reduced-motion:reduce){.overfx *{animation:none!important;opacity:1!important}}';
       document.head.appendChild(st);
     }
@@ -4662,12 +4664,14 @@
     } else {
       var hearts = '';
       for (var h = 0; h < 9; h++) hearts += '<g transform="translate(' + (28 + h * 7) + ' 64) scale(1.5)"><path class="ht" style="--hx:' + ((h - 4) * 10) + 'px;animation-delay:' + (0.25 + h * 0.06) + 's" d="M6 11C-2 5 0-1 3-1c2 0 3 2 3 2s1-2 3-2c3 0 5 6-3 12z" fill="' + (h % 2 ? '#ff5c8a' : '#ffb3c8') + '"/></g>';
-      el.innerHTML = '<svg viewBox="0 0 120 120">' + hearts + '<g class="lips"><path d="M14 58c12-14 26-20 34-12 6-6 10-6 12 0 2-6 6-6 12 0 8-8 22-2 34 12-14 4-26 4-34 2-4 2-6 2-12 2s-8 0-12-2c-8 2-20 2-34-2z" fill="#e0204f"/>' +
-        '<path d="M14 58c14 4 26 4 34 2 4 2 8 2 12 2s8 0 12-2c8 2 20 2 34-2-10 20-30 26-46 26S24 78 14 58z" fill="#c4103c"/><path d="M22 58c12 2 26 3 38 3s26-1 38-3" stroke="#7a0020" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="44" cy="70" rx="9" ry="3" fill="#fff" opacity=".35"/></g></svg><div class="ofxT">' + (opts.title || T0('Mwah!')) + '</div><div class="ofxS">' + (opts.sub || T0('Happy Valentine\u2019s Day')) + '</div>';
+      // A big beating heart, with one of many little love notes.
+      var note = KISS_NOTES[Math.floor(Math.random() * KISS_NOTES.length)];
+      el.innerHTML = '<svg viewBox="0 0 120 120"><defs><radialGradient id="hgK" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff9cbc"/><stop offset=".55" stop-color="#ff3d7a"/><stop offset="1" stop-color="#c4103c"/></radialGradient></defs>' + hearts +
+        '<g class="lips"><path d="M60 100C22 74 10 54 14 38C18 22 36 16 48 24C54 28 58 33 60 38C62 33 66 28 72 24C84 16 102 22 106 38C110 54 98 74 60 100Z" fill="url(#hgK)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>' +
+        '<ellipse cx="38" cy="40" rx="9" ry="5.5" fill="#fff" opacity=".45" transform="rotate(-30 38 40)"/></g></svg><div class="ofxT">' + (opts.title || T0(note)) + '</div><div class="ofxS">' + (opts.sub || T0('Happy Valentine\u2019s Day')) + '</div>';
     }
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 2000);
+    setTimeout(function () { el.remove(); }, kind === 'kiss' ? 2900 : 2000);
   }
   // A codelock's code: four digits that are always the same for the same pair.
   // Codelock pairs are numbered 1, 2, 3… across the room: code card and padlock show the same number.
@@ -4896,7 +4900,7 @@
      joined to the sea, or one tile from it) fade in, each in its own colour with a faint glow of it; the rest stay
      unseen. litAt says when each arrow first came into the moonlight. */
   var MOON_INKS = ['#8fd3ff', '#ff9ec7', '#ffd36e', '#9df5b4', '#c9b0ff', '#ffab7a', '#6fe8d8', '#f4c6ff', '#b8e986'];
-  function moonInk(a) { if (!current || current.goal !== 'mist') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
+  function moonInk(a) { if (!current || current.goal !== 'mist' || current.mode !== 'challenge') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
   function moonLit(now, l) {
     var first = !state.moonStarted;
     l.arrows.forEach(function (a) { if (!a.litAt && !state.removed[a.id] && !mistHides(a)) a.litAt = first ? 1 : now; });
