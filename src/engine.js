@@ -108,6 +108,9 @@
     uno: { title: 'Reverse arrow', text: 'Its tip swaps to the other end after every launch. The faint mark shows where it goes next.', w: 5, h: 4,
       arrows: [P(0, [[1, 1], [2, 1]], 1, { uno: 0 }), P(1, [[4, 2], [4, 1], [4, 0]], 0), P(2, [[1, 3], [2, 3]], 1)],
       steps: [{ tap: 0, expect: 'hit', say: 'Its tip points at another arrow' }, { tap: 2, expect: 'ok', say: 'After a launch the tip swaps ends' }, { tap: 0, expect: 'ok', say: 'Now it leaves the other way' }, { tap: 1, expect: 'ok', say: '' }] },
+    trigger: { title: 'Trigger-happy arrow', text: 'The moment a moving arrow crosses its line of sight (the dots), it fires too, even if it is blocked. Blocked, it costs a life. It sees only up to the first thing in front of it. You can still tap it yourself.', w: 5, h: 4,
+      arrows: [P(0, [[1, 3], [1, 2]], 0, { trigger: true }), P(1, [[0, 1], [1, 1]], 1), P(2, [[2, 1], [2, 0]], 0), P(3, [[1, 0], [0, 0]], 3)],
+      steps: [{ tap: 2, expect: 'ok', say: 'It watches the arrow right in front of it' }, { tap: 1, expect: 'ok', say: 'That arrow moves, so it fires: blocked!' }, { tap: 3, expect: 'ok', say: 'Clear its way first' }, { tap: 0, expect: 'ok', say: 'You can also tap it yourself' }] },
     ice: { title: 'Frozen arrow', text: 'Winter. It cannot move, and it blocks others. It thaws by itself, or hit it with an arrow to free it at no cost.', w: 5, h: 3,
       frozen: [0], arrows: [P(0, [[3, 0], [3, 1], [3, 2]], 2), P(1, [[0, 1], [1, 1]], 1)],
       steps: [{ tap: 1, expect: 'thaw', say: 'Hit it to crack the ice, for free' }, { tap: 0, expect: 'ok', say: 'Now it is free to go' }, { tap: 1, expect: 'ok', say: 'And the way is clear' }] },
@@ -215,6 +218,12 @@
 
   // A tap: launches the arrow when clear, otherwise reports the collision and costs a life.
   function tap(level, state, id) {
+    var me = level.arrows[id];
+    // A courier's first tap opens its envelope (the arrow sealed on its board is free); it does not move.
+    if (me.courier && !(state.opened && state.opened[id]) && !state.removed[id]) {
+      state.opened = Object.assign({}, state.opened); state.opened[id] = true;
+      return { ok: false, opened: id, results: [], failed: false };
+    }
     var members = group(level, level.arrows[id], state);
     // Tapping an arrow that is not ready yet is free: nothing moves and no life is lost.
     if (!members.every(function (m) { return isReady(state, m); })) return { ok: false, notReady: true, results: [], failed: false };
@@ -240,6 +249,13 @@
       state.falls = level.gravity ? settle(level, state) : [];
       return { ok: false, pushed: pushed, results: results, failed: false };
     }
+    // Bumping into a courier whose envelope is still closed opens it, on purpose: no life is lost.
+    var mail = hit.filter(function (r) { var b = r.check.blocker; return b >= 0 && level.arrows[b].courier && !(state.opened && state.opened[b]); });
+    if (mail.length && mail.length === hit.length) {
+      state.opened = Object.assign({}, state.opened);
+      mail.forEach(function (r) { state.opened[r.check.blocker] = true; });
+      return { ok: false, opened: mail[0].check.blocker, bumped: true, results: results, failed: false };
+    }
     if (hit.length) {
       if (state.lives !== null) state.lives--;
       return { ok: false, results: results, failed: state.lives === 0 };
@@ -250,8 +266,10 @@
         geo: level.arrows.map(function (a) { return { cells: a.cells, dir: a.dir }; }) });
     }
     members.forEach(function (m) { state.removed[m.id] = true; });
-    state.history.push(members.map(function (m) { return m.id; }));
+    var entry = members.map(function (m) { return m.id; }); entry.n = 1;
+    state.history.push(entry);
     state.launches++;
+    var triggered = fireTriggers(level, state, members.map(function (m) { return m.id; }), entry);
     // Every launch, the bee carries a flower away. If its flower has already gone, it takes the next one.
     state.beeTaken = null;
     if (level.flowers && level.flowers.length) {
@@ -270,14 +288,73 @@
     unstickGhosts(level, state);
     // Season boards run this check after their effects, once the board has settled.
     if (state.safe && !effectsOf(level).length) ensurePlay(level, state);
-    return { ok: true, results: results, won: state.removed.every(Boolean) };
+    return { ok: true, results: results, triggered: triggered, won: state.removed.every(Boolean), failed: state.lives === 0 };
+  }
+  /* Trigger-happy arrows. Each one watches the tiles straight ahead of its head, up to the first thing in the way
+     (an arrow, a wall, a mirror, a prop, fire or a flower): it sees that thing, but nothing behind it. The moment a
+     moving arrow is on one of those tiles, it fires too, whether its way is clear or not: blocked, it costs a life. */
+  function sightOf(level, state, a) {
+    var h = tipOf(a, state), d = dirOf(a, state), x = h[0], y = h[1], tiles = [], guard = 0;
+    while (guard++ < 400) {
+      if (level.wallAt && wallOn(level, state, x, y, d)) return { tiles: tiles, sees: -1 };
+      x += DX[d]; y += DY[d];
+      if (x < 0 || y < 0 || x >= level.w || y >= level.h) return { tiles: tiles, sees: -1 };
+      var k = y * level.w + x;
+      if (level.mirrorAt && level.mirrorAt[k]) { tiles.push(k); return { tiles: tiles, sees: -1 }; }
+      if ((state.props && state.props.length && propAt(level, state, k) >= 0) || (state.burning && state.burning[k] > state.launches) || (level.flowerAt && flowerStands(level, state, k))) return { tiles: tiles, sees: -1 };
+      var o = level.grid[k];
+      if (o !== -1 && o !== a.id && !state.removed[o] && !isGhost(state, level.arrows[o])) return { tiles: tiles, sees: o };
+      tiles.push(k);
+    }
+    return { tiles: tiles, sees: -1 };
+  }
+  // Every tile a launched arrow passes over, in order, from its own body to the edge.
+  function traceOf(level, state, a, startDir) {
+    var out = a.cells.map(function (c) { return c[1] * level.w + c[0]; }).reverse(), h = headOf(a), d = startDir, x = h[0], y = h[1], guard = 0;
+    while (guard++ < 400) {
+      x += DX[d]; y += DY[d];
+      if (x < 0 || y < 0 || x >= level.w || y >= level.h) break;
+      var k = y * level.w + x; out.push(k);
+      if (level.mirrorAt && level.mirrorAt[k]) d = TURN[level.mirrorAt[k]][d];
+    }
+    return out;
+  }
+  function fireTriggers(level, state, movers, entry) {
+    if (!level.arrows.some(function (a) { return a.trigger && !state.removed[a.id]; })) return [];
+    var out = [], queue = movers.map(function (id) { return { id: id, at: 0 }; }), guard = 0;
+    while (queue.length && guard++ < 200) {
+      queue.sort(function (p, q) { return p.at - q.at; });
+      var mv = queue.shift(), m = level.arrows[mv.id];
+      // While it moves it is still on the board, so watchers can see it.
+      state.removed[m.id] = false;
+      var trace = traceOf(level, state, m, m.kind === 'compass' ? (m.dir + state.launches - 1) % 4 : m.dir), hits = [];
+      level.arrows.forEach(function (t) {
+        if (!t.trigger || t.id === m.id || state.removed[t.id] || !isReady(state, t)) return;
+        var sg = sightOf(level, state, t), when = -1;
+        if (sg.sees === m.id) when = 0;
+        else for (var i = 0; i < trace.length; i++) if (sg.tiles.indexOf(trace[i]) >= 0) { when = i; break; }
+        if (when >= 0) hits.push({ t: t, when: when });
+      });
+      state.removed[m.id] = true;
+      hits.sort(function (p, q) { return p.when - q.when; }).forEach(function (h) {
+        var t = h.t;
+        if (state.removed[t.id]) return;
+        var c = check(level, state, t), rec = { id: t.id, by: m.id, step: h.when, check: c, ok: c.clear };
+        out.push(rec);
+        if (c.clear) {
+          state.removed[t.id] = true; entry.push(t.id); entry.n++; state.launches++;
+          queue.push({ id: t.id, at: mv.at + h.when + 1 });
+        } else if (state.lives !== null) state.lives--;
+      });
+    }
+    return out;
   }
   // Rewind restores the last launch. Lives stay as they are.
   function rewind(state, level) {
     var last = state.history.pop();
     if (!last) return null;
     last.forEach(function (id) { state.removed[id] = false; });
-    state.launches--;
+    state.launches -= last.n || 1;
     var snap = state.snaps && state.snaps.pop();
     if (snap && level) {
       state.frozen = snap.frozen; state.burning = snap.burning; state.eventDone = snap.eventDone; state.ghostFlip = snap.ghostFlip; state.picked = snap.picked; state.freed = snap.freed; state.redLift = snap.redLift;
@@ -717,6 +794,7 @@
         }
         out.push([b, id]);
       });
+      l.arrows.forEach(function (a) { if (a.courier && !states[b].removed[a.id] && !(states[b].opened && states[b].opened[a.id]) && !out.some(function (m) { return m[0] === b && m[1] === a.id; })) out.push([b, a.id]); });
     });
     return out;
   }
@@ -1248,7 +1326,7 @@
     }
     return { clear: true, to: to, pts: pts };
   }
-  function sealedNow(states, a) { return !!a.sealFrom && !!states[a.sealFrom[0]] && !states[a.sealFrom[0]].removed[a.sealFrom[1]]; }
+  function sealedNow(states, a) { var S = a.sealFrom && states[a.sealFrom[0]]; return !!S && !S.removed[a.sealFrom[1]] && !(S.opened && S.opened[a.sealFrom[1]]); }
   // Plays a room through, any free move at a time (twins with their partners), to check it can be cleared.
   function roomClearable(boards, groups, tries) {
     for (var t = 0; t < (tries || 3); t++) {
@@ -1363,10 +1441,10 @@
   }
   // Hard boards: some arrows carry several effects at once (up to 3, season effects not counted).
   function traitCount(a) {
-    return (a.kind === 'twin' ? 1 : 0) + (a.key !== undefined ? 1 : 0) + (a.isKey ? 1 : 0) + (a.wait ? 1 : 0) + (a.ghostPhase !== undefined ? 1 : 0) + (a.phase ? 1 : 0) + (a.red ? 1 : 0) + (a.uno !== undefined ? 1 : 0);
+    return (a.trigger ? 1 : 0) + (a.kind === 'twin' ? 1 : 0) + (a.key !== undefined ? 1 : 0) + (a.isKey ? 1 : 0) + (a.wait ? 1 : 0) + (a.ghostPhase !== undefined ? 1 : 0) + (a.phase ? 1 : 0) + (a.red ? 1 : 0) + (a.uno !== undefined ? 1 : 0);
   }
   // Arrow types the player switched off are left out of a generated board.
-  var TYPE_KEYS = { twins: ['twins'], compass: ['compass'], moon: ['sleepers'], mirror: ['mirrors'], patient: ['patient'], ghost: ['ghosts'], phase: ['phases'], red: ['reds'], reverse: ['unos'] };
+  var TYPE_KEYS = { trigger: ['triggers'], twins: ['twins'], compass: ['compass'], moon: ['sleepers'], mirror: ['mirrors'], patient: ['patient'], ghost: ['ghosts'], phase: ['phases'], red: ['reds'], reverse: ['unos'] };
   function applyTypes(spec, off) {
     if (!off) return spec;
     Object.keys(TYPE_KEYS).forEach(function (k) { if (off[k]) TYPE_KEYS[k].forEach(function (f) { spec[f] = 0; }); });
@@ -1407,6 +1485,32 @@
     return level.solution.every(function (id) { return tap(level, s, id).ok; }) && isWon(s);
   }
   // Tries seeds and keeps the level that best fits the spec.
+  // Can the board be cleared without a single bump, trigger-happy arrows and all? A few quick playthroughs that
+  // never take a move that would set off a blocked trigger.
+  function perfectRun(level, tries, from) {
+    var copy = function (S) { return { removed: S.removed.slice(), launches: S.launches, lives: null, history: [], snaps: [], frozen: {}, burning: {}, ghostFlip: S.ghostFlip || 0, arrowsRef: level.arrows, props: [] }; };
+    for (var t = 0; t < (tries || 30); t++) {
+      var r = rng32(4242 + t * 131), S = copy(from || newState(level)), guard = 0;
+      while (!isWon(S) && guard++ < 600) {
+        var moves = shuffle(legalMoves(level, S), r), done = false;
+        for (var i = 0; i < moves.length && !done; i++) {
+          var T = copy(S), res = tap(level, T, moves[i]);
+          if (res.ok && !(res.triggered || []).some(function (x) { return !x.ok; })) { S = T; done = true; }
+        }
+        if (!done) break;
+      }
+      if (isWon(S)) return true;
+    }
+    return false;
+  }
+  // Trigger-happy arrows go on plain arrows, and only where the board can still be cleared perfectly.
+  function assignTriggers(level, spec, r) {
+    var pool = shuffle(level.arrows.filter(function (a) { return a.kind === 'plain' && !traitCount(a) && !a.portal && !a.courier && !a.sealFrom; }), r);
+    var want = spec.triggers === 'all' ? pool.length : Math.min(pool.length, spec.triggers), chosen = pool.slice(0, want);
+    chosen.forEach(function (a) { a.trigger = true; });
+    while (chosen.length && !perfectRun(level, 24)) { var drop = chosen.pop(); delete drop.trigger; if (spec.triggers === 'all') return false; }
+    return chosen.length > 0 || !want;
+  }
   function generate(spec, seed, tries) {
     var best = null, bestScore = -Infinity;
     for (var t = 0; t < (tries || 60); t++) {
@@ -1419,6 +1523,7 @@
       if (spec.unos && !assignReverse(lvl, spec, rng32(useSeed + 13))) continue;
       if (spec.combos && !assignCombos(lvl, spec, rng32(useSeed + 17))) continue;
       if ((spec.unos || spec.combos) && !replays(lvl)) continue;
+      if (spec.triggers && !assignTriggers(lvl, spec, rng32(useSeed + 21))) continue;
       var hasCompass = (spec.compass || 0) > 0;
       var start = newState(lvl);
       var startFree = legalMoves(lvl, start).length;
@@ -1472,6 +1577,7 @@
       ghosts: special.ghosts ? more(1 + extraOf) : 0, unos: special.unos ? more(1 + extraOf) : 0, phases: special.phases ? more(1 + extraOf) : 0,
       // Red cards can trap you, so big maps use few of them and give them more time.
       reds: special.reds ? Math.min(more(1), 1 + Math.floor(scale / 5)) : 0, redSlack: scale > 1 ? 0.12 : 0,
+      triggers: n >= 2 && (n + salt) % 3 === 1 ? more(1 + (hard ? 1 : 0)) : 0,
       flowers: fx.indexOf('spring') >= 0 ? 0.24 : 0, gaps: Math.max(fx.indexOf('summer') >= 0 ? 0.14 : 0, fx.indexOf('autumn') >= 0 ? 0.24 : 0)
     };
     if (bonus) spec[bonus] = Math.max(spec[bonus], more(1));
@@ -1485,8 +1591,8 @@
       || generate(Object.assign({}, spec, { mirrors: Math.ceil((spec.mirrors || 0) / 2) }), seed, tries)
       || generate(Object.assign({}, spec, { mirrors: 0 }), seed, tries)
       || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0 }), seed, tries)
-      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0 }), seed, tries)
-      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0 }), seed, tries * 2);
+      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0, triggers: 0 }), seed, tries)
+      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0, triggers: 0 }), seed, tries * 2);
     lvl.hints = spec.hints; lvl.big = spec.big; lvl.effects = opts && opts.effects ? opts.effects.slice() : [];
     return lvl;
   }
@@ -1614,6 +1720,6 @@
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
-    isStuck: isStuck, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, trapRate: trapRate, depthOf: depthOf, generate: generate
+    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });

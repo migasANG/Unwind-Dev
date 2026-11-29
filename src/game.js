@@ -1407,6 +1407,8 @@
   var CHALLENGE_GROUPS = [
     { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
     { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
+    { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
+    { goal: 'mist', name: 'Secrets of the Mist', note: 'Fog covers the board. It clears around every empty tile, and an arrow shows once any part of it is in the clear. Clear the board. Three lives and no hints.', caption: 'Challenge: the board is hidden in fog. Clear the edges to see further in.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -1415,7 +1417,7 @@
     if (!c) { levelsSheet('extra'); return; }
     var g = challengeGroup(c), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === c.goal; }).length;
     // Challenges use Hard lives: 2 lives, no hints. Levels 1 and 2 are 1x, level 3 is 2x.
-    var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: 2, hints: 0, timeLimit: null, season: null, caption: g.caption })));
+    var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'mist' ? 3 : 2, hints: 0, timeLimit: null, season: null, caption: g.caption })));
     begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: CHAPTERS[timeChapter()], sunY: 40 });
     state.safe = c.goal === 'golden'; state.keepIce = c.goal === 'thaw';
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
@@ -1425,6 +1427,7 @@
     var g = current.goal, l = current.level;
     if (g === 'golden') return !!(state.freed && Object.keys(state.freed).length);
     if (g === 'thaw') return Object.keys(state.frozen).length === 0;
+    if (g === 'trigger' || g === 'mist') return E.isWon(state);
     // Sent off: won the moment the last red card arrow leaves the board.
     if (g === 'red') { var reds = l.arrows.filter(function (a) { return a.red !== undefined; }); return reds.length > 0 && reds.every(function (a) { return state.removed[a.id]; }); }
     return false;
@@ -1520,7 +1523,7 @@
       else { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Wait: a sniper is coming in.'); return false; }
     }
     var gold = state.freed && state.freed[id];
-    if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Sealed: its courier on board ' + (a.sealFrom[0] + 1) + ' has not left yet.'); return false; }
+    if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Sealed: its envelope on board ' + (a.sealFrom[0] + 1) + ' is still closed.'); return false; }
     if (a.portal && !gold && E.isReady(state, a)) {
       var pw = E.portalWay(coop.boards.map(function (Q) { return Q.level; }), coop.boards.map(function (Q) { return Q.state; }), coop.idx, a);
       if (!pw.own && !pw.clear) {
@@ -1570,10 +1573,6 @@
     setTimeout(coopRoomRescue, 900);
     res.results.forEach(function (r, k) {
       var m = l.arrows[r.id];
-      if (m.courier) {
-        var to3 = m.courier.b;
-        setTimeout(function () { if (!coop) return; pluck(784, 0, 0.1, 0.4); pluck(1046.5, 0.12, 0.1, 0.5); setCaption('Its envelope reached board ' + (to3 + 1) + ': an arrow there is unsealed.'); $('caption').setAttribute('data-goto', to3); $('caption').classList.add('goto'); boardLayer = null; coopNav(); }, 500);
-      }
       if (m.portal) {
         var cp = r.check, to4 = E.coopNeighbour(from, cp.endDir, coop.n), flp = flights[flights.length - res.results.length + k];
         var qp = Math.min(1, (flp.rayCells + flp.len + 0.4) / flp.travel), tp = (-0.28 + Math.sqrt(0.0784 + 2.88 * qp)) / 1.44;
@@ -2130,7 +2129,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.28-u';
+  var BUILD = '2026.11.29-v';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2919,7 +2918,7 @@
   function sealedNowA(a) {
     if (!a.sealFrom) return false;
     var bs = sealBoards || (coop && coop.boards); if (!bs) return false;
-    var B = bs[a.sealFrom[0]]; return !!(B && B.state && !B.state.removed[a.sealFrom[1]]);
+    var B = bs[a.sealFrom[0]]; return !!(B && B.state && !B.state.removed[a.sealFrom[1]] && !(B.state.opened && B.state.opened[a.sealFrom[1]]));
   }
   function arrowColor(a) {
     var dark = colors === CHAPTERS[3] || colors === CHAPTERS[4];
@@ -2927,6 +2926,7 @@
     if (a.coopGroup !== undefined && stillLinked(a)) return colors.twins[colors.twins.length - 1 - a.coopGroup % colors.twins.length];
     if (state && state.frozen && state.frozen[a.id] !== undefined) return dark ? '#8fd3ff' : '#2f8fd0';
     if (a.portal) return dark ? '#5fe0d0' : '#0f8a8a';
+    if (a.trigger) return dark ? '#ffb547' : '#c2620a';
     if (a.phase) return dark ? '#d7b4ff' : '#7a3fd0';
     if (a.kind === 'twin' && stillLinked(a)) return colors.twins[(a.pair || 0) % colors.twins.length];
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
@@ -3254,6 +3254,8 @@
       ctx.setLineDash([]);
     });
 
+    // Trigger-happy arrows show what they are watching.
+    l.arrows.forEach(function (a) { if (a.trigger && !state.removed[a.id] && !mistHides(a)) drawSight(a, arrowColor(a)); });
     // Arrows on top. On big maps, those at rest are already part of the cached board.
     l.arrows.forEach(function (a, i) {
       if (layerOn && staticArrow(a, now)) return;
@@ -3266,6 +3268,7 @@
       drawSpecialsOver(now, l, state, curIdx(), live, specialFx);
     }
 
+    if (current.goal === 'mist') drawMist(now);
     drawWakes(now);
     if (embers.length) drawEmbers(now);
     if (cards.length) drawRedCards(now);
@@ -4147,7 +4150,8 @@
     if (a.coopGroup !== undefined && linked) items.push(function (c) { drawCoopTag(c, a, color); });
     if (a.sniper) items.push(function (c) { drawCrosshair(c, cs * 0.27, color); });
     if (a.portal) items.push(function (c) { drawPortalIcon(c, cs * 0.28, color, now); });
-    if (a.courier) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.courier.b + 1)); });
+    if (a.trigger) items.push(function (c) { drawBolt(c, cs * 0.29, color); });
+    if (a.courier) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.courier.b + 1), !!(state.opened && state.opened[a.id])); });
     if (a.sealFrom && sealedNowA(a)) items.push(function (c) { drawSeal(c, cs * 0.3, String(a.sealFrom[0] + 1)); });
     if (a.wait && left < a.wait) items.push(function (c) { badge(c, cs * 0.29, colors.card, colors.ink, String(a.wait - left), color); });
     if (a.ghostPhase !== undefined) items.push(function (c) { drawGhostIcon(c, cs * 0.3, ghostForm, now); });
@@ -4218,6 +4222,26 @@
   }
   // Portal: a swirl of rings. Courier: an envelope with the number of the board it goes to. Seal: red wax with the
   // number of the board its courier waits on.
+  function drawBolt(c, r, color) {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.globalAlpha = 1; ctx.lineJoin = 'round';
+    ctx.fillStyle = colors.card; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, r * 0.15);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(r * 0.12, -r * 0.72); ctx.lineTo(-r * 0.4, r * 0.1); ctx.lineTo(-r * 0.02, r * 0.1); ctx.lineTo(-r * 0.14, r * 0.72); ctx.lineTo(r * 0.42, -r * 0.12); ctx.lineTo(r * 0.04, -r * 0.12); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // A trigger-happy arrow's line of sight: dots on every tile it watches, up to the first thing in its way.
+  function drawSight(a, color) {
+    if (!a.trigger || state.removed[a.id]) return;
+    var sg = E.sightOf(current.level, state, a), h = E.tipOf(a, state), d = E.dirOf(a, state);
+    if (!sg.tiles.length) return;
+    ctx.save(); ctx.fillStyle = color; ctx.globalAlpha = 0.62;
+    sg.tiles.forEach(function (k) { var p = px([k % current.level.w, Math.floor(k / current.level.w)]); ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.6, cs * 0.06), 0, 7); ctx.fill(); });
+    var last = sg.tiles[sg.tiles.length - 1], q = px([last % current.level.w, Math.floor(last / current.level.w)]), hp = px(h);
+    ctx.globalAlpha = 0.22; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, cs * 0.035); ctx.setLineDash([cs * 0.08, cs * 0.12]);
+    ctx.beginPath(); ctx.moveTo(hp.x + E.DX[d] * cs * 0.45, hp.y + E.DY[d] * cs * 0.45); ctx.lineTo(q.x, q.y); ctx.stroke();
+    ctx.restore();
+  }
   function drawPortalIcon(c, r, color, now) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.globalAlpha = 1;
     ctx.fillStyle = colors.card; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, r * 0.16); ctx.lineCap = 'round';
@@ -4227,12 +4251,13 @@
     ctx.beginPath(); ctx.arc(0, 0, r * 0.3, sp + 2, sp + 6); ctx.stroke();
     ctx.restore();
   }
-  function drawEnvelope(c, r, color, label) {
+  function drawEnvelope(c, r, color, label, open) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.globalAlpha = 1; ctx.lineJoin = 'round';
     var w = r * 1.7, h = r * 1.2;
     ctx.fillStyle = colors.card; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, r * 0.14);
     ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, r * 0.15); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, h * 0.08); ctx.lineTo(w / 2, -h / 2); ctx.stroke();
+    // Closed: the flap folded down. Open: the flap stands up behind it.
+    ctx.beginPath(); if (open) { ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, -h * 1.05); ctx.lineTo(w / 2, -h / 2); } else { ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, h * 0.08); ctx.lineTo(w / 2, -h / 2); } ctx.stroke();
     ctx.fillStyle = color; ctx.font = '700 ' + Math.round(r * 0.72) + 'px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, 0, h * 0.24);
     ctx.restore();
@@ -4370,13 +4395,56 @@
     }
     // Forgiving hit test: the nearest live arrow cell within most of a cell.
     l.arrows.forEach(function (a) {
-      if (state.removed[a.id]) return;
+      if (state.removed[a.id] || mistHides(a)) return;
       a.cells.forEach(function (c) {
         var d = Math.hypot(gx - c[0] - 0.5, gy - c[1] - 0.5);
         if (d < bestD) { bestD = d; best = a.id; }
       });
     });
     return best;
+  }
+  /* Secrets of the Mist: fog over the board, except on empty tiles and one tile around them (the water off the
+     board counts as empty, so the outer ring starts clear). Fog never comes back, and an arrow with any part in
+     the clear shows whole. Arrows still lost in the fog can't be tapped. */
+  function mistSeen() {
+    // Open water joined to the sea off the board (through empty tiles, side to side) is clear, and so is one tile
+    // beside it. Pockets shut in by arrows stay hidden until they open onto it.
+    var l = current.level, w = l.w, h = l.h, seen = state.mistSeen || (state.mistSeen = {}), open = {}, q = [];
+    var empty = function (k) { var o = l.grid[k]; return o === -1 || state.removed[o]; };
+    for (var x = 0; x < w; x++) for (var y = 0; y < h; y++) if ((x === 0 || y === 0 || x === w - 1 || y === h - 1)) { var k0 = y * w + x; seen[k0] = 1; if (empty(k0) && !open[k0]) { open[k0] = 1; q.push(k0); } }
+    while (q.length) {
+      var k = q.pop(), cx = k % w, cy = Math.floor(k / w);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = cx + d[0], ny = cy + d[1]; if (nx < 0 || ny < 0 || nx >= w || ny >= h) return;
+        var nk = ny * w + nx; seen[nk] = 1;
+        if (!open[nk] && empty(nk)) { open[nk] = 1; q.push(nk); }
+      });
+    }
+    return seen;
+  }
+  function mistHides(a) {
+    if (!current || current.goal !== 'mist' || state.removed[a.id]) return false;
+    var seen = mistSeen(), w = current.level.w;
+    return !a.cells.some(function (c) { return seen[c[1] * w + c[0]]; });
+  }
+  function drawMist(now) {
+    var l = current.level, seen = mistSeen(), w = l.w, shown = {};
+    l.arrows.forEach(function (a) { if (!state.removed[a.id] && !mistHides(a)) a.cells.forEach(function (c) { shown[c[1] * w + c[0]] = 1; }); });
+    var dark = colors === CHAPTERS[3] || colors === CHAPTERS[4], base = dark ? '200,210,235' : '238,242,250';
+    ctx.save(); ctx.globalAlpha = 1;
+    for (var y = 0; y < l.h; y++) for (var x = 0; x < w; x++) {
+      var k = y * w + x; if (seen[k] || shown[k]) continue;
+      var p = px([x, y]), drift = Math.sin(now / 1700 + x * 1.3 + y * 0.7) * cs * 0.08, puff = cs * (0.62 + 0.08 * Math.sin(now / 2300 + x * 2.1 + y * 1.7));
+      ctx.fillStyle = 'rgb(' + base + ')'; ctx.fillRect(p.x - cs * 0.52, p.y - cs * 0.52, cs * 1.04, cs * 1.04);
+      // soft puffs over the edges, so the fog reads as cloud rather than squares
+      for (var pf = 0; pf < 3; pf++) {
+        var an = pf * 2.1 + x + y, qx = p.x + Math.cos(an) * cs * 0.28 + drift, qy = p.y + Math.sin(an) * cs * 0.24;
+        var g = ctx.createRadialGradient(qx, qy, 0, qx, qy, puff);
+        g.addColorStop(0, 'rgba(' + base + ',.9)'); g.addColorStop(1, 'rgba(' + base + ',0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(qx, qy, puff, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
   }
   function hintStillGood() {
     if (hintArrow < 0) return;
@@ -4440,6 +4508,17 @@
       track('not_ready', { arrow: id, frozen: state.frozen[id] !== undefined });
       return;
     }
+    if (res.opened !== undefined) {
+      // A courier's envelope opens: by its own tap, or by an arrow bumping into it on purpose (no life lost).
+      if (res.bumped) res.results.forEach(function (r) { var m = l.arrows[r.id]; bounces[r.id] = { start: now, reach: r.check.clear ? 0.18 : Math.max(0.14, r.check.dist - 0.62), pts: trackOf(m, r.check) }; });
+      var cm = l.arrows[res.opened];
+      blockerGlow[res.opened] = now + 600; addRipple(px(cm.cells[cm.cells.length - 1]), arrowColor(cm), 2);
+      pluck(784, 0, 0.1, 0.4); pluck(1046.5, 0.12, 0.1, 0.5); buzz(10);
+      if (cm.courier) { setCaption('Envelope opened: the arrow sealed on board ' + (cm.courier.b + 1) + ' is free.'); if (current.coop && coop) { $('caption').setAttribute('data-goto', cm.courier.b); $('caption').classList.add('goto'); } }
+      boardLayer = null; if (current.coop && coop) coopNav();
+      refresh();
+      return;
+    }
     if (res.thawed && current.mode === 'challenge') setTimeout(challengeCheck, 0);
     if (res.thawed) {
       // Cracking ice: the arrow bounces back, the other arrow is free, and no life is lost.
@@ -4467,6 +4546,7 @@
         var sc = reduced ? 0.45 : 1;
         flights.push({ pts: pts, len: len, travel: travel, start: now, duration: sc * Math.min(1500, 480 + travel * 42), ghosty: !!m.phase, sniper: !!m.sniper, color: hintArrow === m.id || (m.kind === 'twin' && hintArrow === m.twin) ? colors.hint : arrowColor(m), edge: edge, rayCells: body + c.dist - 1 });
       });
+      if (res.triggered && res.triggered.length) playTriggered(res, l, now, flights.slice(-res.results.length));
       addPraise(l.arrows[id], now);
       var f = noteFor(step); tune.push(f); pluck(f, 0, 0.2, 1.5);
       if (res.results.some(function (r) { return state.freed && state.freed[r.id]; })) {
@@ -4513,9 +4593,38 @@
       if (res.results.some(function (r) { return r.check.wall; })) setCaption('A wooden wall is in the way. A bird thrown from the slingshot can break it.');
       if (res.failed && !(current.coop && coop && coop.online)) finish(false, 'lives');
     }
+    if (res.ok && res.failed && !(current.coop && coop && coop.online)) setTimeout(function () { if (!ended) finish(false, 'lives'); }, 900);
     if (current.coop) coopSyncLives();
     if (current.mode === 'challenge') challengeCheck();
     refresh();
+  }
+  /* Trigger-happy arrows fire the moment a moving arrow crosses their line of sight: each one starts when the arrow
+     that set it off reaches that tile, and a blocked one bounces right then and costs a life. */
+  function easeBack(q) { q = Math.max(0, Math.min(1, q)); return (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44; }
+  function playTriggered(res, l, now, made) {
+    var info = {};
+    res.results.forEach(function (r, k) { var fl = made[k]; if (fl) info[r.id] = { start: fl.start, duration: fl.duration, travel: fl.travel, n: l.arrows[r.id].cells.length }; });
+    res.triggered.forEach(function (tr) {
+      var p = info[tr.by]; if (!p) return;
+      var moved = Math.max(0, tr.step - p.n + 1), at = p.start + easeBack(moved / p.travel) * p.duration, m = l.arrows[tr.id];
+      var delay = Math.max(0, at - now);
+      if (tr.ok) {
+        var c = tr.check, pts = trackOf(m, c), len = lengthOf(m), body = m.kind === 'compass' ? 0 : m.cells.length - 1, travel = body + c.dist + screenCells() + len, sc = reduced ? 0.45 : 1;
+        var ex = pts[pts.length - 2], x = ex[0], y = ex[1];
+        while (x >= 0 && y >= 0 && x < l.w && y < l.h) { x += E.DX[c.endDir]; y += E.DY[c.endDir]; }
+        var fl = { pts: pts, len: len, travel: travel, start: at, duration: sc * Math.min(1500, 480 + travel * 42), color: arrowColor(m), rayCells: body + c.dist, edge: px([x, y]) };
+        flights.push(fl); info[tr.id] = { start: fl.start, duration: fl.duration, travel: travel, n: m.cells.length };
+        setTimeout(function () { pluck(880, 0, 0.12, 0.6); pluck(1318.5, 0.05, 0.1, 0.7); buzz(10); }, delay);
+      } else {
+        collisions++;
+        setTimeout(function () {
+          bounces[tr.id] = { start: performance.now(), reach: Math.max(0.14, tr.check.dist - 0.62), pts: trackOf(m, tr.check) };
+          if (tr.check.blocker >= 0) blockerGlow[tr.check.blocker] = performance.now() + 420;
+          thud(); buzz(26); setCaption('A trigger-happy arrow fired into something. A life is lost.');
+          refresh();
+        }, delay);
+      }
+    });
   }
   // Normal boards react on touch. Big boards wait for release, so a drag moves the view instead of playing an arrow.
   var ptrs = {}, gesture = null;
@@ -5034,7 +5143,7 @@
     });
   }
   /* Arrow types: which special arrows a generated board may use. Shown as a small box over the menu. */
-  var ARROW_TYPES = [['twins', 'Twins'], ['compass', 'Compass'], ['moon', 'Moon and star'], ['mirror', 'Mirror'], ['patient', 'Patient'], ['ghost', 'Ghost'], ['phase', 'Phase'], ['red', 'Red card'], ['reverse', 'Reverse']];
+  var ARROW_TYPES = [['twins', 'Twins'], ['compass', 'Compass'], ['moon', 'Moon and star'], ['mirror', 'Mirror'], ['patient', 'Patient'], ['ghost', 'Ghost'], ['phase', 'Phase'], ['red', 'Red card'], ['reverse', 'Reverse'], ['trigger', 'Trigger-happy']];
   var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Portal'], ['courier', 'Courier']];
   var SEASON_TYPES = [['winter', 'Winter', 'Ice'], ['spring', 'Spring', 'Flowers'], ['summer', 'Summer', 'Fire'], ['autumn', 'Autumn', 'Wind']];
   function seasonsLabel(list) {
@@ -5057,6 +5166,7 @@
     else if (k === 'patient') o = line(ink) + ball(card, ink, '3', ink);
     else if (k === 'ghost') o = '<g opacity=".38">' + line(ink) + '</g><path d="M11 20.5V11a4.5 4.5 0 0 1 9 0v9.5l-1.5-1.5L17 20.5l-1.5-1.5L14 20.5l-1.5-1.5Z" fill="' + card + '" stroke="' + ink + '" stroke-width="1.5"/><circle cx="14" cy="11.5" r=".9" fill="' + ink + '" stroke="none"/><circle cx="17" cy="11.5" r=".9" fill="' + ink + '" stroke="none"/>';
     else if (k === 'phase') { var pc = dark ? '#d7b4ff' : '#7a3fd0'; o = '<rect x="13" y="5.5" width="9" height="15" rx="2" fill="' + ink + '" fill-opacity=".22" stroke="none"/><path d="M3 13H13" stroke="' + pc + '"/><path d="M13 13H22" stroke="' + pc + '" stroke-dasharray="1.5 2.5" stroke-width="2"/><path d="M22 13H35" stroke="' + pc + '"/><path d="M30 7.5L36 13L30 18.5" stroke="' + pc + '"/>'; }
+    else if (k === 'trigger') { var tg = dark ? '#ffb547' : '#c2620a'; o = line(tg) + '<circle cx="15" cy="13" r="6.2" fill="' + card + '" stroke="' + tg + '" stroke-width="1.6"/><path d="M15.8 8.6L12.3 13.6H14.8L13.9 17.6L17.9 12.2H15.3Z" fill="' + tg + '" stroke="none"/><g fill="' + tg + '" stroke="none" opacity=".6"><circle cx="40" cy="13" r="1.3"/><circle cx="44" cy="13" r="1.3"/></g>'; }
     else if (k === 'red') o = line(ink) + '<rect x="11" y="6.5" width="8" height="12" rx="1.5" fill="#d4161f" stroke="' + card + '" stroke-width="1.4"/>';
     else if (k === 'reverse') { var rc = dark ? '#ffc069' : '#c85a00'; o = '<path d="M5 13H35" stroke="' + rc + '"/><path d="M30 7.5L36 13L30 18.5" stroke="' + rc + '"/><path d="M10 7.5L4 13L10 18.5" stroke="' + rc + '"/>'; }
     else if (k === 'twinshared') { var sc = colors.twins[colors.twins.length - 1]; o = line(sc) + '<circle cx="14" cy="14" r="6" fill="' + sc + '" stroke="none"/><text x="14" y="17.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19" cy="8.5" r="3.6" fill="' + sc + '" stroke="none"/><path d="M17.6 8.5H20.4M19 7.1V9.9" stroke="' + card + '" stroke-width="1.2"/>'; }
@@ -5112,7 +5222,7 @@
     var here = {};
     l.arrows.forEach(function (a) {
       if (a.kind === 'twin') here.twin = 1; if (a.kind === 'compass') here.compass = 1; if (a.ghostPhase !== undefined) here.ghost = 1; if (a.phase) here.phase = 1;
-      if (a.uno !== undefined) here.uno = 1; if (a.red) here.red = 1; if (a.key !== undefined) here.sleeper = 1; if (a.wait) here.patient = 1;
+      if (a.uno !== undefined) here.uno = 1; if (a.red) here.red = 1; if (a.trigger) here.trigger = 1; if (a.key !== undefined) here.sleeper = 1; if (a.wait) here.patient = 1;
     });
     if ((l.mirrors || []).length) here.mirror = 1;
     E.effectsOf(l).forEach(function (k) { here[{ winter: 'ice', summer: 'fire', spring: 'flower', autumn: 'wind' }[k]] = 1; });
@@ -5179,9 +5289,9 @@
     portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it slides on into the next board and must cross that one too. If its way there is blocked, it bounces back and a life is lost.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1]], { portal: true }], [[[3, 0], [3, 1], [3, 2]]]], [[[[2, 2], [2, 1]]], [[[0, 0], [1, 0]]]]],
       steps: [{ b: 0, tap: 1, say: 'Clear its way on this board' }, { b: 0, tap: 0, say: 'Blocked on the next board: it bounces' }, { b: 1, tap: 0, say: 'Clear its way across that board too' }, { b: 0, tap: 0, say: 'Now it slides through both boards' }, { b: 1, tap: 1, say: '' }] },
-    courier: { title: 'Courier arrows', text: 'Multiple boards only. A courier carries an envelope with a board number. On that board, the arrow with the red seal waits until the courier has left. Then the seal breaks and it can go.', w: 4, h: 3, gap: 1,
+    courier: { title: 'Courier arrows', text: 'Multiple boards only. A courier carries an envelope with a board number. On that board, the arrow with the red seal waits until the envelope is opened: tap the courier, or bump another arrow into it (that costs no life). You choose when. Tap it again to send it off.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { sealFrom: [1, 0] }], [[[2, 2], [3, 2]]]], [[[[1, 2], [1, 1], [1, 0]], { courier: { b: 0, id: 0 } }], [[[3, 0], [2, 0]]]]],
-      steps: [{ b: 0, tap: 0, say: 'Sealed: its courier is on board 2' }, { b: 1, tap: 0, say: 'The courier leaves with its envelope' }, { b: 0, tap: 0, say: 'The seal broke: now it can go' }, { b: 0, tap: 1, say: '' }, { b: 1, tap: 1, say: '' }] },
+      steps: [{ b: 0, tap: 0, say: 'Sealed: its envelope is on board 2' }, { b: 1, tap: 0, say: 'Tap the courier to open its envelope' }, { b: 0, tap: 0, say: 'The seal broke: now it can go' }, { b: 1, tap: 0, say: 'Tap the courier again to send it off' }, { b: 0, tap: 1, say: '' }, { b: 1, tap: 1, say: '' }] },
     twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour, letter and a plus. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
       boards: [[[[[1, 3], [1, 2]], { coopGroup: 0 }], [[[0, 1], [1, 1], [2, 1]]]], [[[[2, 3], [2, 2]], { coopGroup: 0 }], [[[0, 0], [0, 1]]]]],
       steps: [{ b: 1, tap: 0, say: 'Its twin on the other board is blocked' }, { b: 0, tap: 1, say: 'Clear the way on that board first' }, { b: 1, tap: 0, say: 'Now both leave together' }, { b: 1, tap: 1, say: '' }] }
@@ -5586,9 +5696,21 @@
       var res = E.tap(l, sv, st.tap);
       if (res.notReady) { run.nudges[st.tap] = now + 500; run.acted = true; return; }
       if (res.ok) {
+        var tinfo = {};
         res.results.forEach(function (r) {
           var m = l.arrows[r.id], pts = trackOf(m, r.check), len = lengthOf(m), body = m.kind === 'compass' ? 0 : m.cells.length - 1, travel = body + r.check.dist + screenCells() + len;
           run.flights.push({ pts: pts, len: len, travel: travel, start: now, duration: Math.min(1400, 480 + travel * 42), color: arrowColor(m) });
+          tinfo[r.id] = { start: now, duration: Math.min(1400, 480 + travel * 42), travel: travel, n: m.cells.length };
+        });
+        // Trigger-happy arrows set off on the way.
+        (res.triggered || []).forEach(function (tr) {
+          var p = tinfo[tr.by]; if (!p) return;
+          var m = l.arrows[tr.id], at = p.start + easeBack(Math.max(0, tr.step - p.n + 1) / p.travel) * p.duration;
+          if (tr.ok) {
+            var pts = trackOf(m, tr.check), len = lengthOf(m), travel = m.cells.length - 1 + tr.check.dist + screenCells() + len, du = Math.min(1400, 480 + travel * 42);
+            run.flights.push({ pts: pts, len: len, travel: travel, start: at, duration: du, color: arrowColor(m) });
+            tinfo[tr.id] = { start: at, duration: du, travel: travel, n: m.cells.length };
+          } else setTimeout(function () { run.bounces[tr.id] = { start: performance.now(), reach: Math.max(0.14, tr.check.dist - 0.62), pts: trackOf(m, tr.check) }; }, Math.max(0, at - now));
         });
         l.arrows.forEach(function (x) { if (x.uno !== undefined) run.flips[x.id] = now; });
         // The launch and the gust happen together.
@@ -5782,6 +5904,8 @@
         art: line('M4 23H50', '#c85a00') + head(56, 23, '#c85a00') + '<path d="M6 16l-5 7 5 7" fill="none" stroke="#c85a00" stroke-width="1.800" opacity=".6"/><circle cx="28" cy="23" r="10" fill="' + card + '" stroke="#c85a00" stroke-width="1.800"/><path d="M22 20h12m-3-3 3 3-3 3M34 26H22m3-3-3 3 3 3" stroke="#c85a00" stroke-width="1.600" fill="none"/>' },
       { key: 'phase', title: 'Phase arrow', text: 'Purple. Can slip through one occupied tile on its way out, whether an arrow, a flower or fire, but not two in a row.',
         art: line('M4 23H50', '#7a3fd0') + head(56, 23, '#7a3fd0') + '<circle cx="28" cy="23" r="10" fill="' + card + '" stroke="#7a3fd0" stroke-width="1.800"/><circle cx="24.500" cy="23" r="4.500" stroke="#7a3fd0" stroke-width="1.500"/><circle cx="31.500" cy="23" r="4.500" stroke="#7a3fd0" stroke-width="1.500"/>' },
+      { key: 'trigger', title: 'Trigger-happy arrow', text: 'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life. It only sees up to the first thing in front of it. You can also tap it yourself.',
+        art: line('M4 23H34', '#c2620a') + head(40, 23, '#c2620a') + '<circle cx="19" cy="23" r="8.5" fill="' + card + '" stroke="#c2620a" stroke-width="2.2"/><path d="M20.5 16.5L15.8 24H19L18 29.5L23.3 22H20.1Z" fill="#c2620a" stroke="none"/><g fill="#c2620a" opacity=".55"><circle cx="47" cy="23" r="1.8"/><circle cx="53" cy="23" r="1.8"/><circle cx="59" cy="23" r="1.8"/></g>' },
       { key: 'red', title: 'Red card arrow', text: 'Play it before its count reaches zero. If not, it is sent off: it cannot move until only sent-off arrows remain, and it can block the rest. Rewind if that traps you.',
         art: line('M4 23H50', ink) + head(56, 23, ink) + badge(28, 23, card, ink, '3', ink) + '<rect x="31" y="23" width="14" height="20" rx="2" fill="#d4161f" stroke="#fff"/>' },
       { key: 'ice', title: 'Frozen arrow', text: 'Winter. It cannot move, and it blocks others. It thaws by itself after 3 to 5 launches, or hit it with another arrow to free it sooner, at no cost.',
@@ -5816,7 +5940,7 @@
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V14', tw) + '<path d="M8 20L14 13L20 20" stroke="' + tw + '" stroke-width="4"/>' + line('M47 38V14', tw) + '<path d="M41 20L47 13L53 20" stroke="' + tw + '" stroke-width="4"/>' + '<circle cx="14" cy="27" r="7" fill="' + tw + '"/><text x="14" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M18.1 21.5H20.9M19.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' + '<circle cx="47" cy="27" r="7" fill="' + tw + '"/><text x="47" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="52.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M51.1 21.5H53.9M52.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' },
       { key: 'portal', title: 'Portal arrow', text: 'Slides on into the next board instead of leaving, and must cross that board too. If its way there is blocked, it bounces back and costs a life.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M6 23H56', '#0f8a8a', true) + line('M6 23H22', '#0f8a8a') + head(28, 23, '#0f8a8a') + '<circle cx="14" cy="23" r="6.5" fill="' + card + '" stroke="#0f8a8a" stroke-width="2.2"/><path d="M14 19.2a3.8 3.8 0 1 1 -3.6 5" stroke="#0f8a8a" stroke-width="2"/>' },
-      { key: 'courier', title: 'Courier arrow', text: 'Carries an envelope with a board number. On that board, the arrow with the red seal of this board waits until the courier has left.',
+      { key: 'courier', title: 'Courier arrow', text: 'Carries an envelope with a board number. On that board, the arrow with the red seal of this board waits until the envelope is opened. Open it when you choose: tap the courier, or bump another arrow into it at no cost. Tap it again to send it off.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="8" y="22" width="12" height="9" rx="1.5" fill="' + card + '" stroke="' + ink + '" stroke-width="2"/><path d="M8 22.5L14 27L20 22.5" stroke="' + ink + '" stroke-width="1.6"/>' + line('M40 23H54', ink) + head(58, 23, ink) + '<circle cx="47" cy="23" r="6" fill="#b8282e" stroke="none"/>' },
       { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.',
         art: line('M4 23H50', sn) + head(56, 23, sn) + '<circle cx="26" cy="23" r="9" fill="' + card + '" stroke="' + sn + '" stroke-width="2.5"/><circle cx="26" cy="23" r="3.5" stroke="' + sn + '" stroke-width="2"/>' }
@@ -6444,6 +6568,14 @@
     snapshot: function () { return { id: current.id, launches: state.launches, lives: state.lives, won: E.isWon(state), stuck: E.isStuck(current.level, state), hint: hintArrow, timeLeft: timeLeft, sheet: !!$('sheetHost').firstChild }; },
     arrows: function () { return current.level.arrows; },
     open: function (set, i) { openLevel(set, i); },
+    challenge: function (i) { openChallenge(i); },
+    perfectMove: function () {
+      var l = current.level, cp = function () { return { removed: state.removed.slice(), launches: state.launches, lives: null, history: [], snaps: [], frozen: {}, burning: {}, ghostFlip: state.ghostFlip || 0, arrowsRef: l.arrows, props: [] }; };
+      var ms = E.legalMoves(l, state);
+      for (var i = 0; i < ms.length; i++) { var T = cp(), r = E.tap(l, T, ms[i]); if (r.ok && !(r.triggered || []).some(function (x) { return !x.ok; }) && (E.isWon(T) || E.perfectRun(l, 12, T))) return ms[i]; }
+      return -1;
+    },
+    stateNow: function () { return state; },
     setTime: function (ms) { timeLeft = ms; },
     counts: function () { var o = {}; Object.keys(SETS).forEach(function (k) { o[k] = SETS[k].length; }); return o; },
     legal: function () { return E.legalMoves(current.level, state); },
