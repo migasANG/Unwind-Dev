@@ -9861,6 +9861,7 @@ window.UnwindI18n = (function () {
      joined to the sea, or one tile from it) fade in, each in its own colour with a faint glow of it; the rest stay
      unseen. litAt says when each arrow first came into the moonlight. */
   var MOON_INKS = ['#8fd3ff', '#ff9ec7', '#ffd36e', '#9df5b4', '#c9b0ff', '#ffab7a', '#6fe8d8', '#f4c6ff', '#b8e986'];
+  function moonInk(a) { if (!current || current.goal !== 'mist') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
   function moonLit(now, l) {
     var first = !state.moonStarted;
     l.arrows.forEach(function (a) { if (!a.litAt && !state.removed[a.id] && !mistHides(a)) a.litAt = first ? 1 : now; });
@@ -9971,7 +9972,7 @@ window.UnwindI18n = (function () {
         var body = m.kind === 'compass' ? 0 : m.cells.length - 1;
         var travel = body + c.dist + screenCells() + len;
         var sc = reduced ? 0.45 : 1;
-        flights.push({ pts: pts, len: len, travel: travel, start: now, duration: sc * Math.min(1500, 480 + travel * 42), ghosty: !!m.phase, sniper: !!m.sniper, color: hintArrow === m.id || (m.kind === 'twin' && hintArrow === m.twin) ? colors.hint : arrowColor(m), edge: edge, rayCells: body + c.dist - 1 });
+        flights.push({ pts: pts, len: len, travel: travel, start: now, duration: sc * Math.min(1500, 480 + travel * 42), ghosty: !!m.phase, sniper: !!m.sniper, color: hintArrow === m.id || (m.kind === 'twin' && hintArrow === m.twin) ? colors.hint : moonInk(m), edge: edge, rayCells: body + c.dist - 1 });
       });
       if (res.triggered && res.triggered.length) playTriggered(res, l, now, flights.slice(-res.results.length));
       addPraise(l.arrows[id], now);
