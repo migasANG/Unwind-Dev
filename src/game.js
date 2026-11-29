@@ -414,8 +414,11 @@
     begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: o.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !o.moon });
   }
   // A tangled, well-filled board plays better than one with many arrows free at the start.
+  // A big map is judged by how full it is, how few arrows are free at the start, and how many special arrows it has,
+  // so a plainer fallback layout never wins just by being a little denser.
   function boardQuality(lvl) {
-    return lvl.density * 100 - 30 * E.legalMoves(lvl, E.newState(lvl)).length / Math.max(1, lvl.arrows.length);
+    var n = Math.max(1, lvl.arrows.length), special = lvl.arrows.filter(function (a) { return a.kind !== 'plain' || a.trigger || a.uno !== undefined || a.phase || a.ghostPhase !== undefined || a.wait || a.red || a.key !== undefined; }).length;
+    return lvl.density * 100 - 30 * E.legalMoves(lvl, E.newState(lvl)).length / n + 120 * Math.min(0.35, special / n);
   }
   // Big maps build on a loading screen: try several boards, keep the best, and only reveal it once it is ready to draw.
   // Open Waters on 2 or 4 linked boards, played alone. Lives follow Open Waters: none on Normal, 2 shared on Hard.
@@ -2396,7 +2399,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zf';
+  var BUILD = '2026.11.29-zg';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {

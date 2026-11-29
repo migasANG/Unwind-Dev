@@ -1527,7 +1527,8 @@
     if (!off) return spec;
     Object.keys(TYPE_KEYS).forEach(function (k) { if (off[k]) TYPE_KEYS[k].forEach(function (f) { spec[f] = 0; }); });
     spec.off = off;
-    if (off.ghost && off.reverse && off.phase && off.patient && off.red) spec.combos = 0;
+    // Combo arrows mix at least two of these; with fewer than two of them switched on there can be none.
+    if (['ghost', 'reverse', 'phase', 'patient', 'red'].filter(function (k) { return !off[k]; }).length < 2) spec.combos = 0;
     if (off.sniper) spec.noSnipers = true;
     if (off.twinshared) spec.noTwins = true;
     if (off.portal) spec.noPortals = true;
@@ -1675,7 +1676,9 @@
     if (kept.length && !kept.some(function (k) { return spec[k] > 0; })) spec[kept[(n + (opts && opts.salt || 0)) % kept.length]] = 1;
     // A player who picked only some arrow types sees every one of them on every board.
     var chosen = Object.keys(TYPE_KEYS).filter(function (k) { return !off[k]; }), picked = Object.keys(off).some(function (k) { return off[k] && TYPE_KEYS[k]; });
-    if (picked) chosen.forEach(function (k) { TYPE_KEYS[k].forEach(function (f) { spec[f] = Math.max(spec[f] || 0, 1); }); });
+    // On big maps that means a fair share of each, not a single one.
+    var least = Math.min(14, Math.max(1, Math.round(spec.scale || 1)));
+    if (picked) chosen.forEach(function (k) { TYPE_KEYS[k].forEach(function (f) { if (f !== 'mirrors') spec[f] = Math.max(spec[f] || 0, least); }); });
     var tries = spec.big ? 3 : 30, SPECIAL = ['ghosts', 'unos', 'phases', 'reds', 'triggers', 'sleepers', 'patient', 'compass', 'twins'];
     // When a seed cannot fit everything, the board keeps every type but with fewer of each (half, a quarter, one),
     // before giving any type up.
@@ -1689,6 +1692,7 @@
       function () { return generate(spec, seed, tries); },
       function () { return generate(Object.assign({}, spec, { mirrors: Math.ceil((spec.mirrors || 0) / 2) }), seed, tries); },
       function () { return generate(Object.assign({}, spec, { mirrors: 0 }), seed, tries); },
+      function () { return spec.combos ? generate(Object.assign({}, spec, { mirrors: 0, combos: 0 }), seed, tries) : null; },
       function () { return generate(thin(0.5), seed + 7919, tries); },
       function () { return generate(thin(0.25), seed + 15838, tries); },
       function () { return generate(thin(0), seed + 23757, tries * 2); },
