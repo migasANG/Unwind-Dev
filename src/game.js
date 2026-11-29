@@ -2396,7 +2396,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-ze';
+  var BUILD = '2026.11.29-zf';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3244,8 +3244,9 @@
   // Strokes the body in coloured sections. Each section is centred where its symbol sits; neighbours blend over a
   // short stretch with a diagonal gradient, so the seam runs across the body at an angle.
   function strokeSections(pts, shift, len, drawn, palette, width, alpha) {
-    var n = palette.length, body = Math.max(0, len - 0.24), mid = [], res = null;
-    for (var i = 0; i < n; i++) mid.push(body * (i + 1) / (n + 1));
+    var n = palette.length, body = len, mid = [], res = null;
+    // Section centres match where drawTraits puts each symbol.
+    for (var i = 0; i < n; i++) mid.push(len * (i + 1) / (n + 1));
     var cuts = [0]; for (var k = 0; k < n - 1; k++) cuts.push((mid[k] + mid[k + 1]) / 2); cuts.push(len);
     var fade = Math.min(0.32, body / (n + 1) / 2);
     for (var j = 0; j < n; j++) {
@@ -3428,6 +3429,7 @@
       if (!isReady && !isFrozen) ctx.setLineDash([cs * 0.18, cs * 0.3]);
       var res = palette ? strokeSections(pts, shift, len, len * f, palette, width, alpha) : (setStroke(color, width, alpha), strokeWindow(pts, shift, shift + len * f));
       ctx.setLineDash([]);
+      var symbolColor = color;
       if (palette) color = palette[palette.length - 1];
       setStroke(color, width, alpha);
       if (a.uno !== undefined && !shift) {
@@ -3444,7 +3446,7 @@
       // Badges and icons pop in once their arrow is mostly drawn.
       var pop = Math.max(0, (intro - 0.45) / 0.55); pop = ease(pop);
       traitBoost = 1 + amt * 0.4;
-      drawTraits(a, pts, shift, len, palette || color, ghostForm, pop, now);
+      drawTraits(a, pts, shift, len, symbolColor, ghostForm, pop, now);
       traitBoost = 1;
       if (golden) goldSparkles(a, pts, shift, len, now);
       var tailPoint = px(a.cells[0]);
@@ -4511,13 +4513,10 @@
     if (a.red && !a.keeper && left >= a.red && !(state.redLift && state.redLift[a.id])) items.push(function (c) { drawMiniCard(c, cs * 0.5); });
     // Short arrows with several effects shrink their symbols so they never pile on top of each other.
     var fit = items.length > 1 ? Math.max(0.5, Math.min(1, len / (items.length + 1) / 0.62)) : 1;
-    // Every symbol sits along the body from the tail to where the arrowhead begins, not counting the tip: a lone one
-    // in the middle, several spaced evenly, the same way for every kind of arrow.
-    var palette = Array.isArray(color) && color.length === items.length ? color : null;
-    if (Array.isArray(color) && !palette) color = color[0];
+    // A lone symbol sits in the middle of the body, from the tail to where the arrowhead begins (not the tip),
+    // like the twin-linked letter; several are spaced along the whole arrow.
     items.forEach(function (draw, i) {
-      if (palette) color = palette[i];
-      var c = pointAlong(pts, shift + Math.max(0, len - 0.24) * (i + 1) / (items.length + 1));
+      var c = pointAlong(pts, shift + (items.length === 1 ? Math.max(0, len - 0.24) / 2 : len * (i + 1) / (items.length + 1)));
       scaled(c, pop * fit, function () { draw(c); });
     });
   }

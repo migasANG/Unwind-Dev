@@ -1561,7 +1561,8 @@
   }
   function replays(level) {
     var s = newState(level); s.lives = null;
-    return level.solution.every(function (id) { return tap(level, s, id).ok; }) && isWon(s);
+    // Trigger-happy arrows may already have gone on their own by the time their turn comes: skip them.
+    return level.solution.every(function (id) { return s.removed[id] || tap(level, s, id).ok; }) && isWon(s);
   }
   // Tries seeds and keeps the level that best fits the spec.
   // Can the board be cleared without a single bump, trigger-happy arrows and all? A few quick playthroughs that
@@ -1628,7 +1629,10 @@
         score += (trap >= band[0] && trap <= band[1]) ? 4 : -Math.abs(trap - band[0]) * 6;
       }
       // Big boards are checked by replaying their known solution, since a full search would take too long.
-      if (score > bestScore && (spec.big ? replays(lvl) : solve(lvl, start, 50000).solved)) { bestScore = score; best = lvl; best.seed = useSeed; }
+      // With trigger-happy arrows the fixed order can drift (they change the launch count that ghosts and red cards go
+      // by), but assignTriggers has already found a perfect clear, which is the proof that counts.
+      var trig = lvl.arrows.some(function (x) { return x.trigger; });
+      if (score > bestScore && (spec.big ? replays(lvl) || (trig && perfectRun(lvl, 3)) : solve(lvl, start, 50000).solved)) { bestScore = score; best = lvl; best.seed = useSeed; }
     }
     return best;
   }
@@ -1672,17 +1676,28 @@
     // A player who picked only some arrow types sees every one of them on every board.
     var chosen = Object.keys(TYPE_KEYS).filter(function (k) { return !off[k]; }), picked = Object.keys(off).some(function (k) { return off[k] && TYPE_KEYS[k]; });
     if (picked) chosen.forEach(function (k) { TYPE_KEYS[k].forEach(function (f) { spec[f] = Math.max(spec[f] || 0, 1); }); });
-    var tries = spec.big ? 3 : 30;
-    // Simpler fallbacks keep one of each chosen type before giving any of them up.
-    var keepOne = function (o) { if (picked) chosen.forEach(function (k) { TYPE_KEYS[k].forEach(function (f) { if (f !== 'mirrors') o[f] = Math.min(spec[f], 1); }); }); return o; };
-    var lvl = generate(spec, seed, tries)
-      || (picked && generate(keepOne(Object.assign({}, spec, { mirrors: Math.min(spec.mirrors, 1), combos: 0 })), seed, tries * 2))
-      || (picked && generate(keepOne(Object.assign({}, spec, { mirrors: Math.min(spec.mirrors, 1), combos: 0 })), seed + 7919, tries * 2))
-      || generate(Object.assign({}, spec, { mirrors: Math.ceil((spec.mirrors || 0) / 2) }), seed, tries)
-      || generate(Object.assign({}, spec, { mirrors: 0 }), seed, tries)
-      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0 }), seed, tries)
-      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0, triggers: 0 }), seed, tries)
-      || generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0, triggers: 0 }), seed, tries * 2);
+    var tries = spec.big ? 3 : 30, SPECIAL = ['ghosts', 'unos', 'phases', 'reds', 'triggers', 'sleepers', 'patient', 'compass', 'twins'];
+    // When a seed cannot fit everything, the board keeps every type but with fewer of each (half, a quarter, one),
+    // before giving any type up.
+    var thin = function (part) {
+      var o = Object.assign({}, spec, { mirrors: 0, combos: spec.combos ? Math.max(0, Math.floor(spec.combos * part)) : 0 });
+      SPECIAL.forEach(function (f) { if (spec[f] > 0) o[f] = part ? Math.max(1, Math.round(spec[f] * part)) : 1; });
+      return o;
+    };
+    var plainOnly = function (lv) { return !lv || hard || !lv.arrows.some(function (a) { return [a.trigger, a.uno !== undefined, a.phase, a.ghostPhase !== undefined, a.wait, a.red].filter(Boolean).length >= 2; }); };
+    var hard = !!(opts && opts.hard), lvl = null, attempts = [
+      function () { return generate(spec, seed, tries); },
+      function () { return generate(Object.assign({}, spec, { mirrors: Math.ceil((spec.mirrors || 0) / 2) }), seed, tries); },
+      function () { return generate(Object.assign({}, spec, { mirrors: 0 }), seed, tries); },
+      function () { return generate(thin(0.5), seed + 7919, tries); },
+      function () { return generate(thin(0.25), seed + 15838, tries); },
+      function () { return generate(thin(0), seed + 23757, tries * 2); },
+      function () { return generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0 }), seed, tries); },
+      function () { return generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0, triggers: 0 }), seed, tries); },
+      function () { return generate(Object.assign({}, spec, { mirrors: 0, compass: 0, sleepers: 0, patient: 0, twins: 0, ghosts: 0, phases: 0, reds: 0, unos: 0, combos: 0, triggers: 0 }), seed, tries * 2); }
+    ];
+    // Normal boards never mix effects on one arrow: that is what Harder is for.
+    for (var at = 0; at < attempts.length && !lvl; at++) { var got = attempts[at](); if (got && plainOnly(got)) lvl = got; }
     lvl.hints = spec.hints; lvl.big = spec.big; lvl.effects = opts && opts.effects ? opts.effects.slice() : [];
     return lvl;
   }
