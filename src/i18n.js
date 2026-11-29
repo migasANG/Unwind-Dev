@@ -267,7 +267,7 @@ window.UnwindI18n = (function () {
     'That arrow moves, so it fires: blocked!': 'Essa seta mexe-se, por isso dispara: bloqueada!',
     'Clear its way first': 'Abre-lhe caminho primeiro',
     'You can also tap it yourself': 'Também lhe podes tocar tu',
-    'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life. It only sees up to the first thing in front of it. You can also tap it yourself.': 'Um raio, com pontos a marcar a linha de mira. No momento em que uma seta em movimento atravessa esses pontos, também dispara, livre ou não: bloqueada, custa uma vida. Só vê até à primeira coisa à sua frente. Também lhe podes tocar tu.',
+    'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life (never more than one a turn). It only sees up to the first thing in front of it. You can also tap it yourself.': 'Um raio, com pontos a marcar a linha de mira. No momento em que uma seta em movimento atravessa esses pontos, também dispara, livre ou não: bloqueada, custa uma vida (nunca mais do que uma por jogada). Só vê até à primeira coisa à sua frente. Também lhe podes tocar tu.',
     'A trigger-happy arrow fired into something. A life is lost.': 'Uma seta gatilho disparou contra algo. Perdeste uma vida.',
     'Trigger Happy': 'Dedo no Gatilho',
     'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.': 'Todas as setas são gatilho: no momento em que outra seta atravessa a sua linha de mira, também disparam, livres ou não. Limpa o tabuleiro. Duas vidas e sem dicas.',

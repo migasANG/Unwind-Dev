@@ -1044,7 +1044,10 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     var entry = members.map(function (m) { return m.id; }); entry.n = 1;
     state.history.push(entry);
     state.launches++;
+    var livesBefore = state.lives;
     var triggered = fireTriggers(level, state, members.map(function (m) { return m.id; }), entry);
+    // One turn costs at most one life, however many trigger-happy arrows fire into something.
+    if (livesBefore !== null && state.lives !== null && state.lives < livesBefore - 1) state.lives = Math.max(0, livesBefore - 1);
     // Every launch, the bee carries a flower away. If its flower has already gone, it takes the next one.
     state.beeTaken = null;
     if (level.flowers && level.flowers.length) {
@@ -1067,7 +1070,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   }
   /* Trigger-happy arrows. Each one watches the tiles straight ahead of its head, up to the first thing in the way
      (an arrow, a wall, a mirror, a prop, fire or a flower): it sees that thing, but nothing behind it. The moment a
-     moving arrow is on one of those tiles, it fires too, whether its way is clear or not: blocked, it costs a life. */
+     moving arrow is on one of those tiles, it fires too, whether its way is clear or not: blocked, it costs a life (one at most per turn). */
   function sightOf(level, state, a) {
     var h = tipOf(a, state), d = dirOf(a, state), x = h[0], y = h[1], tiles = [], guard = 0;
     while (guard++ < 400) {
@@ -2199,9 +2202,9 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
       boards.push(lvl);
     }
     var empty = function (lvl) { return { removed: lvl.arrows.map(function () { return true; }), launches: 0, frozen: {}, burning: {} }; };
-    // Cross-board twins never carry another effect, the same as twins in single player. Snipers can carry any effect.
+    // Cross-board twins never carry another effect, the same as twins in single player. Snipers can carry any effect but trigger-happy (a trigger launch would not take the shot).
     var plain = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined; };
-    var sniperOk = function (a) { return a.kind === 'plain' && !a.sniper && a.coopGroup === undefined; };
+    var sniperOk = function (a) { return a.kind === 'plain' && !a.sniper && !a.trigger && a.coopGroup === undefined; };
     // Snipers: between 1 in 25 and 1 in 10 of each board's arrows, aimed so they reach a neighbouring board.
     if (!spec.noSnipers) boards.forEach(function (lvl, b) {
       var n = lvl.arrows.length, want = Math.max(1, Math.min(Math.floor(n / 10), Math.max(Math.ceil(n / 25), Math.round(n / 13))));
@@ -2286,8 +2289,56 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
         }
       });
     }
+    // Hard rooms: multi-board arrows can carry combos too (see multiCombos). Fewer if the room could get stuck.
+    if (spec.combos) {
+      var share = [0.6, 0.3];
+      for (var si = 0; si < share.length; si++) {
+        var added = multiCombos(boards, r, spec, share[si]);
+        if (!added.length || roomClearable(boards, groups)) break;
+        stripCombos(added);
+      }
+    }
     return { seed: seed, boards: boards, groups: groups, big: !!spec.big, n: n, lives: lives };
   }
+  /* Combo multi-board arrows: a twin-linked arrow, a sniper, a codelock (the lock or its code arrow) or an envelope
+     arrow takes one or two single-board effects on top. Never a portal, never two multi-board roles on one arrow (so
+     holding one still shows what it does on the other boards), and only effects that cannot break its cross-board
+     job: no trigger-happy twins, snipers or locks (a trigger launch would skip the partners, the shot or the lock),
+     no reverse on snipers or envelopes (their way out picks the board they reach), and no red card on arrows that
+     wait for another board (twins and locks). */
+  function multiCombos(boards, r, spec, share) {
+    var off = spec.off || {}, list = [];
+    boards.forEach(function (lvl) {
+      var n = lvl.solution.length, stepOf = {};
+      lvl.solution.forEach(function (id, i) { stepOf[id] = i; });
+      lvl.arrows.forEach(function (a) {
+        var role = a.coopGroup !== undefined ? 'twin' : a.sniper ? 'sniper' : a.sealFrom ? 'lock' : a.courier ? 'code' : a.mail ? 'mail' : null;
+        var roles = (a.coopGroup !== undefined ? 1 : 0) + (a.sniper ? 1 : 0) + (a.sealFrom ? 1 : 0) + (a.courier ? 1 : 0) + (a.mail ? 1 : 0);
+        if (!role || roles > 1 || a.portal || a.hiddenBy || a.kind !== 'plain' || a.cells.length < 3 || traitCount(a)) return;
+        list.push({ a: a, role: role, step: stepOf[a.id] || 0, n: n });
+      });
+    });
+    list = shuffle(list, r);
+    var want = Math.max(1, Math.ceil(list.length * share)), added = [];
+    list.forEach(function (it) {
+      if (want <= 0) return;
+      var a = it.a, role = it.role, opts = [];
+      if (!off.ghost) opts.push(function () { a.ghostPhase = it.step % 2; });
+      if (!off.phase) opts.push(function () { a.phase = true; });
+      if (!off.patient && it.step >= 2) opts.push(function () { a.wait = 2 + Math.floor(r() * Math.min(it.step - 1, 4)); });
+      if (!off.trigger && (role === 'code' || role === 'mail')) opts.push(function () { a.trigger = true; });
+      if (!off.reverse && (role === 'twin' || role === 'lock' || role === 'code')) opts.push(function () { a.uno = it.step % 2; });
+      var count = Math.max(3, it.step + 2 + Math.floor(it.n * 0.15));
+      if (!off.red && (role === 'sniper' || role === 'code' || role === 'mail') && count <= it.n - 2) opts.push(function () { a.red = count; });
+      if (!opts.length) return;
+      opts = shuffle(opts, r);
+      var k = a.cells.length >= 4 && r() < 0.3 ? 2 : 1;
+      for (var i = 0; i < Math.min(k, opts.length); i++) opts[i]();
+      added.push(a); want--;
+    });
+    return added;
+  }
+  function stripCombos(list) { list.forEach(function (a) { delete a.ghostPhase; delete a.phase; delete a.wait; delete a.trigger; delete a.uno; delete a.red; }); }
   // Hard boards: some arrows carry several effects at once (up to 3, season effects not counted).
   function traitCount(a) {
     return (a.trigger ? 1 : 0) + (a.kind === 'twin' ? 1 : 0) + (a.key !== undefined ? 1 : 0) + (a.isKey ? 1 : 0) + (a.wait ? 1 : 0) + (a.ghostPhase !== undefined ? 1 : 0) + (a.phase ? 1 : 0) + (a.red ? 1 : 0) + (a.uno !== undefined ? 1 : 0);
@@ -4355,7 +4406,7 @@ window.UnwindI18n = (function () {
     'That arrow moves, so it fires: blocked!': 'Essa seta mexe-se, por isso dispara: bloqueada!',
     'Clear its way first': 'Abre-lhe caminho primeiro',
     'You can also tap it yourself': 'Também lhe podes tocar tu',
-    'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life. It only sees up to the first thing in front of it. You can also tap it yourself.': 'Um raio, com pontos a marcar a linha de mira. No momento em que uma seta em movimento atravessa esses pontos, também dispara, livre ou não: bloqueada, custa uma vida. Só vê até à primeira coisa à sua frente. Também lhe podes tocar tu.',
+    'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life (never more than one a turn). It only sees up to the first thing in front of it. You can also tap it yourself.': 'Um raio, com pontos a marcar a linha de mira. No momento em que uma seta em movimento atravessa esses pontos, também dispara, livre ou não: bloqueada, custa uma vida (nunca mais do que uma por jogada). Só vê até à primeira coisa à sua frente. Também lhe podes tocar tu.',
     'A trigger-happy arrow fired into something. A life is lost.': 'Uma seta gatilho disparou contra algo. Perdeste uma vida.',
     'Trigger Happy': 'Dedo no Gatilho',
     'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.': 'Todas as setas são gatilho: no momento em que outra seta atravessa a sua linha de mira, também disparam, livres ou não. Limpa o tabuleiro. Duas vidas e sem dicas.',
@@ -7355,7 +7406,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-zk';
+  var BUILD = '2026.11.29-zl';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -10312,7 +10363,7 @@ window.UnwindI18n = (function () {
     if (!current || $('sheetHost').firstChild) return;
     audio();
     if (!cam) {
-      var hitId = arrowAt(ev.clientX, ev.clientY), coopTwin = current.coop && coop && hitId >= 0 && holdable(current.level.arrows[hitId]) && !ended && !current.level.arrows[hitId].wait;
+      var hitId = arrowAt(ev.clientX, ev.clientY), coopTwin = current.coop && coop && hitId >= 0 && holdable(current.level.arrows[hitId]) && !ended;
       if (ev.pointerType === 'touch') {
         // Touch waits a moment before playing, so a second finger (a pinch to zoom) cancels the tap instead of costing a life.
         if (touchMulti) return;
@@ -10332,7 +10383,7 @@ window.UnwindI18n = (function () {
     if (list.length === 1) {
       gesture = { x0: ev.clientX, y0: ev.clientY, cx: cam.cx, cy: cam.cy, moved: false, pinch: null };
       var hId = current.coop && coop && !ended ? arrowAt(ev.clientX, ev.clientY) : -1;
-      if (hId >= 0 && holdable(current.level.arrows[hId]) && !current.level.arrows[hId].wait) coopHoldStart(hId, ev.pointerId);
+      if (hId >= 0 && holdable(current.level.arrows[hId])) coopHoldStart(hId, ev.pointerId);
     }
     else if (gesture && list.length === 2) {
       gesture.moved = true;
@@ -11600,7 +11651,7 @@ window.UnwindI18n = (function () {
         art: line('M4 23H50', '#c85a00') + head(56, 23, '#c85a00') + '<path d="M6 16l-5 7 5 7" fill="none" stroke="#c85a00" stroke-width="1.800" opacity=".6"/><circle cx="28" cy="23" r="10" fill="' + card + '" stroke="#c85a00" stroke-width="1.800"/><path d="M22 20h12m-3-3 3 3-3 3M34 26H22m3-3-3 3 3 3" stroke="#c85a00" stroke-width="1.600" fill="none"/>' },
       { key: 'phase', title: 'Phase arrow', text: 'Purple. Can slip through one occupied tile on its way out, whether an arrow, a flower or fire, but not two in a row.',
         art: line('M4 23H50', '#7a3fd0') + head(56, 23, '#7a3fd0') + '<circle cx="28" cy="23" r="10" fill="' + card + '" stroke="#7a3fd0" stroke-width="1.800"/><circle cx="24.500" cy="23" r="4.500" stroke="#7a3fd0" stroke-width="1.500"/><circle cx="31.500" cy="23" r="4.500" stroke="#7a3fd0" stroke-width="1.500"/>' },
-      { key: 'trigger', title: 'Trigger-happy arrow', text: 'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life. It only sees up to the first thing in front of it. You can also tap it yourself.',
+      { key: 'trigger', title: 'Trigger-happy arrow', text: 'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life (never more than one a turn). It only sees up to the first thing in front of it. You can also tap it yourself.',
         art: line('M4 23H34', '#b08d00') + head(40, 23, '#b08d00') + '<circle cx="19" cy="23" r="8.5" fill="' + card + '" stroke="#b08d00" stroke-width="2.2"/><path d="M20.5 16.5L15.8 24H19L18 29.5L23.3 22H20.1Z" fill="#b08d00" stroke="none"/><g fill="#b08d00" opacity=".55"><circle cx="47" cy="23" r="1.8"/><circle cx="53" cy="23" r="1.8"/><circle cx="59" cy="23" r="1.8"/></g>' },
       { key: 'red', title: 'Red card arrow', text: 'Play it before its count reaches zero. If not, it is sent off: it cannot move until only sent-off arrows remain, and it can block the rest. Rewind if that traps you.',
         art: line('M4 23H50', ink) + head(56, 23, ink) + badge(28, 23, card, ink, '3', ink) + '<rect x="31" y="23" width="14" height="20" rx="2" fill="#d4161f" stroke="#fff"/>' },

@@ -273,7 +273,10 @@
     var entry = members.map(function (m) { return m.id; }); entry.n = 1;
     state.history.push(entry);
     state.launches++;
+    var livesBefore = state.lives;
     var triggered = fireTriggers(level, state, members.map(function (m) { return m.id; }), entry);
+    // One turn costs at most one life, however many trigger-happy arrows fire into something.
+    if (livesBefore !== null && state.lives !== null && state.lives < livesBefore - 1) state.lives = Math.max(0, livesBefore - 1);
     // Every launch, the bee carries a flower away. If its flower has already gone, it takes the next one.
     state.beeTaken = null;
     if (level.flowers && level.flowers.length) {
@@ -296,7 +299,7 @@
   }
   /* Trigger-happy arrows. Each one watches the tiles straight ahead of its head, up to the first thing in the way
      (an arrow, a wall, a mirror, a prop, fire or a flower): it sees that thing, but nothing behind it. The moment a
-     moving arrow is on one of those tiles, it fires too, whether its way is clear or not: blocked, it costs a life. */
+     moving arrow is on one of those tiles, it fires too, whether its way is clear or not: blocked, it costs a life (one at most per turn). */
   function sightOf(level, state, a) {
     var h = tipOf(a, state), d = dirOf(a, state), x = h[0], y = h[1], tiles = [], guard = 0;
     while (guard++ < 400) {
@@ -1428,9 +1431,9 @@
       boards.push(lvl);
     }
     var empty = function (lvl) { return { removed: lvl.arrows.map(function () { return true; }), launches: 0, frozen: {}, burning: {} }; };
-    // Cross-board twins never carry another effect, the same as twins in single player. Snipers can carry any effect.
+    // Cross-board twins never carry another effect, the same as twins in single player. Snipers can carry any effect but trigger-happy (a trigger launch would not take the shot).
     var plain = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined; };
-    var sniperOk = function (a) { return a.kind === 'plain' && !a.sniper && a.coopGroup === undefined; };
+    var sniperOk = function (a) { return a.kind === 'plain' && !a.sniper && !a.trigger && a.coopGroup === undefined; };
     // Snipers: between 1 in 25 and 1 in 10 of each board's arrows, aimed so they reach a neighbouring board.
     if (!spec.noSnipers) boards.forEach(function (lvl, b) {
       var n = lvl.arrows.length, want = Math.max(1, Math.min(Math.floor(n / 10), Math.max(Math.ceil(n / 25), Math.round(n / 13))));
@@ -1515,8 +1518,56 @@
         }
       });
     }
+    // Hard rooms: multi-board arrows can carry combos too (see multiCombos). Fewer if the room could get stuck.
+    if (spec.combos) {
+      var share = [0.6, 0.3];
+      for (var si = 0; si < share.length; si++) {
+        var added = multiCombos(boards, r, spec, share[si]);
+        if (!added.length || roomClearable(boards, groups)) break;
+        stripCombos(added);
+      }
+    }
     return { seed: seed, boards: boards, groups: groups, big: !!spec.big, n: n, lives: lives };
   }
+  /* Combo multi-board arrows: a twin-linked arrow, a sniper, a codelock (the lock or its code arrow) or an envelope
+     arrow takes one or two single-board effects on top. Never a portal, never two multi-board roles on one arrow (so
+     holding one still shows what it does on the other boards), and only effects that cannot break its cross-board
+     job: no trigger-happy twins, snipers or locks (a trigger launch would skip the partners, the shot or the lock),
+     no reverse on snipers or envelopes (their way out picks the board they reach), and no red card on arrows that
+     wait for another board (twins and locks). */
+  function multiCombos(boards, r, spec, share) {
+    var off = spec.off || {}, list = [];
+    boards.forEach(function (lvl) {
+      var n = lvl.solution.length, stepOf = {};
+      lvl.solution.forEach(function (id, i) { stepOf[id] = i; });
+      lvl.arrows.forEach(function (a) {
+        var role = a.coopGroup !== undefined ? 'twin' : a.sniper ? 'sniper' : a.sealFrom ? 'lock' : a.courier ? 'code' : a.mail ? 'mail' : null;
+        var roles = (a.coopGroup !== undefined ? 1 : 0) + (a.sniper ? 1 : 0) + (a.sealFrom ? 1 : 0) + (a.courier ? 1 : 0) + (a.mail ? 1 : 0);
+        if (!role || roles > 1 || a.portal || a.hiddenBy || a.kind !== 'plain' || a.cells.length < 3 || traitCount(a)) return;
+        list.push({ a: a, role: role, step: stepOf[a.id] || 0, n: n });
+      });
+    });
+    list = shuffle(list, r);
+    var want = Math.max(1, Math.ceil(list.length * share)), added = [];
+    list.forEach(function (it) {
+      if (want <= 0) return;
+      var a = it.a, role = it.role, opts = [];
+      if (!off.ghost) opts.push(function () { a.ghostPhase = it.step % 2; });
+      if (!off.phase) opts.push(function () { a.phase = true; });
+      if (!off.patient && it.step >= 2) opts.push(function () { a.wait = 2 + Math.floor(r() * Math.min(it.step - 1, 4)); });
+      if (!off.trigger && (role === 'code' || role === 'mail')) opts.push(function () { a.trigger = true; });
+      if (!off.reverse && (role === 'twin' || role === 'lock' || role === 'code')) opts.push(function () { a.uno = it.step % 2; });
+      var count = Math.max(3, it.step + 2 + Math.floor(it.n * 0.15));
+      if (!off.red && (role === 'sniper' || role === 'code' || role === 'mail') && count <= it.n - 2) opts.push(function () { a.red = count; });
+      if (!opts.length) return;
+      opts = shuffle(opts, r);
+      var k = a.cells.length >= 4 && r() < 0.3 ? 2 : 1;
+      for (var i = 0; i < Math.min(k, opts.length); i++) opts[i]();
+      added.push(a); want--;
+    });
+    return added;
+  }
+  function stripCombos(list) { list.forEach(function (a) { delete a.ghostPhase; delete a.phase; delete a.wait; delete a.trigger; delete a.uno; delete a.red; }); }
   // Hard boards: some arrows carry several effects at once (up to 3, season effects not counted).
   function traitCount(a) {
     return (a.trigger ? 1 : 0) + (a.kind === 'twin' ? 1 : 0) + (a.key !== undefined ? 1 : 0) + (a.isKey ? 1 : 0) + (a.wait ? 1 : 0) + (a.ghostPhase !== undefined ? 1 : 0) + (a.phase ? 1 : 0) + (a.red ? 1 : 0) + (a.uno !== undefined ? 1 : 0);
