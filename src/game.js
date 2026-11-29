@@ -498,7 +498,8 @@
     if (room.endless) room.boards.forEach(function (l) { l.seed = Math.floor(Math.random() * 1e9); });
     room.names = names || room.names || COOP_NAMES;
     coopZoomK = 1; coopFocus = -1;
-    coop = { room: room, make: make, n: room.boards.length, idx: 0, lives: room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [] }; }) };
+    coop = { room: room, make: make, n: room.boards.length, idx: 0, lives: room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [], drops: [] }; }) };
+    numberLocks(room.boards);
     propAnims = []; specialFx = []; aim = null; specialBusy = 0; ballHiddenUntil = 0;
     coop.boards.forEach(function (B, i) {
       if (i === 0) return;
@@ -566,6 +567,7 @@
     { set: 'lock', title: 'Codelocks 3', caption: 'Codelocks and portals together, with twin-linked arrows and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 3, lives: 6 } },
     { set: 'mail', title: 'Envelopes 1', caption: 'An envelope arrow posts a letter to another board. Open it to find the arrow inside.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 2, lives: 5 } },
     { set: 'mail', title: 'Envelopes 2', caption: 'Four boards. Bump an arrow into an envelope to open it for free.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, couriers: 1, lives: 6 } },
+    { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } },
     { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } }
   ];
   var BOARDING_SETS = [['', 'Boarding Up', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
@@ -1415,7 +1417,7 @@
     { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
     { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
     { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
-    { goal: 'mist', name: 'Secrets of the Mist', note: 'Fog covers the board. It clears around every empty tile, and an arrow shows once any part of it is in the clear. Clear the board. Three lives and no hints.', caption: 'Challenge: the board is hidden in fog. Clear the edges to see further in.' },
+    { goal: 'mist', name: 'Secrets of the Mist', note: 'The board is dark. Open water joined to the sea, and one tile around it, is in the light, and an arrow lights up once any part of it is. Clear the board. Three lives and no hints.', caption: 'Challenge: the board is dark. Clear the edges to light up further in.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -1513,6 +1515,8 @@
     if (!coop || coop.online || ended) return;
     var levels = coop.boards.map(function (B) { return B.level; }), states = coop.boards.map(function (B) { return B.state; });
     if (states.some(function (S) { return !S || !S.safe; })) return;
+    // An envelope still on its way down is a move waiting to happen: no golden arrow for that.
+    if (coop.boards.some(function (B) { return B.drops && B.drops.length; })) return;
     if (!E.roomRescue(levels, states, coop.room.groups)) return;
     boardLayer = null;
     takeEarlyFlowers(performance.now());
@@ -1532,7 +1536,7 @@
       else { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Wait: a sniper is coming in.'); return false; }
     }
     var gold = state.freed && state.freed[id];
-    if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Locked: its code arrow is on board ' + (a.sealFrom[0] + 1) + '.'); return false; }
+    if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Locked: code ' + (a.pairNo || 1) + ' is on board ' + (a.sealFrom[0] + 1) + '.'); return false; }
     if (a.portal && !gold && E.isReady(state, a)) {
       var pw = E.portalWay(coop.boards.map(function (Q) { return Q.level; }), coop.boards.map(function (Q) { return Q.state; }), coop.idx, a);
       if (!pw.own && !pw.clear) {
@@ -1625,21 +1629,69 @@
         coop.unlocked[k] = 1;
         var t = coop.boards[a.courier.b].level.arrows[a.courier.id];
         if (t) t.unlockAt = now;
-        overscreen('unlock', { code: lockCode(b, a.id), title: T0('UNLOCKED'), sub: T0('Board ' + (a.courier.b + 1) + ': a locked arrow is free.') });
+        overscreen('unlock', { code: lockCode(b, a.id), title: T0('UNLOCKED'), sub: T0('Lock ' + (a.pairNo || 1) + ' is open on board ' + (a.courier.b + 1) + '.') });
         pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); pluck(1568, 0.6, 0.1, 0.6); pluck(2093, 0.68, 0.08, 0.7); buzz(16);
       });
     });
-    if (coop.online) return;
-    E.roomMail(lv, sts).forEach(function (m) {
-      envLand[m[0] + ':' + m[1]] = now + (m[0] === coop.idx ? 300 : 0);
-      pluck(659.3, 0.2, 0.08, 0.4); pluck(987.8, 0.3, 0.08, 0.5);
-      setTimeout(function () {
-        if (!coop || ended) return;
-        setCaption('An envelope landed on board ' + (m[0] + 1) + '.');
-        if (m[0] !== coop.idx) { $('caption').setAttribute('data-goto', m[0]); $('caption').classList.add('goto'); }
-      }, 500);
+    if (coop.online) { E.roomMail(lv, sts).forEach(function (m) { envLand[m[0] + ':' + m[1]] = now; }); return; }
+    // Airdrops: an envelope parachutes onto its board, but only while someone is watching that board. Until then the
+    // board's button flashes, as it does for a sniper on its way.
+    coop.boards.forEach(function (B, b) {
+      B.level.arrows.forEach(function (a) {
+        if (!a.mail || !sts[b].removed[a.id]) return;
+        var T = coop.boards[a.mail.b];
+        if (!T.state.hidden || T.state.hidden[a.mail.id] !== 1 || T.drops.some(function (d) { return d.id === a.mail.id; })) return;
+        T.drops.push({ id: a.mail.id, from: b, start: 0 });
+        pluck(659.3, 0.2, 0.08, 0.4); pluck(987.8, 0.3, 0.08, 0.5);
+        if (a.mail.b === coop.idx) coopMaybeDrop(a.mail.b);
+        else setTimeout(function () {
+          if (!coop || ended || a.mail.b === coop.idx) return;
+          setCaption('Something is happening on board ' + (a.mail.b + 1) + '.');
+          $('caption').setAttribute('data-goto', a.mail.b); $('caption').classList.add('goto');
+        }, 450);
+      });
     });
+    coopNav();
     boardLayer = null;
+  }
+  // Starts the parachutes waiting for this board, all together, once no sniper is coming in or about to.
+  function coopMaybeDrop(b) {
+    if (!coop || ended || b !== coop.idx) return;
+    var B = coop.boards[b], wait = B.drops.filter(function (d) { return !d.start; });
+    if (!wait.length) return;
+    clearTimeout(B.dropTimer);
+    if (B.queue.some(function (q) { return !q.pass && (q.flying || q.waiting); })) { B.dropTimer = setTimeout(function () { coopMaybeDrop(b); }, 400); return; }
+    var now = performance.now();
+    wait.forEach(function (d, k) { d.start = now + 650 + k * 220; d.dur = reduced ? 300 : 1500; });
+    setCaption(wait.length > 1 ? 'Envelopes are parachuting in.' : 'An envelope is parachuting in.');
+    coopNav();
+  }
+  // The parachute lands: the envelope is now on the board, ready to open.
+  function coopLand(B, d) {
+    var b = coop.boards.indexOf(B), L = B.level, S = B === coop.boards[coop.idx] ? state : B.state;
+    B.drops = B.drops.filter(function (x) { return x !== d; });
+    if (!E.mailArrive(L, S, d.id)) return;
+    envLand[b + ':' + d.id] = performance.now() - 400;
+    if (b === coop.idx) { addRipple(px(E.headOf(L.arrows[d.id])), '#c8283a', 1.4); pluck(392, 0, 0.08, 0.3); pluck(587.3, 0.07, 0.08, 0.4); buzz(10); setCaption('An envelope landed. Tap it, or bump an arrow into it.'); }
+    boardLayer = null; coopNav();
+  }
+  // A striped canopy on four lines, with the envelope hanging under it. t: 0 high above, 1 landed.
+  function drawChute(x, y, r, t, now) {
+    var sway = reduced ? 0 : Math.sin(now / 260) * 0.16 * (1 - t);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
+    var cy = -r * 2.7, cw = r * 1.9;
+    ctx.strokeStyle = 'rgba(60,50,40,.7)'; ctx.lineWidth = Math.max(0.8, r * 0.06);
+    ctx.beginPath(); [-1, -0.4, 0.4, 1].forEach(function (k) { ctx.moveTo(k * cw, cy); ctx.lineTo(k * r * 0.5, -r * 0.55); }); ctx.stroke();
+    var cols = ['#e8457a', '#fbf6ea'];
+    for (var i = 0; i < 6; i++) {
+      var a0 = Math.PI + i * Math.PI / 6, a1 = a0 + Math.PI / 6;
+      ctx.fillStyle = cols[i % 2]; ctx.beginPath(); ctx.moveTo(0, cy); ctx.arc(0, cy, cw, a0, a1); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = '#8a3a52'; ctx.lineWidth = Math.max(1, r * 0.08); ctx.beginPath(); ctx.arc(0, cy, cw, Math.PI, 0);
+    for (var q = 0; q < 6; q++) { var bx = cw - (q + 1) * cw / 3; ctx.quadraticCurveTo(bx + cw / 6, cy + r * 0.32, bx, cy); }
+    ctx.stroke();
+    ctx.restore();
+    drawLetter(x, y, r, now, 0);
   }
   function T0(str) { return window.UnwindI18n ? window.UnwindI18n.t(str) : str; }
   /* Portal arrows are seen on the board they cross. The view goes there, the arrow flies through, and the view
@@ -1666,9 +1718,9 @@
     var l = current.level, c = E.check(l, state, a), from = coop.idx, len = lengthOf(a);
     var reach = len + c.dist + 0.4, out = 180 + reach * 45;
     var vs = now + out + 380;
-    var tmp = portalVisitor(pw.to, a, pw, true, vs), back = now + out + 380 + tmp.dur + 160, hold = back + 440 - (now + out);
-    bounces[id] = { start: now, reach: reach, pts: trackOf(a, c), dur: out + hold + out, out: out, hold: hold };
-    coop.lockUntil = now + out * 2 + hold + 120;
+    var tmp = portalVisitor(pw.to, a, pw, true, vs), back = now + out + 380 + tmp.dur + 160, hold = back + 60 - (now + out), home = 340 + reach * 40;
+    bounces[id] = { start: now, reach: reach, pts: trackOf(a, c), dur: out + hold + home, out: out, hold: hold };
+    coop.lockUntil = now + out + hold + home + 120;
     pluck(587.3, 0, 0.08, 0.4); pluck(880, 0.06, 0.08, 0.5);
     setTimeout(function () { if (coop && !ended) coopSwitch(pw.to); }, Math.max(0, out - 40));
     setTimeout(function () { if (coop && !ended && coop.idx === pw.to) coopSwitch(from); }, back - now);
@@ -1678,7 +1730,7 @@
       setCaption('No can do! Its way across board ' + (pw.to + 1) + ' is blocked.');
       refresh();
       if (state.lives === 0) finish(false, 'lives'); else setTimeout(coopRoomRescue, 300);
-    }, out * 2 + hold);
+    }, out + hold + home);
   }
   function drawVisitors(now, w) {
     if (!coop.visitors || !coop.visitors.length) return;
@@ -1742,6 +1794,8 @@
     setTimeout(function () {
       q.waiting = false;
       if (!coop || ended || coop.idx !== b || B.queue.indexOf(q) < 0) return;
+      // Never at the same time as a parachute.
+      if (B.drops && B.drops.some(function (d) { return d.start; })) { setTimeout(function () { coopStartOne(B, b, q); }, 450); return; }
       var hit = coopWalk(B.level, B.state, q.entry, q.dir), dist = 0;
       for (var i = 1; i < hit.pts.length; i++) dist += Math.abs(hit.pts[i][0] - hit.pts[i - 1][0]) + Math.abs(hit.pts[i][1] - hit.pts[i - 1][1]);
       if (hit.kind !== 'none') dist -= 0.55;
@@ -1978,6 +2032,7 @@
       requestAnimationFrame(function () { requestAnimationFrame(function () { canvas.style.transition = 'transform .32s ease, opacity .32s ease'; canvas.style.transform = ''; canvas.style.opacity = ''; }); });
     }
     coop.boards[from].fx = stashFx(); coop.boards[from].state = state; coop.boards[from].bee = bee;
+    coop.boards[from].drops.filter(function (d) { return d.start; }).forEach(function (d) { coopLand(coop.boards[from], d); });
     coop.idx = i;
     var B = coop.boards[i];
     current.level = B.level; current.id = 'coop-' + i; state = B.state;
@@ -1998,6 +2053,7 @@
     setCaption(coopBoardCaption(i));
     if (focusId !== undefined) { coopFocus = focusId; coopFocusStart = performance.now(); boardLayer = null; setCaption('Holding: this is its twin on ' + coopName(i) + "'s board."); }
     coopMaybeStart(i);
+    coopMaybeDrop(i);
     pluck(523.3, 0, 0.06, 0.4);
   }
   // Buttons at the edges and corners of the board, each pointing to a neighbouring board.
@@ -2013,7 +2069,7 @@
       var x = dx > 0 ? ox + W + 24 : dx < 0 ? ox - 24 : ox + W / 2, y = dy > 0 ? oy + H + 24 : dy < 0 ? oy - 24 : oy + H / 2;
       // Wide screens: the buttons sit at the edges and corners of the play area, out of the way of the board.
       if (wide) { x = dx > 0 ? vw - 44 : dx < 0 ? 44 : vw / 2; y = dy > 0 ? viewBottom - 18 : dy < 0 ? viewTop + 18 : (viewTop + viewBottom) / 2; }
-      var alert = coop.boards[t].queue.some(function (q) { return !q.pass; }), done = coop.room.kind === 'poem' ? !!coop.boards[t].done : coop.room.kind === 'football' ? false : !!coop.boards[t].state && E.isWon(coop.boards[t].state);
+      var alert = coop.boards[t].queue.some(function (q) { return !q.pass; }) || (coop.boards[t].drops || []).some(function (d) { return !d.start; }), done = coop.room.kind === 'poem' ? !!coop.boards[t].done : coop.room.kind === 'football' ? false : !!coop.boards[t].state && E.isWon(coop.boards[t].state);
       html += '<button class="cnav' + (alert ? ' alert' : '') + (done ? ' done' : '') + '" data-board="' + t + '" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px" aria-label="Go to board ' + (t + 1) + '"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="width:' + ic + 'px;height:' + ic + 'px;transform:rotate(' + Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)"><path d="M5 12h13M13 6.5L18.5 12L13 17.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + (t + 1) + '</span></button>';
     });
     el.innerHTML = html;
@@ -2232,7 +2288,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-w';
+  var BUILD = '2026.11.29-x';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2979,7 +3035,7 @@
     var o = b.out / D, h = b.hold / D;
     if (bt < o) { var u = bt / o; return b.reach * u * u; }
     if (bt < o + h) return b.reach;
-    var v = (bt - o - h) / (1 - o - h); return b.reach * (1 - (1 - Math.pow(1 - v, 2)));
+    var v = (bt - o - h) / (1 - o - h); return b.reach * (1 - v * v * (3 - 2 * v));
   }
   function trackOf(a, c) {
     var pts = a.kind === 'compass' ? [a.cells[0].slice()] : a.cells.map(function (x) { return x.slice(); });
@@ -3037,20 +3093,23 @@
     var bs = sealBoards || (coop && coop.boards); if (!bs) return false;
     var B = bs[a.sealFrom[0]]; return !!(B && B.state && !B.state.removed[a.sealFrom[1]]);
   }
+  // litMode: Secrets of the Mist draws its lit arrows bright, in night colours, on the dark board.
+  var litMode = false, paintAlpha = 1;
   function arrowColor(a) {
-    var dark = colors === CHAPTERS[3] || colors === CHAPTERS[4];
+    var dark = litMode || colors === CHAPTERS[3] || colors === CHAPTERS[4];
     if (a.sniper && !(state && state.frozen && state.frozen[a.id] !== undefined)) return dark ? '#ff6b6b' : '#b3122e';
     if (a.coopGroup !== undefined && stillLinked(a)) return colors.twins[colors.twins.length - 1 - a.coopGroup % colors.twins.length];
     if (state && state.frozen && state.frozen[a.id] !== undefined) return dark ? '#8fd3ff' : '#2f8fd0';
     if (a.portal) return dark ? '#5fe0d0' : '#0f8a8a';
     if (a.trigger) return dark ? '#ffb547' : '#c2620a';
     if (a.phase) return dark ? '#d7b4ff' : '#7a3fd0';
-    if (a.kind === 'twin' && stillLinked(a)) return colors.twins[(a.pair || 0) % colors.twins.length];
+    if (a.kind === 'twin' && stillLinked(a)) { var tw = litMode ? CHAPTERS[3].twins : colors.twins; return tw[(a.pair || 0) % tw.length]; }
+    if (litMode) return a.kind === 'compass' ? '#c9b5ff' : '#eef6ff';
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
     return a.kind === 'compass' ? colors.compass : colors.ink;
   }
   function setStroke(color, width, alpha) {
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = (alpha === undefined ? 1 : alpha) * paintAlpha;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   }
 
@@ -3386,7 +3445,7 @@
       drawSpecialsOver(now, l, state, curIdx(), live, specialFx);
     }
 
-    if (current.goal === 'mist') drawMist(now);
+    if (current.goal === 'mist') drawMist(now, paintArrow);
     drawWakes(now);
     if (embers.length) drawEmbers(now);
     if (cards.length) drawRedCards(now);
@@ -4269,9 +4328,9 @@
     if (a.sniper) items.push(function (c) { drawCrosshair(c, cs * 0.27, color); });
     if (a.portal) items.push(function (c) { drawPortalIcon(c, cs * 0.28, color, now); });
     if (a.trigger) items.push(function (c) { drawBolt(c, cs * 0.29, color); });
-    if (a.courier) items.push(function (c) { drawKeycard(c, cs * 0.3, color, String(a.courier.b + 1)); });
-    if (a.sealFrom && sealedNowA(a)) items.push(function (c) { drawPadlock(c, cs * 0.3, String(a.sealFrom[0] + 1)); });
-    else if (a.sealFrom && a.unlockAt && now - a.unlockAt < 1100) items.push(function (c) { var u = Math.max(0, (now - a.unlockAt) / 1100); drawPadlock({ x: c.x, y: c.y - cs * 0.4 * u }, cs * 0.3 * (1 + u * 0.3), '\u2713', Math.min(1, u * 4), 1 - u); });
+    if (a.courier) items.push(function (c) { drawKeycard(c, cs * 0.3, color, String(a.pairNo || a.courier.b + 1)); });
+    // A locked arrow keeps its padlock once it opens, with the shackle up, so the pair can still be read.
+    if (a.sealFrom) items.push(function (c) { var op = sealedNowA(a) ? 0 : a.unlockAt ? Math.min(1, Math.max(0, (now - a.unlockAt) / 420)) : 1; drawPadlock(c, cs * 0.3, String(a.pairNo || a.sealFrom[0] + 1), op); });
     if (a.mail) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.mail.b + 1), false); });
     if (a.wait && left < a.wait) items.push(function (c) { badge(c, cs * 0.29, colors.card, colors.ink, String(a.wait - left), color); });
     if (a.ghostPhase !== undefined) items.push(function (c) { drawGhostIcon(c, cs * 0.3, ghostForm, now); });
@@ -4387,6 +4446,20 @@
   var envFx = [], envLand = {};
   function drawEnvelopesHere(now, l) {
     var b = curIdx();
+    if (coop && coop.boards && coop.boards[b] && coop.boards[b].drops && coop.boards[b].drops.length) {
+      var B = coop.boards[b];
+      B.drops.slice().forEach(function (d) {
+        if (!d.start) return;
+        var c = px(E.headOf(l.arrows[d.id])), t = (now - d.start) / d.dur;
+        // Its shadow shows where it will land, growing as it comes down.
+        var sh = Math.max(0, Math.min(1, t < 0 ? 0.25 + 0.15 * Math.sin(now / 120) : 0.3 + t * 0.7));
+        ctx.save(); ctx.globalAlpha = 0.28 * sh; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(c.x, c.y + cs * 0.22, cs * 0.42 * sh, cs * 0.12 * sh, 0, 0, 7); ctx.fill(); ctx.restore();
+        if (t >= 1) { coopLand(B, d); return; }
+        if (t < 0) return;
+        var e = 1 - Math.pow(1 - t, 1.6), top = oy - cs * 1.2, y = top + (c.y - top) * e, x = c.x + (reduced ? 0 : Math.sin(t * 7) * cs * 0.35 * (1 - t));
+        drawChute(x, y, cs * 0.34, t, now);
+      });
+    }
     if (state.envAt) Object.keys(state.envAt).forEach(function (k) {
       var id = state.envAt[k], c = px([k % l.w, Math.floor(k / l.w)]), land = envLand[b + ':' + id], t = land ? (now - land) / 560 : 1, dy = 0, sc = 1;
       if (t < 1 && !reduced) { var e = Math.max(0, t); dy = -cs * 1.6 * Math.pow(1 - e, 2) * Math.abs(Math.cos(e * Math.PI * 1.5)); sc = 0.6 + 0.4 * Math.min(1, e * 2); }
@@ -4425,7 +4498,10 @@
     for (var i = 0; i < DAY_EVENTS.length; i++) { var ev = DAY_EVENTS[i]; if (ev.from <= ev.to ? md >= ev.from && md <= ev.to : md >= ev.from || md <= ev.to) return ev.key; }
     return '';
   }
-  function kissNow() { return dayEvent() === 'valentine' && (/[?&]kiss=1/.test(location.search) || Math.random() < 0.05); }
+  function kissNow() {
+    if (coop && coop.room && coop.room.boarding !== undefined && BOARDING[coop.room.boarding] && BOARDING[coop.room.boarding].kiss) return true;
+    return dayEvent() === 'valentine' && (/[?&]kiss=1/.test(location.search) || Math.random() < 0.05);
+  }
   /* Big moments over the whole screen: a codelock opening, a kiss. Drawn in HTML so they sit above everything and
      never take a tap. */
   function overscreen(kind, opts) {
@@ -4475,6 +4551,11 @@
     setTimeout(function () { el.remove(); }, 2000);
   }
   // A codelock's code: four digits that are always the same for the same pair.
+  // Codelock pairs are numbered 1, 2, 3… across the room: code card and padlock show the same number.
+  function numberLocks(boards) {
+    var n = 0;
+    boards.forEach(function (l) { l.arrows.forEach(function (a) { if (a.courier) { n++; a.pairNo = n; var t = boards[a.courier.b] && boards[a.courier.b].arrows[a.courier.id]; if (t) t.pairNo = n; } }); });
+  }
   function lockCode(b, id) { var h = (b * 7919 + id * 104729 + 12345) % 10000; return ('000' + h).slice(-4); }
   // Codelock: the code arrow carries a chip card with the number of the board it unlocks; the locked arrow wears a
   // padlock with the number of the board its code arrow is on.
@@ -4494,12 +4575,12 @@
   function drawPadlock(c, r, label, open, alpha) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.globalAlpha = alpha === undefined ? 1 : alpha; ctx.lineCap = 'round';
     ctx.strokeStyle = TECH.body; ctx.lineWidth = Math.max(1.4, r * 0.26);
-    ctx.save(); if (open) { ctx.translate(r * 0.5, -r * 0.05); ctx.rotate(-0.5 * open); ctx.translate(-r * 0.5, r * 0.05 - r * 0.35 * open); }
+    ctx.save(); if (open) { ctx.translate(-r * 0.5, -r * 0.05); ctx.rotate(-0.55 * open); ctx.translate(r * 0.5, r * 0.05 - r * 0.45 * open); }
     ctx.beginPath(); ctx.arc(0, -r * 0.3, r * 0.5, Math.PI, 0); ctx.lineTo(r * 0.5, -r * 0.05); ctx.moveTo(-r * 0.5, -r * 0.3); ctx.lineTo(-r * 0.5, -r * 0.05); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = TECH.body; ctx.beginPath(); ctx.roundRect(-r * 0.85, -r * 0.2, r * 1.7, r * 1.15, r * 0.22); ctx.fill();
-    ctx.strokeStyle = TECH.glow; ctx.lineWidth = Math.max(0.8, r * 0.08); ctx.beginPath(); ctx.roundRect(-r * 0.7, -r * 0.06, r * 1.4, r * 0.87, r * 0.14); ctx.stroke();
-    ctx.fillStyle = TECH.glow; ctx.font = '800 ' + Math.round(r * 0.72) + 'px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = open ? TECH.glow : TECH.body; ctx.beginPath(); ctx.roundRect(-r * 0.85, -r * 0.2, r * 1.7, r * 1.15, r * 0.22); ctx.fill();
+    ctx.strokeStyle = open ? TECH.body : TECH.glow; ctx.lineWidth = Math.max(0.8, r * 0.08); ctx.beginPath(); ctx.roundRect(-r * 0.7, -r * 0.06, r * 1.4, r * 0.87, r * 0.14); ctx.stroke();
+    ctx.fillStyle = open ? TECH.body : TECH.glow; ctx.font = '800 ' + Math.round(r * 0.72) + 'px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, 0, r * 0.4);
     ctx.restore();
   }
@@ -4692,61 +4773,18 @@
     var seen = mistSeen(), w = current.level.w;
     return !a.cells.some(function (c) { return seen[c[1] * w + c[0]]; });
   }
-  /* The fog is one soft shape, not tiles: each tile's fog amount is spread over a fine grid and softened, then a
-     style turns that into colour. When tiles clear, their fog thins away over about two thirds of a second.
-     ?mist=a..e tries the five styles from the mock-ups; Rolling Bank is the default. */
-  var MIST_R = 14, mistOff = null, mistLast = 0;
-  var MIST_STYLES = { a: 'mist', b: 'bank', c: 'puff', d: 'wash', e: 'toon' };
-  var mistStyle = MIST_STYLES[((location.search.match(/[?&]mist=([a-e])/) || [])[1]) || 'b'];
-  function mHash(x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
-  function mNoise(x, y) {
-    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    var a = mHash(xi, yi), b = mHash(xi + 1, yi), c = mHash(xi, yi + 1), d = mHash(xi + 1, yi + 1);
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  }
-  function mFbm(x, y) { return mNoise(x, y) * 0.55 + mNoise(x * 2.1 + 3.7, y * 2.1 + 1.3) * 0.3 + mNoise(x * 4.3 + 7.1, y * 4.3 + 5.9) * 0.15; }
-  function mStep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-  var MIST_SHADE = {
-    mist: function (x, y, f, t, F, night) {
-      var n = mFbm(x / 22 + t * 0.05, y / 22 - t * 0.02), a = mStep(0.04, 0.5, f + (n - 0.5) * 0.12);
-      return night ? [196 + n * 30, 208 + n * 28, 228 + n * 20, a] : [236 + n * 14, 242 + n * 10, 248 + n * 6, a];
-    },
-    bank: function (x, y, f, t, F, night) {
-      var n = mFbm(x / 12 + t * 0.22, y / 17 + Math.sin(t * 0.15) * 0.4), s = mFbm(x / 34 - t * 0.12, y / 8), k = 0.86 + s * 0.14;
-      var a = mStep(0.2, 0.5, f + (n - 0.5) * 0.5 * (1.1 - f));
-      return night ? [170 * k, 182 * k, 205 * k, a] : [222 * k + 20, 230 * k + 16, 238 * k + 12, a];
-    },
-    puff: function (x, y, f, t, F, night) {
-      var b = mFbm(x / 9 + t * 0.04, y / 9 + t * 0.03), g = f + (b - 0.5) * 0.3, a = mStep(0.36, 0.47, g);
-      if (a <= 0) { var sh = mStep(0.25, 0.45, F(x, y - 4) + (b - 0.5) * 0.3) * 0.2; return night ? [8, 14, 22, sh] : [40, 70, 95, sh]; }
-      var lit = Math.max(0, Math.min(1, 0.55 + (F(x, y + 4) - F(x, y - 4)) * 2.6 + (b - 0.5) * 0.5));
-      return night ? [150 + lit * 70, 162 + lit * 66, 188 + lit * 52, a] : [205 + lit * 48, 215 + lit * 38, 228 + lit * 26, a];
-    },
-    wash: function (x, y, f, t, F, night) {
-      var n = mFbm(x / 15 + 11, y / 15 + 4 + t * 0.03), g = f + (n - 0.5) * 0.36, a = mStep(0.26, 0.42, g) * 0.97, edge = 1 - mStep(0.42, 0.7, g);
-      var c = night ? [118, 136, 160] : [176, 192, 204], k = 1 - edge * 0.22 + (n - 0.5) * 0.12 - mHash(x, y) * 0.06;
-      return [c[0] * k + (1 - k) * 40, c[1] * k + (1 - k) * 60, c[2] * k + (1 - k) * 90, a];
-    },
-    toon: function (x, y, f, t, F, night) {
-      var g = f + (mNoise(x / 7 + t * 0.3, y / 7) - 0.5) * 0.14;
-      if (g <= 0.36) return null;
-      var edgeA = mStep(0.36, 0.39, g);
-      if (g < 0.45) return night ? [70, 84, 112, edgeA] : [112, 136, 160, edgeA];
-      var up = F(x, y + 5) - F(x, y - 5);
-      if (up > 0.06) return night ? [206, 216, 238, 1] : [255, 255, 255, 1];
-      if (up < -0.06) return night ? [150, 162, 192, 1] : [212, 222, 234, 1];
-      return night ? [178, 190, 216, 1] : [236, 241, 247, 1];
-    }
-  };
-  function drawMist(now) {
-    var l = current.level, seen = mistSeen(), w = l.w, h = l.h, shown = {}, N = w * h;
-    l.arrows.forEach(function (a) { if (!state.removed[a.id] && !mistHides(a)) a.cells.forEach(function (c) { shown[c[1] * w + c[0]] = 1; }); });
+  /* Secrets of the Mist is played in the dark. Arrows the rule shows (touching open water joined to the sea) are lit
+     and bright; open water is dim; everything else is pitch dark. The dark is one soft shape, not tiles, and when
+     tiles are revealed it lifts over about two thirds of a second, with a glow on each arrow as it comes into view. */
+  var MIST_R = 8, mistOff = null, mistLast = 0, MIST_WATER = 0.8;
+  function drawMist(now, paint) {
+    var l = current.level, seen = mistSeen(), w = l.w, h = l.h, lit = {}, N = w * h;
+    var vis = l.arrows.filter(function (a) { return !state.removed[a.id] && !mistHides(a); });
+    vis.forEach(function (a) { a.cells.forEach(function (c) { lit[c[1] * w + c[0]] = 1; }); if (!a.litAt && state.mistDens) a.litAt = now; });
     var dens = state.mistDens, dt = Math.min(0.1, Math.max(0, (now - (mistLast || now)) / 1000)); mistLast = now;
-    if (!dens || dens.length !== N) { dens = state.mistDens = new Float32Array(N); for (var q = 0; q < N; q++) dens[q] = seen[q] || shown[q] ? 0 : 1; }
-    var busy = false;
-    for (var k = 0; k < N; k++) { var want = seen[k] || shown[k] ? 0 : 1; if (dens[k] > want) { dens[k] = reduced ? want : Math.max(want, dens[k] - dt / 0.65); busy = true; } else if (dens[k] < want) dens[k] = want; }
-    var any = false; for (var z = 0; z < N; z++) if (dens[z] > 0) { any = true; break; }
-    if (!any) return;
+    var want = function (k) { return seen[k] || lit[k] ? MIST_WATER : 1; };
+    if (!dens || dens.length !== N) { dens = state.mistDens = new Float32Array(N); for (var q = 0; q < N; q++) dens[q] = want(q); vis.forEach(function (a) { a.litAt = 1; }); }
+    for (var k = 0; k < N; k++) { var g = want(k); if (dens[k] !== g) dens[k] = reduced ? g : dens[k] > g ? Math.max(g, dens[k] - dt / 0.65) : Math.min(g, dens[k] + dt / 0.65); }
     var R = MIST_R, FW = w * R, FH = h * R;
     if (!mistOff || mistOff.cv.width !== FW || mistOff.cv.height !== FH) {
       var cv = document.createElement('canvas'); cv.width = FW; cv.height = FH;
@@ -4754,24 +4792,36 @@
     }
     var field = mistOff.field, tmp = mistOff.tmp, data = mistOff.img.data;
     for (var y = 0; y < FH; y++) { var row = Math.floor(y / R) * w; for (var x = 0; x < FW; x++) field[y * FW + x] = dens[row + Math.floor(x / R)]; }
-    // Two box blurs, about half a tile wide: the tiles melt into one soft shape. Past the board counts as clear.
-    var rad = Math.round(R * 0.45), span = 2 * rad + 1;
+    // A soft edge, about half a tile wide.
+    var rad = Math.round(R * 0.42), span = 2 * rad + 1;
     for (var pass = 0; pass < 2; pass++) {
-      for (var y2 = 0; y2 < FH; y2++) { var acc = 0; for (var x2 = -rad; x2 < FW + rad; x2++) { if (x2 + rad < FW) acc += field[y2 * FW + x2 + rad]; if (x2 - rad - 1 >= 0) acc -= field[y2 * FW + x2 - rad - 1]; if (x2 >= 0 && x2 < FW) tmp[y2 * FW + x2] = acc / span; } }
-      for (var x3 = 0; x3 < FW; x3++) { var acc2 = 0; for (var y3 = -rad; y3 < FH + rad; y3++) { if (y3 + rad < FH) acc2 += tmp[(y3 + rad) * FW + x3]; if (y3 - rad - 1 >= 0) acc2 -= tmp[(y3 - rad - 1) * FW + x3]; if (y3 >= 0 && y3 < FH) field[y3 * FW + x3] = acc2 / span; } }
+      for (var y2 = 0; y2 < FH; y2++) { var acc = 0, cnt = 0; for (var x2 = -rad; x2 < FW + rad; x2++) { if (x2 + rad < FW) { acc += field[y2 * FW + x2 + rad]; cnt++; } if (x2 - rad - 1 >= 0) { acc -= field[y2 * FW + x2 - rad - 1]; cnt--; } if (x2 >= 0 && x2 < FW) tmp[y2 * FW + x2] = acc / cnt; } }
+      for (var x3 = 0; x3 < FW; x3++) { var acc2 = 0, cnt2 = 0; for (var y3 = -rad; y3 < FH + rad; y3++) { if (y3 + rad < FH) { acc2 += tmp[(y3 + rad) * FW + x3]; cnt2++; } if (y3 - rad - 1 >= 0) { acc2 -= tmp[(y3 - rad - 1) * FW + x3]; cnt2--; } if (y3 >= 0 && y3 < FH) field[y3 * FW + x3] = acc2 / cnt2; } }
     }
-    var F = function (fx, fy) { fx = fx < 0 ? 0 : fx >= FW ? FW - 1 : fx; fy = fy < 0 ? 0 : fy >= FH ? FH - 1 : fy; return field[fy * FW + fx]; };
-    var night = colors === CHAPTERS[3] || colors === CHAPTERS[4], shade = MIST_SHADE[mistStyle] || MIST_SHADE.bank, t = reduced ? 0 : now / 1000, pf = mistStyle === 'puff';
-    for (var py = 0; py < FH; py++) for (var pxx = 0; pxx < FW; pxx++) {
-      var fv = field[py * FW + pxx], o = (py * FW + pxx) * 4;
-      if (fv < 0.02 && !pf) { data[o + 3] = 0; continue; }
-      var c = shade(pxx, py, fv, t, F, night);
-      if (!c) { data[o + 3] = 0; continue; }
-      data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = Math.round(c[3] * 255);
+    var night = colors === CHAPTERS[3] || colors === CHAPTERS[4], dk = night ? [3, 6, 12] : [10, 16, 30];
+    for (var p = 0; p < FW * FH; p++) {
+      var f = field[p], o = p * 4, a = f <= MIST_WATER ? f * 1.1 : 0.88 + (f - MIST_WATER) / (1 - MIST_WATER) * 0.12;
+      data[o] = dk[0]; data[o + 1] = dk[1]; data[o + 2] = dk[2]; data[o + 3] = Math.round(Math.min(1, a) * 255);
     }
     mistOff.g.putImageData(mistOff.img, 0, 0);
     ctx.save(); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(mistOff.cv, ox, oy, w * cs, h * cs);
+    // Lit arrows are drawn again on top, whole and sharp, on their pool of light.
+    if (paint) {
+      litMode = true;
+      l.arrows.forEach(function (a, i) { if (vis.indexOf(a) < 0) return; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 600)); paint(a, i); });
+      litMode = false; paintAlpha = 1;
+    }
+    // A glow on each arrow that has just come out of the dark.
+    if (!reduced) vis.forEach(function (a) {
+      var t = (now - a.litAt) / 900;
+      if (!(t >= 0 && t < 1)) return;
+      ctx.globalAlpha = 0.55 * Math.sin(t * Math.PI); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = arrowColor(a); ctx.lineWidth = cs * (0.35 + t * 0.35); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * 0.6;
+      ctx.beginPath(); a.cells.forEach(function (c, i) { var q2 = px(c); if (i) ctx.lineTo(q2.x, q2.y); else ctx.moveTo(q2.x, q2.y); }); ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
+    });
     ctx.restore();
   }
   function hintStillGood() {
@@ -5646,6 +5696,7 @@
         var l = E.prepare({ w: d.w, h: d.h, lives: 99, mirrors: [], flowers: [], arrows: arrs.map(function (a, i) { return coopArrow(i, a[0], a[1]); }) });
         return { level: l, state: E.newState(l), bounces: {} };
       }) };
+      numberLocks(run.boards.map(function (Q) { return Q.level; }));
       run.view = 0; run.slide = null;
       if (d.single) {
         size = Math.min((W - 120) / d.w, (H - 30) / (d.h + 0.6), 46);
@@ -5700,7 +5751,7 @@
       if (res.opened !== undefined) run.envOpen = { b: st.b, cell: E.headOf(l.arrows[res.opened]), start: now };
       if (!res.ok) { res.results.forEach(function (r) { var m = l.arrows[r.id]; B.bounces[r.id] = { start: now, reach: r.check.clear ? 0.18 : Math.max(0.14, r.check.dist - 0.62), pts: trackOf(m, r.check) }; }); return; }
       if (a.courier) { var tl = run.boards[a.courier.b].level.arrows[a.courier.id]; if (tl) tl.unlockAt = now; }
-      E.roomMail(run.boards.map(function (Q) { return Q.level; }), run.boards.map(function (Q) { return Q.state; })).forEach(function (mm) { run.envLand[mm[0] + ':' + mm[1]] = now + 520; });
+      E.roomMail(run.boards.map(function (Q) { return Q.level; }), run.boards.map(function (Q) { return Q.state; })).forEach(function (mm) { run.envLand[mm[0] + ':' + mm[1]] = now + 1900; });
       res.results.forEach(function (r) {
         var m = l.arrows[r.id];
         if (!m.sniper) { fly(st.b, m, r, now); return; }
@@ -5765,10 +5816,11 @@
           ox = offX[bi]; state = B.state; current = { level: B.level };
           B.level.arrows.forEach(function (a) { if (!B.state.removed[a.id]) drawArrowAt(B, a, now); });
           if (B.state.envAt) Object.keys(B.state.envAt).forEach(function (k) {
-            var id = B.state.envAt[k], land = run.envLand[bi + ':' + id] || 0, t = (now - land) / 560;
+            var id = B.state.envAt[k], land = run.envLand[bi + ':' + id] || 0, t = 1 - (land - now) / 1400;
+            var c = px([k % d.w, Math.floor(k / d.w)]);
             if (t < 0) return;
-            var c = px([k % d.w, Math.floor(k / d.w)]), dy = t < 1 ? -cs * 1.4 * Math.pow(1 - t, 2) * Math.abs(Math.cos(t * Math.PI * 1.5)) : 0;
-            drawLetter(c.x, c.y + dy, cs * 0.34, now, 0);
+            if (t < 1) { var e = 1 - Math.pow(1 - t, 1.6), top = offY - cs * 1.2; drawChute(c.x + Math.sin(t * 7) * cs * 0.3 * (1 - t), top + (c.y - top) * e, cs * 0.34, t, now); return; }
+            drawLetter(c.x, c.y, cs * 0.34, now, 0);
           });
           var eo = run.envOpen;
           if (eo && eo.b === bi) { var tt = (now - eo.start) / 700; if (tt >= 1) run.envOpen = null; else { var ce = px(eo.cell); ctx.save(); ctx.globalAlpha = 1 - tt; drawLetter(ce.x, ce.y - cs * tt * 0.5, cs * 0.34, now, Math.min(1, tt * 3)); ctx.restore(); } }
