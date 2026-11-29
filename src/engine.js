@@ -1318,25 +1318,42 @@
      A portal arrow does not leave its board for good: it slides on into the next board, entering at the matching
      edge, and must be able to cross that board too. A courier carries an envelope to another board: the arrow it
      is addressed to there stays sealed until the courier has left. */
+  /* A portal arrow does not leave: it opens a portal into the board it points at, crosses it, and keeps going into
+     the next board in its way for as long as there is one (it never enters the same board twice). Returns every
+     board it crosses as a leg: { to, dir (way it comes in), pts (from just outside its entry), exitAt and exitDir
+     when it goes on to another board, at when it is blocked there }. clear: false when any board blocks it. */
   function portalWay(boards, states, b, a) {
     var L = boards[b], S = states[b], c = check(L, S, a);
     if (!c.clear) return { clear: false, own: true };
     var corner = c.path && c.path.length ? c.path[c.path.length - 1] : headOf(a), to = coopNeighbour(b, c.endDir, boards.length);
-    if (to < 0) return { clear: true, to: -1 };
-    var T = boards[to], TS = states[to], d = c.endDir;
-    var x = d === 1 ? -1 : d === 3 ? T.w : corner[0], y = d === 2 ? -1 : d === 0 ? T.h : corner[1], pts = [[x, y]], guard = 0;
-    while (guard++ < 400) {
-      x += DX[d]; y += DY[d];
-      if (x < 0 || y < 0 || x >= T.w || y >= T.h) { pts.push([x, y]); return { clear: true, to: to, dir: c.endDir, entry: pts[0], pts: pts }; }
-      var k = y * T.w + x;
-      if (T.mirrorAt && T.mirrorAt[k]) { d = TURN[T.mirrorAt[k]][d]; pts.push([x, y]); continue; }
-      if (TS.burning && TS.burning[k] > TS.launches) return { clear: false, to: to, dir: c.endDir, why: 'fire', at: [x, y], pts: pts.concat([[x, y]]) };
-      if (T.flowerAt && T.flowerAt[k] >= TS.launches && !(TS.picked && TS.picked[k])) return { clear: false, to: to, dir: c.endDir, why: 'flower', at: [x, y], pts: pts.concat([[x, y]]) };
-      if (TS.envAt && TS.envAt[k] !== undefined) return { clear: false, to: to, dir: c.endDir, why: 'envelope', id: TS.envAt[k], at: [x, y], pts: pts.concat([[x, y]]) };
-      var o = T.grid[k];
-      if (o !== -1 && !TS.removed[o] && !isGhost(TS, T.arrows[o])) return { clear: false, to: to, dir: c.endDir, why: 'arrow', id: o, at: [x, y], pts: pts.concat([[x, y]]) };
+    if (to < 0) return { clear: true, to: -1, legs: [] };
+    var legs = [], seen = {}, d = c.endDir, cx = corner[0], cy = corner[1];
+    seen[b] = 1;
+    while (to >= 0 && !seen[to]) {
+      seen[to] = 1;
+      var T = boards[to], TS = states[to], d0 = d;
+      var x = d === 1 ? -1 : d === 3 ? T.w : cx, y = d === 2 ? -1 : d === 0 ? T.h : cy, pts = [[x, y]], guard = 0, leg = null;
+      while (guard++ < 400) {
+        x += DX[d]; y += DY[d];
+        if (x < 0 || y < 0 || x >= T.w || y >= T.h) { pts.push([x, y]); leg = { to: to, dir: d0, pts: pts, exitAt: [x - DX[d] * 0.5, y - DY[d] * 0.5], exitDir: d }; break; }
+        var k = y * T.w + x, why = null, id;
+        if (T.mirrorAt && T.mirrorAt[k]) { d = TURN[T.mirrorAt[k]][d]; pts.push([x, y]); continue; }
+        if (TS.burning && TS.burning[k] > TS.launches) why = 'fire';
+        else if (T.flowerAt && T.flowerAt[k] >= TS.launches && !(TS.picked && TS.picked[k])) why = 'flower';
+        else if (TS.envAt && TS.envAt[k] !== undefined) { why = 'envelope'; id = TS.envAt[k]; }
+        else { var o = T.grid[k]; if (o !== -1 && !TS.removed[o] && !isGhost(TS, T.arrows[o])) { why = 'arrow'; id = o; } }
+        if (why) {
+          legs.push({ to: to, dir: d0, pts: pts.concat([[x, y]]), at: [x, y], why: why, id: id });
+          var bl = legs[legs.length - 1];
+          return { clear: false, to: legs[0].to, dir: legs[0].dir, pts: legs[0].pts, at: legs[0].at, why: bl.why, id: bl.id, blockedTo: to, legs: legs };
+        }
+      }
+      if (!leg) break;
+      legs.push(leg);
+      cx = x; cy = y;
+      to = coopNeighbour(to, d, boards.length);
     }
-    return { clear: true, to: to, dir: c.endDir, pts: pts };
+    return { clear: true, to: legs[0].to, dir: legs[0].dir, pts: legs[0].pts, legs: legs };
   }
   function sealedNow(states, a) { var S = a.sealFrom && states[a.sealFrom[0]]; return !!S && !S.removed[a.sealFrom[1]]; }
   /* Envelope arrows (multiple boards only). When one leaves, an envelope lands on another board, on the tiles of an

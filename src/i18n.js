@@ -180,16 +180,22 @@ window.UnwindI18n = (function () {
     'These letters can no longer all reach their slots.': 'Estas letras já não chegam todas aos seus lugares.',
     'Back to where the line can still be written. Try another order.': 'De volta ao ponto em que o verso ainda pode ser escrito. Experimenta outra ordem.',
     'Portal arrows': 'Setas portal',
-    'Warp arrows': 'Setas warp', 'Warp arrow': 'Seta warp', 'Warp': 'Warp', 'Warp Arrows': 'Setas Warp',
-    'Warp arrows go through a portal into the next board: clear their way on both boards.': 'As setas warp entram num portal e saem no tabuleiro seguinte: abre-lhes caminho nos dois tabuleiros.',
-    'Four boards. A warp arrow can only cross into the board it points at.': 'Quatro tabuleiros. Uma seta warp só atravessa para o tabuleiro para onde aponta.',
-    'Warp arrows with twin-linked arrows and snipers. Clear the far board first.': 'Setas warp com gémeas ligadas e atiradoras. Limpa primeiro o tabuleiro do outro lado.',
-    'Codelocks and warp arrows together, with twin-linked arrows and snipers.': 'Cadeados e setas warp juntos, com gémeas ligadas e atiradoras.',
-    'Every board hopper at once: envelopes, codelocks, warps, twins and snipers.': 'Todos os saltimbancos ao mesmo tempo: envelopes, cadeados, warps, gémeas e atiradoras.',
-    'A warp arrow does not leave for good: a portal opens, and it comes out of another one on the next board, so its way must be clear there too. Blocked over there, it comes all the way back.': 'Uma seta warp não sai de vez: abre-se um portal e ela sai de outro no tabuleiro seguinte, por isso o caminho também tem de estar livre lá. Se estiver bloqueado, volta para trás até ao seu lugar.',
-    'Multiple boards only. A warp arrow does not leave for good: it goes into a portal and comes out of another on the next board, and must cross that one too. If its way there is blocked, it comes back and a life is lost.': 'Só com vários tabuleiros. Uma seta warp não sai de vez: entra num portal e sai de outro no tabuleiro seguinte, e tem de o atravessar também. Se o caminho lá estiver bloqueado, volta para trás e perde-se uma vida.',
+    'Night: only arrows the moonlight reaches can be seen': 'Noite: só se veem as setas onde chega o luar', 'Daylight: every arrow can be seen': 'De dia: todas as setas se veem',
+    'Daylight': 'De dia', 'Moonlight': 'Luar',
+    'Wait: something is still happening on this board.': 'Espera: ainda está a acontecer alguma coisa neste tabuleiro.',
+    'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, and on the next, for as long as boards lie in its way. Its way must be clear on all of them. Blocked anywhere, it comes all the way back.': 'Uma seta portal não sai de vez: abre-se um portal e ela sai de outro no tabuleiro seguinte, e no seguinte, enquanto houver tabuleiros no caminho. O caminho tem de estar livre em todos. Bloqueada em qualquer um, volta para trás até ao seu lugar.',
+    'Goes into a portal instead of leaving and comes out on the next board, then the next, for as long as boards lie in its way. It must cross them all. If its way is blocked anywhere, it comes back and costs a life.': 'Entra num portal em vez de sair e aparece no tabuleiro seguinte, e depois no seguinte, enquanto houver tabuleiros no caminho. Tem de os atravessar todos. Se o caminho estiver bloqueado em algum, volta para trás e custa uma vida.',
+    'Multiple boards only. A portal arrow does not leave for good: it goes into a portal and comes out on the next board, and keeps going through every board in its way. If its way is blocked anywhere, it comes back and a life is lost.': 'Só com vários tabuleiros. Uma seta portal não sai de vez: entra num portal e aparece no tabuleiro seguinte, e continua por todos os tabuleiros no caminho. Se o caminho estiver bloqueado em algum, volta para trás e perde-se uma vida.',
+    'Portal arrows': 'Setas portal', 'Portal arrow': 'Seta portal', 'Portal': 'Portal', 'Portal Arrows': 'Setas Portal',
+    'Portal arrows go through a portal into the next board: clear their way on both boards.': 'As setas portal entram num portal e saem no tabuleiro seguinte: abre-lhes caminho nos dois tabuleiros.',
+    'Four boards. A portal arrow can only cross into the board it points at.': 'Quatro tabuleiros. Uma seta portal só atravessa para o tabuleiro para onde aponta.',
+    'Portal arrows with twin-linked arrows and snipers. Clear the far board first.': 'Setas portal com gémeas ligadas e atiradoras. Limpa primeiro o tabuleiro do outro lado.',
+    'Codelocks and portal arrows together, with twin-linked arrows and snipers.': 'Cadeados e setas portal juntos, com gémeas ligadas e atiradoras.',
+    'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.': 'Todos os saltimbancos ao mesmo tempo: envelopes, cadeados, portals, gémeas e atiradoras.',
+    'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, so its way must be clear there too. Blocked over there, it comes all the way back.': 'Uma seta portal não sai de vez: abre-se um portal e ela sai de outro no tabuleiro seguinte, por isso o caminho também tem de estar livre lá. Se estiver bloqueado, volta para trás até ao seu lugar.',
+    'Multiple boards only. A portal arrow does not leave for good: it goes into a portal and comes out of another on the next board, and must cross that one too. If its way there is blocked, it comes back and a life is lost.': 'Só com vários tabuleiros. Uma seta portal não sai de vez: entra num portal e sai de outro no tabuleiro seguinte, e tem de o atravessar também. Se o caminho lá estiver bloqueado, volta para trás e perde-se uma vida.',
     'Goes into a portal instead of leaving, and comes out of another on the next board, which it must cross too. If its way there is blocked, it comes back and costs a life.': 'Entra num portal em vez de sair, e sai de outro no tabuleiro seguinte, que também tem de atravessar. Se o caminho lá estiver bloqueado, volta para trás e custa uma vida.',
-    'Moonlight\u2019s Shine': 'Brilho do Luar',
+    'Moonlight\u2019s Shine': 'Brilho do Luar', 'Moonlight’s Shine': 'Brilho do Luar',
     'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and no hints.': 'A noite cai sobre o tabuleiro. Só se veem as setas onde chega o luar: as que tocam água livre ligada ao mar, ou ficam a uma casa dela. Limpa o tabuleiro. Três vidas e sem dicas.',
     'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.': 'Desafio: só se vê o que o luar alcança. Limpa as margens para iluminares mais para dentro.',
     'Envelopes are parachuting in.': 'Vêm envelopes de paraquedas.', 'An envelope is parachuting in.': 'Vem um envelope de paraquedas.',
@@ -715,7 +721,7 @@ window.UnwindI18n = (function () {
 [/^Try again \((\d)\/(\d)\)$/, 'Tentar outra vez ($1/$2)'], [/^(Golden ticket|Break the Ice|Red Card Rush) (\d)$/, function (m, g, n) { return ({ 'Golden ticket': 'Bilhete dourado', 'Break the Ice': 'Quebrar o Gelo', 'Red Card Rush': 'Corrida aos Vermelhos' })[g] + ' ' + n; }], [/^Boarding Up (\d)$/, 'Tabuleiros em Grupo $1'],
 [/^Open Waters on (\d) boards\. You play every one of them\.$/, 'Águas Abertas em $1 tabuleiros. Jogas em todos.'],
     [/^Poems of the sea (\d+)$/, 'Poemas do mar $1'], [/^Line (\d+)$/, 'Verso $1'], [/^· Line (\d+)$/, '· Verso $1'], [/^Line (\d+) of (\d+)$/, 'Verso $1 de $2'], [/^Line (\d+) of (\d+): push the letters into their slots\.$/, 'Verso $1 de $2: empurra as letras para os seus espaços.'],
-    [/^The ball rolled on to board (\d+)\.$/, 'A bola rolou para o tabuleiro $1.'], [/^The warp arrow came out on board (\d+)\.$/, 'A seta warp saiu no tabuleiro $1.'], [/^The bird slid on to board (\d+)\.$/, 'O pássaro deslizou para o tabuleiro $1.'], [/^The bird landed on board (\d+)\.$/, 'O pássaro aterrou no tabuleiro $1.'],
+    [/^The ball rolled on to board (\d+)\.$/, 'A bola rolou para o tabuleiro $1.'], [/^The portal arrow came out on board (\d+)\.$/, 'A seta portal saiu no tabuleiro $1.'], [/^The bird slid on to board (\d+)\.$/, 'O pássaro deslizou para o tabuleiro $1.'], [/^The bird landed on board (\d+)\.$/, 'O pássaro aterrou no tabuleiro $1.'],
     [/^Your sniper would hit this arrow on board (\d+)\.$/, 'O teu atirador acertava nesta seta do tabuleiro $1.'],
     [/^Your sniper would fly straight across board (\d+)\.$/, 'O teu atirador atravessava o tabuleiro $1 sem acertar em nada.'],
     [/^Your sniper would stop here on board (\d+)\.$/, 'O teu atirador parava aqui no tabuleiro $1.'],
@@ -732,7 +738,7 @@ window.UnwindI18n = (function () {
     var m = s.match(/^(Level|Hard|Timed|Winter|Spring|Summer|Autumn|Open Waters|Open Water) (\d+)$/);
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
-    var hm = s.match(/^(Warp Arrows|Codelocks|Envelopes) (\d+)$/); if (hm) return ({ 'Warp Arrows': 'Setas Warp ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ' })[hm[1]] + hm[2];
+    var hm = s.match(/^(Warp Arrows|Codelocks|Envelopes) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ' })[hm[1]] + hm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];

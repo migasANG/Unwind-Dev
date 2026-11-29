@@ -395,7 +395,7 @@
       o.effects = pool.slice(0, 1 + Math.floor(Math.random() * 4));
     } else o.effects = picked.list.slice();
     o.effects = SEASON_ORDER.filter(function (k) { return o.effects.indexOf(k) >= 0; });
-    var key = ((o.hard ? 'h' : '') + (o.timed ? 't' : '') || 'free') + ((o.boards || 1) > 1 ? 'b' + o.boards : '') + (scale > 1 ? scale + 'x' : '') + (o.effects.length ? '-' + o.effects.join('') : '');
+    var key = ((o.hard ? 'h' : '') + (o.timed ? 't' : '') || 'free') + ((o.boards || 1) > 1 ? 'b' + o.boards : '') + (scale > 1 ? scale + 'x' : '') + (o.effects.length ? '-' + o.effects.join('') : '') + (o.moon ? '-moon' : '');
     progress.endlessBy = progress.endlessBy || {};
     var n = progress.endlessBy[key] || 0, seed = 500000 + n * 101 + (o.hard ? 70001 : 0) + (o.timed ? 3001 : 0) + scale * 1009 + o.effects.join('').length * 977;
     // Every game gets its own board: a fresh salt changes the layout and which arrow types appear.
@@ -411,7 +411,7 @@
     // Big boards get extra time, since the player also has to move around them.
     if (o.timed) lvl.timeLimit = Math.round(E.timeLimitFor(lvl.solution.length) * (scale > 1 ? 1.3 : 1));
     var tags = (o.effects.length === 1 ? ' · ' + SET_INFO[o.effects[0]].label : o.effects.length ? ' · ' + o.effects.length + ' effects' : '') + (scale > 1 ? ' · ' + scale + 'x' : '') + (o.hard ? ' · Harder' : '') + (o.timed ? ' · Timed' : '');
-    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags, chapter: backgroundPalette(), sunY: 34, background: true });
+    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: o.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !o.moon });
   }
   // A tangled, well-filled board plays better than one with many arrows free at the start.
   function boardQuality(lvl) {
@@ -425,7 +425,7 @@
       if (o.effects.indexOf('summer') >= 0) fireSprites();
       openCoopRoom(function () {
         var room = E.coopRoom(plan.seed, spec), total = 0;
-        room.title = 'Open Waters ' + (plan.n + 1); room.endless = plan.key; room.caption = 'Open Waters on ' + spec.n + ' boards. You play every one of them.';
+        room.title = 'Open Waters ' + (plan.n + 1); room.endless = plan.key; room.moon = !!o.moon; room.caption = 'Open Waters on ' + spec.n + ' boards. You play every one of them.';
         // Each board rolls its own season effects, from its own seed.
         room.boards.forEach(function (l) { l.effects = o.effects.slice(); l.big = spec.big; total += E.timeLimitFor(l.solution.length) * (plan.scale > 1 ? 1.3 : 1); });
         // One clock for the whole room: the time of every board added up.
@@ -489,8 +489,11 @@
   }
   function openCoop(seed, big, spec) {
     seed = seed || 1 + Math.floor(Math.random() * 1e6);
-    withLoading(function () { openCoopRoom(function () { return E.coopRoom(seed, spec || coopSpec(big ? 3 : 1)); }, spec && spec.names); if (spec && spec.after) spec.after(); });
+    withLoading(function () { openCoopRoom(function () { return E.coopRoom(seed, spec || Object.assign(coopSpec(big ? 3 : 1), localNew(2))); }, spec && spec.names); if (spec && spec.after) spec.after(); });
   }
+  // The newer arrows, for rooms made on this device (online rooms follow the server, which has its own copy of
+  // coopSpec): trigger-happy arrows, portals, codelocks and envelopes.
+  function localNew(n) { var k = n > 2 ? 2 : 1; return { triggers: k, portals: k, couriers: k, envelopes: k }; }
   // make() builds a fresh room, so Restart and Play again can rebuild it from the start.
   function openCoopRoom(make, names) {
     if (coop && coop.online && !(names && names.keepOnline)) { netSend({ t: 'leave' }); netClose(); }
@@ -508,7 +511,7 @@
       B.state = E.newState(B.level); B.state.safe = !room.tutorial && !room.kind; B.state.rescueEarly = !!room.endless;
     });
     if (!rotating()) resetCycle();
-    begin({ id: 'coop-0', mode: 'coop', coop: true, level: room.boards[0], title: coopWhere(0), chapter: backgroundPalette(), sunY: 34, background: true });
+    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'mist' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !room.moon });
     state.safe = !room.tutorial && !room.kind; state.rescueEarly = !!room.endless;
     coop.boards[0].state = state;
     coopSyncLives();
@@ -560,22 +563,22 @@
     { set: 'light3', title: 'Guiding Light 3.0 2', guide3: { size: 1, hard: false } },
     { set: 'light3', title: 'Guiding Light 3.0 3', guide3: { size: 2, hard: true } },
     // Board hoppers, one set each: portals, codelocks and envelopes.
-    { set: 'portal', title: 'Warp Arrows 1', caption: 'Warp arrows go through a portal into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
-    { set: 'portal', title: 'Warp Arrows 2', caption: 'Four boards. A warp arrow can only cross into the board it points at.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, lives: 6 } },
-    { set: 'portal', title: 'Warp Arrows 3', caption: 'Warp arrows with twin-linked arrows and snipers. Clear the far board first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 4, lives: 6 } },
+    { set: 'portal', title: 'Portal Arrows 1', caption: 'Portal arrows go through a portal into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
+    { set: 'portal', title: 'Portal Arrows 2', caption: 'Four boards. A portal arrow can only cross into the board it points at.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, lives: 6 } },
+    { set: 'portal', title: 'Portal Arrows 3', caption: 'Portal arrows with twin-linked arrows and snipers. Clear the far board first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 4, lives: 6 } },
     { set: 'lock', title: 'Codelocks 1', caption: 'A locked arrow waits for the code arrow from the board on its padlock.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 2, lives: 5 } },
     { set: 'lock', title: 'Codelocks 2', caption: 'Four boards and their locks. Work out which board has to go first.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 3, lives: 6 } },
-    { set: 'lock', title: 'Codelocks 3', caption: 'Codelocks and warp arrows together, with twin-linked arrows and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 3, lives: 6 } },
+    { set: 'lock', title: 'Codelocks 3', caption: 'Codelocks and portal arrows together, with twin-linked arrows and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 3, lives: 6 } },
     { set: 'mail', title: 'Envelopes 1', caption: 'An envelope arrow posts a letter to another board. Open it to find the arrow inside.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 2, lives: 5 } },
     { set: 'mail', title: 'Envelopes 2', caption: 'Four boards. Bump an arrow into an envelope to open it for free.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, couriers: 1, lives: 6 } },
-    { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } },
-    { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, warps, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } }
+    { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } },
+    { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } }
   ];
   var BOARDING_SETS = [['', 'Boarding Up', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
     ['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'],
     ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.'],
     ['light', 'Guiding Light 2.0', 'You are the lighthouse keeper. A boat is lost in the fog: the captain radios what is around it, and you have the sea chart. Work out where the boat is, then guide it home with your beam and buoys. Solo, for now.'],
-    ['portal', 'Warp Arrows', 'A warp arrow does not leave for good: a portal opens, and it comes out of another one on the next board, so its way must be clear there too. Blocked over there, it comes all the way back.'],
+    ['portal', 'Portal Arrows', 'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, and on the next, for as long as boards lie in its way. Its way must be clear on all of them. Blocked anywhere, it comes all the way back.'],
     ['lock', 'Codelocks', 'A code arrow carries the code to a padlock on another board. Send it, and that lock opens at once.'],
     ['mail', 'Envelopes', 'An envelope arrow posts a letter to another board. Tap the envelope, or bump an arrow into it, and the arrow hidden inside comes out.'],
     ['light3', 'Guiding Light 3.0', 'The online memory-and-talk game, on one device. Pass the phone: the keeper glimpses the sea in the beam and draws the chart, then the captain plans the route on the radar. 1: small sea. 2: medium sea. 3: large sea, Hard.']];
@@ -1538,6 +1541,7 @@
     }
     var gold = state.freed && state.freed[id];
     if (a.sealFrom && !gold && sealedNowA(a)) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Locked: code ' + (a.pairNo || 1) + ' is on board ' + (a.sealFrom[0] + 1) + '.'); return false; }
+    if (a.portal && !gold && E.isReady(state, a) && coopBusy(coop.idx, 'portal')) { nudges[id] = now + 360; pluck(220, 0, 0.07, 0.3); setCaption('Wait: something is still happening on this board.'); return false; }
     if (a.portal && !gold && E.isReady(state, a)) {
       var pw = E.portalWay(coop.boards.map(function (Q) { return Q.level; }), coop.boards.map(function (Q) { return Q.state; }), coop.idx, a);
       if (!pw.own && !pw.clear) {
@@ -1547,7 +1551,7 @@
         if (coop.online || reduced) {
           bounces[id] = { start: now, reach: 0.18, pts: trackOf(a, E.check(l, state, a)) };
           thud(); buzz(26);
-          setCaption('No can do! Its way across board ' + (pw.to + 1) + ' is blocked.');
+          setCaption('No can do! Its way across board ' + ((pw.blockedTo !== undefined ? pw.blockedTo : pw.to) + 1) + ' is blocked.');
           refresh();
           if (state.lives === 0) finish(false, 'lives'); else setTimeout(coopRoomRescue, 700);
         } else portalRun(id, a, pw, now);
@@ -1599,7 +1603,7 @@
           if (!coop) return;
           if (to4 < 0 || coop.online) coopEffect('portal', from, flp.edge, cp.endDir, performance.now());
           pluck(587.3, 0, 0.1, 0.5); pluck(880, 0.08, 0.09, 0.6); pluck(1174.7, 0.16, 0.08, 0.7);
-          if (to4 >= 0) setCaption('The warp arrow came out on board ' + (to4 + 1) + '.');
+          if (to4 >= 0) setCaption('The portal arrow came out on board ' + (to4 + 1) + '.');
           if (to4 >= 0 && pwc && pwc.clear && !coop.online && !reduced) portalCross(from, to4, m, pwc);
         }, Math.max(0, tp * flp.duration));
       }
@@ -1658,11 +1662,25 @@
     coopNav();
     boardLayer = null;
   }
+  /* The big moments on a board take turns: a sniper coming in, parachutes, a codelock opening and a portal arrow's
+     trip never play at the same time. skip: the kind asking, which does not wait for its own kind. */
+  function coopBusy(b, skip) {
+    if (!coop) return false;
+    var B = coop.boards[b], now = performance.now();
+    if (skip !== 'sniper' && B.queue.some(function (q) { return !q.pass && (q.flying || q.waiting); })) return true;
+    if (skip !== 'drop' && (B.drops || []).some(function (d) { return d.start; })) return true;
+    if (skip !== 'unlock' && coop.unlockUntil && now < coop.unlockUntil) return true;
+    if (skip !== 'portal' && coop.lockUntil && now < coop.lockUntil) return true;
+    return false;
+  }
   function coopMaybeUnlock(b) {
     if (!coop || ended || b !== coop.idx) return;
     var B = coop.boards[b], list = B.unlocks || [];
     if (!list.length) return;
+    clearTimeout(B.unlockTimer);
+    if (coopBusy(b, 'unlock')) { B.unlockTimer = setTimeout(function () { coopMaybeUnlock(b); }, 400); return; }
     B.unlocks = [];
+    coop.unlockUntil = performance.now() + 2400;
     setTimeout(function () {
       if (!coop || ended) return;
       var now = performance.now();
@@ -1678,7 +1696,7 @@
     var B = coop.boards[b], wait = B.drops.filter(function (d) { return !d.start; });
     if (!wait.length) return;
     clearTimeout(B.dropTimer);
-    if (B.queue.some(function (q) { return !q.pass && (q.flying || q.waiting); })) { B.dropTimer = setTimeout(function () { coopMaybeDrop(b); }, 400); return; }
+    if (coopBusy(b, 'drop')) { B.dropTimer = setTimeout(function () { coopMaybeDrop(b); }, 400); return; }
     var now = performance.now();
     wait.forEach(function (d, k) { d.start = now + 650 + k * 220; d.dur = reduced ? 300 : 1500; });
     setCaption(wait.length > 1 ? 'Envelopes are parachuting in.' : 'An envelope is parachuting in.');
@@ -1766,33 +1784,53 @@
       ctx.setLineDash([]); ctx.restore();
     });
   }
+  /* The whole trip of a portal arrow, board by board. On each board a portal opens where it comes in (and another
+     where it goes on to the next board); the view follows it. A blocked one hits, then goes back the way it came,
+     through every portal, home. start: when the view first leaves home. Returns when the view is back home. */
+  function portalTrip(from, m, pw, start, blocked) {
+    var legs = pw.legs || [], t = start, now = performance.now(), plan = [];
+    var at = function (when, fn) { plan.push([when, fn]); };
+    var entryOf = function (L) { return [L.pts[0][0] + E.DX[L.dir] * 0.5, L.pts[0][1] + E.DY[L.dir] * 0.5]; };
+    legs.forEach(function (L, i) {
+      var last = i === legs.length - 1, back = blocked && last;
+      at(t, function () { coopSwitch(L.to); });
+      var v = portalVisitor(L.to, m, L, back, t + 400);
+      warpPortal(L.to, entryOf(L), (L.dir + 2) % 4, t + 180, v.start + v.dur * (back ? 1 : 0.7) + 80);
+      if (L.exitAt && !back) {
+        // It goes on: a portal opens where it leaves this board too.
+        warpPortal(L.to, L.exitAt, L.exitDir, v.start + v.dur * 0.3, v.start + v.dur + 60);
+      }
+      t = v.start + v.dur + 140;
+    });
+    if (blocked) for (var j = legs.length - 2; j >= 0; j--) (function (L) {
+      // On the way home it slides back through the boards it crossed, tail first.
+      at(t, function () { coopSwitch(L.to); });
+      var v = portalVisitor(L.to, m, L, false, t + 400); v.rev = true; v.dur = 260 + v.total * 50;
+      warpPortal(L.to, entryOf(L), (L.dir + 2) % 4, t + 180, v.start + v.dur + 60);
+      warpPortal(L.to, L.exitAt, L.exitDir, t + 180, v.start + v.dur * 0.4);
+      t = v.start + v.dur + 140;
+    })(legs[j]);
+    at(t, function () { coopSwitch(from); });
+    plan.forEach(function (p) { setTimeout(function () { if (coop && !ended) p[1](); }, Math.max(0, p[0] - now)); });
+    return t;
+  }
   function portalCross(from, to, m, pw) {
     if (!coop || ended) return;
-    var now = performance.now();
-    coopSwitch(to);
-    var v = portalVisitor(to, m, pw, false, now + 400), end = v.start + v.dur + 250;
-    // The entry portal closes once the arrow's tail is through it.
-    var thru = v.len * 2 + 1.2, tt = 1; for (var q = 0; q <= 1; q += 0.02) if (v.total * (0.25 * q + 0.75 * q * q) >= thru) { tt = q; break; }
-    warpPortal(to, [pw.pts[0][0] + E.DX[pw.dir] * 0.5, pw.pts[0][1] + E.DY[pw.dir] * 0.5], (pw.dir + 2) % 4, now + 200, v.start + tt * v.dur + 120);
-    coop.lockUntil = end + 420;
-    setTimeout(function () { if (coop && !ended && coop.idx === to) coopSwitch(from); }, end - now);
+    var home = portalTrip(from, m, pw, performance.now(), false);
+    coop.lockUntil = home + 420;
   }
   function portalRun(id, a, pw, now) {
     var l = current.level, c = E.check(l, state, a), from = coop.idx, len = lengthOf(a);
-    var reach = len + c.dist + 0.4, out = 180 + reach * 45;
-    var vs = now + out + 380;
-    var tmp = portalVisitor(pw.to, a, pw, true, vs), back = now + out + 380 + tmp.dur + 160, hold = back + 60 - (now + out), home = 340 + reach * 40;
+    var reach = len + c.dist + 0.4, out = 180 + reach * 45, home = 340 + reach * 40;
+    var back = portalTrip(from, a, pw, now + out - 40, true), hold = back + 60 - (now + out);
     warpPortal(from, exitEdgeOf(l, a, c), c.endDir, now, now + out + hold + home * 0.8);
-    warpPortal(pw.to, [pw.pts[0][0] + E.DX[pw.dir] * 0.5, pw.pts[0][1] + E.DY[pw.dir] * 0.5], (pw.dir + 2) % 4, vs - 220, vs + tmp.dur + 60);
     bounces[id] = { start: now, reach: reach, pts: trackOf(a, c), dur: out + hold + home, out: out, hold: hold };
     coop.lockUntil = now + out + hold + home + 120;
     pluck(587.3, 0, 0.08, 0.4); pluck(880, 0.06, 0.08, 0.5);
-    setTimeout(function () { if (coop && !ended) coopSwitch(pw.to); }, Math.max(0, out - 40));
-    setTimeout(function () { if (coop && !ended && coop.idx === pw.to) coopSwitch(from); }, back - now);
     setTimeout(function () {
       if (!coop || ended) return;
       nudges[id] = performance.now() + 360;
-      setCaption('No can do! Its way across board ' + (pw.to + 1) + ' is blocked.');
+      setCaption('No can do! Its way across board ' + ((pw.blockedTo !== undefined ? pw.blockedTo : pw.to) + 1) + ' is blocked.');
       refresh();
       if (state.lives === 0) finish(false, 'lives'); else setTimeout(coopRoomRescue, 300);
     }, out + hold + home);
@@ -1807,7 +1845,8 @@
       if (v.back) {
         var u = t < 0.5 ? t * 2 : (1 - t) * 2; travel = v.total * (t < 0.5 ? 1 - Math.pow(1 - u, 2) : u * u * (3 - 2 * u));
         if (t >= 0.5 && !v.hit) { v.hit = true; if (v.hitAt) coopEffect('impact', coop.idx, px(v.hitAt), 0, now); thud(); buzz(26); }
-      } else travel = v.total * (0.25 * t + 0.75 * t * t);
+      } else if (v.rev) travel = v.total * (1 - t * t * (3 - 2 * t));
+      else travel = v.total * (0.25 * t + 0.75 * t * t);
       setStroke(v.color, w, 1);
       var res = strokeWindow(v.pts, Math.max(0, travel - v.len), Math.max(0.001, travel));
       chevron(res.end, res.tan, cs * 0.24);
@@ -1860,7 +1899,7 @@
       q.waiting = false;
       if (!coop || ended || coop.idx !== b || B.queue.indexOf(q) < 0) return;
       // Never at the same time as a parachute.
-      if (B.drops && B.drops.some(function (d) { return d.start; })) { setTimeout(function () { coopStartOne(B, b, q); }, 450); return; }
+      if (coopBusy(b, 'sniper')) { setTimeout(function () { coopStartOne(B, b, q); }, 450); return; }
       var hit = coopWalk(B.level, B.state, q.entry, q.dir), dist = 0;
       for (var i = 1; i < hit.pts.length; i++) dist += Math.abs(hit.pts[i][0] - hit.pts[i - 1][0]) + Math.abs(hit.pts[i][1] - hit.pts[i - 1][1]);
       if (hit.kind !== 'none') dist -= 0.55;
@@ -2357,7 +2396,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.29-y';
+  var BUILD = '2026.11.29-z';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2793,7 +2832,7 @@
     if (!L || !$('lobbyCard')) return;
     var S = L.settings, me = L.players[0], lives = (S.hard ? 1 : 3) * S.players;
     var names = L.seats.map(function (p) { return p.name; }), you = L.seats.indexOf(me);
-    var spec = Object.assign(coopSpec(S.size), { n: S.players, lives: lives, off: S.off, names: names, combos: S.hard ? 2 : 0 });
+    var spec = Object.assign(coopSpec(S.size), localNew(S.players), { n: S.players, lives: lives, off: S.off, names: names, combos: S.hard ? 2 : 0 });
     lobby.timers.forEach(clearTimeout); lobby = null;
     spec.after = function () { coop.you = you; if (you > 0) coopSwitch(you); };
     openCoop(0, false, spec);
@@ -5501,6 +5540,7 @@
       html += '<div class="modes"><div class="openbox"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button>' +
       '<div class="setting"><span>Difficulty<small>' + (endlessOpts().hard ? '2 lives, no hints, and combo arrows that mix up to 3 effects' : 'No lives to lose and a hint on every board') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Difficulty"><button data-ohard="0" aria-pressed="' + !endlessOpts().hard + '">Normal</button><button data-ohard="1" aria-pressed="' + !!endlessOpts().hard + '">Hard</button></div>' +
       '<div class="setting"><span>Timer<small>Clear each board before the clock runs out</small></span></div><div class="sizes lseg" role="group" aria-label="Timer"><button data-otimed="0" aria-pressed="' + !endlessOpts().timed + '">No timer</button><button data-otimed="1" aria-pressed="' + !!endlessOpts().timed + '">Timed</button></div>' +
+      '<div class="setting"><span>Moonlight\u2019s Shine<small>' + (endlessOpts().moon ? 'Night: only arrows the moonlight reaches can be seen' : 'Daylight: every arrow can be seen') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Moonlight\u2019s Shine"><button data-omoon="0" aria-pressed="' + !endlessOpts().moon + '">Daylight</button><button data-omoon="1" aria-pressed="' + !!endlessOpts().moon + '">Moonlight</button></div>' +
       '<div class="setting"><span>Boards<small>' + ((endlessOpts().boards || 1) > 1 ? 'You play every board, up to 5x each. The timer adds up every board and doubles it.' : 'One board, or several linked boards to play alone') + '</small></span></div><div class="sizes lseg o3" role="group" aria-label="Boards">' + [1, 2, 4].map(function (x) { return '<button data-oboards="' + x + '" aria-pressed="' + ((endlessOpts().boards || 1) === x) + '">' + (x === 1 ? '1 board' : x + ' boards') + '</button>'; }).join('') + '</div>' +
       '<button class="typesbtn" id="oTypes"><span>Arrow types<small id="oTypesLbl">' + typesLabel(endlessOpts().off, (endlessOpts().boards || 1) > 1) + '</small><small id="oSeasLbl">' + seasonsLabel(effectChoice().list) + '</small></span><b>›</b></button>' +
       '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button></div></div>';
@@ -5548,7 +5588,7 @@
       if (backgroundChoice() === 'default') audioPrefs.theme = 'auto';
       openEndless();
     };
-    [['ohard', 'hard'], ['otimed', 'timed']].forEach(function (pair) {
+    [['ohard', 'hard'], ['otimed', 'timed'], ['omoon', 'moon']].forEach(function (pair) {
       s.querySelectorAll('[data-' + pair[0] + ']').forEach(function (b) { b.onclick = function () {
         var o = endlessOpts(); o[pair[1]] = b.getAttribute('data-' + pair[0]) === '1'; progress.endlessOpts = o; save('unwind.progress2', progress);
         levelsSheet('endless', true);
@@ -5568,7 +5608,7 @@
   }
   /* Arrow types: which special arrows a generated board may use. Shown as a small box over the menu. */
   var ARROW_TYPES = [['twins', 'Twins'], ['compass', 'Compass'], ['moon', 'Moon and star'], ['mirror', 'Mirror'], ['patient', 'Patient'], ['ghost', 'Ghost'], ['phase', 'Phase'], ['red', 'Red card'], ['reverse', 'Reverse'], ['trigger', 'Trigger-happy']];
-  var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Warp'], ['courier', 'Codelock'], ['envelope', 'Envelope']];
+  var MP_TYPES = [['twinshared', 'Twin-Linked'], ['sniper', 'Sniper'], ['portal', 'Portal'], ['courier', 'Codelock'], ['envelope', 'Envelope']];
   var SEASON_TYPES = [['winter', 'Winter', 'Ice'], ['spring', 'Spring', 'Flowers'], ['summer', 'Summer', 'Fire'], ['autumn', 'Autumn', 'Wind']];
   function seasonsLabel(list) {
     if (!list || !list.length) return 'No season effects';
@@ -5712,7 +5752,7 @@
     sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
       boards: [[[[[1, 1], [2, 1], [3, 1]], { sniper: true }], [[[0, 0], [1, 0]]]], [[[[0, 1], [1, 1]]], [[[3, 1], [2, 1]]]]],
       steps: [{ b: 1, tap: 1, say: 'These two arrows block each other' }, { b: 0, tap: 0, say: 'A sniper flies on to the next board' }, { b: 1, tap: 1, say: 'It destroyed the first arrow it hit' }, { b: 0, tap: 1, say: '' }] },
-    portal: { title: 'Warp arrows', text: 'Multiple boards only. A warp arrow does not leave for good: it goes into a portal and comes out of another on the next board, and must cross that one too. If its way there is blocked, it comes back and a life is lost.', w: 4, h: 3, gap: 1,
+    portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it goes into a portal and comes out on the next board, and keeps going through every board in its way. If its way is blocked anywhere, it comes back and a life is lost.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1]], { portal: true }], [[[3, 0], [3, 1], [3, 2]]]], [[[[2, 2], [2, 1]]], [[[0, 0], [1, 0]]]]],
       steps: [{ b: 0, tap: 1, say: 'Clear its way on this board' }, { b: 0, tap: 0, say: 'Blocked on the next board: it bounces' }, { b: 1, tap: 0, say: 'Clear its way across that board too' }, { b: 0, tap: 0, say: 'Now it slides through both boards' }, { b: 1, tap: 1, say: '' }] },
     courier: { title: 'Codelock arrows', text: 'Multiple boards only. A code arrow carries a chip card with a board number. On that board, the arrow with the padlock stays locked until the code arrow has gone. Send it with one tap, and the lock opens at once.', w: 4, h: 3, gap: 1,
@@ -6380,7 +6420,7 @@
     var mp = [
       { key: 'twinshared', title: 'Twin-Linked arrows', text: 'Same colour, letter and a plus. They leave together with their twins on the other boards, so every path must be clear. Hold one to see its twins on the other boards.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V14', tw) + '<path d="M8 20L14 13L20 20" stroke="' + tw + '" stroke-width="4"/>' + line('M47 38V14', tw) + '<path d="M41 20L47 13L53 20" stroke="' + tw + '" stroke-width="4"/>' + '<circle cx="14" cy="27" r="7" fill="' + tw + '"/><text x="14" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M18.1 21.5H20.9M19.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' + '<circle cx="47" cy="27" r="7" fill="' + tw + '"/><text x="47" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="52.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M51.1 21.5H53.9M52.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' },
-      { key: 'portal', title: 'Warp arrow', text: 'Goes into a portal instead of leaving, and comes out of another on the next board, which it must cross too. If its way there is blocked, it comes back and costs a life.',
+      { key: 'portal', title: 'Portal arrow', text: 'Goes into a portal instead of leaving and comes out on the next board, then the next, for as long as boards lie in its way. It must cross them all. If its way is blocked anywhere, it comes back and costs a life.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M6 23H56', '#0f8a8a', true) + line('M6 23H22', '#0f8a8a') + head(28, 23, '#0f8a8a') + '<circle cx="14" cy="23" r="6.5" fill="' + card + '" stroke="#0f8a8a" stroke-width="2.2"/><path d="M14 19.2a3.8 3.8 0 1 1 -3.6 5" stroke="#0f8a8a" stroke-width="2"/>' },
       { key: 'courier', title: 'Codelock arrow', text: 'A code arrow carries a chip card with a board number. On that board, the arrow with the padlock of this board stays locked until the code arrow has gone. One tap sends it, and the lock opens at once.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="2" fill="#17222e" stroke="' + ink + '" stroke-width="1.6"/><rect x="9" y="24.5" width="4" height="5" rx=".8" fill="#e7b84a"/>' + line('M40 23H54', ink) + head(58, 23, ink) + '<path d="M44 21v-3a3 3 0 0 1 6 0v3" stroke="#17222e" stroke-width="2"/><rect x="42" y="20.5" width="10" height="8" rx="1.8" fill="#17222e" stroke="#3ee6c1" stroke-width="1.2"/>' },
