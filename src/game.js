@@ -24,14 +24,14 @@
     { name: 'Dawn', a: '#f6d9cf', b: '#c9c6e6', ink: '#3d2f5b', twin: '#b83563', compass: '#0f6a79', sun: '#ffeccf', card: '#fff6f0', hint: '#e85d04', music: 0, mirror: '#1f6fd6', twins: ['#b83563', '#0a7d55', '#8f5200', '#5a3fc0', '#4d7c0f', '#0369a1', '#9d174d'] },
     { name: 'Morning', a: '#c3e6e4', b: '#e5f2d8', ink: '#123f4a', twin: '#c23c3c', compass: '#6a3fb0', sun: '#fff9dc', card: '#f6fcf8', hint: '#e85d04', music: 1, mirror: '#1f6fd6', twins: ['#c23c3c', '#a8127a', '#7d5200', '#2f6f1f', '#4d7c0f', '#0369a1', '#9d174d'] },
     { name: 'Noon', a: '#a9d8ef', b: '#e8f6ee', ink: '#10385a', twin: '#c0392b', compass: '#7a3aa8', sun: '#fffdf0', card: '#f4fbff', hint: '#e85d04', music: 8, mirror: '#1f6fd6', twins: ['#c0392b', '#a8127a', '#7d5200', '#2f6f1f', '#4d7c0f', '#0369a1', '#9d174d'] },
-    { name: 'Dusk', a: '#4f4580', b: '#b4688a', ink: '#fff1e0', twin: '#ffcb77', compass: '#94ece6', sun: '#ffab76', card: '#3f3768', hint: '#ffe14d', music: 2, mirror: '#8fd0ff', twins: ['#ffcb77', '#ff9ecb', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#fde047'] },
-    { name: 'Night', a: '#111737', b: '#27335f', ink: '#e7ecff', twin: '#ffa6b8', compass: '#8ee8c6', sun: '#dfe6ff', card: '#1b2348', hint: '#ffe14d', music: 3, mirror: '#7cc4ff', twins: ['#ffa6b8', '#ffd479', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#fde047'] }
+    { name: 'Dusk', a: '#4f4580', b: '#b4688a', ink: '#fff1e0', twin: '#ffcb77', compass: '#94ece6', sun: '#ffab76', card: '#3f3768', hint: '#ffe14d', music: 2, mirror: '#8fd0ff', twins: ['#ffcb77', '#ff9ecb', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#7ef0d0'] },
+    { name: 'Night', a: '#111737', b: '#27335f', ink: '#e7ecff', twin: '#ffa6b8', compass: '#8ee8c6', sun: '#dfe6ff', card: '#1b2348', hint: '#ffe14d', music: 3, mirror: '#7cc4ff', twins: ['#ffa6b8', '#ffd479', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#7ef0d0'] }
   ];
   var SEASONS = {
     winter: { name: 'Winter', a: '#bfdcf0', b: '#eef6fb', ink: '#12365a', twin: '#b83563', compass: '#5a3fc0', sun: '#ffffff', card: '#f6fbff', hint: '#e85d04', music: 4, mirror: '#1f6fd6', twins: ['#b83563', '#0a7d55', '#8f5200', '#5a3fc0', '#4d7c0f', '#0369a1', '#9d174d'] },
     spring: { name: 'Spring', a: '#bfe6f5', b: '#a8d982', ink: '#143c24', twin: '#b83563', compass: '#6a3fb0', sun: '#fff7c9', card: '#f7fcef', hint: '#e85d04', music: 5, mirror: '#1f6fd6', twins: ['#b83563', '#a8127a', '#7d5200', '#5a3fc0', '#4d7c0f', '#0369a1', '#9d174d'] },
     summer: { name: 'Summer', a: '#8fd8f2', b: '#f7e3ac', ink: '#0d3555', twin: '#b83563', compass: '#5a3fc0', sun: '#fff0a8', card: '#fffaf0', hint: '#c2410c', music: 6, mirror: '#1f6fd6', twins: ['#b83563', '#0a7d55', '#7d5200', '#5a3fc0', '#4d7c0f', '#0369a1', '#9d174d'] },
-    coast: { name: 'Coast', a: '#0f1736', b: '#26315c', ink: '#e7ecff', twin: '#ffa6b8', compass: '#8ee8c6', sun: '#dfe6ff', card: '#1b2348', hint: '#ffe14d', music: 9, mirror: '#7cc4ff', twins: ['#ffa6b8', '#ffd479', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#fde047'] },
+    coast: { name: 'Coast', a: '#0f1736', b: '#26315c', ink: '#e7ecff', twin: '#ffa6b8', compass: '#8ee8c6', sun: '#dfe6ff', card: '#1b2348', hint: '#ffe14d', music: 9, mirror: '#7cc4ff', twins: ['#ffa6b8', '#ffd479', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#7ef0d0'] },
     autumn: { name: 'Autumn', a: '#e8b070', b: '#b5763c', ink: '#311705', twin: '#a01f4b', compass: '#2f4f8f', sun: '#ffd892', card: '#fff4e3', hint: '#0f6a79', music: 7, mirror: '#1f4fa6', twins: ['#a01f4b', '#14603f', '#2f4f8f', '#6a2fa0', '#4d7c0f', '#0369a1', '#9d174d'] }
   };
   // The alternative painted scenes share their season's colours and music.
@@ -106,7 +106,7 @@
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
   // Moonlight's Shine always plays at night, so its background never changes.
-  function rotating() { return !!current && !(current.goal === 'mist' && current.mode === 'challenge') && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
+  function rotating() { return !!current && current.goal !== 'mist' && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
@@ -411,7 +411,7 @@
     // Big boards get extra time, since the player also has to move around them.
     if (o.timed) lvl.timeLimit = Math.round(E.timeLimitFor(lvl.solution.length) * (scale > 1 ? 1.3 : 1));
     var tags = (o.effects.length === 1 ? ' · ' + SET_INFO[o.effects[0]].label : o.effects.length ? ' · ' + o.effects.length + ' effects' : '') + (scale > 1 ? ' · ' + scale + 'x' : '') + (o.hard ? ' · Harder' : '') + (o.timed ? ' · Timed' : '');
-    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: backgroundPalette(), sunY: 34, background: true });
+    begin({ id: 'open-' + plan.key + '-' + (plan.n + 1), endlessKey: plan.key, mode: 'endless', goal: o.moon ? 'mist' : undefined, level: lvl, title: 'Open Waters ' + (plan.n + 1) + tags + (o.moon ? ' · Moonlight' : ''), chapter: o.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !o.moon });
   }
   // A tangled, well-filled board plays better than one with many arrows free at the start.
   function boardQuality(lvl) {
@@ -511,7 +511,7 @@
       B.state = E.newState(B.level); B.state.safe = !room.tutorial && !room.kind; B.state.rescueEarly = !!room.endless;
     });
     if (!rotating()) resetCycle();
-    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'mist' : undefined, level: room.boards[0], title: coopWhere(0), chapter: backgroundPalette(), sunY: 34, background: true });
+    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'mist' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !room.moon });
     state.safe = !room.tutorial && !room.kind; state.rescueEarly = !!room.endless;
     coop.boards[0].state = state;
     coopSyncLives();
@@ -3210,7 +3210,7 @@
     if (a.coopGroup !== undefined && stillLinked(a)) return colors.twins[colors.twins.length - 1 - a.coopGroup % colors.twins.length];
     if (state && state.frozen && state.frozen[a.id] !== undefined) return dark ? '#8fd3ff' : '#2f8fd0';
     if (a.portal) return dark ? '#5fe0d0' : '#0f8a8a';
-    if (a.trigger) return dark ? '#ffb547' : '#c2620a';
+    if (a.trigger) return dark ? '#ffe14a' : '#b08d00';
     if (a.phase) return dark ? '#d7b4ff' : '#7a3fd0';
     if (a.kind === 'twin' && stillLinked(a)) { var tw = litMode ? CHAPTERS[3].twins : colors.twins; return tw[(a.pair || 0) % tw.length]; }
     if (litMode) return a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length];
@@ -3548,7 +3548,7 @@
       if (layerOn && staticArrow(a, now)) return;
       if (moon && !state.removed[a.id]) {
         if (mistHides(a)) return;
-        litMode = current.mode === 'challenge'; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
+        litMode = true; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
         ctx.save(); ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * (0.28 + 0.5 * Math.max(0, 1 - (now - (a.litAt || 0)) / 1100));
         paintArrow(a, i);
         ctx.restore(); litMode = false; paintAlpha = 1;
@@ -4899,8 +4899,8 @@
   /* Moonlight's Shine: a night board with no board of its own. Arrows the moonlight reaches (touching open water
      joined to the sea, or one tile from it) fade in, each in its own colour with a faint glow of it; the rest stay
      unseen. litAt says when each arrow first came into the moonlight. */
-  var MOON_INKS = ['#8fd3ff', '#ff9ec7', '#ffd36e', '#9df5b4', '#c9b0ff', '#ffab7a', '#6fe8d8', '#f4c6ff', '#b8e986'];
-  function moonInk(a) { if (!current || current.goal !== 'mist' || current.mode !== 'challenge') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
+  var MOON_INKS = ['#8fd3ff', '#ff9ec7', '#9fb4ff', '#9df5b4', '#c9b0ff', '#ffab7a', '#6fe8d8', '#f4c6ff', '#b8e986'];
+  function moonInk(a) { if (!current || current.goal !== 'mist') return arrowColor(a); litMode = true; var c = arrowColor(a); litMode = false; return c; }
   function moonLit(now, l) {
     var first = !state.moonStarted;
     l.arrows.forEach(function (a) { if (!a.litAt && !state.removed[a.id] && !mistHides(a)) a.litAt = first ? 1 : now; });
@@ -5634,7 +5634,7 @@
     else if (k === 'patient') o = line(ink) + ball(card, ink, '3', ink);
     else if (k === 'ghost') o = '<g opacity=".38">' + line(ink) + '</g><path d="M11 20.5V11a4.5 4.5 0 0 1 9 0v9.5l-1.5-1.5L17 20.5l-1.5-1.5L14 20.5l-1.5-1.5Z" fill="' + card + '" stroke="' + ink + '" stroke-width="1.5"/><circle cx="14" cy="11.5" r=".9" fill="' + ink + '" stroke="none"/><circle cx="17" cy="11.5" r=".9" fill="' + ink + '" stroke="none"/>';
     else if (k === 'phase') { var pc = dark ? '#d7b4ff' : '#7a3fd0'; o = '<rect x="13" y="5.5" width="9" height="15" rx="2" fill="' + ink + '" fill-opacity=".22" stroke="none"/><path d="M3 13H13" stroke="' + pc + '"/><path d="M13 13H22" stroke="' + pc + '" stroke-dasharray="1.5 2.5" stroke-width="2"/><path d="M22 13H35" stroke="' + pc + '"/><path d="M30 7.5L36 13L30 18.5" stroke="' + pc + '"/>'; }
-    else if (k === 'trigger') { var tg = dark ? '#ffb547' : '#c2620a'; o = line(tg) + '<circle cx="15" cy="13" r="6.2" fill="' + card + '" stroke="' + tg + '" stroke-width="1.6"/><path d="M15.8 8.6L12.3 13.6H14.8L13.9 17.6L17.9 12.2H15.3Z" fill="' + tg + '" stroke="none"/><g fill="' + tg + '" stroke="none" opacity=".6"><circle cx="40" cy="13" r="1.3"/><circle cx="44" cy="13" r="1.3"/></g>'; }
+    else if (k === 'trigger') { var tg = dark ? '#ffe14a' : '#b08d00'; o = line(tg) + '<circle cx="15" cy="13" r="6.2" fill="' + card + '" stroke="' + tg + '" stroke-width="1.6"/><path d="M15.8 8.6L12.3 13.6H14.8L13.9 17.6L17.9 12.2H15.3Z" fill="' + tg + '" stroke="none"/><g fill="' + tg + '" stroke="none" opacity=".6"><circle cx="40" cy="13" r="1.3"/><circle cx="44" cy="13" r="1.3"/></g>'; }
     else if (k === 'red') o = line(ink) + '<rect x="11" y="6.5" width="8" height="12" rx="1.5" fill="#d4161f" stroke="' + card + '" stroke-width="1.4"/>';
     else if (k === 'reverse') { var rc = dark ? '#ffc069' : '#c85a00'; o = '<path d="M5 13H35" stroke="' + rc + '"/><path d="M30 7.5L36 13L30 18.5" stroke="' + rc + '"/><path d="M10 7.5L4 13L10 18.5" stroke="' + rc + '"/>'; }
     else if (k === 'twinshared') { var sc = colors.twins[colors.twins.length - 1]; o = line(sc) + '<circle cx="14" cy="14" r="6" fill="' + sc + '" stroke="none"/><text x="14" y="17.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19" cy="8.5" r="3.6" fill="' + sc + '" stroke="none"/><path d="M17.6 8.5H20.4M19 7.1V9.9" stroke="' + card + '" stroke-width="1.2"/>'; }
@@ -6391,7 +6391,7 @@
       { key: 'phase', title: 'Phase arrow', text: 'Purple. Can slip through one occupied tile on its way out, whether an arrow, a flower or fire, but not two in a row.',
         art: line('M4 23H50', '#7a3fd0') + head(56, 23, '#7a3fd0') + '<circle cx="28" cy="23" r="10" fill="' + card + '" stroke="#7a3fd0" stroke-width="1.800"/><circle cx="24.500" cy="23" r="4.500" stroke="#7a3fd0" stroke-width="1.500"/><circle cx="31.500" cy="23" r="4.500" stroke="#7a3fd0" stroke-width="1.500"/>' },
       { key: 'trigger', title: 'Trigger-happy arrow', text: 'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life. It only sees up to the first thing in front of it. You can also tap it yourself.',
-        art: line('M4 23H34', '#c2620a') + head(40, 23, '#c2620a') + '<circle cx="19" cy="23" r="8.5" fill="' + card + '" stroke="#c2620a" stroke-width="2.2"/><path d="M20.5 16.5L15.8 24H19L18 29.5L23.3 22H20.1Z" fill="#c2620a" stroke="none"/><g fill="#c2620a" opacity=".55"><circle cx="47" cy="23" r="1.8"/><circle cx="53" cy="23" r="1.8"/><circle cx="59" cy="23" r="1.8"/></g>' },
+        art: line('M4 23H34', '#b08d00') + head(40, 23, '#b08d00') + '<circle cx="19" cy="23" r="8.5" fill="' + card + '" stroke="#b08d00" stroke-width="2.2"/><path d="M20.5 16.5L15.8 24H19L18 29.5L23.3 22H20.1Z" fill="#b08d00" stroke="none"/><g fill="#b08d00" opacity=".55"><circle cx="47" cy="23" r="1.8"/><circle cx="53" cy="23" r="1.8"/><circle cx="59" cy="23" r="1.8"/></g>' },
       { key: 'red', title: 'Red card arrow', text: 'Play it before its count reaches zero. If not, it is sent off: it cannot move until only sent-off arrows remain, and it can block the rest. Rewind if that traps you.',
         art: line('M4 23H50', ink) + head(56, 23, ink) + badge(28, 23, card, ink, '3', ink) + '<rect x="31" y="23" width="14" height="20" rx="2" fill="#d4161f" stroke="#fff"/>' },
       { key: 'ice', title: 'Frozen arrow', text: 'Winter. It cannot move, and it blocks others. It thaws by itself after 3 to 5 launches, or hit it with another arrow to free it sooner, at no cost.',
