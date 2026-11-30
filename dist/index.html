@@ -7600,6 +7600,8 @@ window.UnwindI18n = (function () {
     }
     return out;
   }
+  // Where closing the online screen leads: the menu it was opened from, if any.
+  var onlineBack = null;
   function onlineSheet(screen, filter, notice, openCode) {
     var mine = load('unwind.onlineName', '') || '', html;
     if (screen === 'public' && !publicRooms) {
@@ -7626,7 +7628,6 @@ window.UnwindI18n = (function () {
         '<div class="chapter">Your online name</div><div class="lname"><input id="oName" maxlength="16" value="' + (mine || lobbyName()).replace(/"/g, '&quot;') + '" placeholder="Pick a name" aria-label="Your online name"><button id="oNameRnd" aria-label="Random name" title="Random name">&#x21bb;</button></div><p class="note">The name your friends will see. No account needed.</p>' +
         (load('unwind.lastRoom', '') ? '<button class="obig orejoin" id="oRejoin" hidden><b>Back to your game</b><span>Room ' + load('unwind.lastRoom', '') + ' is still going. Jump back onto your board.</span></button>' : '') +
         // The same choices, in the same order, as the Online tab of the levels menu.
-        onlineTutorials('mTutTwins', 'mTutSniper') +
         '<div class="chapter strong">Play with friends</div><div class="modes"><button id="oPublic"><b>Public rooms</b><span>Browse open rooms and jump in.</span></button><button id="oHost"><b>Host a room</b><span>Pick the settings and invite friends with a code, or open it to everyone.</span></button><button id="oCode"><b>Enter a room code</b><span>A friend sent you a code for a private room.</span></button></div>' +
         '<div class="chapter">Dev tests</div><div class="modes"><button id="mCoop"><b>Co-op test: 4 boards</b><span>Temporary. You control all four boards.</span></button><button id="mCoopBig"><b>Co-op test: big boards</b><span>Same test, each board three times the size.</span></button><button id="mSimRoom"><b>Room preview (simulated)</b><span>The room screen with pretend players, no server needed.</span></button></div>' +
         '<p class="note" style="text-align:center" id="oVer">Game build ' + BUILD + '</p>' +
@@ -7635,7 +7636,7 @@ window.UnwindI18n = (function () {
     var host = $('sheetHost').firstChild, card = host && host.querySelector('.card.online');
     if (card) card.innerHTML = html; else { sheet(html, 'tall online'); card = $('sheetHost').querySelector('.card'); }
     card.scrollTop = 0;
-    $('sheetHost').querySelector('#x').onclick = closeSheet;
+    $('sheetHost').querySelector('#x').onclick = function () { var back = onlineBack; onlineBack = null; if (back) back(); else closeSheet(); };
     var saveName = function () { var n = card.querySelector('#oName'); if (n && n.value.trim()) save('unwind.onlineName', n.value.trim()); };
     if (screen === 'public') {
       card.querySelector('#oBack').onclick = function () { onlineSheet('home'); };
@@ -7659,8 +7660,6 @@ window.UnwindI18n = (function () {
     }
     card.querySelector('#mSimRoom').onclick = function () { lobby = null; lobbySheet(); };
     card.querySelector('#oPublic').onclick = function () { saveName(); publicRooms = null; onlineSheet('public'); };
-    card.querySelector('#mTutTwins').onclick = function () { openCoopTutorial('twins'); };
-    card.querySelector('#mTutSniper').onclick = function () { openCoopTutorial('sniper'); };
     card.querySelector('#mCoop').onclick = function () { openCoop(); };
     card.querySelector('#mCoopBig').onclick = function () { openCoop(0, true); };
     var box = card.querySelector('#oBox'), cells = [].slice.call(card.querySelectorAll('.otpc')), join = card.querySelector('#oJoin'), err = card.querySelector('#oErr');
@@ -7696,7 +7695,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-a1';
+  var BUILD = '2026.11.30-a2';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -7773,6 +7772,7 @@ window.UnwindI18n = (function () {
     lobbySheet(true);
   }
   function onServerStart(m) {
+    onlineBack = null;
     // A reconnect during the same game: keep playing, only the missed events are applied.
     if (coop && coop.online && coop.online.seed === m.seed && current && current.coop) return;
     net.ready = false; net.pending = [];
@@ -11071,7 +11071,7 @@ window.UnwindI18n = (function () {
       if (what === 'play') { if (!first) return; maybeTutorials(); introStart = performance.now(); if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900); }
       else if (what === 'levels') levelsSheet();
       else if (what === 'open') levelsSheet('endless');
-      else if (what === 'online') onlineSheet('home');
+      else if (what === 'online') { onlineBack = startMenu; onlineSheet('home'); }
       else if (what === 'guide') guideChooser();
       else if (what === 'daily') openDaily();
       else if (what === 'settings') settingsSheet();
@@ -11080,6 +11080,7 @@ window.UnwindI18n = (function () {
     s.querySelector('#begin').onclick = function () { go('play'); };
     s.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-go')); }; });
   }
+  var levelsScroll = {};
   function levelsSheet(tab, inPlace, scrollTo) {
     // With no tab asked for, the menu opens on the category the player last looked at.
     tab = tab || progress.lastTab || (current && current.mode === 'poem' ? 'poems' : current && current.set) || 'calm';
@@ -11087,7 +11088,7 @@ window.UnwindI18n = (function () {
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
     var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
-    var tabNew = { boarding: !tutSeen('boards'), online: !tutSeen('twins') || !tutSeen('sniper') };
+    var tabNew = {};
     html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     var grid = function (set, from, to) {
       var out = '<div class="lv">', info = SET_INFO[set];
@@ -11154,6 +11155,14 @@ window.UnwindI18n = (function () {
     html += '<p class="note" style="margin:0;text-align:center">© 2026 Miguel Lima. All rights reserved.</p>';
     var s = inPlace ? sheetInPlace(html) : sheet(html, 'tall');
     if (scrollTo) { var target = s.querySelector('#bu-' + scrollTo); if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 30); }
+    // Each tab opens where it was left, even after playing a level or going online.
+    var lvCard = $('sheetHost').querySelector('.card');
+    if (lvCard) {
+      lvCard._lvTab = tab;
+      if (!lvCard._lvScroll) { lvCard._lvScroll = true; lvCard.addEventListener('scroll', function () { if (lvCard._lvTab) levelsScroll[lvCard._lvTab] = lvCard.scrollTop; }, { passive: true }); }
+      if (!scrollTo && levelsScroll[tab]) { var want = levelsScroll[tab]; lvCard.scrollTop = want; setTimeout(function () { if (lvCard._lvTab === tab) lvCard.scrollTop = want; }, 30); }
+      else if (!scrollTo && inPlace) lvCard.scrollTop = 0;
+    }
     s.querySelector('#toMenu').onclick = startMenu;
     s.querySelector('#x').onclick = closeSheet;
     s.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { levelsSheet(b.getAttribute('data-tab'), true); var again = $('sheetHost').querySelector('[data-tab="' + b.getAttribute('data-tab') + '"]'); if (again) again.focus({ preventScroll: true }); }; });
@@ -11165,8 +11174,8 @@ window.UnwindI18n = (function () {
     if (s.querySelector('#mTutTwins')) s.querySelector('#mTutTwins').onclick = function () { openCoopTutorial('twins'); };
     if (tab === 'online') {
       s.querySelector('#mHostO').onclick = function () { lobby = null; closeSheet(); hostOnline(); };
-      s.querySelector('#mPubO').onclick = function () { publicRooms = null; onlineSheet('public'); };
-      s.querySelector('#mCodeO').onclick = function () { onlineSheet('home', 0, '', true); };
+      s.querySelector('#mPubO').onclick = function () { publicRooms = null; onlineBack = function () { levelsSheet('online'); }; onlineSheet('public'); };
+      s.querySelector('#mCodeO').onclick = function () { onlineBack = function () { levelsSheet('online'); }; onlineSheet('home', 0, '', true); };
       fetch(netBase() + '/').then(function (r) { if (!r.ok) throw 0; }).catch(function () {
         if (!s.isConnected || s.querySelector('.srvdown')) return;
         var ch = s.querySelector('#mHostO'); ch = ch && ch.parentNode.previousElementSibling; if (!ch) return;
