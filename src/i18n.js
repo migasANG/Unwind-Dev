@@ -278,6 +278,16 @@ window.UnwindI18n = (function () {
     'One shared clock for every board': 'Um relógio partilhado por todos os tabuleiros', 'No clock: take your time': 'Sem relógio: com calma',
     'One board for each player: 2 or 4': 'Um tabuleiro por jogador: 2 ou 4', '2 boards': '2 tabuleiros', '4 boards': '4 tabuleiros',
     'The same for every board. Bigger maps can be zoomed and moved around.': 'Igual em todos os tabuleiros. Os mapas maiores podem ser ampliados e movidos.',
+    'A short animated example.': 'Um pequeno exemplo animado.',
+    'Twin-Linked arrows leave together with their twins on the other boards, so every path must be clear. The +number shows how many other boards have its twins.': 'As setas ligadas saem juntas com as gémeas nos outros tabuleiros, por isso todos os caminhos têm de estar livres. O +número mostra quantos outros tabuleiros têm as gémeas.',
+    'A sniper arrow flies on to the next board and knocks out the first arrow it hits there. The hit does not count as a move.': 'Uma seta sniper voa para o tabuleiro seguinte e derruba a primeira seta em que acerta. O tiro não conta como jogada.',
+    'Twin-Linked arrows leave together with their twins on the other board. Clear the way on both.': 'As setas ligadas saem juntas com as gémeas no outro tabuleiro. Abre caminho nos dois.',
+    'Bigger boards and more twins. Hold one to see where its twin is.': 'Tabuleiros maiores e mais gémeas. Mantém uma premida para veres onde está a gémea.',
+    'Four boards. Some twins are on three or four of them at once.': 'Quatro tabuleiros. Algumas gémeas estão em três ou quatro ao mesmo tempo.',
+    'A sniper arrow flies on to the next board and knocks out the first arrow it hits.': 'Uma seta sniper voa para o tabuleiro seguinte e derruba a primeira seta em que acerta.',
+    'Mirrors bend a sniper\u2019s path too. Hold one to see what it would hit.': 'Os espelhos também desviam o caminho de um sniper. Mantém-no premido para veres onde acertaria.',
+    'Four boards: snipers fly sideways and up and down.': 'Quatro tabuleiros: os snipers voam para os lados e para cima e para baixo.',
+    'Trigger-happy arrows fire the moment another arrow crosses their line of sight, clear or not.': 'As setas de gatilho disparam assim que outra seta lhes cruza a linha de vista, com caminho livre ou não.',
     'Hostage Rescue': 'Resgate de Reféns', 'Hostage': 'Refém', 'Hostage arrow': 'Seta refém', 'Hostage arrows': 'Setas refém',
     'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.': 'Vários tabuleiros, com setas refém. Cada seta que lanças à mão num tabuleiro faz descer a contagem dos reféns nos outros (os tiros dos snipers e as reações das setas de gatilho não contam como jogadas). Lança cada refém antes de a contagem chegar a 0 e depois limpa todos os tabuleiros. Se perderes um, o desafio acaba.',
     'Challenge: rescue every hostage, then clear every board.': 'Desafio: salva todos os reféns e depois limpa todos os tabuleiros.',
@@ -758,7 +768,7 @@ window.UnwindI18n = (function () {
     var m = s.match(/^(Level|Hard|Timed|Winter|Spring|Summer|Autumn|Open Waters|Open Water) (\d+)$/);
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
-    var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Hostages) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Hostages: 'Reféns ' })[hm[1]] + hm[2];
+    var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Hostages|Twin-Linked|Snipers) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Hostages: 'Reféns ', 'Twin-Linked': 'Ligadas ', Snipers: 'Snipers ' })[hm[1]] + hm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];
