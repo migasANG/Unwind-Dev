@@ -242,12 +242,41 @@
     // The background music goes fully silent for the victory piece, then returns when it ends.
     duckFor(M.victory(c, jingleBus, piece, perfect, c.currentTime + 0.05), 0);
   }
+  // The notes you played, turned into a little song: a lilting rhythm in bars of four, a chord and a bass note under
+  // each bar chosen to fit the melody, and an ending that comes home to G.
   function playTune() {
     stopJingle();
     if (!tune.length) return;
     audio();
-    tune.forEach(function (f, i) { pluck(f, i * 0.27, 0.2, 1.5); });
-    duckFor((tune.length - 1) * 0.27 + 1.6, 0);
+    var notes = tune.slice();
+    if (notes.length > 32) { var keep = notes.slice(0, 4).concat(notes.slice(-4)), mid = notes.slice(4, -4), pick = []; for (var q = 0; q < 24; q++) pick.push(mid[Math.floor(q * mid.length / 24)]); notes = keep.slice(0, 4).concat(pick, keep.slice(4)); }
+    var beat = 0.34, swing = 0.04;
+    var RHYTHMS = [[1, 0.5, 0.5, 1, 1], [0.5, 0.5, 1, 0.5, 0.5, 1], [1.5, 0.5, 1, 1], [1, 1, 0.5, 0.5, 1], [0.5, 0.5, 0.5, 0.5, 2]];
+    // Chords on G: G, C, D and E minor, as pitch classes (semitones above G) and a low root.
+    var CHORDS = [{ pcs: [0, 4, 7], root: 98 }, { pcs: [5, 9, 0], root: 130.81 }, { pcs: [7, 11, 2], root: 73.42 }, { pcs: [9, 0, 4], root: 82.41 }];
+    var pc = function (f) { return ((Math.round(12 * Math.log2(f / 196)) % 12) + 12) % 12; };
+    var t = 0.05, i = 0, bar = 0, last = -1, total = 0;
+    while (i < notes.length) {
+      var rh = RHYTHMS[(bar + notes.length) % RHYTHMS.length], inBar = [];
+      for (var k = 0; k < rh.length && i + k < notes.length; k++) inBar.push(notes[i + k]);
+      // The chord that shares the most notes with this bar (a change is preferred over repeating the same one).
+      var best = 0, bestScore = -1;
+      CHORDS.forEach(function (ch, ci) { var sc = inBar.reduce(function (a, f) { return a + (ch.pcs.indexOf(pc(f)) >= 0 ? 2 : 0); }, 0) + (ci === last ? -1 : 0) + (bar === 0 && ci === 0 ? 3 : 0); if (sc > bestScore) { bestScore = sc; best = ci; } });
+      last = best;
+      var ch = CHORDS[best], barStart = t;
+      pluck(ch.root, barStart, 0.11, 2.2); pluck(ch.root * 1.5, barStart + beat * 2, 0.06, 1.4);
+      ch.pcs.forEach(function (p2, j) { pluck(196 * Math.pow(2, p2 / 12), barStart + 0.02 * j, 0.03, 2.8); });
+      inBar.forEach(function (f, k2) {
+        var off = rh.slice(0, k2).reduce(function (a, b) { return a + b; }, 0), sw = (off % 1 === 0.5) ? swing : 0;
+        pluck(f, barStart + off * beat + sw, k2 === 0 ? 0.2 : 0.16, rh[k2] > 1 ? 2 : 1.4);
+      });
+      i += inBar.length; bar++; t = barStart + 4 * beat;
+    }
+    // Home: a G chord and a little rising arpeggio to finish.
+    pluck(98, t, 0.12, 3); pluck(196, t, 0.16, 3);
+    [246.94, 293.66, 392, 493.88].forEach(function (f, j) { pluck(f, t + 0.12 + j * 0.1, 0.12 - j * 0.015, 2.6); });
+    total = t + 2.8;
+    duckFor(total, 0);
   }
   function timeUpSound() {
     if (!audioPrefs.sound) return;
@@ -1442,7 +1471,7 @@
     var el = document.createElement('div');
     el.id = 'poemEnd'; el.className = 'poemend notr';
     var GAP = 3.6;
-    el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="pe-text">' + lines.map(function (ln, k) { return '<p style="animation-delay:' + (1.2 + k * GAP) + 's">' + lineHtml(ln, true) + '</p>'; }).join('') + '<button class="primary" id="poemOk" style="animation-delay:' + (1.6 + lines.length * GAP) + 's">' + window.UnwindI18n.t('Continue') + '</button></div>';
+    el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="pe-text">' + lines.map(function (ln, k) { return '<p style="animation-delay:' + (1.2 + k * GAP) + 's">' + lineHtml(ln, true) + '</p>'; }).join('') + '<button class="primary" id="poemOk" style="animation-delay:' + (1.6 + lines.length * GAP) + 's">' + window.UnwindI18n.t('Continue') + '</button></div><button id="poemSkip" type="button">' + window.UnwindI18n.t('Skip') + '</button>';
     document.body.appendChild(el);
     progress.tutorials = progress.tutorials || {}; progress.tutorials.poemRead = 1; save('unwind.progress2', progress);
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), alive = true, t0 = performance.now(), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1476,7 +1505,9 @@
     // The sea underneath, and a voice reading each line as it appears.
     var stopSea = seaAmbience();
     lines.forEach(function (ln, k) { timers.push(setTimeout(function () { readAloud(ln.replace(/[{}]/g, '')); }, 1500 + k * GAP * 1000)); });
+    el.querySelector('#poemSkip').onclick = function () { el.querySelector('#poemOk').onclick(); };
     el.querySelector('#poemOk').onclick = function () {
+      if (!alive) return;
       alive = false; timers.forEach(clearTimeout); duck(false); stopSea();
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
       el.classList.add('out'); setTimeout(function () { el.remove(); }, 600);
@@ -2584,7 +2615,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-a3';
+  var BUILD = '2026.11.30-a4';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5726,6 +5757,15 @@
     return '<details class="tutdrop"' + (fresh ? ' open' : '') + '><summary><i class="tuticon" aria-hidden="true">' + TUT_ICON + '</i><span><b>Tutorials</b><small>Twin-Linked and sniper arrows, the arrows that link boards</small></span>' + (fresh ? '<em class="newtag">New</em>' : '') + '<i class="tutchev" aria-hidden="true">›</i></summary><div class="modes">' +
       tutButton(idTwins, 'twins', 'Twin-Linked arrows', 'Two boards. You control both.') + tutButton(idSniper, 'sniper', 'Sniper arrows', 'Two boards. You control both.') + '</div></details>';
   }
+  // The Fables stay hidden until every level before them is completed (cleared is enough; no stars needed):
+  // Calm, Trials, Seasons, Boarding Up and Challenges. The Valentine's test level does not count.
+  function fablesOpen() {
+    var ids = [];
+    Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) ids.push(SET_INFO[k].prefix + (i + 1)); });
+    BOARDING.forEach(function (b, i) { if (!b.kiss) ids.push('bu-' + (i + 1)); });
+    CHALLENGES.forEach(function (_, i) { ids.push('ch-' + (i + 1)); });
+    return ids.every(function (id) { return progress.done[id]; });
+  }
   // Every level with a moon or a star, for the main menu's progress line.
   function lakeProgress() {
     var ids = [];
@@ -5795,10 +5835,12 @@
     tab = tab || progress.lastTab || (current && current.mode === 'poem' ? 'poems' : current && current.set) || 'calm';
     if (SET_INFO[tab] && SET_INFO[tab].season) tab = 'seasons';
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
+    var fables = fablesOpen();
+    if (tab === 'poems' && !fables) tab = 'calm';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
     var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
-    html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
+    html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].filter(function (k) { return k[0] !== 'poems' || fables; }).map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     var grid = function (set, from, to) {
       var out = '<div class="lv">', info = SET_INFO[set];
       for (var i = from; i < to; i++) {
