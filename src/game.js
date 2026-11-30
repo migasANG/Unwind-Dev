@@ -595,7 +595,10 @@
     { set: 'mail', title: 'Envelopes 1', caption: 'An envelope arrow posts a letter to another board. Open it to find the arrow inside.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 2, lives: 5 } },
     { set: 'mail', title: 'Envelopes 2', caption: 'Four boards. Bump an arrow into an envelope to open it for free.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, couriers: 1, lives: 6 } },
     { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } },
-    { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } }
+    { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } },
+    { set: 'hostage', title: 'Hostages 1', caption: 'A hostage arrow: every arrow you launch on the other board counts it down. Free it and launch it before it reaches 0.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, hostages: 1, hostageSlack: 4, lives: 5 } },
+    { set: 'hostage', title: 'Hostages 2', caption: 'Two hostages, one on each board. Moves on a hostage\u2019s own board are free.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, noSnipers: true, hostages: 2, hostageSlack: 3, lives: 5 } },
+    { set: 'hostage', title: 'Hostages 3', caption: 'Four boards, with a codelock and an envelope in the way. Rescue them both.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, couriers: 1, envelopes: 1, hostages: 2, hostageSlack: 3, lives: 6 } }
   ];
   var BOARDING_SETS = [['', 'Boarding Up', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
     ['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'],
@@ -604,6 +607,7 @@
     ['portal', 'Portal Arrows', 'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, and on the next, for as long as boards lie in its way. Its way must be clear on all of them. Blocked anywhere, it comes all the way back.'],
     ['lock', 'Codelocks', 'A code arrow carries the code to a padlock on another board. Send it, and that lock opens at once.'],
     ['mail', 'Envelopes', 'An envelope arrow posts a letter to another board. Tap the envelope, or bump an arrow into it, and the arrow hidden inside comes out.'],
+    ['hostage', 'Hostages', 'A hostage arrow counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is lost and costs a life.'],
     ['light3', 'Guiding Light 3.0', 'The online memory-and-talk game, on one device. Pass the phone: the keeper glimpses the sea in the beam and draws the chart, then the captain plans the route on the radar. 1: small sea. 2: medium sea. 3: large sea, Hard.']];
   function boardingSet(b) { return b.set || ''; }
   function openBoarding(i) {
@@ -624,7 +628,7 @@
       return;
     }
     withLoading(function () {
-      openCoopRoom(function () { var room = E.coopRoom(7001 + i * 131, b.spec); room.title = 'Boarding Up ' + (i + 1); room.boarding = i; room.caption = b.caption; room.boards.forEach(function (l) { l.caption = b.caption; }); return room; }, BOARD_NAMES);
+      openCoopRoom(function () { var room = E.coopRoom(7001 + i * 131, b.spec); room.title = b.title || 'Boarding Up ' + (i + 1); room.boarding = i; room.caption = b.caption; room.boards.forEach(function (l) { l.caption = b.caption; }); return room; }, BOARD_NAMES);
       setCaption(b.caption);
     });
   }
@@ -2520,7 +2524,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zo';
+  var BUILD = '2026.11.30-zp';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5713,7 +5717,7 @@
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
     var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = { boarding: !tutSeen('boards'), online: !tutSeen('twins') || !tutSeen('sniper') };
-    html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['extra', 'Challenges'], ['poems', 'Poems'], ['boarding', 'Boarding Up'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
+    html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['poems', 'Poems'], ['extra', 'Challenges'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     var grid = function (set, from, to) {
       var out = '<div class="lv">', info = SET_INFO[set];
       for (var i = from; i < to; i++) {

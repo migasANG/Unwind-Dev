@@ -270,6 +270,11 @@ window.UnwindI18n = (function () {
     'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life (never more than one a turn). It only sees up to the first thing in front of it. You can also tap it yourself.': 'Um raio, com pontos a marcar a linha de mira. No momento em que uma seta em movimento atravessa esses pontos, também dispara, livre ou não: bloqueada, custa uma vida (nunca mais do que uma por jogada). Só vê até à primeira coisa à sua frente. Também lhe podes tocar tu.',
     'A trigger-happy arrow fired into something. A life is lost.': 'Uma seta gatilho disparou contra algo. Perdeste uma vida.',
     'Trigger Happy': 'Dedo no Gatilho',
+    'Hostages': 'Reféns',
+    'A hostage arrow: every arrow you launch on the other board counts it down. Free it and launch it before it reaches 0.': 'Uma seta refém: cada seta que lanças no outro tabuleiro faz descer a contagem. Liberta-a e lança-a antes de chegar a 0.',
+    'Two hostages, one on each board. Moves on a hostage\u2019s own board are free.': 'Dois reféns, um em cada tabuleiro. As jogadas no tabuleiro do próprio refém não contam.',
+    'Four boards, with a codelock and an envelope in the way. Rescue them both.': 'Quatro tabuleiros, com um cadeado e um envelope pelo meio. Salva os dois.',
+    'A hostage arrow counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is lost and costs a life.': 'Uma seta refém faz a contagem descer sempre que lanças uma seta à mão noutro tabuleiro. Liberta-a e lança-a antes de chegar a 0, ou perde-se e custa uma vida.',
     'Hostage Rescue': 'Resgate de Reféns', 'Hostage': 'Refém', 'Hostage arrow': 'Seta refém', 'Hostage arrows': 'Setas refém',
     'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.': 'Vários tabuleiros, com setas refém. Cada seta que lanças à mão num tabuleiro faz descer a contagem dos reféns nos outros (os tiros dos snipers e as reações das setas de gatilho não contam como jogadas). Lança cada refém antes de a contagem chegar a 0 e depois limpa todos os tabuleiros. Se perderes um, o desafio acaba.',
     'Challenge: rescue every hostage, then clear every board.': 'Desafio: salva todos os reféns e depois limpa todos os tabuleiros.',
@@ -750,7 +755,7 @@ window.UnwindI18n = (function () {
     var m = s.match(/^(Level|Hard|Timed|Winter|Spring|Summer|Autumn|Open Waters|Open Water) (\d+)$/);
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
-    var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ' })[hm[1]] + hm[2];
+    var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Hostages) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Hostages: 'Reféns ' })[hm[1]] + hm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];
