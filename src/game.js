@@ -2197,8 +2197,8 @@
     clearTimeout(h.timer);
     if (coop) { h.keepPreview = coop.preview; coop.preview = null; }
     if (h.peeking) {
-      // Each board it shows stays up for 3 seconds, even if the finger lets go sooner.
-      var wait = h.shownAt ? Math.max(0, 3000 - (performance.now() - h.shownAt)) : 0, at = coop && coop.idx;
+      // Letting go goes straight back to the board the hold started on.
+      var wait = 0, at = coop && coop.idx;
       var back = function () { if (coop && !coopHold && coop.idx === at) { coop.preview = null; coopSwitch(h.from); refresh(); } };
       if (coop && wait > 0 && !ended) { coop.preview = h.keepPreview; setTimeout(back, wait); } else back();
     }
@@ -2543,7 +2543,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zv';
+  var BUILD = '2026.11.30-zw';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2899,12 +2899,13 @@
     html += '<div class="chapter">Boards</div><div class="lboards n' + S.players + '">' + Array.apply(null, Array(S.players)).map(function (_, i) { var p = L.seats[i]; return '<button data-seat="' + i + '" class="' + (L.pick === i ? 'pick' : '') + '"' + (host ? '' : ' disabled') + '><b>' + (i + 1) + '</b><span>' + (p ? p.name : '—') + '</span></button>'; }).join('') + '</div><p class="note">' + (S.players === 2 ? 'Side by side.' : 'Two rows of two.') + (host ? ' Tap two boards, or drag one onto another, to swap their players.' : ' The host chooses who plays each board.') + '</p>';
     html += '<div class="chapter">Room settings' + (host ? '' : ' · set by the host') + '</div>';
     if (host && L.online) html += '<div class="setting"><span>Game<small>Co-op boards or Guiding Light</small></span></div>' + gameSeg();
-    html += '<div class="setting"><span>Room type<small>' + (S.public ? 'Listed in Public rooms for anyone to join' : 'Only people with the code can join') + '</small></span></div>' + seg('public', [[false, 'Private'], [true, 'Public']]);
-    html += '<div class="setting"><span>Players<small>Rooms are for 2 or 4 players</small></span></div>' + seg('players', [[2, '2 players'], [4, '4 players']]);
+    // The same order as Open Waters: difficulty, timer, boards, arrow types, map size. Then who can join.
     html += '<div class="setting"><span>Difficulty<small>' + (S.hard ? '1 life for each player and combo arrows that mix up to 3 effects' : '3 lives for each player and extra time') + '</small></span></div>' + seg('hard', [[false, 'Normal'], [true, 'Hard']]);
-    html += '<div class="setting"><span>Timer<small>Shared timer between all players</small></span></div>' + seg('timed', [[false, 'No timer'], [true, 'Timed']]);
-    html += '<div class="setting"><span>Board size<small>The same for every player. Bigger boards can be zoomed.</small></span></div>' + seg('size', [[1, '1x'], [2, '2x'], [3, '3x'], [5, '5x']]);
+    html += '<div class="setting"><span>Timer<small>' + (S.timed ? 'One shared clock for every board' : 'No clock: take your time') + '</small></span></div>' + seg('timed', [[false, 'No timer'], [true, 'Timed']]);
+    html += '<div class="setting"><span>Boards<small>One board for each player: 2 or 4</small></span></div>' + seg('players', [[2, '2 boards'], [4, '4 boards']]);
     html += '<button class="typesbtn" id="lTypes"><span>Arrow types<small>' + typesLabel(S.off, true) + '</small></span><b>›</b></button>';
+    html += '<div class="setting"><span>Map size<small>The same for every board. Bigger maps can be zoomed and moved around.</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5].map(function (x) { return '<button data-set="size" data-v="' + x + '" aria-pressed="' + (+S.size === x) + '"' + (host ? '' : ' disabled') + '>' + x + 'x</button>'; }).join('') + '</div>';
+    html += '<div class="setting"><span>Room type<small>' + (S.public ? 'Listed in Public rooms for anyone to join' : 'Only people with the code can join') + '</small></span></div>' + seg('public', [[false, 'Private'], [true, 'Public']]);
     html += '<div class="lsum"><span>Shared lives<b>' + lives + '</b></span><span>Shared timer<b>' + (S.timed ? 'Yes' : 'No') + '</b></span><span>Win<b>All boards cleared</b></span></div>';
     }
     html += '<button class="lready' + (me.ready ? ' on' : '') + '" id="lReady">' + (me.ready ? 'Ready ✓ (tap to cancel)' : 'I\'m ready') + '</button>';
@@ -3167,7 +3168,7 @@
       track('stuck', { launches: state.launches });
     }
     // No launch right now, but cracking ice leads to one: say so, since it looks like a dead end.
-    var iceOnly = !special() && !stuck && !ended && !E.isWon(state) && E.legalMoves(current.level, state).length === 0;
+    var iceOnly = !special() && !stuck && !ended && !E.isWon(state) && E.legalMoves(current.level, state).length === 0 && Object.keys(state.frozen || {}).length > 0 && E.iceHits(current.level, state).length > 0;
     var want = iceOnly ? 'ice' : goldAlive() && !ended ? 'gold' : '';
     if (want !== capMode) {
       if (want === 'ice') setCaption('Hit a frozen arrow with another arrow to open the way. It costs nothing.', 'ice');
@@ -5907,6 +5908,7 @@
     else if (k === 'portal') { var po = dark ? '#5fe0d0' : '#0f8a8a'; o = line(po) + '<circle cx="15" cy="13" r="6" fill="' + card + '" stroke="' + po + '" stroke-width="1.8"/><path d="M15 9.2a3.8 3.8 0 1 1 -3.6 5" stroke="' + po + '" stroke-width="1.6"/><path d="M15 11.3a1.8 1.8 0 1 1 -1.6 2.4" stroke="' + po + '" stroke-width="1.4"/>'; }
     else if (k === 'courier') o = line(ink) + '<rect x="8.5" y="8" width="13" height="9" rx="1.6" fill="#17222e" stroke="' + ink + '" stroke-width="1.4"/><rect x="10" y="10.3" width="3.6" height="4.4" rx=".6" fill="#e7b84a"/><path d="M22.5 17.5v-1.8a2.6 2.6 0 0 1 5.2 0v1.8" stroke="#17222e" stroke-width="1.6" fill="none"/><rect x="21.4" y="17.2" width="7.4" height="5.6" rx="1.2" fill="#17222e" stroke="#3ee6c1" stroke-width=".9"/>';
     else if (k === 'envelope') o = line(ink) + '<rect x="8.5" y="8.5" width="13" height="9" rx="1.2" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.3"/><path d="M8.8 9L15 13.6L21.2 9" stroke="#8a6a3a" stroke-width="1.2" fill="none"/><path d="M15 15.6c-2.2-1.4-1.6-3-.6-3 .4 0 .6.4.6.4s.2-.4.6-.4c1 0 1.6 1.6-.6 3z" fill="#c8283a"/>';
+    else if (k === 'hostage') { var hc = dark ? '#e0a070' : '#8a4b1c'; o = line(hc) + '<circle cx="15" cy="13" r="6.8" fill="' + hc + '" stroke="' + card + '" stroke-width="1.4"/><circle cx="15" cy="10.6" r="2" fill="#fff" fill-opacity=".45" stroke="none"/><path d="M11.4 17a3.6 2.4 0 0 1 7.2 0Z" fill="#fff" fill-opacity=".45" stroke="none"/><text x="15" y="16" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff" stroke="none">5</text>'; }
     else if (k === 'sniper') { var nc = dark ? '#ff6b6b' : '#b3122e'; o = line(nc) + '<circle cx="15" cy="13" r="5.5" fill="' + card + '" stroke="' + nc + '" stroke-width="1.8"/><circle cx="15" cy="13" r="1.8" fill="' + nc + '" stroke="none"/>'; }
     else if (k === 'winter') { var wc = dark ? '#9fd0ff' : '#2f7fd0'; o = '<g stroke="' + wc + '" stroke-width="2.2"><path d="M19 3.5V22.5M10.8 8.25L27.2 17.75M10.8 17.75L27.2 8.25"/><path d="M16.5 5.5L19 8L21.5 5.5M16.5 20.5L19 18L21.5 20.5"/></g>'; }
     else if (k === 'spring') o = [[19, 7.6], [24.1, 11.3], [22.2, 17.4], [15.8, 17.4], [13.9, 11.3]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.7" fill="#ec6b9a" stroke="none"/>'; }).join('') + '<circle cx="19" cy="13" r="2.9" fill="#ffc93c" stroke="none"/>';
