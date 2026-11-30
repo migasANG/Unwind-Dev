@@ -184,7 +184,12 @@
   function playSample(name, vol, when) {
     if (!audioPrefs.sound || !SAMPLES[name]) return;
     var c = audio(); if (!c) return;
-    var go = function (buf) { var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = vol || 0.8; s.connect(g); g.connect(sfxBus); s.start(c.currentTime + (when || 0)); };
+    var go = function (buf) {
+      // Boosted above full level, a fast limiter keeps the peaks from clipping.
+      var s = c.createBufferSource(), g = c.createGain(), lim = c.createDynamicsCompressor(); s.buffer = buf; g.gain.value = vol || 0.8;
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+      s.connect(g); g.connect(lim); lim.connect(sfxBus); s.start(c.currentTime + (when || 0));
+    };
     if (sampleBufs[name]) { go(sampleBufs[name]); return; }
     try {
       var bin = atob(SAMPLES[name]), u = new Uint8Array(bin.length);
@@ -1562,7 +1567,7 @@
     if (!lost.length || ended) return;
     lost.forEach(function (h) { var B = coop.boards[h[0]]; B.fx = null; });
     boardLayer = null;
-    playSample('shot', 0.9, 0.05); buzz(60);
+    playSample('shot', 1.8, 0.05); buzz(60);
     overscreen('bang', { title: lost.length > 1 ? 'HOSTAGES LOST' : 'HOSTAGE LOST', sub: 'Board ' + lost.map(function (h) { return h[0] + 1; }).join(' & ') });
     collisions++;
     if (current.mode === 'challenge') { ended = true; setTimeout(function () { ended = false; finish(false, 'hostage'); }, 2000); return; }
@@ -1698,8 +1703,12 @@
         var k = b + ':' + a.id;
         if (!a.hostage || coop.rescued[k] || !sts[b].removed[a.id] || (sts[b].hostageLost && sts[b].hostageLost[a.id])) return;
         coop.rescued[k] = 1;
-        playSample('rescued', 0.8, 0.25); duckFor(2.2, 0.25);
-        setCaption('Hostage rescued!');
+        // The radio line plays once, when the last hostage in the room is rescued.
+        var left = 0;
+        coop.boards.forEach(function (Q, q) { Q.level.arrows.forEach(function (x) { if (x.hostage && !sts[q].removed[x.id]) left++; }); });
+        if (!left && !coop.rescuedVoice) { coop.rescuedVoice = true; playSample('rescued', 1.7, 0.25); duckFor(2.2, 0.2); }
+        else if (left) { pluck(659.3, 0, 0.1, 0.4); pluck(880, 0.1, 0.1, 0.5); }
+        setCaption(left ? 'Hostage rescued! ' + left + ' to go.' : 'Hostage rescued!');
         if (current.mode === 'challenge') challengeCheck();
       });
     });
@@ -2524,7 +2533,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zp';
+  var BUILD = '2026.11.30-zq';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {

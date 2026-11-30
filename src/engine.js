@@ -1601,11 +1601,27 @@
       var cand = shuffle(lvl.arrows.slice(), r).filter(function (a) { return free(a) && !st0.removed[a.id]; }).sort(function (x, y) { return (legal[x.id] ? 1 : 0) - (legal[y.id] ? 1 : 0); });
       if (!cand.length) continue;
       tried++;
+      // Challenge rooms: only a hostage that its own board alone can never free (a lock, a twin… needs another board).
+      if (spec.hostageNeedsOther) cand = cand.filter(function (a) { return !hostageSolo(boards, groups, b, a.id); });
+      if (!cand.length) continue;
       var h = cand[0], need = hostageNeed(boards, groups, b, h.id);
       if (need < 0) continue;
       h.hostage = Math.max(3, need + (spec.hostageSlack !== undefined ? spec.hostageSlack : (spec.hard ? 2 : 3) + Math.floor(r() * 3)));
       want--;
     }
+  }
+  // Can board b free and launch this hostage on its own, without anything from another board? Plays every move of
+  // that board alone (twin groups and locks wait on other boards, so they stay put) until nothing is left to play.
+  function hostageSolo(boards, groups, b, hid) {
+    var states = boards.map(function (l) { return newState(l); }), guard = 0;
+    states.forEach(function (S) { S.lives = null; });
+    while (guard++ < 400) {
+      var moves = roomMoves(boards, states, groups).filter(function (m) { return m[0] === b && boards[b].arrows[m[1]].coopGroup === undefined; });
+      if (moves.some(function (m) { return m[1] === hid; })) return true;
+      if (!moves.length) return false;
+      tap(boards[b], states[b], moves[0][1]);
+    }
+    return false;
   }
   // Plays the room hostage-first: its own board whenever it can (in that board's solution order), other boards only
   // when it must. Returns how many other-board moves that took before the hostage could leave, or -1 if it never could.
@@ -2009,6 +2025,6 @@
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
-    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, hostageTick: hostageTick, hostageNeed: hostageNeed, hostagePlay: hostagePlay, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, replays: replays, trapRate: trapRate, depthOf: depthOf, generate: generate
+    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, hostageTick: hostageTick, hostageNeed: hostageNeed, hostagePlay: hostagePlay, hostageSolo: hostageSolo, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, replays: replays, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });
