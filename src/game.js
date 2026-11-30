@@ -53,6 +53,13 @@
     progress.remade = '2026-11-30';
     try { localStorage.setItem('unwind.progress2', JSON.stringify(progress)); } catch (e) {}
   })();
+  // A few trigger-happy levels were remade again when set-off arrows stopped counting as moves.
+  (function () {
+    if (progress.remade2 === '2026-11-30b') return;
+    ["H5","H7","W5","W7","S4","U6"].forEach(function (id) { delete progress.done[id]; delete progress.perfect[id]; if (progress.records) delete progress.records[id]; if (progress.best) delete progress.best[id]; });
+    progress.remade2 = '2026-11-30b';
+    try { localStorage.setItem('unwind.progress2', JSON.stringify(progress)); } catch (e) {}
+  })();
   // The background moved out of the Open Waters menu into the in-game button: everyone starts again on Default once.
   if (!progress.bgMoved) { progress.bgMoved = true; if (progress.endlessOpts) delete progress.endlessOpts.background; }
   var audioPrefs = load('unwind.audio', { music: true, sound: true, theme: 'auto' });
@@ -858,7 +865,7 @@
   }
   function drawLetter(x, y, s, ch, glow, now) {
     ctx.save(); ctx.translate(x, y);
-    if (glow) { var pulse = reduced ? 0.45 : 0.35 + 0.2 * Math.sin(now / 260); ctx.globalAlpha = pulse; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-s * 0.5, -s * 0.5, s * 1, s * 1, s * 0.22); ctx.fill(); }
+    if (glow) { var pulse = reduced ? 0.6 : 0.5 + 0.25 * Math.sin(now / 260); ctx.globalAlpha = pulse; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-s * 0.53, -s * 0.53, s * 1.06, s * 1.06, s * 0.24); ctx.fill(); }
     ctx.globalAlpha = 0.2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(-s * 0.42, -s * 0.38, s * 0.9, s * 0.9, s * 0.18); ctx.fill();
     ctx.globalAlpha = 1; ctx.fillStyle = '#fff6df'; ctx.strokeStyle = glow ? '#c98a12' : '#b89566'; ctx.lineWidth = Math.max(1.2, s * 0.06);
     ctx.beginPath(); ctx.roundRect(-s * 0.45, -s * 0.45, s * 0.9, s * 0.9, s * 0.18); ctx.fill(); ctx.stroke();
@@ -2615,7 +2622,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-a7';
+  var BUILD = '2026.11.30-a8';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5759,8 +5766,11 @@
   }
   // The Fables stay hidden until every level before them is completed (cleared is enough; no stars needed):
   // Calm, Trials, Seasons, Boarding Up and Challenges. The Valentine's test level does not count.
+  // Dev unlock for testing: only for this session, it is gone when the game is opened again.
+  var devFables = false;
+  if (progress.devFables) { delete progress.devFables; save('unwind.progress2', progress); }
   function fablesOpen() {
-    if (progress.devFables) return true;
+    if (devFables) return true;
     var ids = [];
     Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) ids.push(SET_INFO[k].prefix + (i + 1)); });
     BOARDING.forEach(function (b, i) { if (!b.kiss) ids.push('bu-' + (i + 1)); });
@@ -5944,7 +5954,7 @@
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
-    if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (progress.devFables) return; progress.devFables = true; save('unwind.progress2', progress); levelsSheet('poems', true); };
+    if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devFables) return; devFables = true; levelsSheet('poems', true); };
     s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { if (!fablesOpen()) return; openPoem(undefined, +b.getAttribute('data-poem')); }; });
     if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); poemFinale(null, room.boards.map(function (L) { return L.line; })); };
     if (tab !== 'endless') return;

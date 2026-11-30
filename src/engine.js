@@ -328,9 +328,11 @@
     }
     return out;
   }
-  /* Trigger-happy arrows fire in the same turn as the arrow that set them off, so they see the board as that arrow
-     did: ghosts and reverse arrows keep the form they had when the turn began (a ghost it passed through, they pass
-     through too), and the whole turn flips them only once, however many arrows fire. */
+  /* Trigger-happy arrows that are set off are a cascade inside the same action, not moves of their own: they see the
+     board as the arrow that set them off did (ghosts and reverse arrows keep the form they had when the turn began),
+     they add nothing to any count (launches, patient and red card numbers, compass turns, ghost flips), and all they
+     can do is leave, cost a life if they hit something, and set off other trigger-happy arrows. Tapped by hand, a
+     trigger-happy arrow is an ordinary move. */
   function fireTriggers(level, state, movers, entry) {
     if (!level.arrows.some(function (a) { return a.trigger && !state.removed[a.id]; })) return [];
     // The tap already counted one launch; undo its flip while the turn plays out, and redo it at the end.
@@ -356,8 +358,8 @@
         var c = check(level, state, t), rec = { id: t.id, by: m.id, step: h.when, check: c, ok: c.clear };
         out.push(rec);
         if (c.clear) {
-          // It still counts as a launch (patient and red card counts), but not as another ghost flip.
-          state.removed[t.id] = true; entry.push(t.id); entry.n++; state.launches++; state.ghostFlip--;
+          // Part of the same action: it leaves with the arrow that set it off (Rewind brings them back together).
+          state.removed[t.id] = true; entry.push(t.id);
           queue.push({ id: t.id, at: mv.at + h.when + 1 });
         } else if (state.lives !== null) state.lives = Math.max(0, state.lives - 1);
       });
