@@ -1789,7 +1789,7 @@
         // The radio line plays for every rescued hostage.
         var left = 0;
         coop.boards.forEach(function (Q, q) { Q.level.arrows.forEach(function (x) { if (x.hostage && !sts[q].removed[x.id]) left++; }); });
-        if (current.goal === 'snipe') { playSample('shot', 2.8, 0.05); overscreen('bang', { title: T0('TARGET DOWN'), sub: '', short: true }); setCaption('Target down!'); if (current.mode === 'challenge') setTimeout(challengeCheck, 1950); return; }
+        if (current.goal === 'snipe') { playSample('shot', 2.8, 0.05); overscreen('bang', { title: T0('TARGET DOWN'), sub: '', short: true }); setCaption('Target down!'); if (current.mode === 'challenge') setTimeout(challengeCheck, 2950); return; }
         playSample('rescued', 3.2, 0.25); duckFor(2.2, 0.2);
         setCaption(left ? 'Hostage rescued! ' + left + ' to go.' : 'Hostage rescued!');
         if (current.mode === 'challenge') challengeCheck();
@@ -2623,7 +2623,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-b0';
+  var BUILD = '2026.11.30-b1';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4969,8 +4969,11 @@
         '.overfx.bang{animation:ofxBgB2 3.85s ease forwards!important}@keyframes ofxBgB2{0%{background:rgba(255,236,210,0)}3.7%{background:rgba(255,236,210,.85)}8.9%{background:rgba(22,6,6,.74)}85.2%{background:rgba(22,6,6,.66)}100%{background:rgba(22,6,6,0)}}' +
         '.overfx.bang .ofxT,.overfx.bang .ofxS{animation:ofxT2 3.85s ease forwards!important}@keyframes ofxT2{0%,22.2%{opacity:0;transform:translateY(8px)}33.3%,85.2%{opacity:1;transform:none}100%{opacity:0}}' +
         '.overfx.bang .ofxL{animation:ofxIn2 3.85s ease forwards!important}@keyframes ofxIn2{0%{opacity:0;transform:scale(.6)}13.3%{opacity:1;transform:scale(1.04)}19.2%{transform:scale(1)}86.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}' +
-        // A sniper's TARGET DOWN (Counter-Snipe) plays the same screen 2 seconds shorter.
-        '.overfx.bang.short,.overfx.bang.short .ofxT,.overfx.bang.short .ofxS,.overfx.bang.short .ofxL,.overfx.bang.short .hL,.overfx.bang.short .hR{animation-duration:1.85s!important}' +
+        // A sniper's TARGET DOWN (Counter-Snipe) plays the same screen 1 second shorter...
+        '.overfx.bang.short,.overfx.bang.short .ofxT,.overfx.bang.short .ofxS,.overfx.bang.short .ofxL{animation-duration:2.85s!important}' +
+        // ...and its broken arrow falls slowly, over most of the screen.
+        '.overfx.bang.short .hL{animation:ofxHL3 2.85s ease-in-out forwards!important}@keyframes ofxHL3{0%,10%{transform:none;opacity:1}85%,100%{transform:translate(-16px,46px) rotate(-38deg);opacity:0}}' +
+        '.overfx.bang.short .hR{animation:ofxHR3 2.85s ease-in-out forwards!important}@keyframes ofxHR3{0%,10%{transform:none;opacity:1}85%,100%{transform:translate(18px,52px) rotate(32deg);opacity:0}}' +
         // The broken arrow falls and is fully gone by the middle of the screen.
         '.overfx.bang .hL{animation:ofxHL2 3.85s ease-in forwards!important}@keyframes ofxHL2{0%,10.4%{transform:none;opacity:1}50%,100%{transform:translate(-16px,46px) rotate(-38deg);opacity:0}}' +
         '.overfx.bang .hR{animation:ofxHR2 3.85s ease-in forwards!important}@keyframes ofxHR2{0%,10.4%{transform:none;opacity:1}50%,100%{transform:translate(18px,52px) rotate(32deg);opacity:0}}' +
@@ -5015,7 +5018,7 @@
         '<ellipse cx="38" cy="40" rx="9" ry="5.5" fill="#fff" opacity=".45" transform="rotate(-30 38 40)"/></g></svg><div class="ofxT">' + (opts.title || T0(note)) + '</div><div class="ofxS">' + (opts.sub || T0('Happy Valentine\u2019s Day')) + '</div>';
     }
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); if (kind === 'kiss' && kissQueue.length) overscreen('kiss', kissQueue.shift()); }, kind === 'kiss' ? 2900 : kind === 'bang' ? (opts.short ? 1950 : 3950) : 2000);
+    setTimeout(function () { el.remove(); if (kind === 'kiss' && kissQueue.length) overscreen('kiss', kissQueue.shift()); }, kind === 'kiss' ? 2900 : kind === 'bang' ? (opts.short ? 2950 : 3950) : 2000);
   }
   // A codelock's code: four digits that are always the same for the same pair.
   // Codelock pairs are numbered 1, 2, 3… across the room: code card and padlock show the same number.
