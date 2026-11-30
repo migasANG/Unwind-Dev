@@ -513,7 +513,7 @@
   }
   function openCoop(seed, big, spec) {
     seed = seed || 1 + Math.floor(Math.random() * 1e6);
-    withLoading(function () { openCoopRoom(function () { return E.coopRoom(seed, spec || Object.assign(coopSpec(big ? 3 : 1), localNew(2))); }, spec && spec.names); if (spec && spec.after) spec.after(); });
+    withLoading(function () { openCoopRoom(function () { var room = E.coopRoom(seed, spec || Object.assign(coopSpec(big ? 3 : 1), localNew(2))); if (spec && spec.effects && spec.effects.length) room.boards.forEach(function (l) { l.effects = spec.effects.slice(); }); return room; }, spec && spec.names); if (spec && spec.after) spec.after(); });
   }
   // The newer arrows, for rooms made on this device (online rooms follow the server, which has its own copy of
   // coopSpec): trigger-happy arrows, portals, codelocks, envelopes and hostages.
@@ -534,7 +534,7 @@
       l.pairBase = twinBase;
       l.arrows.forEach(function (a) { if (a.kind === 'twin' && a.twin > a.id) { a.pair = twinBase; l.arrows[a.twin].pair = twinBase; twinBase++; } });
     });
-    propAnims = []; specialFx = []; aim = null; specialBusy = 0; ballHiddenUntil = 0;
+    propAnims = []; specialFx = []; aim = null; specialBusy = 0; ballHiddenUntil = 0; kissQueue = [];
     coop.boards.forEach(function (B, i) {
       if (i === 0) return;
       E.resetBoard(B.level);
@@ -2543,7 +2543,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zw';
+  var BUILD = '2026.11.30-zx';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2641,7 +2641,7 @@
       onGuideStart(m, you); guide.seed = m.seed; net.ready = true;
       return;
     }
-    var spec = Object.assign(coopSpec(S.size), { n: S.players, lives: (S.hard ? 1 : 3) * S.players, off: S.off || {}, names: names, combos: S.hard ? 2 : 0 });
+    var spec = Object.assign(coopSpec(S.size), { n: S.players, lives: (S.hard ? 1 : 3) * S.players, off: S.off || {}, names: names, combos: S.hard ? 2 : 0, effects: (S.effects || []).filter(function (e) { return SEASON_ORDER.indexOf(e) >= 0; }) });
     if (lobby) lobby.timers.forEach(clearTimeout);
     lobby = null;
     loadingHold = true; timeLeft = null;
@@ -2742,10 +2742,13 @@
         var O = coop.boards[m[0]];
         if (O.state.removed[m[1]]) return;
         O.state.lives = coop.lives;
-        E.tap(O.level, O.state, m[1]);
+        var tq = E.tap(O.level, O.state, m[1]);
+        if (tq.ok && !tq.won && E.effectsOf(O.level).length) E.seasonStep(O.level, O.state);
         if (m[0] === coop.idx) { var oa = O.level.arrows[m[1]]; addRipple(px(oa.cells[oa.cells.length >> 1]), arrowColor(oa), 2.2); }
       });
     }
+    // Season effects move on after every launch, on every phone and on the server alike.
+    if (res.ok && !res.won && E.effectsOf(L).length) E.seasonStep(L, S);
     return res;
   }
   function applyEvent(ev, quiet) {
@@ -2903,7 +2906,7 @@
     html += '<div class="setting"><span>Difficulty<small>' + (S.hard ? '1 life for each player and combo arrows that mix up to 3 effects' : '3 lives for each player and extra time') + '</small></span></div>' + seg('hard', [[false, 'Normal'], [true, 'Hard']]);
     html += '<div class="setting"><span>Timer<small>' + (S.timed ? 'One shared clock for every board' : 'No clock: take your time') + '</small></span></div>' + seg('timed', [[false, 'No timer'], [true, 'Timed']]);
     html += '<div class="setting"><span>Boards<small>One board for each player: 2 or 4</small></span></div>' + seg('players', [[2, '2 boards'], [4, '4 boards']]);
-    html += '<button class="typesbtn" id="lTypes"><span>Arrow types<small>' + typesLabel(S.off, true) + '</small></span><b>›</b></button>';
+    html += '<button class="typesbtn" id="lTypes"><span>Arrow types<small>' + typesLabel(S.off, true) + '</small><small>' + seasonsLabel(S.effects || []) + '</small></span><b>›</b></button>';
     html += '<div class="setting"><span>Map size<small>The same for every board. Bigger maps can be zoomed and moved around.</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5].map(function (x) { return '<button data-set="size" data-v="' + x + '" aria-pressed="' + (+S.size === x) + '"' + (host ? '' : ' disabled') + '>' + x + 'x</button>'; }).join('') + '</div>';
     html += '<div class="setting"><span>Room type<small>' + (S.public ? 'Listed in Public rooms for anyone to join' : 'Only people with the code can join') + '</small></span></div>' + seg('public', [[false, 'Private'], [true, 'Public']]);
     html += '<div class="lsum"><span>Shared lives<b>' + lives + '</b></span><span>Shared timer<b>' + (S.timed ? 'Yes' : 'No') + '</b></span><span>Win<b>All boards cleared</b></span></div>';
@@ -2937,7 +2940,7 @@
       me.ready = false;
       lobbySheet(true);
     }; });
-    if (card.querySelector('#lTypes')) card.querySelector('#lTypes').onclick = function () { arrowTypesBox(S.off, true, function (off) { if (L.online) { netSend({ t: 'settings', settings: { off: off } }); return; } S.off = off; me.ready = false; lobbySheet(true); }, !host); };
+    if (card.querySelector('#lTypes')) card.querySelector('#lTypes').onclick = function () { arrowTypesBox(S.off, true, function (off, seas) { if (L.online) { netSend({ t: 'settings', settings: { off: off, effects: seas || [] } }); return; } S.off = off; S.effects = seas || []; me.ready = false; lobbySheet(true); }, !host, S.effects || []); };
     card.querySelectorAll('[data-sw]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-sw'); S[k] = !S[k]; me.ready = false; lobbySheet(true); }; });
     // Dragging a board onto another swaps their players too.
     if (host) card.querySelectorAll('[data-seat]').forEach(function (b) {
@@ -4729,8 +4732,8 @@
     var r = cs * 0.29 * traitBoost, letter = coopLabel(a.coopGroup).charAt(0);
     ctx.save(); ctx.globalAlpha = 1;
     badge(c, r, color, colors.card, letter);
-    // The bubble reads +N: how many boards hold this twin group, its own included.
-    var g = coop.room && coop.room.groups && coop.room.groups[a.coopGroup], boardsN = g ? g.members.length : 2;
+    // The bubble reads +N: how many other boards hold a twin of this group.
+    var g = coop.room && coop.room.groups && coop.room.groups[a.coopGroup], boardsN = (g ? g.members.length : 2) - 1;
     var br = r * 0.55, bx = c.x + r * 0.9, by = c.y - r * 0.8, hw = br * 1.15;
     ctx.fillStyle = color; ctx.beginPath();
     ctx.moveTo(bx - hw + br, by - br); ctx.lineTo(bx + hw - br, by - br); ctx.arc(bx + hw - br, by, br, -Math.PI / 2, Math.PI / 2); ctx.lineTo(bx - hw + br, by + br); ctx.arc(bx - hw + br, by, br, Math.PI / 2, Math.PI * 1.5); ctx.fill();
@@ -4858,8 +4861,11 @@
   }
   /* Big moments over the whole screen: a codelock opening, a kiss. Drawn in HTML so they sit above everything and
      never take a tap. */
+  // Kisses wait in line: a new one starts only when the one on screen is over.
+  var kissQueue = [];
   function overscreen(kind, opts) {
     opts = opts || {};
+    if (kind === 'kiss' && document.querySelector('.overfx.kiss')) { kissQueue.push(opts); return; }
     if (!document.getElementById('overfxCss')) {
       var st = document.createElement('style'); st.id = 'overfxCss';
       st.textContent = '.overfx{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;animation:ofxBg 1.9s ease forwards}' +
@@ -4926,7 +4932,7 @@
         '<ellipse cx="38" cy="40" rx="9" ry="5.5" fill="#fff" opacity=".45" transform="rotate(-30 38 40)"/></g></svg><div class="ofxT">' + (opts.title || T0(note)) + '</div><div class="ofxS">' + (opts.sub || T0('Happy Valentine\u2019s Day')) + '</div>';
     }
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, kind === 'kiss' ? 2900 : kind === 'bang' ? 3950 : 2000);
+    setTimeout(function () { el.remove(); if (kind === 'kiss' && kissQueue.length) overscreen('kiss', kissQueue.shift()); }, kind === 'kiss' ? 2900 : kind === 'bang' ? 3950 : 2000);
   }
   // A codelock's code: four digits that are always the same for the same pair.
   // Codelock pairs are numbered 1, 2, 3… across the room: code card and padlock show the same number.
@@ -6036,7 +6042,7 @@
     hostage: { title: 'Hostage arrows', text: 'Multiple boards only. The number on a hostage counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to rescue it.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { hostage: 3 }], [[[3, 2], [3, 1], [3, 0]]]], [[[[0, 0], [1, 0]]], [[[0, 2], [1, 2], [2, 2]]]]],
       steps: [{ b: 1, tap: 0, say: 'A move on board 2: the hostage counts down' }, { b: 0, tap: 1, say: 'Moves on its own board are free' }, { b: 0, tap: 0, say: 'Launch it to rescue it' }, { b: 1, tap: 1, say: '' }] },
-    twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour and letter, and a +number: how many boards the group is on. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
+    twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour and letter, and a +number: how many other boards have its twins. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
       boards: [[[[[1, 3], [1, 2]], { coopGroup: 0 }], [[[0, 1], [1, 1], [2, 1]]]], [[[[2, 3], [2, 2]], { coopGroup: 0 }], [[[0, 0], [0, 1]]]]],
       steps: [{ b: 1, tap: 0, say: 'Its twin on the other board is blocked' }, { b: 0, tap: 1, say: 'Clear the way on that board first' }, { b: 1, tap: 0, say: 'Now both leave together' }, { b: 1, tap: 1, say: '' }] }
   };
@@ -6694,7 +6700,7 @@
       '<details class="mpx"' + (seasonHere ? ' open' : '') + '><summary>Seasonal arrows and effects</summary>' + items.filter(function (it) { return SEASONAL[it.key]; }).map(row).join('') + '</details>';
     var sn = '#c8202f', tw = colors.twins[colors.twins.length - 1];
     var mp = [
-      { key: 'twinshared', title: 'Twin-Linked arrows', text: 'Same colour and letter, and a +number: how many boards the group is on. They leave together with their twins on the other boards, so every path must be clear. Hold one to see its twins on the other boards.',
+      { key: 'twinshared', title: 'Twin-Linked arrows', text: 'Same colour and letter, and a +number: how many other boards have its twins. They leave together with their twins on the other boards, so every path must be clear. Hold one to see its twins on the other boards.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V14', tw) + '<path d="M8 20L14 13L20 20" stroke="' + tw + '" stroke-width="4"/>' + line('M47 38V14', tw) + '<path d="M41 20L47 13L53 20" stroke="' + tw + '" stroke-width="4"/>' + '<circle cx="14" cy="27" r="7" fill="' + tw + '"/><text x="14" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M18.1 21.5H20.9M19.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' + '<circle cx="47" cy="27" r="7" fill="' + tw + '"/><text x="47" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="52.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M51.1 21.5H53.9M52.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' },
       { key: 'portal', title: 'Portal arrow', text: 'Goes into a portal instead of leaving and comes out on the next board, then the next, for as long as boards lie in its way. It must cross them all. If its way is blocked anywhere, it comes back and costs a life.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M6 23H56', '#0f8a8a', true) + line('M6 23H22', '#0f8a8a') + head(28, 23, '#0f8a8a') + '<circle cx="14" cy="23" r="6.5" fill="' + card + '" stroke="#0f8a8a" stroke-width="2.2"/><path d="M14 19.2a3.8 3.8 0 1 1 -3.6 5" stroke="#0f8a8a" stroke-width="2"/>' },
