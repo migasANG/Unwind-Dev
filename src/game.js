@@ -1862,7 +1862,7 @@
     for (var q = 0; q < 6; q++) { var bx = cw - (q + 1) * cw / 3; ctx.quadraticCurveTo(bx + cw / 6, cy + r * 0.32, bx, cy); }
     ctx.stroke();
     ctx.restore();
-    drawLetter(x, y, r, now, 0);
+    drawMailLetter(x, y, r, now, 0);
   }
   function T0(str) { return window.UnwindI18n ? window.UnwindI18n.t(str) : str; }
   /* Portal arrows are seen on the board they cross. The view goes there, the arrow flies through, and the view
@@ -2124,7 +2124,7 @@
       // Where an envelope will land: a pulsing envelope outline on that tile.
       var mk = px(coop.preview.mark), mp = 1 + 0.1 * Math.sin(now / 140);
       ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#c8283a'; ctx.beginPath(); ctx.arc(mk.x, mk.y, cs * 0.6 * mp, 0, 7); ctx.fill();
-      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 140); drawLetter(mk.x, mk.y, cs * 0.34 * mp, now, 0); ctx.restore();
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 140); drawMailLetter(mk.x, mk.y, cs * 0.34 * mp, now, 0); ctx.restore();
     } else if (coop.preview && coop.preview.b === coop.idx) {
       var pv = coop.preview, pcol = pv.color || arrowColor({ sniper: true }), pp = pv.pts.map(px);
       ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = pcol; ctx.lineWidth = Math.max(2.5, cs * 0.09); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2584,7 +2584,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-a2';
+  var BUILD = '2026.11.30-a3';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4862,7 +4862,7 @@
       var id = state.envAt[k], c = px([k % l.w, Math.floor(k / l.w)]), land = envLand[b + ':' + id], t = land ? (now - land) / 560 : 1, dy = 0, sc = 1;
       if (t < 1 && !reduced) { var e = Math.max(0, t); dy = -cs * 1.6 * Math.pow(1 - e, 2) * Math.abs(Math.cos(e * Math.PI * 1.5)); sc = 0.6 + 0.4 * Math.min(1, e * 2); }
       if (hintArrow === id) sc *= 1 + 0.08 * Math.sin(now / 90);
-      drawLetter(c.x, c.y + dy, cs * 0.34 * sc, now, 0);
+      drawMailLetter(c.x, c.y + dy, cs * 0.34 * sc, now, 0);
     });
     envFx = envFx.filter(function (f) {
       var t = (now - f.start) / 900;
@@ -4870,7 +4870,7 @@
       if (f.b !== b) return true;
       var c = px(f.cell);
       ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t * 1.25);
-      drawLetter(c.x, c.y - cs * t * 0.5, cs * 0.34 * (1 + t * 0.3), now, Math.min(1, t * 3));
+      drawMailLetter(c.x, c.y - cs * t * 0.5, cs * 0.34 * (1 + t * 0.3), now, Math.min(1, t * 3));
       // Bits of paper (or little hearts, for a kiss) flutter up and fade.
       for (var i = 0; i < 9; i++) {
         var an = -Math.PI / 2 + (i - 4) * 0.32, d = cs * (0.3 + t * 1.6), sw = Math.sin(now / 90 + i) * cs * 0.08;
@@ -5011,7 +5011,7 @@
     ctx.restore();
   }
   // An envelope lying on the board: sealed with a red heart, it drops in when it lands and bobs on the water.
-  function drawLetter(x, y, r, now, open) {
+  function drawMailLetter(x, y, r, now, open) {
     var a0 = ctx.globalAlpha;
     ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round';
     var w = r * 1.9, h = r * 1.3;
@@ -6227,10 +6227,10 @@
             var c = px([k % d.w, Math.floor(k / d.w)]);
             if (t < 0) return;
             if (t < 1) { var e = 1 - Math.pow(1 - t, 1.6), top = offY - cs * 1.2; drawChute(c.x + Math.sin(t * 7) * cs * 0.3 * (1 - t), top + (c.y - top) * e, cs * 0.34, t, now); return; }
-            drawLetter(c.x, c.y, cs * 0.34, now, 0);
+            drawMailLetter(c.x, c.y, cs * 0.34, now, 0);
           });
           var eo = run.envOpen;
-          if (eo && eo.b === bi) { var tt = (now - eo.start) / 700; if (tt >= 1) run.envOpen = null; else { var ce = px(eo.cell); ctx.save(); ctx.globalAlpha = 1 - tt; drawLetter(ce.x, ce.y - cs * tt * 0.5, cs * 0.34, now, Math.min(1, tt * 3)); ctx.restore(); } }
+          if (eo && eo.b === bi) { var tt = (now - eo.start) / 700; if (tt >= 1) run.envOpen = null; else { var ce = px(eo.cell); ctx.save(); ctx.globalAlpha = 1 - tt; drawMailLetter(ce.x, ce.y - cs * tt * 0.5, cs * 0.34, now, Math.min(1, tt * 3)); ctx.restore(); } }
         });
         run.flights = run.flights.filter(function (fl) {
           var tn = (now - fl.start) / fl.duration;
@@ -6778,9 +6778,12 @@
         art: '<rect x="6" y="6" width="20" height="20" rx="4" fill="#fff6df" stroke="#b89566" stroke-width="1.5"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" font-family="Georgia,serif" fill="#5a3a18" stroke="none">A</text><rect x="34" y="22" width="20" height="20" rx="4" stroke="' + ink + '" stroke-opacity=".5" stroke-dasharray="4 3" stroke-width="1.5"/><path d="M16 30v8m-4-4 4 4 4-4" stroke="' + ink + '" stroke-width="2"/>' }
     ];
     var hereSp = {}; if (sk) { hereSp[sk === 'football' ? 'football' : sk === 'poem' ? 'poem' : 'sling'] = 1; if (sk === 'sling' && current.level.birdsBreak) hereSp.birdbreak = 1; if (sk === 'sling' && coop && coop.boards.some(function (B) { return B.level.nests && B.level.nests.length; })) hereSp.nest = 1; }
-    html += '<details class="mpx"' + (sk ? ' open' : '') + '><summary>Boarding Up specials</summary>' + sp.map(function (it) {
+    var spItem = function (it) {
       return '<div class="guide-item"><svg viewBox="0 0 62 46" aria-hidden="true">' + it.art + '</svg><div><h3>' + it.title + (hereSp[it.key] ? '<span class="onboard">On this board</span>' : '') + '</h3><p>' + it.text + '</p><button class="watch" data-watch="' + it.key + '">▶ Watch how it works</button></div></div>';
-    }).join('') + '</details>';
+    };
+    // Matchday and Fowl Play live under Challenges now; the Fables have a section of their own.
+    html += '<details class="mpx"' + (sk && sk !== 'poem' ? ' open' : '') + '><summary>Challenge Specials</summary>' + sp.filter(function (it) { return it.key !== 'poem'; }).map(spItem).join('') + '</details>';
+    html += '<details class="mpx"' + (sk === 'poem' ? ' open' : '') + '><summary>Fables Uniques</summary>' + sp.filter(function (it) { return it.key === 'poem'; }).map(spItem).join('') + '</details>';
     var s = sheet(html);
     s.classList.add('side');
     s.querySelector('#x').onclick = closeSheet;

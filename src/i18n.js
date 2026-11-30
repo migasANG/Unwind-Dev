@@ -649,7 +649,7 @@ window.UnwindI18n = (function () {
     'Some arrows can never leave now. Try a different order.': 'Há setas que já nunca vão poder sair. Experimenta outra ordem.',
     'Read the poem again': 'Ler o poema outra vez',
     'The whole poem, with its music.': 'O poema inteiro, com a sua música.',
-    'Boarding Up specials': 'Especiais de Tabuleiros em Grupo',
+    'Boarding Up specials': 'Especiais de Tabuleiros em Grupo', 'Challenge Specials': 'Especiais dos Desafios', 'Fables Uniques': 'Únicos das Fábulas',
     'Matchday: the ball': 'Dia de Jogo: a bola',
     'Fowl Play: birds and the slingshot': 'Penas Eriçadas: pássaros e a fisga',
     'Birds that break arrows': 'Pássaros que partem setas',
