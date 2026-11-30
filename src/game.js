@@ -62,7 +62,7 @@
 
   /* ---------- Sound: everything is a short note. There is no drone, and silence is true silence. ---------- */
   var colors = CHAPTERS[0], audioUnlocked = false;
-  var ac = null, sfxBus = null, musicBus = null, duckBus = null, sectionBus = null, jingleBus = null, analyser = null, musicBar = 0, nextBarAt = 0, playingTheme = -1;
+  var ac = null, dryBus = null, sfxBus = null, musicBus = null, duckBus = null, sectionBus = null, jingleBus = null, analyser = null, musicBar = 0, nextBarAt = 0, playingTheme = -1;
   var ARROW_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
   // Volume bars: each is 0 to 1, on top of the game's own balance between music and sounds.
   function musicLevel() { return audioPrefs.music ? 0.8 * (audioPrefs.musicVol === undefined ? 1 : audioPrefs.musicVol) : 0; }
@@ -73,7 +73,9 @@
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       ac = new C();
-      sfxBus = ac.createGain(); musicBus = ac.createGain(); duckBus = ac.createGain();
+      sfxBus = ac.createGain(); musicBus = ac.createGain(); duckBus = ac.createGain(); dryBus = ac.createGain();
+      // Recorded sounds skip the echo the synth sounds use.
+      dryBus.gain.value = soundLevel(); dryBus.connect(ac.destination);
       sfxBus.gain.value = soundLevel(); musicBus.gain.value = musicLevel(); duckBus.gain.value = 1;
       var delay = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
       delay.delayTime.value = 0.34; fb.gain.value = 0.38; wet.gain.value = 0.3;
@@ -188,7 +190,7 @@
       // Boosted above full level, a fast limiter keeps the peaks from clipping.
       var s = c.createBufferSource(), g = c.createGain(), lim = c.createDynamicsCompressor(); s.buffer = buf; g.gain.value = vol || 0.8;
       lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
-      s.connect(g); g.connect(lim); lim.connect(sfxBus); s.start(c.currentTime + (when || 0));
+      s.connect(g); g.connect(lim); lim.connect(dryBus); s.start(c.currentTime + (when || 0));
     };
     if (sampleBufs[name]) { go(sampleBufs[name]); return; }
     try {
@@ -1567,7 +1569,7 @@
     if (!lost.length || ended) return;
     lost.forEach(function (h) { var B = coop.boards[h[0]]; B.fx = null; });
     boardLayer = null;
-    playSample('shot', 1.8, 0.05); buzz(60);
+    playSample('shot', 2.25, 0.05); buzz(60);
     overscreen('bang', { title: lost.length > 1 ? 'HOSTAGES LOST' : 'HOSTAGE LOST', sub: 'Board ' + lost.map(function (h) { return h[0] + 1; }).join(' & ') });
     collisions++;
     if (current.mode === 'challenge') { ended = true; setTimeout(function () { ended = false; finish(false, 'hostage'); }, 2000); return; }
@@ -1706,7 +1708,7 @@
         // The radio line plays once, when the last hostage in the room is rescued.
         var left = 0;
         coop.boards.forEach(function (Q, q) { Q.level.arrows.forEach(function (x) { if (x.hostage && !sts[q].removed[x.id]) left++; }); });
-        if (!left && !coop.rescuedVoice) { coop.rescuedVoice = true; playSample('rescued', 1.7, 0.25); duckFor(2.2, 0.2); }
+        if (!left && !coop.rescuedVoice) { coop.rescuedVoice = true; playSample('rescued', 2.125, 0.25); duckFor(2.2, 0.2); }
         else if (left) { pluck(659.3, 0, 0.1, 0.4); pluck(880, 0.1, 0.1, 0.5); }
         setCaption(left ? 'Hostage rescued! ' + left + ' to go.' : 'Hostage rescued!');
         if (current.mode === 'challenge') challengeCheck();
@@ -1767,15 +1769,18 @@
     clearTimeout(B.unlockTimer);
     if (coopBusy(b, 'unlock')) { B.unlockTimer = setTimeout(function () { coopMaybeUnlock(b); }, 400); return; }
     B.unlocks = [];
-    coop.unlockUntil = performance.now() + 2400;
-    setTimeout(function () {
-      if (!coop || ended) return;
-      var now = performance.now();
-      list.forEach(function (u) { var t = B.level.arrows[u.id]; if (t) t.unlockAt = now + 700; });
-      var u0 = list[0];
-      overscreen('unlock', { code: u0.code, title: T0('UNLOCKED'), sub: T0(list.length > 1 ? list.length + ' locks are open on this board.' : 'Lock ' + u0.pair + ' is open.') });
-      pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); pluck(1568, 0.6, 0.1, 0.6); pluck(2093, 0.68, 0.08, 0.7); buzz(16);
-    }, 380);
+    // The padlocks show open as soon as you arrive; then each lock gets its own code animation, one after another.
+    var now0 = performance.now(), gap = reduced ? 900 : 2100;
+    list.forEach(function (u) { var t = B.level.arrows[u.id]; if (t) t.unlockAt = now0; });
+    boardLayer = null;
+    coop.unlockUntil = now0 + 400 + gap * list.length;
+    list.forEach(function (u, k) {
+      setTimeout(function () {
+        if (!coop || ended) return;
+        overscreen('unlock', { code: u.code, title: T0('UNLOCKED'), sub: T0('Lock ' + u.pair + ' is open.') });
+        pluck(880, 0, 0.06, 0.25); pluck(1174.7, 0.08, 0.06, 0.25); pluck(1568, 0.6, 0.1, 0.6); pluck(2093, 0.68, 0.08, 0.7); buzz(16);
+      }, 380 + k * gap);
+    });
   }
   // Starts the parachutes waiting for this board, all together, once no sniper is coming in or about to.
   function coopMaybeDrop(b) {
@@ -2533,7 +2538,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zq';
+  var BUILD = '2026.11.30-zr';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3250,6 +3255,8 @@
     if (current && current.goal === 'moon') return false;
     if (state.removed[a.id] || a.kind === 'compass' || a.isKey || a.phase || a.ghostPhase !== undefined || a.uno !== undefined || a.red || (state.freed && state.freed[a.id]) || a.rot || state.frozen[a.id] !== undefined || (a.wait && state.launches < a.wait) || introOf(a, now) < 1) return false;
     if (a.key !== undefined && !state.removed[a.key]) return false;
+    // Padlocks open and hostage counts change from other boards, so these are always drawn live.
+    if (a.sealFrom || a.hostage) return false;
     if (bounces[a.id] || (nudges[a.id] && now < nudges[a.id]) || (blockerGlow[a.id] && now < blockerGlow[a.id]) || (a.burnUntil && now < a.burnUntil)) return false;
     if (hintArrow === a.id || (hintArrow >= 0 && a.kind === 'twin' && a.twin === hintArrow)) return false;
     if (coop && coopFocus === a.id) return false;
@@ -7149,13 +7156,13 @@
     };
     s.querySelector('#vSound').oninput = function () {
       audioPrefs.soundVol = this.value / 100; save('unwind.audio', audioPrefs); audio(); s.querySelector('#vSoundPct').textContent = this.value + '%';
-      if (sfxBus && ac) sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05);
+      if (sfxBus && ac) { sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); dryBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); }
     };
     s.querySelector('#vSound').onchange = function () { pluck(659, 0, 0.2, 0.8); };
     s.querySelector('#sSound').onclick = function () {
       audioPrefs.sound = !audioPrefs.sound; save('unwind.audio', audioPrefs);
       audio();
-      if (sfxBus && ac) sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05);
+      if (sfxBus && ac) { sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); dryBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); }
       this.setAttribute('aria-checked', audioPrefs.sound); refresh();
     };
     s.querySelectorAll('[data-theme-id]').forEach(function (b) {
