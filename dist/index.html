@@ -511,6 +511,8 @@ body.sheetopen #capTip{display:none}
 #introSkip:hover{opacity:1}
 #poemSkip{position:absolute;z-index:2;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));padding:12px 26px;border:1px solid rgba(231,236,255,.4);border-radius:999px;background:rgba(11,16,48,.5);color:#e7ecff;font:600 1.05rem var(--body);cursor:pointer;opacity:.85}
 #poemSkip:hover{opacity:1}
+.lockbox{display:flex;flex-direction:column;gap:4px;margin:6px 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)}.lockbox b{font-size:.95rem}.lockbox span{font-size:.88rem;opacity:.85}
+[data-poem][disabled]{opacity:.45;cursor:not-allowed}
 #loading div{display:grid;justify-items:center;gap:14px;padding:26px 30px;border-radius:24px;background:var(--card);color:var(--ink);font-weight:600}
 #loading i{width:44px;height:44px;border-radius:50%;border:4px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--ink);animation:spin .8s linear infinite;will-change:transform}
 #loading p{margin:0}
@@ -4563,6 +4565,7 @@ window.UnwindI18n = (function () {
     'Its count reached 0 and it got away before your shot landed. Every move on the shooter\u2019s board counts it down, so clear the shot\u2019s way on the hostage\u2019s board first.': 'A contagem chegou a 0 e fugiu antes de o tiro chegar. Cada jogada no tabuleiro do atirador faz descer a contagem, por isso abre primeiro o caminho do tiro no tabuleiro do refém.',
     'The hostage got away': 'O refém fugiu', 'Target down!': 'Alvo abatido!', 'TARGET DOWN': 'ALVO ABATIDO',
     'It got away: the count ran out before your shot landed.': 'Fugiu: a contagem acabou antes de o tiro chegar.',
+    'Locked': 'Bloqueado', 'The Fables unlock once you have cleared every normal level: Calm, Trials, Seasons, Boarding Up and Challenges. Stars are not needed.': 'As Fábulas desbloqueiam quando completares todos os níveis normais: Calmo, Provas, Estações, Tabuleiros em Grupo e Desafios. Não precisas de estrelas.',
     'Hostage Rescue': 'Resgate de Reféns', 'Hostage': 'Refém', 'Hostage arrow': 'Seta refém', 'Hostage arrows': 'Setas refém',
     'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.': 'Vários tabuleiros, com setas refém. Cada seta que lanças à mão num tabuleiro faz descer a contagem dos reféns nos outros (os tiros dos snipers e as reações das setas de gatilho não contam como jogadas). Lança cada refém antes de a contagem chegar a 0 e depois limpa todos os tabuleiros. Se perderes um, o desafio acaba.',
     'Challenge: rescue every hostage, then clear every board.': 'Desafio: salva todos os reféns e depois limpa todos os tabuleiros.',
@@ -7728,7 +7731,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-a4';
+  var BUILD = '2026.11.30-a5';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11129,11 +11132,10 @@ window.UnwindI18n = (function () {
     if (SET_INFO[tab] && SET_INFO[tab].season) tab = 'seasons';
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
     var fables = fablesOpen();
-    if (tab === 'poems' && !fables) tab = 'calm';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
     var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
-    html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].filter(function (k) { return k[0] !== 'poems' || fables; }).map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
+    html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     var grid = function (set, from, to) {
       var out = '<div class="lv">', info = SET_INFO[set];
       for (var i = from; i < to; i++) {
@@ -11180,9 +11182,10 @@ window.UnwindI18n = (function () {
       });
     }
     if (tab === 'poems') {
+      if (!fables) html += '<div class="lockbox" role="note"><b>Locked</b><span>The Fables unlock once you have cleared every normal level: Calm, Trials, Seasons, Boarding Up and Challenges. Stars are not needed.</span></div>';
       html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
         var pr = poemProgress(P.id), started = !pr.finished && (pr.at > 0 || pr.written.length);
-        return '<button data-poem="' + i + '" class="' + (progress.done[P.id] ? 'done ' : '') + (progress.perfect[P.id] ? 'perfect' : '') + '" aria-label="' + P.title + '"><span>' + P.title + '</span>' + (started ? '<span>· Line ' + (pr.at + 1) + '</span>' : '') + (progress.done[P.id] ? MOON_MARK : '') + (progress.perfect[P.id] ? STAR_MARK : '') + '</button>';
+        return '<button data-poem="' + i + '"' + (fables ? '' : ' disabled') + ' class="' + (progress.done[P.id] ? 'done ' : '') + (progress.perfect[P.id] ? 'perfect' : '') + '" aria-label="' + P.title + '"><span>' + P.title + '</span>' + (started ? '<span>· Line ' + (pr.at + 1) + '</span>' : '') + (progress.done[P.id] ? MOON_MARK : '') + (progress.perfect[P.id] ? STAR_MARK : '') + '</button>';
       }).join('') + '</div>';
       if (progress.tutorials && progress.tutorials.poemRead) html += '<div class="modes"><button id="mPoemRead"><b>Read the poem again</b><span>The whole poem, with its music.</span></button></div>';
     }
@@ -11235,7 +11238,7 @@ window.UnwindI18n = (function () {
     s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
-    s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { openPoem(undefined, +b.getAttribute('data-poem')); }; });
+    s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { if (!fablesOpen()) return; openPoem(undefined, +b.getAttribute('data-poem')); }; });
     if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); poemFinale(null, room.boards.map(function (L) { return L.line; })); };
     if (tab !== 'endless') return;
     s.querySelector('#mOpen').onclick = function () { openEndless(); };
