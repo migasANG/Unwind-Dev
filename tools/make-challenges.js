@@ -135,8 +135,8 @@ if (require.main === module) {
   if (want('thaw')) find('thaw', {}, [{ frozen: 4, min: 0, max: 0.2 }, { frozen: 6, min: 0, max: 0.1 }, { frozen: 8, min: 0, max: 0.05 }], 60); else out.push(...keep.filter((c) => c.goal === 'thaw'));
   // Sent off: twice the red cards of before, and rarer by chance.
   if (want('red')) find('red', {}, [{ reds: 4, slack: 0.5, max: 0.2, spec: { reds: 0 } }, { reds: 6, slack: 0.3, max: 0.1, spec: { reds: 0 } }, { reds: 8, slack: 0.15, max: 0.05, spec: { reds: 0 } }], 60); else out.push(...keep.filter((c) => c.goal === 'red'));
-  // Groups this tool does not make (trigger, moon, hostage) are always kept as they are.
+  // Groups this tool does not make (trigger, moon, hostage, snipe) are always kept as they are.
   out.push(...require('../src/challenges.json').filter((c) => !['golden', 'thaw', 'red'].includes(c.goal)));
-  const order = { golden: 0, thaw: 1, red: 2, trigger: 3, moon: 4, hostage: 5 };
+  const order = { golden: 0, thaw: 1, red: 2, trigger: 3, moon: 4, hostage: 5, snipe: 6 };
   console.log(JSON.stringify(out.sort((a, b) => order[a.goal] - order[b.goal])));
 }
