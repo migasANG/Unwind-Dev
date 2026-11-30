@@ -1569,19 +1569,19 @@
     if (!lost.length || ended) return;
     lost.forEach(function (h) { var B = coop.boards[h[0]]; B.fx = null; });
     boardLayer = null;
-    playSample('shot', 2.25, 0.05); buzz(60);
+    playSample('shot', 2.8, 0.05); buzz(60);
     overscreen('bang', { title: lost.length > 1 ? 'HOSTAGES LOST' : 'HOSTAGE LOST', sub: 'Board ' + lost.map(function (h) { return h[0] + 1; }).join(' & ') });
     collisions++;
-    if (current.mode === 'challenge') { ended = true; setTimeout(function () { ended = false; finish(false, 'hostage'); }, 2000); return; }
+    if (current.mode === 'challenge') { ended = true; setTimeout(function () { ended = false; finish(false, 'hostage'); }, 3000); return; }
     if (state.lives !== null) {
       state.lives = Math.max(0, state.lives - 1);
       coopSyncLives();
-      if (state.lives <= 0) { setTimeout(function () { if (!ended) finish(false, 'lives'); }, 2000); return; }
+      if (state.lives <= 0) { setTimeout(function () { if (!ended) finish(false, 'lives'); }, 3000); return; }
     }
     setCaption(lost.length > 1 ? 'Two hostages were lost.' : 'A hostage on board ' + (lost[0][0] + 1) + ' was lost.');
     refresh();
     // A lost hostage can be the last arrow on its board, so the room may be clear now.
-    setTimeout(function () { if (!ended && current && current.coop && !(coop && coop.online) && coopAllWon()) finish(true); }, 2100);
+    setTimeout(function () { if (!ended && current && current.coop && !(coop && coop.online) && coopAllWon()) finish(true); }, 3100);
   }
   function coopAllWon() { return !!coop && coop.boards.every(function (B) { return B.state && E.isWon(B.state); }); }
   // Twins that span boards can lock each other (one copy is clear, the other blocked by fire or an arrow).
@@ -2150,7 +2150,7 @@
         var fc = sniperForecast(id);
         coopHold.peeking = true;
         if (fc.why) { setCaption(fc.why); return; }
-        coop.preview = fc;
+        coop.preview = fc; coopHold.shownAt = performance.now();
         coopSwitch(fc.b);
         setCaption(fc.kind === 'arrow' ? 'Your sniper would hit this arrow on board ' + (fc.b + 1) + '.' : fc.kind === 'none' ? 'Your sniper would fly straight across board ' + (fc.b + 1) + '.' : 'Your sniper would stop here on board ' + (fc.b + 1) + '.');
       }, 420);
@@ -2172,7 +2172,8 @@
           coop.preview = v.preview || null;
           coopSwitch(v.b, v.focus);
           setCaption(v.say);
-          if (shows.length > 1) coopHold.timer = setTimeout(show, 2600);
+          coopHold.shownAt = performance.now();
+          if (shows.length > 1) coopHold.timer = setTimeout(show, 3000);
         };
         if (shows[0].b === undefined) { setCaption(shows[0].say); return; }
         show();
@@ -2184,7 +2185,7 @@
     coopHold.timer = setTimeout(function peek() {
       if (!coopHold || !partners.length) return;
       var m = partners[coopHold.step % partners.length];
-      coopHold.peeking = true; coopHold.step++;
+      coopHold.peeking = true; coopHold.step++; coopHold.shownAt = performance.now();
       coopSwitch(m[0], m[1]);
       // With several twins, each one is shown for 3 seconds before moving to the next.
       if (partners.length > 1) coopHold.timer = setTimeout(peek, 3000);
@@ -2194,8 +2195,13 @@
     if (!coopHold) return;
     var h = coopHold; coopHold = null;
     clearTimeout(h.timer);
-    if (coop) coop.preview = null;
-    if (h.peeking) { if (coop) { coopSwitch(h.from); refresh(); } }
+    if (coop) { h.keepPreview = coop.preview; coop.preview = null; }
+    if (h.peeking) {
+      // Each board it shows stays up for 3 seconds, even if the finger lets go sooner.
+      var wait = h.shownAt ? Math.max(0, 3000 - (performance.now() - h.shownAt)) : 0, at = coop && coop.idx;
+      var back = function () { if (coop && !coopHold && coop.idx === at) { coop.preview = null; coopSwitch(h.from); refresh(); } };
+      if (coop && wait > 0 && !ended) { coop.preview = h.keepPreview; setTimeout(back, wait); } else back();
+    }
     else if (released) onTap(h.id);
   }
   function coopEffect(kind, b, p, dir, now) { coop.effects.push({ kind: kind, b: b, p: p, dir: dir, start: now }); }
@@ -2537,7 +2543,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zs';
+  var BUILD = '2026.11.30-zt';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4871,6 +4877,7 @@
         '.overfx .ht{animation:ofxHt 1.9s ease-out forwards;opacity:0;transform-box:view-box}@keyframes ofxHt{0%,20%{opacity:0;transform:translate(0,0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(var(--hx),-60px) scale(1.1)}}' +
         '.overfx.kiss,.overfx.kiss .ofxT,.overfx.kiss .ofxS{animation-duration:2.8s!important}' +
         '.overfx.bang{animation-name:ofxBgB}@keyframes ofxBgB{0%{background:rgba(255,236,210,0)}5%{background:rgba(255,236,210,.85)}12%{background:rgba(22,6,6,.74)}80%{background:rgba(22,6,6,.66)}100%{background:rgba(22,6,6,0)}}' +
+        '.overfx.bang,.overfx.bang .ofxT,.overfx.bang .ofxS,.overfx.bang .ofxL,.overfx.bang .hL,.overfx.bang .hR{animation-duration:2.85s!important}' +
         '.overfx.bang .ofxT{color:#ff5a3c;text-shadow:0 0 14px rgba(255,90,60,.8)}.overfx.bang .ofxS{color:#ffd9cc}' +
         '.overfx .fl{animation:ofxFl .55s ease-out forwards;transform-origin:60px 62px;transform-box:view-box;opacity:0}@keyframes ofxFl{0%{opacity:1;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.5)}}' +
         '.overfx .hL{animation:ofxHL 1.9s ease-in forwards;transform-box:view-box;transform-origin:60px 62px}@keyframes ofxHL{0%,14%{transform:none}100%{transform:translate(-16px,46px) rotate(-38deg);opacity:.2}}' +
@@ -4912,7 +4919,7 @@
         '<ellipse cx="38" cy="40" rx="9" ry="5.5" fill="#fff" opacity=".45" transform="rotate(-30 38 40)"/></g></svg><div class="ofxT">' + (opts.title || T0(note)) + '</div><div class="ofxS">' + (opts.sub || T0('Happy Valentine\u2019s Day')) + '</div>';
     }
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, kind === 'kiss' ? 2900 : 2000);
+    setTimeout(function () { el.remove(); }, kind === 'kiss' ? 2900 : kind === 'bang' ? 2950 : 2000);
   }
   // A codelock's code: four digits that are always the same for the same pair.
   // Codelock pairs are numbered 1, 2, 3… across the room: code card and padlock show the same number.
