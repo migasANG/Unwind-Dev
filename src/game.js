@@ -2543,7 +2543,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zu';
+  var BUILD = '2026.11.30-zv';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4881,7 +4881,9 @@
         '.overfx.bang{animation:ofxBgB2 3.85s ease forwards!important}@keyframes ofxBgB2{0%{background:rgba(255,236,210,0)}3.7%{background:rgba(255,236,210,.85)}8.9%{background:rgba(22,6,6,.74)}85.2%{background:rgba(22,6,6,.66)}100%{background:rgba(22,6,6,0)}}' +
         '.overfx.bang .ofxT,.overfx.bang .ofxS{animation:ofxT2 3.85s ease forwards!important}@keyframes ofxT2{0%,22.2%{opacity:0;transform:translateY(8px)}33.3%,85.2%{opacity:1;transform:none}100%{opacity:0}}' +
         '.overfx.bang .ofxL{animation:ofxIn2 3.85s ease forwards!important}@keyframes ofxIn2{0%{opacity:0;transform:scale(.6)}13.3%{opacity:1;transform:scale(1.04)}19.2%{transform:scale(1)}86.7%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}' +
-        '.overfx.bang .hL,.overfx.bang .hR{animation-duration:3.85s!important}' +
+        // The broken arrow falls and is fully gone by the middle of the screen.
+        '.overfx.bang .hL{animation:ofxHL2 3.85s ease-in forwards!important}@keyframes ofxHL2{0%,10.4%{transform:none;opacity:1}50%,100%{transform:translate(-16px,46px) rotate(-38deg);opacity:0}}' +
+        '.overfx.bang .hR{animation:ofxHR2 3.85s ease-in forwards!important}@keyframes ofxHR2{0%,10.4%{transform:none;opacity:1}50%,100%{transform:translate(18px,52px) rotate(32deg);opacity:0}}' +
         '.overfx.bang .ofxT{color:#ff5a3c;text-shadow:0 0 14px rgba(255,90,60,.8)}.overfx.bang .ofxS{color:#ffd9cc}' +
         '.overfx .fl{animation:ofxFl .55s ease-out forwards;transform-origin:60px 62px;transform-box:view-box;opacity:0}@keyframes ofxFl{0%{opacity:1;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.5)}}' +
         '.overfx .hL{animation:ofxHL 1.9s ease-in forwards;transform-box:view-box;transform-origin:60px 62px}@keyframes ofxHL{0%,10.4%{transform:none}100%{transform:translate(-16px,46px) rotate(-38deg);opacity:.2}}' +
