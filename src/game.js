@@ -636,6 +636,12 @@
   function boardingSet(b) { return b.set || ''; }
   // Each board-hopper set opens with its own tutorial: a hands-on board for twins and snipers, a short film for the rest.
   var SET_TUTORIALS = { twin: ['twinshared', 'Twin-Linked arrows', 'A short animated example.'], sniper: ['sniper', 'Sniper arrows', 'A short animated example.'], portal: ['portal', 'Portal arrows', 'A short animated example.'], lock: ['courier', 'Codelock arrows', 'A short animated example.'], mail: ['envelope', 'Envelope arrows', 'A short animated example.'], hostage: ['hostage', 'Hostage arrows', 'A short animated example.'] };
+  // A tutorial button in the levels menu: it plays one short film, then brings you back to the same tab.
+  var FILM_SUB = 'A short animated example.';
+  function filmButton(key, title) { var d = tutDef(key); return d ? '<div class="modes">' + tutButton('mFilm-' + key, key, title || d.title, FILM_SUB) + '</div>' : ''; }
+  var CALM_FILMS = { 'First steps': 'goal', Twins: 'twin', Compass: 'compass', Sleepers: 'sleeper', Mirrors: 'mirror', Patient: 'patient', Ghost: 'ghost', Phase: 'phase', 'Red card': 'red', Reverse: 'uno', 'Trigger-happy': 'trigger' };
+  var SEASON_FILMS = { winter: 'ice', spring: 'flower', summer: 'fire', autumn: 'wind' };
+  var CHALLENGE_FILMS = { match: ['football'], wood: ['sling', 'birdbreak', 'nest'], thaw: ['ice'], trigger: ['trigger'], moon: [], hostage: ['hostage'], snipe: ['sniper', 'hostage'], red: ['red'], golden: [] };
   // The level buttons of one Boarding Up set (also used for Matchday and Fowl Play under Challenges).
   function boardingGrid(key) {
     var shown = 0;
@@ -1486,7 +1492,7 @@
     { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
     { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and no hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
     { goal: 'hostage', name: 'Hostage Rescue', note: 'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.', caption: 'Challenge: rescue every hostage, then clear every board.' },
-    { goal: 'snipe', name: 'Counter-Snipe', note: 'Hostages have been taken, and they are tied up: they cannot be launched. Free them with a sniper shot from the other board before their count reaches 0. Clear the arrows in the shot\u2019s way first, and every move on the shooter\u2019s board counts. Two lives and no hints.', caption: 'Challenge: snipe the hostage free before its count runs out.' },
+    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostage is your target. It is tied up and cannot be launched: take it out with a sniper shot from the other board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first, and remember every move on the shooter\u2019s board counts. Two lives and no hints.', caption: 'Challenge: take the hostage out with a sniper shot before its count runs out.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -1604,6 +1610,8 @@
     if (!lost.length || ended) return;
     lost.forEach(function (h) { var B = coop.boards[h[0]]; B.fx = null; });
     boardLayer = null;
+    // Counter-Snipe: a count that runs out means the hostage got away (no shot).
+    if (current.goal === 'snipe') { collisions++; setCaption('It got away: the count ran out before your shot landed.'); ended = true; setTimeout(function () { ended = false; finish(false, 'hostage'); }, 1200); return; }
     playSample('shot', 2.8, 0.05); buzz(60);
     overscreen('bang', { title: lost.length > 1 ? 'HOSTAGES LOST' : 'HOSTAGE LOST', sub: 'Board ' + lost.map(function (h) { return h[0] + 1; }).join(' & ') });
     collisions++;
@@ -1743,6 +1751,7 @@
         // The radio line plays for every rescued hostage.
         var left = 0;
         coop.boards.forEach(function (Q, q) { Q.level.arrows.forEach(function (x) { if (x.hostage && !sts[q].removed[x.id]) left++; }); });
+        if (current.goal === 'snipe') { playSample('shot', 2.8, 0.05); overscreen('bang', { title: T0('TARGET DOWN'), sub: '' }); setCaption('Target down!'); if (current.mode === 'challenge') setTimeout(challengeCheck, 3000); return; }
         playSample('rescued', 3.2, 0.25); duckFor(2.2, 0.2);
         setCaption(left ? 'Hostage rescued! ' + left + ' to go.' : 'Hostage rescued!');
         if (current.mode === 'challenge') challengeCheck();
@@ -2579,7 +2588,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zz';
+  var BUILD = '2026.11.30-a0';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5238,7 +5247,7 @@
       return;
     }
     if (current.coop && !(coop && coop.online) && !coopAllow(id)) return;
-    if (current.goal === 'snipe' && current.level.arrows[id].hostage) { nudges[id] = performance.now() + 360; pluck(220, 0, 0.07, 0.3); setCaption('Tied up: only a sniper shot from the other board can free this hostage.'); return; }
+    if (current.goal === 'snipe' && current.level.arrows[id].hostage) { nudges[id] = performance.now() + 360; pluck(220, 0, 0.07, 0.3); setCaption('Tied up: only a sniper shot from the other board can take this hostage out.'); return; }
     var l = current.level, now = performance.now(), sk0 = special();
     if (current.mode === 'poem') poemSnap();
     var rt = sk0 ? E.roomTap(roomLevels(), roomStates(), curIdx(), id, inRoom() ? coop.room.kick || { b: 0, x: 0, y: 0 } : { b: 0, x: 0, y: 0 }) : null, res = rt ? rt.res : E.tap(l, state, id);
@@ -5666,7 +5675,7 @@
       return;
     }
     if (why === 'hostage') {
-      var hs = sheet('<h2>A hostage was lost</h2><p>' + (c.goal === 'snipe' ? 'Its count reached 0 before a sniper shot freed it. Every move on the shooter\u2019s board counts it down, so clear the shot\u2019s way on the hostage\u2019s board first.' : 'Its count reached 0 before it left the board. Every move by hand on another board counts it down, so free and launch the hostages first.') + '</p><button class="primary" id="again">Try again</button><button class="secondary" id="toLevels">Challenges</button>');
+      var hs = sheet('<h2>' + (c.goal === 'snipe' ? 'The hostage got away' : 'A hostage was lost') + '</h2><p>' + (c.goal === 'snipe' ? 'Its count reached 0 and it got away before your shot landed. Every move on the shooter\u2019s board counts it down, so clear the shot\u2019s way on the hostage\u2019s board first.' : 'Its count reached 0 before it left the board. Every move by hand on another board counts it down, so free and launch the hostages first.') + '</p><button class="primary" id="again">Try again</button><button class="secondary" id="toLevels">Challenges</button>');
       hs.querySelector('#again').onclick = function () { openChallenge(c.index); };
       hs.querySelector('#toLevels').onclick = function () { levelsSheet('extra'); };
       return;
@@ -5810,12 +5819,12 @@
       });
     }
 
-    else if (tab === 'calm') CALM_SECTIONS.forEach(function (sec) { html += '<div class="chapter">' + sec[0] + '</div>' + grid('calm', sec[1], sec[2]); });
+    else if (tab === 'calm') CALM_SECTIONS.forEach(function (sec) { html += '<div class="chapter">' + sec[0] + '</div>' + (CALM_FILMS[sec[0]] ? filmButton(CALM_FILMS[sec[0]]) : '') + grid('calm', sec[1], sec[2]); });
     else if (tab === 'seasons') {
       var blurbs = { winter: '20% chance per launch that arrows freeze. Hit them to free them.', spring: 'Flowers block the way. Each launch, a bee takes one.', summer: '25% chance per launch that tiles catch fire.', autumn: '50% chance per launch that wind spins arrows.' };
-      SEASON_ORDER.forEach(function (k) { html += '<div class="chapter">' + SET_INFO[k].label + '</div><p class="note">' + blurbs[k] + '</p>' + grid(k, 0, SETS[k].length); });
+      SEASON_ORDER.forEach(function (k) { html += '<div class="chapter">' + SET_INFO[k].label + '</div><p class="note">' + blurbs[k] + '</p>' + filmButton(SEASON_FILMS[k]) + grid(k, 0, SETS[k].length); });
     } else if (tab === 'trials') {
-      html += '<div class="chapter">Hard</div><p class="note">Two lives, no hints, and combo arrows that mix up to 3 effects.</p>' + grid('hard', 0, SETS.hard.length);
+      html += '<div class="chapter">Hard</div><p class="note">Two lives, no hints, and combo arrows that mix up to 3 effects.</p>' + filmButton('combo') + grid('hard', 0, SETS.hard.length);
       html += '<div class="chapter">Timed</div><p class="note">Beat the clock on every board. Three lives.</p>' + grid('timed', 0, SETS.timed.length);
     }
     var bestList = function (set) {
@@ -5830,9 +5839,9 @@
     }
     if (tab === 'extra') {
       html += '<div class="chapter strong">Daily</div><div class="modes"><button id="mDaily"><b>Today\'s puzzle</b><span>' + (progress.daily === todayKey() ? 'Cleared today. Play it again any time.' : 'One new board each day.') + '</span></button></div>';
-      CHALLENGE_SETS.forEach(function (set) { html += '<div class="chapter strong" id="bu-' + set[0] + '">' + set[1] + '</div><p class="note">' + set[2] + '</p>' + boardingGrid(set[0]); });
+      CHALLENGE_SETS.forEach(function (set) { html += '<div class="chapter strong" id="bu-' + set[0] + '">' + set[1] + '</div><p class="note">' + set[2] + '</p>' + (CHALLENGE_FILMS[set[0]] || []).map(function (k) { return filmButton(k); }).join('') + boardingGrid(set[0]); });
       CHALLENGE_GROUPS.forEach(function (g) {
-        html += '<div class="chapter strong">' + g.name + '</div><p class="note">' + g.note + '</p><div class="lv">';
+        html += '<div class="chapter strong">' + g.name + '</div><p class="note">' + g.note + '</p>' + (CHALLENGE_FILMS[g.goal] || []).map(function (k) { return filmButton(k); }).join('') + '<div class="lv">';
         CHALLENGES.forEach(function (c, i) {
           if (c.goal !== g.goal) return;
           var id = 'ch-' + (i + 1), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === g.goal; }).length;
@@ -5842,7 +5851,7 @@
       });
     }
     if (tab === 'poems') {
-      html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
+      html += filmButton('poem') + '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
         var pr = poemProgress(P.id), started = !pr.finished && (pr.at > 0 || pr.written.length);
         return '<button data-poem="' + i + '" class="' + (progress.done[P.id] ? 'done ' : '') + (progress.perfect[P.id] ? 'perfect' : '') + '" aria-label="' + P.title + '"><span>' + P.title + '</span>' + (started ? '<span>· Line ' + (pr.at + 1) + '</span>' : '') + (progress.done[P.id] ? MOON_MARK : '') + (progress.perfect[P.id] ? STAR_MARK : '') + '</button>';
       }).join('') + '</div>';
@@ -5889,7 +5898,8 @@
     }
     if (s.querySelector('#mDaily')) s.querySelector('#mDaily').onclick = openDaily;
     s.querySelectorAll('[data-ch]').forEach(function (b) { b.onclick = function () { openChallenge(+b.getAttribute('data-ch')); }; });
-    if (s.querySelector('#mTutBoards')) s.querySelector('#mTutBoards').onclick = function () { markTut('boards'); showTutorial(['boards'], 0, false, 'play'); };
+    if (s.querySelector('#mTutBoards')) s.querySelector('#mTutBoards').onclick = function () { markTut('boards'); showTutorial(['boards'], 0, false, 'levels:' + tab); };
+    s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { openPoem(undefined, +b.getAttribute('data-poem')); }; });
@@ -6054,7 +6064,7 @@
       if (at + 1 < list.length) { showTutorial(list, at + 1, firstTime, after); return; }
       closeSheet();
       if (firstTime) { introStart = performance.now(); prepareIntro(current.level); if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900); }
-      else if (after === 'levels') levelsSheet('boarding');
+      else if (after && after.indexOf('levels') === 0) levelsSheet(after.split(':')[1] || 'boarding');
       else if (after !== 'play') guideSheet();
     };
   }
