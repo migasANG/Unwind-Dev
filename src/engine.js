@@ -328,8 +328,13 @@
     }
     return out;
   }
+  /* Trigger-happy arrows fire in the same turn as the arrow that set them off, so they see the board as that arrow
+     did: ghosts and reverse arrows keep the form they had when the turn began (a ghost it passed through, they pass
+     through too), and the whole turn flips them only once, however many arrows fire. */
   function fireTriggers(level, state, movers, entry) {
     if (!level.arrows.some(function (a) { return a.trigger && !state.removed[a.id]; })) return [];
+    // The tap already counted one launch; undo its flip while the turn plays out, and redo it at the end.
+    state.ghostFlip = (state.ghostFlip || 0) + 1;
     var out = [], queue = movers.map(function (id) { return { id: id, at: 0 }; }), guard = 0;
     while (queue.length && guard++ < 200) {
       queue.sort(function (p, q) { return p.at - q.at; });
@@ -351,11 +356,13 @@
         var c = check(level, state, t), rec = { id: t.id, by: m.id, step: h.when, check: c, ok: c.clear };
         out.push(rec);
         if (c.clear) {
-          state.removed[t.id] = true; entry.push(t.id); entry.n++; state.launches++;
+          // It still counts as a launch (patient and red card counts), but not as another ghost flip.
+          state.removed[t.id] = true; entry.push(t.id); entry.n++; state.launches++; state.ghostFlip--;
           queue.push({ id: t.id, at: mv.at + h.when + 1 });
         } else if (state.lives !== null) state.lives = Math.max(0, state.lives - 1);
       });
     }
+    state.ghostFlip--;
     return out;
   }
   // Rewind restores the last launch. Lives stay as they are.
