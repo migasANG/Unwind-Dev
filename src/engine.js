@@ -49,6 +49,8 @@
   function newState(level) {
     var S = newState0(level);
     level.arrows.forEach(function (a) { if (a.hiddenBy) { S.removed[a.id] = true; S.hidden = S.hidden || {}; S.hidden[a.id] = 1; } });
+    // Hostages count down from their number; see hostageTick.
+    level.arrows.forEach(function (a) { if (a.hostage) { S.hostage = S.hostage || {}; S.hostage[a.id] = a.hostage; } });
     return S;
   }
   function newState0(level) {
@@ -1518,6 +1520,7 @@
         }
       });
     }
+    if (spec.hostages && !spec.noHostages) placeHostages(boards, groups, r, spec);
     // Hard rooms: multi-board arrows can carry combos too (see multiCombos). Fewer if the room could get stuck.
     if (spec.combos) {
       var share = [0.6, 0.3];
@@ -1526,6 +1529,21 @@
         if (!added.length || roomClearable(boards, groups)) break;
         stripCombos(added);
       }
+    }
+    // With effects on and every hostage together, play the room hostage-first and make sure no clock runs out:
+    // a hostage that would be lost gets more time, and one that still cannot make it stops being a hostage.
+    var hs = [];
+    boards.forEach(function (lvl, b) { lvl.arrows.forEach(function (a) { if (a.hostage) hs.push(a); }); });
+    if (hs.length) {
+      boards.forEach(function (lvl) { lvl.arrows.forEach(function (a) { if (a.hostage && legalMoves(lvl, newState(lvl)).indexOf(a.id) >= 0 && traitCount(a)) stripCombos([a]); }); });
+      var minSlack = spec.hostageSlack !== undefined ? spec.hostageSlack : 2;
+      for (var pass = 0; pass < 6; pass++) {
+        var run = hostagePlay(boards, groups);
+        if (!run.lost.length && run.ok) break;
+        run.lost.forEach(function (k) { var q = k.split(':'), a = boards[+q[0]].arrows[+q[1]]; a.hostage = Math.max(a.hostage + 1, (run.used[k] || 0) + minSlack); });
+        if (!run.ok && !run.lost.length) break;
+      }
+      if (!hostagePlay(boards, groups).ok) hs.forEach(function (a) { delete a.hostage; });
     }
     return { seed: seed, boards: boards, groups: groups, big: !!spec.big, n: n, lives: lives };
   }
@@ -1541,8 +1559,8 @@
       var n = lvl.solution.length, stepOf = {};
       lvl.solution.forEach(function (id, i) { stepOf[id] = i; });
       lvl.arrows.forEach(function (a) {
-        var role = a.coopGroup !== undefined ? 'twin' : a.sniper ? 'sniper' : a.sealFrom ? 'lock' : a.courier ? 'code' : a.mail ? 'mail' : null;
-        var roles = (a.coopGroup !== undefined ? 1 : 0) + (a.sniper ? 1 : 0) + (a.sealFrom ? 1 : 0) + (a.courier ? 1 : 0) + (a.mail ? 1 : 0);
+        var role = a.coopGroup !== undefined ? 'twin' : a.sniper ? 'sniper' : a.sealFrom ? 'lock' : a.courier ? 'code' : a.mail ? 'mail' : a.hostage ? 'hostage' : null;
+        var roles = (a.coopGroup !== undefined ? 1 : 0) + (a.sniper ? 1 : 0) + (a.sealFrom ? 1 : 0) + (a.courier ? 1 : 0) + (a.mail ? 1 : 0) + (a.hostage ? 1 : 0);
         if (!role || roles > 1 || a.portal || a.hiddenBy || a.kind !== 'plain' || a.cells.length < 3 || traitCount(a)) return;
         list.push({ a: a, role: role, step: stepOf[a.id] || 0, n: n });
       });
@@ -1554,9 +1572,9 @@
       var a = it.a, role = it.role, opts = [];
       if (!off.ghost) opts.push(function () { a.ghostPhase = it.step % 2; });
       if (!off.phase) opts.push(function () { a.phase = true; });
-      if (!off.patient && it.step >= 2) opts.push(function () { a.wait = 2 + Math.floor(r() * Math.min(it.step - 1, 4)); });
-      if (!off.trigger && (role === 'code' || role === 'mail')) opts.push(function () { a.trigger = true; });
-      if (!off.reverse && (role === 'twin' || role === 'lock' || role === 'code')) opts.push(function () { a.uno = it.step % 2; });
+      if (!off.patient && it.step >= 2 && role !== 'hostage') opts.push(function () { a.wait = 2 + Math.floor(r() * Math.min(it.step - 1, 4)); });
+      if (!off.trigger && (role === 'code' || role === 'mail' || role === 'hostage')) opts.push(function () { a.trigger = true; });
+      if (!off.reverse && (role === 'twin' || role === 'lock' || role === 'code' || role === 'hostage')) opts.push(function () { a.uno = it.step % 2; });
       var count = Math.max(3, it.step + 2 + Math.floor(it.n * 0.15));
       if (!off.red && (role === 'sniper' || role === 'code' || role === 'mail') && count <= it.n - 2) opts.push(function () { a.red = count; });
       if (!opts.length) return;
@@ -1566,6 +1584,94 @@
       added.push(a); want--;
     });
     return added;
+  }
+  /* Hostage arrows: each one counts down by one every time a player launches an arrow by hand on ANOTHER board
+     (a sniper's hit or a trigger-happy reaction is not a move). Launch the hostage before it reaches 0 to rescue it;
+     at 0 it is lost and leaves the board. A hostage starts blocked whenever its board has a blocked arrow to spare, and its number is the count of other-board
+     moves a hostage-first player still needs before it is free (codelocks, envelopes and twins can force some), plus
+     some slack. Like every multi-board arrow it has one multi-board role only. */
+  function placeHostages(boards, groups, r, spec) {
+    var n = boards.length, want = spec.hostages, tried = 0;
+    var free = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined && !a.portal && !a.courier && !a.sealFrom && !a.mail && !a.hiddenBy && !a.hostage && a.cells.length >= 2; };
+    var order = shuffle(boards.map(function (l, b) { return b; }), r);
+    for (var k = 0; k < order.length * 2 && want > 0 && tried < 12; k++) {
+      var b = order[k % order.length], lvl = boards[b], st0 = newState(lvl), legal = {};
+      legalMoves(lvl, st0).forEach(function (id) { legal[id] = true; });
+      // Blocked ones first; a small board with none left takes a free one (the clock still runs).
+      var cand = shuffle(lvl.arrows.slice(), r).filter(function (a) { return free(a) && !st0.removed[a.id]; }).sort(function (x, y) { return (legal[x.id] ? 1 : 0) - (legal[y.id] ? 1 : 0); });
+      if (!cand.length) continue;
+      tried++;
+      var h = cand[0], need = hostageNeed(boards, groups, b, h.id);
+      if (need < 0) continue;
+      h.hostage = Math.max(3, need + (spec.hostageSlack !== undefined ? spec.hostageSlack : (spec.hard ? 2 : 3) + Math.floor(r() * 3)));
+      want--;
+    }
+  }
+  // Plays the room hostage-first: its own board whenever it can (in that board's solution order), other boards only
+  // when it must. Returns how many other-board moves that took before the hostage could leave, or -1 if it never could.
+  function hostageNeed(boards, groups, hb, hid) {
+    var states = boards.map(function (l) { return newState(l); }), used = 0, guard = 0;
+    states.forEach(function (S) { S.lives = null; });
+    var rank = boards.map(function (l) { var m = {}; l.solution.forEach(function (id, i) { m[id] = i; }); return m; });
+    while (guard++ < 3000) {
+      if (states[hb].removed[hid] && !(states[hb].hidden && states[hb].hidden[hid])) return used;
+      var moves = roomMoves(boards, states, groups);
+      if (!moves.length) return -1;
+      if (moves.some(function (m) { return m[0] === hb && m[1] === hid; })) return used;
+      var own = moves.filter(function (m) { return m[0] === hb && m[1] !== hid; });
+      var pool = own.length ? own : moves;
+      pool.sort(function (x, y) { return (x[0] - y[0]) || ((rank[x[0]][x[1]] || 0) - (rank[y[0]][y[1]] || 0)); });
+      var m = pool[0], a = boards[m[0]].arrows[m[1]];
+      if (m[0] !== hb) used++;
+      tap(boards[m[0]], states[m[0]], m[1]);
+      if (a.coopGroup !== undefined && groups[a.coopGroup]) groups[a.coopGroup].members.forEach(function (q) { if (q[0] !== m[0] && !states[q[0]].removed[q[1]]) tap(boards[q[0]], states[q[0]], q[1]); });
+      roomMail(boards, states);
+    }
+    return -1;
+  }
+  // Plays a whole room hostage-first, clocks running: launch any free hostage at once; otherwise play the board of the
+  // hostage with the least time left (in its solution order), then any other move. ok: every board cleared with no
+  // hostage lost. used: other-board moves each hostage waited through.
+  function hostagePlay(boards, groups) {
+    var states = boards.map(function (l) { return newState(l); }), used = {}, lost = [], guard = 0;
+    states.forEach(function (S) { S.lives = null; });
+    var rank = boards.map(function (l) { var m = {}; l.solution.forEach(function (id, i) { m[id] = i; }); return m; });
+    var alive = function () { var out = []; states.forEach(function (S, b) { if (S.hostage) Object.keys(S.hostage).forEach(function (k) { if (!S.removed[+k]) out.push([b, +k, S.hostage[k]]); }); }); return out; };
+    while (guard++ < 4000) {
+      if (states.every(isWon)) break;
+      var moves = roomMoves(boards, states, groups);
+      if (!moves.length) break;
+      var hl = alive().sort(function (x, y) { return x[2] - y[2]; }), m = null;
+      for (var i = 0; i < hl.length && !m; i++) moves.forEach(function (mv) { if (!m && mv[0] === hl[i][0] && mv[1] === hl[i][1]) m = mv; });
+      if (!m) {
+        var pool = moves;
+        for (var j = 0; j < hl.length; j++) { var own = moves.filter(function (mv) { return mv[0] === hl[j][0]; }); if (own.length) { pool = own; break; } }
+        pool = pool.slice().sort(function (x, y) { return ((rank[x[0]][x[1]] || 0) - (rank[y[0]][y[1]] || 0)) || (x[0] - y[0]); });
+        m = pool[0];
+      }
+      var a = boards[m[0]].arrows[m[1]];
+      tap(boards[m[0]], states[m[0]], m[1]);
+      if (a.coopGroup !== undefined && groups[a.coopGroup]) groups[a.coopGroup].members.forEach(function (q) { if (q[0] !== m[0] && !states[q[0]].removed[q[1]]) tap(boards[q[0]], states[q[0]], q[1]); });
+      roomMail(boards, states);
+      alive().forEach(function (h) { if (h[0] !== m[0]) used[h[0] + ':' + h[1]] = (used[h[0] + ':' + h[1]] || 0) + 1; });
+      hostageTick(boards, states, m[0]).forEach(function (h) { lost.push(h[0] + ':' + h[1]); });
+    }
+    return { ok: states.every(isWon) && !lost.length, used: used, lost: lost };
+  }
+  // A player launched an arrow by hand on board b: every hostage still on another board counts down by one.
+  // Returns the hostages that reached 0 as [board, id]; they leave their board (lost, not rescued).
+  function hostageTick(boards, states, b) {
+    var lost = [];
+    states.forEach(function (S, bb) {
+      if (bb === b || !S.hostage) return;
+      Object.keys(S.hostage).forEach(function (k) {
+        var id = +k;
+        if (S.removed[id] || S.hostage[k] <= 0) return;
+        S.hostage[k]--;
+        if (S.hostage[k] <= 0) { S.removed[id] = true; S.hostageLost = S.hostageLost || {}; S.hostageLost[id] = true; lost.push([bb, id]); }
+      });
+    });
+    return lost;
   }
   function stripCombos(list) { list.forEach(function (a) { delete a.ghostPhase; delete a.phase; delete a.wait; delete a.trigger; delete a.uno; delete a.red; }); }
   // Hard boards: some arrows carry several effects at once (up to 3, season effects not counted).
@@ -1588,6 +1694,7 @@
     if (off.portal) spec.noPortals = true;
     if (off.courier) spec.noCouriers = true;
     if (off.envelope) spec.noEnvelopes = true;
+    if (off.hostage) spec.noHostages = true;
     return spec;
   }
   function assignCombos(level, spec, r) {
@@ -1902,6 +2009,6 @@
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
-    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, replays: replays, trapRate: trapRate, depthOf: depthOf, generate: generate
+    isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, hostageTick: hostageTick, hostageNeed: hostageNeed, hostagePlay: hostagePlay, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, replays: replays, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });
