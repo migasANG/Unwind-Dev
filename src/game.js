@@ -1705,11 +1705,10 @@
         var k = b + ':' + a.id;
         if (!a.hostage || coop.rescued[k] || !sts[b].removed[a.id] || (sts[b].hostageLost && sts[b].hostageLost[a.id])) return;
         coop.rescued[k] = 1;
-        // The radio line plays once, when the last hostage in the room is rescued.
+        // The radio line plays for every rescued hostage.
         var left = 0;
         coop.boards.forEach(function (Q, q) { Q.level.arrows.forEach(function (x) { if (x.hostage && !sts[q].removed[x.id]) left++; }); });
-        if (!left && !coop.rescuedVoice) { coop.rescuedVoice = true; playSample('rescued', 2.125, 0.25); duckFor(2.2, 0.2); }
-        else if (left) { pluck(659.3, 0, 0.1, 0.4); pluck(880, 0.1, 0.1, 0.5); }
+        playSample('rescued', 3.2, 0.25); duckFor(2.2, 0.2);
         setCaption(left ? 'Hostage rescued! ' + left + ' to go.' : 'Hostage rescued!');
         if (current.mode === 'challenge') challengeCheck();
       });
@@ -2538,7 +2537,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-zr';
+  var BUILD = '2026.11.30-zs';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4723,11 +4722,13 @@
     var r = cs * 0.29 * traitBoost, letter = coopLabel(a.coopGroup).charAt(0);
     ctx.save(); ctx.globalAlpha = 1;
     badge(c, r, color, colors.card, letter);
-    var br = r * 0.5, bx = c.x + r * 0.78, by = c.y - r * 0.78;
-    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill();
-    var ps = br * 0.5;
-    ctx.strokeStyle = colors.card; ctx.lineWidth = Math.max(1, br * 0.32); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(bx - ps, by); ctx.lineTo(bx + ps, by); ctx.moveTo(bx, by - ps); ctx.lineTo(bx, by + ps); ctx.stroke();
+    // The bubble reads +N: how many boards hold this twin group, its own included.
+    var g = coop.room && coop.room.groups && coop.room.groups[a.coopGroup], boardsN = g ? g.members.length : 2;
+    var br = r * 0.55, bx = c.x + r * 0.9, by = c.y - r * 0.8, hw = br * 1.15;
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(bx - hw + br, by - br); ctx.lineTo(bx + hw - br, by - br); ctx.arc(bx + hw - br, by, br, -Math.PI / 2, Math.PI / 2); ctx.lineTo(bx - hw + br, by + br); ctx.arc(bx - hw + br, by, br, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+    ctx.fillStyle = colors.card; ctx.font = '800 ' + Math.round(br * 1.25) + 'px Figtree, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('+' + boardsN, bx, by + br * 0.06);
     ctx.restore();
   }
   // Portal: a swirl of rings. Courier: an envelope with the number of the board it goes to. Seal: red wax with the
@@ -6020,7 +6021,7 @@
     hostage: { title: 'Hostage arrows', text: 'Multiple boards only. The number on a hostage counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to rescue it.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { hostage: 3 }], [[[3, 2], [3, 1], [3, 0]]]], [[[[0, 0], [1, 0]]], [[[0, 2], [1, 2], [2, 2]]]]],
       steps: [{ b: 1, tap: 0, say: 'A move on board 2: the hostage counts down' }, { b: 0, tap: 1, say: 'Moves on its own board are free' }, { b: 0, tap: 0, say: 'Launch it to rescue it' }, { b: 1, tap: 1, say: '' }] },
-    twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour, letter and a plus. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
+    twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour and letter, and a +number: how many boards the group is on. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
       boards: [[[[[1, 3], [1, 2]], { coopGroup: 0 }], [[[0, 1], [1, 1], [2, 1]]]], [[[[2, 3], [2, 2]], { coopGroup: 0 }], [[[0, 0], [0, 1]]]]],
       steps: [{ b: 1, tap: 0, say: 'Its twin on the other board is blocked' }, { b: 0, tap: 1, say: 'Clear the way on that board first' }, { b: 1, tap: 0, say: 'Now both leave together' }, { b: 1, tap: 1, say: '' }] }
   };
@@ -6678,7 +6679,7 @@
       '<details class="mpx"' + (seasonHere ? ' open' : '') + '><summary>Seasonal arrows and effects</summary>' + items.filter(function (it) { return SEASONAL[it.key]; }).map(row).join('') + '</details>';
     var sn = '#c8202f', tw = colors.twins[colors.twins.length - 1];
     var mp = [
-      { key: 'twinshared', title: 'Twin-Linked arrows', text: 'Same colour, letter and a plus. They leave together with their twins on the other boards, so every path must be clear. Hold one to see its twins on the other boards.',
+      { key: 'twinshared', title: 'Twin-Linked arrows', text: 'Same colour and letter, and a +number: how many boards the group is on. They leave together with their twins on the other boards, so every path must be clear. Hold one to see its twins on the other boards.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V14', tw) + '<path d="M8 20L14 13L20 20" stroke="' + tw + '" stroke-width="4"/>' + line('M47 38V14', tw) + '<path d="M41 20L47 13L53 20" stroke="' + tw + '" stroke-width="4"/>' + '<circle cx="14" cy="27" r="7" fill="' + tw + '"/><text x="14" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="19.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M18.1 21.5H20.9M19.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' + '<circle cx="47" cy="27" r="7" fill="' + tw + '"/><text x="47" y="30.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + card + '" stroke="none">X</text><circle cx="52.5" cy="21.5" r="3.6" fill="' + tw + '"/><path d="M51.1 21.5H53.9M52.5 20.1V22.9" stroke="' + card + '" stroke-width="1.2"/>' },
       { key: 'portal', title: 'Portal arrow', text: 'Goes into a portal instead of leaving and comes out on the next board, then the next, for as long as boards lie in its way. It must cross them all. If its way is blocked anywhere, it comes back and costs a life.',
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M6 23H56', '#0f8a8a', true) + line('M6 23H22', '#0f8a8a') + head(28, 23, '#0f8a8a') + '<circle cx="14" cy="23" r="6.5" fill="' + card + '" stroke="#0f8a8a" stroke-width="2.2"/><path d="M14 19.2a3.8 3.8 0 1 1 -3.6 5" stroke="#0f8a8a" stroke-width="2"/>' },
