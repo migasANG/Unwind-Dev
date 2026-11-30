@@ -264,17 +264,17 @@
       CHORDS.forEach(function (ch, ci) { var sc = inBar.reduce(function (a, f) { return a + (ch.pcs.indexOf(pc(f)) >= 0 ? 2 : 0); }, 0) + (ci === last ? -1 : 0) + (bar === 0 && ci === 0 ? 3 : 0); if (sc > bestScore) { bestScore = sc; best = ci; } });
       last = best;
       var ch = CHORDS[best], barStart = t;
-      pluck(ch.root, barStart, 0.11, 2.2); pluck(ch.root * 1.5, barStart + beat * 2, 0.06, 1.4);
-      ch.pcs.forEach(function (p2, j) { pluck(196 * Math.pow(2, p2 / 12), barStart + 0.02 * j, 0.03, 2.8); });
+      pluck(ch.root, barStart, 0.22, 2.2); pluck(ch.root * 1.5, barStart + beat * 2, 0.12, 1.4);
+      ch.pcs.forEach(function (p2, j) { pluck(196 * Math.pow(2, p2 / 12), barStart + 0.02 * j, 0.06, 2.8); });
       inBar.forEach(function (f, k2) {
         var off = rh.slice(0, k2).reduce(function (a, b) { return a + b; }, 0), sw = (off % 1 === 0.5) ? swing : 0;
-        pluck(f, barStart + off * beat + sw, k2 === 0 ? 0.2 : 0.16, rh[k2] > 1 ? 2 : 1.4);
+        pluck(f, barStart + off * beat + sw, k2 === 0 ? 0.4 : 0.32, rh[k2] > 1 ? 2 : 1.4);
       });
       i += inBar.length; bar++; t = barStart + 4 * beat;
     }
     // Home: a G chord and a little rising arpeggio to finish.
-    pluck(98, t, 0.12, 3); pluck(196, t, 0.16, 3);
-    [246.94, 293.66, 392, 493.88].forEach(function (f, j) { pluck(f, t + 0.12 + j * 0.1, 0.12 - j * 0.015, 2.6); });
+    pluck(98, t, 0.24, 3); pluck(196, t, 0.32, 3);
+    [246.94, 293.66, 392, 493.88].forEach(function (f, j) { pluck(f, t + 0.12 + j * 0.1, 0.24 - j * 0.03, 2.6); });
     total = t + 2.8;
     duckFor(total, 0);
   }
@@ -2615,7 +2615,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-a5';
+  var BUILD = '2026.11.30-a6';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5760,6 +5760,7 @@
   // The Fables stay hidden until every level before them is completed (cleared is enough; no stars needed):
   // Calm, Trials, Seasons, Boarding Up and Challenges. The Valentine's test level does not count.
   function fablesOpen() {
+    if (progress.devFables) return true;
     var ids = [];
     Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) ids.push(SET_INFO[k].prefix + (i + 1)); });
     BOARDING.forEach(function (b, i) { if (!b.kiss) ids.push('bu-' + (i + 1)); });
@@ -5903,7 +5904,7 @@
       '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button></div></div>';
     }
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
-    html += '<p class="note" style="margin:0;text-align:center">© 2026 Miguel Lima. All rights reserved.</p>';
+    html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">Miguel Lima</span>. All rights reserved.</p>';
     var s = inPlace ? sheetInPlace(html) : sheet(html, 'tall');
     if (scrollTo) { var target = s.querySelector('#bu-' + scrollTo); if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 30); }
     // Each tab opens where it was left, even after playing a level or going online.
@@ -5942,6 +5943,8 @@
     s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
+    // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
+    if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (progress.devFables) return; progress.devFables = true; save('unwind.progress2', progress); levelsSheet('poems', true); };
     s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { if (!fablesOpen()) return; openPoem(undefined, +b.getAttribute('data-poem')); }; });
     if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); poemFinale(null, room.boards.map(function (L) { return L.line; })); };
     if (tab !== 'endless') return;
