@@ -99,12 +99,33 @@ const seasonMix=[[1,0,0,0],[0,0,0,1],[0,1,0,0],[0,0,1,0]];
 [winter,spring,summer,autumn].forEach((set)=>trig(set,[0,0,0,1,1,1,2]));
 [winter,spring,summer,autumn].forEach((set,k)=>mix(set,[0,0,seasonMix[k],seasonMix[(k+1)%4],[1,0,0,1].map((v,i)=>k%2?[0,1,1,0][i]:v),[1,1,1,1],[1,1,1,2]]));
 
-// Calm 1 to 33 teach one idea each and stay exactly as they were (saved progress keeps its meaning).
-const KEEP_CALM = 33, old = require('../src/levels.json');
+// Every set has six levels per idea (Nov 2026). Levels that already exist are kept exactly as they are (each spec
+// remembers its old place in levels.json as .old); only the new ones are generated.
+calm.forEach((x,i)=>{x.old=i});
+const more={
+ 6:[{w:8,h:10,maxLen:7,depth:8,twins:3},{w:8,h:11,maxLen:7,depth:9,twins:4},{w:9,h:11,maxLen:8,depth:9,twins:5}],
+ 9:[{w:7,h:9,maxLen:6,depth:7,compass:3,trap:[0.1,0.6]},{w:8,h:10,maxLen:7,depth:8,compass:4,trap:[0.1,0.6]},{w:8,h:11,maxLen:7,depth:9,compass:4,trap:[0.1,0.7]}],
+ 12:[{w:8,h:10,maxLen:7,depth:8,sleepers:4},{w:8,h:11,maxLen:7,depth:9,sleepers:4},{w:9,h:11,maxLen:8,depth:9,sleepers:5}],
+ 15:[{w:8,h:10,maxLen:7,depth:8,mirrors:4},{w:8,h:11,maxLen:7,depth:9,mirrors:5},{w:9,h:11,maxLen:8,depth:9,mirrors:6}],
+ 18:[{w:8,h:10,maxLen:7,depth:8,patient:3,maxWait:5},{w:8,h:11,maxLen:7,depth:9,patient:4,maxWait:6},{w:9,h:11,maxLen:8,depth:9,patient:4,maxWait:6}],
+ 21:[{w:8,h:10,maxLen:7,depth:8,ghosts:3},{w:8,h:11,maxLen:7,depth:9,ghosts:4},{w:9,h:11,maxLen:8,depth:9,ghosts:5}],
+ 24:[{w:8,h:10,maxLen:7,depth:8,phases:3,phaseStrict:true},{w:8,h:11,maxLen:7,depth:9,phases:4,phaseStrict:true},{w:9,h:11,maxLen:8,depth:9,phases:4,phaseStrict:true}],
+ 27:[{w:8,h:10,maxLen:7,depth:8,reds:3},{w:8,h:11,maxLen:7,depth:9,reds:4},{w:9,h:11,maxLen:8,depth:9,reds:4}],
+ 30:[{w:8,h:10,maxLen:7,depth:8,unos:3,reverseStrict:true},{w:8,h:11,maxLen:7,depth:9,unos:4,reverseStrict:true},{w:9,h:11,maxLen:8,depth:9,unos:4,reverseStrict:true}],
+ 33:[{w:8,h:10,maxLen:7,depth:8,triggers:3},{w:8,h:11,maxLen:7,depth:9,triggers:4},{w:9,h:11,maxLen:8,depth:9,triggers:4}],
+ 36:[{w:9,h:11,maxLen:8,depth:9,twins:2,compass:2,sleepers:2,mirrors:2,patient:2,ghosts:2,phases:2,reds:2,unos:2,triggers:2,trap:[0.05,0.6]},
+     {w:10,h:12,maxLen:8,depth:10,twins:2,compass:2,sleepers:2,mirrors:3,patient:2,ghosts:2,phases:2,reds:2,unos:2,triggers:2,trap:[0.05,0.6]},
+     {w:10,h:12,maxLen:9,depth:10,twins:3,compass:3,sleepers:2,mirrors:3,patient:2,ghosts:3,phases:2,reds:2,unos:3,triggers:3,trap:[0.1,0.7]}],
+};
+for(const at of Object.keys(more).map(Number).sort((a,b)=>b-a)) calm.splice(at+3,0,...more[at].map(x=>({minLen:2,...x})));
+[hard,timed].forEach(set=>set.forEach((x,i)=>{x.old=i}));
+// Seasons keep their first six levels.
+[winter,spring,summer,autumn].forEach(set=>{set.forEach((x,i)=>{x.old=i}); set.length=6;});
+const old = require('../src/levels.json');
 const out={}, rows=[];
 [['calm',calm,1000],['hard',hard,7000],['timed',timed,13000],['winter',winter,21000],['spring',spring,23000],['summer',summer,25000],['autumn',autumn,27000]].forEach(([name,specs,base])=>{
  out[name]=specs.map((s,i)=>{
-  if(name==='calm'&&i<KEEP_CALM) return old.calm[i];
+  if(s.old!==undefined&&old[name]&&old[name][s.old]) return old[name][s.old];
   let l=null, geo, sol;
   if(s.triggers){
    // Trigger-happy boards: the generator's own proof, a clean clear (no life lost) found by playing it through.
@@ -137,4 +158,7 @@ const out={}, rows=[];
  });
 });
 fs.writeFileSync(__dirname+'/../src/levels.json',JSON.stringify(out));
+// Where each old Calm level went (old id -> new id), for moving saved progress.
+const moved={}; calm.forEach((x,i)=>{if(x.old!==undefined&&x.old!==i)moved['L'+(x.old+1)]='L'+(i+1)});
+fs.writeFileSync(__dirname+'/../tools/calm-moved.json',JSON.stringify(moved));
 console.table(rows);

@@ -63,18 +63,19 @@ function replay(base, ch, seq) {
 const out = [];
 const EXTRAS = ['sleepers', 'patient', 'ghosts', 'phases', 'unos', 'mirrors', 'twins', 'reds'];
 function specFor(goal, level, seed, extra) {
-  const big = level === 2, root = big ? Math.SQRT2 : 1;
+  // Levels 3 to 6 are all 2x maps; 4 to 6 (Nov 2026) bring in more arrow types.
+  const big = level >= 2, root = big ? Math.SQRT2 : 1;
   const spec = { w: Math.round(7 * root), h: Math.round(9 * root), minLen: 2, maxLen: big ? 7 : 6, depth: big ? 9 : 7, big, trap: [0.15, 0.7],
     compass: 2, twins: 0, mirrors: 0, sleepers: 0, patient: 0, ghosts: 0, phases: 0, unos: 0, reds: 0, combos: 0, lives: 2 };
   const r = E.rng32(seed * 7 + level * 101 + goal.length);
   const pool = EXTRAS.filter((k) => !(goal === 'red' && k === 'reds')).sort(() => r() - 0.5);
-  const picked = pool.slice(0, [0, 2, 3][level]);
+  const picked = pool.slice(0, [0, 2, 3, 3, 4, 4][level]);
   picked.forEach((k) => { spec[k] = big ? 2 : 1; });
   return { spec: Object.assign(spec, extra), picked };
 }
-function find(goal, extra, picks, runs) {
-  let seed = 1, got = 0;
-  while (got < picks.length && seed < 2000) {
+function find(goal, extra, picks, runs, startAt, seed0) {
+  let seed = seed0 || 1, got = startAt || 0;
+  while (got < picks.length && seed < (seed0 || 1) + 2000) {
     const p = picks[got];
     const made = specFor(goal, got, seed, Object.assign({}, extra, p.spec || {}));
     const lvl = E.generate(made.spec, seed * 131 + goal.length * 7, made.spec.big ? 6 : 20);
@@ -126,6 +127,16 @@ function find(goal, extra, picks, runs) {
 }
 module.exports = { strip, fresh, goals, movesOf, replay, E };
 if (require.main === module) {
+  // node tools/make-challenges.js more  -> adds levels 4 to 6 to Golden ticket, Break the Ice and Red Card Rush,
+  // at the END of the list (so every existing challenge keeps its number and its saved progress).
+  if (process.argv[2] === 'more') {
+    const before = require('../src/challenges.json');
+    find('golden', { compass: 3 }, [0, 0, 0, { max: 0.12 }, { max: 0.1 }, { max: 0.08 }], 40, 3, 3000);
+    find('thaw', {}, [0, 0, 0, { frozen: 9, min: 0, max: 0.04 }, { frozen: 10, min: 0, max: 0.03 }, { frozen: 12, min: 0, max: 0.02 }], 60, 3, 3000);
+    find('red', {}, [0, 0, 0, { reds: 8, slack: 0.15, max: 0.05, spec: { reds: 0 } }, { reds: 9, slack: 0.1, max: 0.04, spec: { reds: 0 } }, { reds: 10, slack: 0.1, max: 0.03, spec: { reds: 0 } }], 60, 3, 3000);
+    console.log(JSON.stringify(before.concat(out)));
+    return;
+  }
   // node tools/make-challenges.js thaw red  -> rebuilds only those groups and keeps the others from src/challenges.json
   const only = process.argv.slice(2);
   const want = (g) => !only.length || only.includes(g);

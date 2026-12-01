@@ -53,6 +53,20 @@
     progress.remade = '2026-11-30';
     try { localStorage.setItem('unwind.progress2', JSON.stringify(progress)); } catch (e) {}
   })();
+  // Six levels per idea (Nov 2026): Calm levels moved to new numbers and keep their marks; each season lost its 7th level.
+  (function () {
+    if (progress.sixes === '2026-11-30') return;
+    var moved = {"L10": "L13", "L11": "L14", "L12": "L15", "L13": "L19", "L14": "L20", "L15": "L21", "L16": "L25", "L17": "L26", "L18": "L27", "L19": "L31", "L20": "L32", "L21": "L33", "L22": "L37", "L23": "L38", "L24": "L39", "L25": "L43", "L26": "L44", "L27": "L45", "L28": "L49", "L29": "L50", "L30": "L51", "L31": "L55", "L32": "L56", "L33": "L57", "L34": "L61", "L35": "L62", "L36": "L63", "L37": "L67", "L38": "L68", "L39": "L69"};
+    ['done', 'perfect', 'records', 'best'].forEach(function (k) {
+      var m = progress[k]; if (!m) return;
+      var copy = Object.assign({}, m);
+      Object.keys(moved).forEach(function (o) { delete m[o]; });
+      Object.keys(moved).forEach(function (o) { if (copy[o] !== undefined) m[moved[o]] = copy[o]; });
+      ['W7', 'S7', 'U7', 'A7'].forEach(function (id) { delete m[id]; });
+    });
+    progress.sixes = '2026-11-30';
+    try { localStorage.setItem('unwind.progress2', JSON.stringify(progress)); } catch (e) {}
+  })();
   // A few trigger-happy levels were remade again when set-off arrows stopped counting as moves.
   (function () {
     if (progress.remade2 === '2026-11-30b') return;
@@ -614,7 +628,7 @@
     { caption: 'Four boards now, in two rows. Snipers can fly up and down too.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, lives: 6 } },
     { caption: 'Special arrows join in: compass, patient and moon and star.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, compass: 1, patient: 1, sleepers: 1, lives: 6 } },
     { caption: 'Ghost, phase and reverse arrows on every board.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 2, ghosts: 1, phases: 1, unos: 1, lives: 6 } },
-    { caption: 'The big one: four full boards and every kind of arrow.', spec: { n: 4, w: 7, h: 9, minLen: 2, maxLen: 6, depth: 7, twins: 1, mirrors: 2, compass: 1, sleepers: 1, patient: 1, ghosts: 1, phases: 1, unos: 1, reds: 1, lives: 6 } },
+    { hidden: true, caption: 'The big one: four full boards and every kind of arrow.', spec: { n: 4, w: 7, h: 9, minLen: 2, maxLen: 6, depth: 7, twins: 1, mirrors: 2, compass: 1, sleepers: 1, patient: 1, ghosts: 1, phases: 1, unos: 1, reds: 1, lives: 6 } },
     // Hand-made specials, each with its own rules. set groups them in the level list.
     { set: 'match', title: 'Matchday 1', special: 'fb1', caption: 'Kick the ball into the goal on the right. The goal on the left is your own.' },
     { set: 'match', title: 'Matchday 2', special: 'fb2', caption: 'Red cards that run out stay on the pitch for good. Clear the way in time.' },
@@ -646,7 +660,7 @@
     { set: 'mail', title: 'Envelopes 1', caption: 'An envelope arrow posts a letter to another board. Open it to find the arrow inside.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 2, lives: 5 } },
     { set: 'mail', title: 'Envelopes 2', caption: 'Four boards. Bump an arrow into an envelope to open it for free.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, couriers: 1, lives: 6 } },
     { set: 'mail', title: 'Envelopes 3', caption: 'Every board hopper at once: envelopes, codelocks, portals, twins and snipers.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, portals: 2, couriers: 2, envelopes: 3, lives: 7 } },
-    { set: 'mail', title: 'Love Letters', kiss: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } },
+    { set: 'mail', title: 'Love Letters', kiss: true, hidden: true, caption: 'A test of the Valentine\u2019s Day surprise: every envelope here holds a kiss.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 3, lives: 5 } },
     { set: 'hostage', title: 'Hostages 1', caption: 'A hostage arrow: every arrow you launch on the other board counts it down. Free it and launch it before it reaches 0.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, hostages: 1, hostageSlack: 4, lives: 5 } },
     { set: 'hostage', title: 'Hostages 2', caption: 'Two hostages, one on each board. Moves on a hostage\u2019s own board are free.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, noSnipers: true, hostages: 2, hostageSlack: 3, lives: 5 } },
     { set: 'hostage', title: 'Hostages 3', caption: 'Four boards, with a codelock and an envelope in the way. Rescue them both.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, couriers: 1, envelopes: 1, hostages: 2, hostageSlack: 3, lives: 6 } },
@@ -656,9 +670,28 @@
     { set: 'twin', title: 'Twin-Linked 3', caption: 'Four boards. Some twins are on three or four of them at once.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, lives: 6 } },
     { set: 'sniper', title: 'Snipers 1', caption: 'A sniper arrow flies on to the next board and knocks out the first arrow it hits.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noTwins: true, lives: 5 } },
     { set: 'sniper', title: 'Snipers 2', caption: 'Mirrors bend a sniper\u2019s path too. Hold one to see what it would hit.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 0, mirrors: 2, noTwins: true, lives: 5 } },
-    { set: 'sniper', title: 'Snipers 3', caption: 'Four boards: snipers fly sideways and up and down.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noTwins: true, lives: 6 } }
+    { set: 'sniper', title: 'Snipers 3', caption: 'Four boards: snipers fly sideways and up and down.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noTwins: true, lives: 6 } },
+    // Six levels per set (Nov 2026): three more for each board-hopper set, added at the end so saved progress keeps its numbers.
+    { set: 'twin', title: 'Twin-Linked 4', caption: 'Bigger boards, and twins on three boards at once.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 0, mirrors: 1, noSnipers: true, lives: 6 } },
+    { set: 'twin', title: 'Twin-Linked 5', caption: 'Twins and compass arrows: a twin only leaves if every one of its paths is clear right now.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 1, compass: 1, noSnipers: true, lives: 6 } },
+    { set: 'twin', title: 'Twin-Linked 6', caption: 'Four big boards full of twins. Plan the order across all of them.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 2, ghosts: 1, noSnipers: true, lives: 7 } },
+    { set: 'sniper', title: 'Snipers 4', caption: 'Bigger boards. A sniper\u2019s shot can clear the arrow you could not reach.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 0, mirrors: 1, noTwins: true, lives: 6 } },
+    { set: 'sniper', title: 'Snipers 5', caption: 'Snipers with mirrors and patient arrows. Hold one to see where the shot lands.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 0, mirrors: 2, patient: 1, noTwins: true, lives: 6 } },
+    { set: 'sniper', title: 'Snipers 6', caption: 'Four big boards and many snipers. Every shot changes the board it lands on.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 0, mirrors: 2, ghosts: 1, noTwins: true, lives: 7 } },
+    { set: 'portal', title: 'Portal Arrows 4', caption: 'More portals, bigger boards. Clear the way on both sides of each one.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 4, lives: 6 } },
+    { set: 'portal', title: 'Portal Arrows 5', caption: 'Portals with twins: some arrows leave on two boards and travel through a third.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 1, noSnipers: true, portals: 4, lives: 6 } },
+    { set: 'portal', title: 'Portal Arrows 6', caption: 'Big boards, many portals, snipers too.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 2, portals: 5, lives: 7 } },
+    { set: 'lock', title: 'Codelocks 4', caption: 'Locks that wait on each other. Find the board that starts the chain.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, couriers: 4, lives: 6 } },
+    { set: 'lock', title: 'Codelocks 5', caption: 'Codelocks with twins: a twin cannot leave while any of its boards is still locked.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 1, noSnipers: true, couriers: 4, lives: 6 } },
+    { set: 'lock', title: 'Codelocks 6', caption: 'Big boards with locks, portals and snipers.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 2, portals: 2, couriers: 4, lives: 7 } },
+    { set: 'mail', title: 'Envelopes 4', caption: 'More envelopes. The arrow inside can block the way you were planning.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, envelopes: 4, lives: 6 } },
+    { set: 'mail', title: 'Envelopes 5', caption: 'Envelopes and codelocks: some letters can only be posted once a lock is open.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 1, noSnipers: true, couriers: 2, envelopes: 4, lives: 7 } },
+    { set: 'mail', title: 'Envelopes 6', caption: 'Big boards with every board hopper and a lot of post.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 2, portals: 2, couriers: 2, envelopes: 4, lives: 7 } },
+    { set: 'hostage', title: 'Hostages 4', caption: 'Two hostages on bigger boards. Rescue the one with less time first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 0, mirrors: 1, noSnipers: true, hostages: 2, hostageSlack: 3, lives: 6 } },
+    { set: 'hostage', title: 'Hostages 5', caption: 'Hostages behind codelocks: the code has to come from another board first.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 1, noSnipers: true, couriers: 2, hostages: 2, hostageSlack: 2, lives: 6 } },
+    { set: 'hostage', title: 'Hostages 6', caption: 'Three hostages on four big boards, with portals and envelopes in the way.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 1, noSnipers: true, portals: 2, envelopes: 2, couriers: 1, hostages: 3, hostageSlack: 2, lives: 7 } }
   ];
-  var BOARDING_SETS = [['', 'Boarding Up', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
+  var BOARDING_SETS = [['', 'Double Trouble', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
     ['twin', 'Twin-Linked', 'Twin-Linked arrows leave together with their twins on the other boards, so every path must be clear. The +number shows how many other boards have its twins.'],
     ['sniper', 'Snipers', 'A sniper arrow flies on to the next board and knocks out the first arrow it hits there. The hit does not count as a move.'],
     ['portal', 'Portal Arrows', 'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, and on the next, for as long as boards lie in its way. Its way must be clear on all of them. Blocked anywhere, it comes all the way back.'],
@@ -670,6 +703,23 @@
   // Matchday and Fowl Play are listed under Challenges.
   var CHALLENGE_SETS = [['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'], ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.']];
   function boardingSet(b) { return b.set || ''; }
+  // The order the challenge sets are listed in (Matchday and Fowl Play sit among them).
+  var CH_ORDER = ['golden', 'thaw', 'red', 'trigger', 'hostage', 'match', 'wood', 'snipe', 'moon'];
+  // The next challenge in the order the menu lists them (new levels sit with their own group). -1 at the end of a group.
+  function nextChallenge(i) {
+    var g = CHALLENGES[i].goal, same = [];
+    CHALLENGES.forEach(function (c, j) { if (c.goal === g) same.push(j); });
+    var at = same.indexOf(i);
+    return at + 1 < same.length ? same[at + 1] : -1;
+  }
+  // The level after this one, in the order the menu lists them: on through its set, then into the next Boarding Up set
+  // (Matchday and Fowl Play stop at the end of their own set). -1 when there is none.
+  function nextBoarding(i) {
+    var key = boardingSet(BOARDING[i]), keys = BOARDING_SETS.map(function (x) { return x[0]; });
+    var order = (keys.indexOf(key) >= 0 ? keys : [key]).reduce(function (o, k) { BOARDING.forEach(function (b, j) { if (boardingSet(b) === k && !b.hidden) o.push(j); }); return o; }, []);
+    var at = order.indexOf(i);
+    return at >= 0 && at + 1 < order.length ? order[at + 1] : -1;
+  }
   // Each board-hopper set opens with its own tutorial: a hands-on board for twins and snipers, a short film for the rest.
   var SET_TUTORIALS = { twin: ['twinshared', 'Twin-Linked arrows', 'A short animated example.'], sniper: ['sniper', 'Sniper arrows', 'A short animated example.'], portal: ['portal', 'Portal arrows', 'A short animated example.'], lock: ['courier', 'Codelock arrows', 'A short animated example.'], mail: ['envelope', 'Envelope arrows', 'A short animated example.'], hostage: ['hostage', 'Hostage arrows', 'A short animated example.'] };
   // A tutorial button in the levels menu: it plays one short film, then brings you back to the same tab.
@@ -682,7 +732,7 @@
   function boardingGrid(key) {
     var shown = 0;
     return '<div class="lv' + (key === 'poem' ? ' wide' : '') + '">' + BOARDING.map(function (b, i) {
-      if (boardingSet(b) !== key) return '';
+      if (boardingSet(b) !== key || b.hidden) return '';
       var id = 'bu-' + (i + 1); shown++;
       var label = key === 'poem' ? 'The Poem' : String(shown);
       return '<button data-bu="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + (b.title || 'Boarding Up ' + (i + 1)) + '">' + label + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
@@ -2093,6 +2143,11 @@
       return;
     }
     if (hit.kind === 'arrow' && S.removed[hit.id]) hit = coopWalk(L, S, q.entry, q.dir);
+    // Counter-Snipe: a shot that reaches the hostage's board and hits anything but the hostage (or nothing) is a miss.
+    if (current.goal === 'snipe' && L.arrows.some(function (x) { return x.hostage && !S.removed[x.id]; }) && !(hit.kind === 'arrow' && L.arrows[hit.id].hostage)) {
+      collisions++; setCaption('Missed! The shot never reached the hostage.'); buzz(40);
+      ended = true; setTimeout(function () { ended = false; finish(false, 'missed'); }, 900);
+    }
     if (hit.kind === 'arrow') {
       var a = L.arrows[hit.id], ids = [a.id];
       ids.forEach(function (id) {
@@ -2623,7 +2678,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-b1';
+  var BUILD = '2026.11.30-b2';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5673,7 +5728,7 @@
     var pbRow = '<div class="pb' + (st.newBest ? ' new' : '') + '"><span>' + (st.newBest ? 'New personal best!' : 'Personal best') + '</span><b>' + (best ? recordText(best) : '–') + '</b><small>' + pbNote + '</small></div>';
     var lit = Object.keys(progress.done).length, gold = Object.keys(progress.perfect).length, total = allLevelCount();
     var bu = c.coop && coop && coop.room.boarding !== undefined ? coop.room.boarding : -1, owc = c.coop && coop && coop.room.endless;
-    var nextLabel = c.mode === 'poem' ? 'Back to fables' : c.mode === 'challenge' ? (c.index < CHALLENGES.length - 1 ? 'Next challenge' : 'Back to challenges') : bu >= 0 ? (bu < BOARDING.length - 1 ? 'Next level' : 'Back to levels') : owc ? 'Keep drifting' : hasNext ? 'Next level' : nextSet ? 'On to ' + SET_INFO[nextSet].label + ' ' + (1 + (SET_INFO[nextSet].offset || 0)) : c.mode === 'levels' ? 'Onto the Open Waters' : c.mode === 'endless' ? 'Keep drifting' : 'Back to levels';
+    var nextLabel = c.mode === 'poem' ? 'Back to fables' : c.mode === 'challenge' ? (nextChallenge(c.index) >= 0 ? 'Next challenge' : 'Back to challenges') : bu >= 0 ? (nextBoarding(bu) >= 0 ? 'Next level' : 'Back to levels') : owc ? 'Keep drifting' : hasNext ? 'Next level' : nextSet ? 'On to ' + SET_INFO[nextSet].label + ' ' + (1 + (SET_INFO[nextSet].offset || 0)) : c.mode === 'levels' ? 'Onto the Open Waters' : c.mode === 'endless' ? 'Keep drifting' : 'Back to levels';
     var s = sheet(sceneSvg(st.perfect) +
       '<div class="verdict"><h2 class="' + (st.perfect ? 'gold' : '') + '">' + title + '</h2><p>' + line + '</p></div>' + hearts +
       '<div class="stats"><div><b>' + recordText(st.elapsedMs) + '</b><span>Time</span></div><div><b>' + st.launches + '</b><span>Launches</span></div><div><b>' + st.hints + '</b><span>Hints used</span></div></div>' + pbRow +
@@ -5685,9 +5740,9 @@
         else if (nextSet) openLevel(nextSet, 0);
         else openEndless();
       } else if (c.mode === 'endless' || owc) openEndless();
-      else if (c.mode === 'challenge') { if (c.index < CHALLENGES.length - 1) openChallenge(c.index + 1); else levelsSheet('extra'); }
+      else if (c.mode === 'challenge') { var nc = nextChallenge(c.index); if (nc >= 0) openChallenge(nc); else levelsSheet('extra'); }
       else if (c.mode === 'poem') levelsSheet('poems');
-      else if (bu >= 0) { if (bu < BOARDING.length - 1) openBoarding(bu + 1); else levelsSheet('boarding'); }
+      else if (bu >= 0) { var nb = nextBoarding(bu); if (nb >= 0) openBoarding(nb); else levelsSheet(CHALLENGE_SETS.some(function (x) { return x[0] === boardingSet(BOARDING[bu]); }) ? 'extra' : 'boarding'); }
       else levelsSheet();
     };
     s.querySelector('#replayTune').onclick = function () { audio(); playTune(); };
@@ -5713,6 +5768,12 @@
       var es = sheet('<h2>A red card expired</h2><p>A red card arrow ran out of launches before it left. Send off the red cards first.</p><button class="primary" id="again">Try again</button><button class="secondary" id="toLevels">Challenges</button>');
       es.querySelector('#again').onclick = function () { openChallenge(c.index); };
       es.querySelector('#toLevels').onclick = function () { levelsSheet(); };
+      return;
+    }
+    if (why === 'missed') {
+      var ms = sheet('<h2>Missed</h2><p>The sniper shot hit something else before it reached the hostage. In Counter-Snipe you get one shot: clear its way on the hostage\u2019s board first.</p><button class="primary" id="again">Try again</button><button class="secondary" id="toLevels">Challenges</button>');
+      ms.querySelector('#again').onclick = function () { openChallenge(c.index); };
+      ms.querySelector('#toLevels').onclick = function () { levelsSheet('extra'); };
       return;
     }
     if (why === 'hostage') {
@@ -5754,7 +5815,7 @@
   var MOON_PATH = '<path d="M11.500 3.200a9 9 0 1 0 9.300 12.600A7.800 7.800 0 0 1 11.500 3.200Z"/><path d="M18 3l.9 2 2.100.300-1.500 1.500.4 2.100-1.900-1-1.900 1 .4-2.100L15 5.300l2.100-.300Z"/>';
   var STAR_MARK = '<svg class="mk s" viewBox="0 0 24 24" aria-hidden="true">' + STAR_PATH + '</svg>';
   var MOON_MARK = '<svg class="mk m" viewBox="0 0 24 24" aria-hidden="true">' + MOON_PATH + '</svg>';
-  var CALM_SECTIONS = [['First steps', 0, 6], ['Twins', 6, 9], ['Compass', 9, 12], ['Sleepers', 12, 15], ['Mirrors', 15, 18], ['Patient', 18, 21], ['Ghost', 21, 24], ['Phase', 24, 27], ['Red card', 27, 30], ['Reverse', 30, 33], ['Trigger-happy', 33, 36], ['Everything together', 36, 39]];
+  var CALM_SECTIONS = [['First steps', 0, 6], ['Twins', 6, 12], ['Compass', 12, 18], ['Sleepers', 18, 24], ['Mirrors', 24, 30], ['Patient', 30, 36], ['Ghost', 36, 42], ['Phase', 42, 48], ['Red card', 48, 54], ['Reverse', 54, 60], ['Trigger-happy', 60, 66], ['Everything together', 66, 72]];
   /* The start menu. Its first tap also unlocks sound, which browsers only allow after a tap. */
   var started = false;
   /* ---------- Tutorials: their own look, and a New tag until the player has opened them once ---------- */
@@ -5779,7 +5840,7 @@
     if (devFables) return true;
     var ids = [];
     Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) ids.push(SET_INFO[k].prefix + (i + 1)); });
-    BOARDING.forEach(function (b, i) { if (!b.kiss) ids.push('bu-' + (i + 1)); });
+    BOARDING.forEach(function (b, i) { if (!b.kiss && !b.hidden) ids.push('bu-' + (i + 1)); });
     CHALLENGES.forEach(function (_, i) { ids.push('ch-' + (i + 1)); });
     return ids.every(function (id) { return progress.done[id]; });
   }
@@ -5869,7 +5930,7 @@
     if (tab === 'extra' || tab === 'online' || tab === 'endless') {}
     else if (tab === 'boarding') {
       BOARDING_SETS.forEach(function (set, si) {
-        html += (si ? '<div class="chapter" id="bu-' + set[0] + '">' + set[1] + '</div>' : '') + '<p class="note">' + set[2] + '</p>' + boardingGrid(set[0]);
+        html += '<div class="chapter" id="bu-' + (set[0] || 'base') + '">' + set[1] + '</div><p class="note">' + set[2] + '</p>' + boardingGrid(set[0]);
       });
     }
 
@@ -5891,9 +5952,9 @@
     }
     if (tab === 'extra') {
       html += '<div class="chapter strong">Daily</div><div class="modes"><button id="mDaily"><b>Today\'s puzzle</b><span>' + (progress.daily === todayKey() ? 'Cleared today. Play it again any time.' : 'One new board each day.') + '</span></button></div>';
-      CHALLENGE_SETS.forEach(function (set) { html += '<div class="chapter strong" id="bu-' + set[0] + '">' + set[1] + '</div><p class="note">' + set[2] + '</p>' + boardingGrid(set[0]); });
-      CHALLENGE_GROUPS.forEach(function (g) {
-        html += '<div class="chapter strong">' + g.name + '</div><p class="note">' + g.note + '</p>' + '<div class="lv">';
+      CH_ORDER.map(function (k) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === k; })[0] || CHALLENGE_SETS.filter(function (x) { return x[0] === k; })[0]; }).forEach(function (g) {
+        if (Array.isArray(g)) { html += '<div class="chapter strong" id="bu-' + g[0] + '">' + g[1] + '</div><p class="note">' + g[2] + '</p>' + boardingGrid(g[0]); return; }
+        html += '<div class="chapter strong">' + g.name + '</div><p class="note">' + g.note + '</p><div class="lv">';
         CHALLENGES.forEach(function (c, i) {
           if (c.goal !== g.goal) return;
           var id = 'ch-' + (i + 1), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === g.goal; }).length;
@@ -6116,6 +6177,8 @@
     var s = sheet('<div class="row"><h2>' + d.title + '</h2>' + more + '</div><div class="tutbox"><canvas id="tutCanvas" role="img" aria-label="Animated example of ' + d.title + '"></canvas></div><p class="tutsay" id="tutSay" aria-live="off">&nbsp;</p><p>' + d.text + '</p><button class="primary" id="tutOk">Understood</button>', 'tutorial');
     var stop = (COOP_DEMOS[key] ? playCoopDemo : PROP_DEMOS[key] ? playPropDemo : playDemo)(s.querySelector('#tutCanvas'), key, s.querySelector('#tutSay'));
     track('tutorial_open', { mechanic: key });
+    // Seen as soon as it is shown, however the sheet gets closed: every tutorial plays once.
+    if (firstTime && !progress.tutorials[key]) { progress.tutorials[key] = 1; save('unwind.progress2', progress); }
     s.querySelector('#tutOk').focus({ preventScroll: true });
     s.querySelector('#tutOk').onclick = function () {
       stop();
@@ -6146,7 +6209,7 @@
     envelope: { title: 'Envelope arrows', text: 'Multiple boards only. When an envelope arrow leaves, it posts an envelope to the board on its stamp. Tap the envelope, or bump an arrow into it (that costs no life), and the arrow hidden inside comes out.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1]]], [[[3, 2], [3, 1]], { hiddenBy: [1, 0] }]], [[[[2, 1], [1, 1], [0, 1]], { mail: { b: 0, id: 1 } }], [[[3, 0], [2, 0]]]]],
       steps: [{ b: 1, tap: 0, say: 'Send the envelope arrow' }, { b: 0, tap: 0, say: 'Bump an arrow into the envelope to open it' }, { b: 0, tap: 1, say: 'An arrow came out of it' }, { b: 0, tap: 0, say: '' }, { b: 1, tap: 1, say: '' }] },
-    hostage: { title: 'Hostage arrows', text: 'Multiple boards only. The number on a hostage counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to rescue it.', w: 4, h: 3, gap: 1,
+    hostage: { title: 'Hostage arrows', text: 'Multiple boards only. The number on a hostage counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to rescue it. If it reaches 0, the hostage is lost and you lose a life.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { hostage: 3 }], [[[3, 2], [3, 1], [3, 0]]]], [[[[0, 0], [1, 0]]], [[[0, 2], [1, 2], [2, 2]]]]],
       steps: [{ b: 1, tap: 0, say: 'A move on board 2: the hostage counts down' }, { b: 0, tap: 1, say: 'Moves on its own board are free' }, { b: 0, tap: 0, say: 'Launch it to rescue it' }, { b: 1, tap: 1, say: '' }] },
     twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour and letter, and a +number: how many other boards have its twins. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
