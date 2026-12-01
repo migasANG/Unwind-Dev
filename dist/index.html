@@ -5638,7 +5638,7 @@ window.UnwindI18n = (function () {
   // Big maps build on a loading screen: try several boards, keep the best, and only reveal it once it is ready to draw.
   // Open Waters on 2 or 4 linked boards, played alone. Lives follow Open Waters: none on Normal, 2 shared on Hard.
   function openEndlessBoards(plan) {
-    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1, hostages: o.boards > 2 ? 2 : 1 });
+    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1, hostages: o.boards > 2 ? 3 : 2 });
     withLoading(function () {
       if (o.effects.indexOf('summer') >= 0) fireSprites();
       openCoopRoom(function () {
@@ -5711,7 +5711,7 @@ window.UnwindI18n = (function () {
   }
   // The newer arrows, for rooms made on this device (online rooms follow the server, which has its own copy of
   // coopSpec): trigger-happy arrows, portals, codelocks, envelopes and hostages.
-  function localNew(n) { var k = n > 2 ? 2 : 1; return { triggers: k, portals: k, couriers: k, envelopes: k, hostages: k }; }
+  function localNew(n) { var k = n > 2 ? 2 : 1; return { triggers: k, portals: k, couriers: k, envelopes: k, hostages: k + 1 }; }
   // make() builds a fresh room, so Restart and Play again can rebuild it from the start.
   function openCoopRoom(make, names) {
     if (coop && coop.online && !(names && names.keepOnline)) { netSend({ t: 'leave' }); netClose(); }
@@ -7815,7 +7815,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.11.30-b2';
+  var BUILD = '2026.12.01-b1';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11475,7 +11475,8 @@ window.UnwindI18n = (function () {
       if (coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.courier; }); })) mp.push('courier');
       if (coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.mail; }); })) mp.push('envelope');
       if (coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.hostage; }); })) mp.push('hostage');
-      if (!coop.online && !coop.room.tutorial && (coop.room.boarding !== undefined || coop.room.endless)) mp.unshift('boards');
+      // The several-boards tutorial belongs to Double Trouble only.
+      if (!coop.online && !coop.room.tutorial && coop.room.boarding !== undefined && BOARDING[coop.room.boarding] && boardingSet(BOARDING[coop.room.boarding]) === '') mp.unshift('boards');
       return coop.room.tutorial === 'twins' ? mp.filter(function (k) { return k === 'twinshared'; }) : coop.room.tutorial === 'sniper' ? ['sniper'] : coop.room.tutorial === 'portal' ? ['portal'] : coop.room.tutorial === 'courier' ? ['courier'] : coop.room.tutorial === 'envelope' ? ['envelope'] : mp;
     }
     var combo = (current.set === 'hard' && current.index === 0) || current.level.arrows.some(function (a) { return E.traitCount(a) >= 2 && a.kind !== 'twin'; });
