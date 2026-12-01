@@ -1436,8 +1436,18 @@
     var r = rng32(seed || 1), boards = [], groups = [];
     spec = applyTypes(Object.assign({}, spec || { w: 7, h: 9, minLen: 2, maxLen: 6, depth: 7, twins: 1, mirrors: 2 }), spec && spec.off);
     var n = spec.n || 4, lives = spec.lives === undefined ? 12 : spec.lives;
+    // Harder with only multi-board types kept: ask for enough of them to reach spec.atLeast on every board.
+    var offT = spec.off || {}, multiKept = ['sniper', 'twinshared', 'portal', 'courier', 'envelope', 'hostage'].filter(function (t) { return !offT[t]; }), share = 0;
+    if (spec.atLeast && multiKept.length && !Object.keys(TYPE_KEYS).some(function (t) { return !offT[t]; })) {
+      share = Math.ceil(spec.atLeast / multiKept.length);
+      if (!offT.portal) spec.portals = Math.max(spec.portals || 0, share * (n - 1));
+      if (!offT.courier) spec.couriers = Math.max(spec.couriers || 0, Math.ceil(share * n / 2));
+      if (!offT.envelope) spec.envelopes = Math.max(spec.envelopes || 0, Math.ceil(share * n / 2));
+      if (!offT.hostage) spec.hostages = Math.max(spec.hostages || 0, share * n);
+    }
     for (var b = 0; b < n; b++) {
       var lvl = generate(spec, (seed || 1) + b * 977, 200) || generate(Object.assign({}, spec, { mirrors: 0 }), (seed || 1) + b * 977, 200);
+      if (spec.atLeast) lvl = topUpBoard(lvl, spec, spec.off, spec.atLeast, (seed || 1) + b * 977, function (o, sd) { return generate(o, sd, 60); });
       lvl.lives = lives; lvl.hints = 0;
       boards.push(lvl);
     }
@@ -1447,7 +1457,7 @@
     var sniperOk = function (a) { return a.kind === 'plain' && !a.sniper && !a.trigger && a.coopGroup === undefined; };
     // Snipers: between 1 in 25 and 1 in 10 of each board's arrows, aimed so they reach a neighbouring board.
     if (!spec.noSnipers) boards.forEach(function (lvl, b) {
-      var n = lvl.arrows.length, want = Math.max(1, Math.min(Math.floor(n / 10), Math.max(Math.ceil(n / 25), Math.round(n / 13))));
+      var n = lvl.arrows.length, want = Math.max(offT.sniper ? 1 : share || 1, Math.min(Math.floor(n / 10), Math.max(Math.ceil(n / 25), Math.round(n / 13))));
       shuffle(lvl.arrows.slice(), r).forEach(function (a) {
         if (want <= 0 || !sniperOk(a)) return;
         var c = check(lvl, empty(lvl), a);
@@ -1458,6 +1468,8 @@
     // Cross-board twins in groups of 2, 3 and 4.
     var sizes = n === 2 ? [2, 2] : shuffle([2, 3, 4], r), last = [-1, -1, -1, -1];
     if (spec.big) sizes = sizes.concat(n === 2 ? [2] : shuffle([2, 3, 4], r));
+    // (each group of all the boards puts one twin-linked arrow on every board)
+    if (share && !offT.twinshared) { var cover = function () { return sizes.reduce(function (t, x) { return t + x; }, 0) / n; }; while (cover() < share + (n > 2 ? 1 : 0)) sizes = sizes.concat([n]); }
     if (spec.noTwins) sizes = [];
     sizes.forEach(function (size, gi) {
       var pick = shuffle(n === 2 ? [0, 1] : [0, 1, 2, 3], r).slice(0, size), members = [];
@@ -1630,7 +1642,8 @@
     var n = boards.length, want = spec.hostages, tried = 0;
     var free = function (a) { return a.kind === 'plain' && !traitCount(a) && !a.sniper && a.coopGroup === undefined && !a.portal && !a.courier && !a.sealFrom && !a.mail && !a.hiddenBy && !a.hostage && a.cells.length >= 2; };
     var order = shuffle(boards.map(function (l, b) { return b; }), r);
-    for (var k = 0; k < order.length * 2 && want > 0 && tried < 12; k++) {
+    var rounds = Math.max(2, Math.ceil(want / n) + 1), maxTries = Math.max(12, want * 3);
+    for (var k = 0; k < order.length * rounds && want > 0 && tried < maxTries; k++) {
       var b = order[k % order.length], lvl = boards[b], st0 = newState(lvl), legal = {};
       legalMoves(lvl, st0).forEach(function (id) { legal[id] = true; });
       // Blocked ones first; a small board with none left takes a free one (the clock still runs).
@@ -1748,6 +1761,41 @@
     if (off.envelope) spec.noEnvelopes = true;
     if (off.hostage) spec.noHostages = true;
     return spec;
+  }
+  // Harder Open Waters and Harder rooms: at least spec.atLeast arrows on every board carry one of the arrow types the
+  // player kept, however few types that is. chosenCount counts them on a board (mirrors count too).
+  function chosenCount(lvl, off) {
+    off = off || {};
+    var c = 0;
+    lvl.arrows.forEach(function (a) {
+      if ((a.trigger && !off.trigger) || (a.kind === 'twin' && !off.twins) || (a.kind === 'compass' && !off.compass) || (a.key !== undefined && !off.moon) ||
+        (a.wait && !off.patient) || (a.ghostPhase !== undefined && !off.ghost) || (a.phase && !off.phase) || (a.red && !off.red) || (a.uno !== undefined && !off.reverse) ||
+        (a.sniper && !off.sniper) || (a.coopGroup !== undefined && !off.twinshared) || (a.portal && !off.portal) || ((a.courier || a.sealFrom) && !off.courier) ||
+        (a.mail && !off.envelope) || (a.hostage && !off.hostage)) c++;
+    });
+    if (!off.mirror) c += (lvl.mirrors || []).length;
+    return c;
+  }
+  // The same spec with more of every kept single-board type, enough between them to reach k (times a step: 1, 1.5, 2).
+  function boostChosen(spec, off, k, step) {
+    off = off || {};
+    var kept = Object.keys(TYPE_KEYS).filter(function (t) { return !off[t]; });
+    if (!kept.length) return null;
+    var each = Math.ceil(k * (step || 1) / kept.length), o = Object.assign({}, spec);
+    kept.forEach(function (t) { TYPE_KEYS[t].forEach(function (f) { o[f] = Math.max(o[f] || 0, each); }); });
+    return o;
+  }
+  // Builds boards until one has at least k kept-type arrows, trying more of them each time; keeps the best one found.
+  function topUpBoard(lvl, spec, off, k, seed, make) {
+    if (!k || !lvl || chosenCount(lvl, off) >= k) return lvl;
+    var best = lvl, bestN = chosenCount(lvl, off), steps = [1, 1, 1.5, 1.5, 2, 2];
+    for (var i = 0; i < steps.length && bestN < k; i++) {
+      var o = boostChosen(spec, off, k, steps[i]);
+      if (!o) break;
+      var got = make(o, seed + 104729 * (i + 1));
+      if (got && chosenCount(got, off) > bestN) { best = got; bestN = chosenCount(got, off); }
+    }
+    return best;
   }
   function assignCombos(level, spec, r) {
     var n = level.solution.length, stepOf = {};
@@ -1934,6 +1982,8 @@
     ];
     // Normal boards never mix effects on one arrow: that is what Harder is for.
     for (var at = 0; at < attempts.length && !lvl; at++) { var got = attempts[at](); if (got && plainOnly(got)) lvl = got; }
+    // Harder: at least 5 arrows of the kept types on the board.
+    if (hard && !spec.big) lvl = topUpBoard(lvl, spec, off, 5, seed, function (o, sd) { var g = generate(o, sd, tries); return g && plainOnly(g) ? g : null; });
     lvl.hints = spec.hints; lvl.big = spec.big; lvl.effects = opts && opts.effects ? opts.effects.slice() : [];
     return lvl;
   }
@@ -2064,7 +2114,7 @@
 
 
   return {
-    TUTORIALS: TUTORIALS, applyTypes: applyTypes, coopRoom: coopRoom, coopNeighbour: coopNeighbour, TURN: TURN, ensurePlay: ensurePlay, boardClearable: boardClearable, traitCount: traitCount, tutorialStart: tutorialStart, tutorialSpin: tutorialSpin, isReady: isReady, paired: paired, unstickGhosts: unstickGhosts, isGhost: isGhost, tipOf: tipOf, tipAtTail: tipAtTail, hasRedCard: hasRedCard, isRedCarded: isRedCarded, effectsOf: effectsOf, hasEffect: hasEffect, endlessBoard: endlessBoard, endlessSpec: endlessSpec, timeLimitFor: timeLimitFor, iceHits: iceHits, seasonStep: seasonStep, resetBoard: resetBoard, pivotOptions: pivotOptions, DX: DX, DY: DY, rng32: rng32, prepare: prepare, newState: newState, headOf: headOf, dirOf: dirOf,
+    TUTORIALS: TUTORIALS, applyTypes: applyTypes, chosenCount: chosenCount, coopRoom: coopRoom, coopNeighbour: coopNeighbour, TURN: TURN, ensurePlay: ensurePlay, boardClearable: boardClearable, traitCount: traitCount, tutorialStart: tutorialStart, tutorialSpin: tutorialSpin, isReady: isReady, paired: paired, unstickGhosts: unstickGhosts, isGhost: isGhost, tipOf: tipOf, tipAtTail: tipAtTail, hasRedCard: hasRedCard, isRedCarded: isRedCarded, effectsOf: effectsOf, hasEffect: hasEffect, endlessBoard: endlessBoard, endlessSpec: endlessSpec, timeLimitFor: timeLimitFor, iceHits: iceHits, seasonStep: seasonStep, resetBoard: resetBoard, pivotOptions: pivotOptions, DX: DX, DY: DY, rng32: rng32, prepare: prepare, newState: newState, headOf: headOf, dirOf: dirOf,
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
     edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,

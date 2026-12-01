@@ -502,7 +502,7 @@
   // Big maps build on a loading screen: try several boards, keep the best, and only reveal it once it is ready to draw.
   // Open Waters on 2 or 4 linked boards, played alone. Lives follow Open Waters: none on Normal, 2 shared on Hard.
   function openEndlessBoards(plan) {
-    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1, hostages: o.boards > 2 ? 3 : 2 });
+    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1, hostages: o.boards > 2 ? 3 : 2, atLeast: o.hard ? 5 : 0 });
     withLoading(function () {
       if (o.effects.indexOf('summer') >= 0) fireSprites();
       openCoopRoom(function () {
@@ -2679,7 +2679,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.01-b2';
+  var BUILD = '2026.12.01-b3';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -2778,7 +2778,7 @@
       onGuideStart(m, you); guide.seed = m.seed; net.ready = true;
       return;
     }
-    var spec = Object.assign(coopSpec(S.size), { n: S.players, lives: (S.hard ? 1 : 3) * S.players, off: S.off || {}, names: names, combos: S.hard ? 2 : 0, effects: (S.effects || []).filter(function (e) { return SEASON_ORDER.indexOf(e) >= 0; }) });
+    var spec = Object.assign(coopSpec(S.size), { n: S.players, lives: (S.hard ? 1 : 3) * S.players, off: S.off || {}, names: names, combos: S.hard ? 2 : 0, atLeast: S.hard ? 5 : 0, effects: (S.effects || []).filter(function (e) { return SEASON_ORDER.indexOf(e) >= 0; }) });
     if (lobby) lobby.timers.forEach(clearTimeout);
     lobby = null;
     loadingHold = true; timeLeft = null;
@@ -3120,7 +3120,7 @@
     if (!L || !$('lobbyCard')) return;
     var S = L.settings, me = L.players[0], lives = (S.hard ? 1 : 3) * S.players;
     var names = L.seats.map(function (p) { return p.name; }), you = L.seats.indexOf(me);
-    var spec = Object.assign(coopSpec(S.size), localNew(S.players), { n: S.players, lives: lives, off: S.off, names: names, combos: S.hard ? 2 : 0 });
+    var spec = Object.assign(coopSpec(S.size), localNew(S.players), { n: S.players, lives: lives, off: S.off, names: names, combos: S.hard ? 2 : 0, atLeast: S.hard ? 5 : 0 });
     lobby.timers.forEach(clearTimeout); lobby = null;
     spec.after = function () { coop.you = you; if (you > 0) coopSwitch(you); };
     openCoop(0, false, spec);
