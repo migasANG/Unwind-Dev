@@ -603,6 +603,7 @@ window.UnwindI18n = (function () {
     'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Clear every arrow to win.': 'Empurra pássaros para a fisga com setas e depois atira-os. Um pássaro atirado parte a primeira parede de madeira ou seta em que acertar. Tira todas as setas para ganhar.',
     'Bigger pitches. The ball starts in attack, but the way to goal begins back in midfield.': 'Campos maiores. A bola começa no ataque, mas o caminho para a baliza começa no meio-campo.',
     'Five big boards. Switch lanes twice, and mind your own goal.': 'Cinco tabuleiros grandes. Muda de faixa duas vezes e cuidado com a tua baliza.',
+    'A crowded pitch and more red cards. The long way round is the only way to goal.': 'Um campo cheio e mais cartões vermelhos. O caminho mais longo é o único até à baliza.',
     'Poems of the sea': 'Poemas do mar',
     'Poem complete!': 'Poema completo!',
     'Show me a move': 'Mostra-me uma jogada',

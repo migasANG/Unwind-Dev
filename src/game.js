@@ -689,7 +689,8 @@
     { set: 'mail', title: 'Envelopes 6', caption: 'Big boards with every board hopper and a lot of post.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 2, portals: 2, couriers: 2, envelopes: 4, lives: 7 } },
     { set: 'hostage', title: 'Hostages 4', caption: 'Two hostages on bigger boards. Rescue the one with less time first.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 0, mirrors: 1, noSnipers: true, hostages: 2, hostageSlack: 3, lives: 6 } },
     { set: 'hostage', title: 'Hostages 5', caption: 'Hostages behind codelocks: the code has to come from another board first.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 1, noSnipers: true, couriers: 2, hostages: 2, hostageSlack: 2, lives: 6 } },
-    { set: 'hostage', title: 'Hostages 6', caption: 'Three hostages on four big boards, with portals and envelopes in the way.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 1, noSnipers: true, portals: 2, envelopes: 2, couriers: 1, hostages: 3, hostageSlack: 2, lives: 7 } }
+    { set: 'hostage', title: 'Hostages 6', caption: 'Three hostages on four big boards, with portals and envelopes in the way.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 1, noSnipers: true, portals: 2, envelopes: 2, couriers: 1, hostages: 3, hostageSlack: 2, lives: 7 } },
+    { set: 'match', title: 'Matchday 6', special: 'fb6', caption: 'A crowded pitch and more red cards. The long way round is the only way to goal.' }
   ];
   var BOARDING_SETS = [['', 'Double Trouble', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
     ['twin', 'Twin-Linked', 'Twin-Linked arrows leave together with their twins on the other boards, so every path must be clear. The +number shows how many other boards have its twins.'],
