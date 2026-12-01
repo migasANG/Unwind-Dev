@@ -1546,13 +1546,40 @@
     if (hs.length) {
       boards.forEach(function (lvl) { lvl.arrows.forEach(function (a) { if (a.hostage && legalMoves(lvl, newState(lvl)).indexOf(a.id) >= 0 && traitCount(a)) stripCombos([a]); }); });
       var minSlack = spec.hostageSlack !== undefined ? spec.hostageSlack : 2;
-      for (var pass = 0; pass < 6; pass++) {
-        var run = hostagePlay(boards, groups);
-        if (!run.lost.length && run.ok) break;
-        run.lost.forEach(function (k) { var q = k.split(':'), a = boards[+q[0]].arrows[+q[1]]; a.hostage = Math.max(a.hostage + 1, (run.used[k] || 0) + minSlack); });
-        if (!run.ok && !run.lost.length) break;
+      // If the hostages cannot all be saved together, let go of one at a time instead of
+      // all of them, so a room asked to have hostages keeps as many as can be rescued together.
+      while (hs.length) {
+        for (var pass = 0; pass < 6; pass++) {
+          var run = hostagePlay(boards, groups);
+          if (!run.lost.length && run.ok) break;
+          run.lost.forEach(function (k) { var q = k.split(':'), a = boards[+q[0]].arrows[+q[1]]; a.hostage = Math.max(a.hostage + 1, (run.used[k] || 0) + minSlack); });
+          if (!run.ok && !run.lost.length) break;
+        }
+        if (hostagePlay(boards, groups).ok) break;
+        delete hs.pop().hostage;
       }
-      if (!hostagePlay(boards, groups).ok) hs.forEach(function (a) { delete a.hostage; });
+    }
+    // A room asked for hostages always gets at least one: try arrows one by one (an arrow whose only extras are a
+    // trigger, a red card or a countdown loses them) until one can be rescued with the room still clearable.
+    if (spec.hostages && !spec.noHostages && !boards.some(function (l) { return l.arrows.some(function (a) { return a.hostage; }); })) {
+      var pool = [];
+      boards.forEach(function (lvl, b) { lvl.arrows.forEach(function (a) {
+        if (a.kind !== 'plain' || a.cells.length < 2 || a.key !== undefined || a.isKey || a.ghostPhase !== undefined || a.phase || a.uno !== undefined) return;
+        if (a.sniper || a.coopGroup !== undefined || a.portal || a.courier || a.sealFrom || a.mail || a.hiddenBy) return;
+        pool.push([b, a]);
+      }); });
+      pool = shuffle(pool, r);
+      for (var pi = 0; pi < pool.length && pi < 24; pi++) {
+        var pb = pool[pi][0], pa = pool[pi][1], keep = { trigger: pa.trigger, red: pa.red, wait: pa.wait };
+        delete pa.trigger; delete pa.red; delete pa.wait;
+        var need = hostageNeed(boards, groups, pb, pa.id);
+        if (need >= 0) {
+          pa.hostage = Math.max(3, need + (spec.hostageSlack !== undefined ? spec.hostageSlack : 3));
+          if (hostagePlay(boards, groups).ok && roomClearable(boards, groups)) break;
+          delete pa.hostage;
+        }
+        Object.keys(keep).forEach(function (k) { if (keep[k] !== undefined) pa[k] = keep[k]; });
+      }
     }
     return { seed: seed, boards: boards, groups: groups, big: !!spec.big, n: n, lives: lives };
   }
