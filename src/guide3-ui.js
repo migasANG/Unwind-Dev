@@ -1,4 +1,4 @@
-  /* ---------- Guiding Light 3.0 (online, two players; or one device from Boarding Up) ----------
+  /* ---------- Guiding Light (online, two players; or one device from the end of the Fables) ----------
      The rules live in guide3.js. Each phone shows only its own role's view:
      - the keeper sees the real sea only in the 7.5 s beam (and the boat, if the beam finds it), and otherwise an old
        paper chart that only holds what they drew;
@@ -39,19 +39,21 @@
   function guide3Menu() {
     var o = load('unwind.guide3Opts', { size: 0, hard: false });
     var seg = function (key, opts) { return '<div class="sizes lseg ' + (opts.length === 3 ? 'o3' : '') + '" role="group">' + opts.map(function (v) { return '<button data-g3="' + key + '" data-v="' + v[0] + '" aria-pressed="' + (String(o[key]) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>'; };
-    var html = '<div class="row" id="g3MenuCard"><h2>Guiding Light 3.0</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
+    var html = '<div class="row" id="g3MenuCard"><h2>Guiding Light</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
       '<p class="note">A game of memory and talk for two, online. The keeper sees the real sea only in short flashes of the lighthouse beam and draws the chart from memory. The captain never sees the sea: only that chart on a radar screen, with the coordinates, deep treasure and serpents. Talk to each other!</p>' +
       '<div class="setting"><span>Map size<small>A new map is made every game</small></span></div>' + seg('size', [[0, 'Small'], [1, 'Medium'], [2, 'Large']]) +
       '<div class="setting"><span>Difficulty<small>' + (o.hard ? 'Two moves a turn, more tall rocks, gusts and serpents, 2 sailors' : 'Three moves a turn, 3 sailors') + '</small></span></div>' + seg('hard', [[false, 'Normal'], [true, 'Hard']]) +
       '<button class="obig" id="g3Host"><b>Host a room</b><span>Send your partner the room code. Seat 1 keeps the lighthouse, seat 2 sails.</span></button>' +
       '<button class="obig" id="g3Code"><b>Enter a room code</b><span>Your partner sent you a code.</span></button>' +
-      '<div class="chapter">How to play</div><div class="modes"><button id="g3Tut"><b>How Guiding Light 3.0 works</b><span>Both roles, the light, the chart and the radar.</span></button></div>';
+      '<button class="obig" id="g3One"><b>On one device</b><span>Pass the phone between the keeper and the captain. At the end of the Fables.</span></button>' +
+      '<div class="chapter">How to play</div><div class="modes"><button id="g3Tut"><b>How Guiding Light works</b><span>Both roles, the light, the chart and the radar.</span></button></div>';
     var s = $('g3MenuCard') ? sheetInPlace(html) : sheet(html, 'tall lobby');
     s.querySelector('#x').onclick = closeSheet;
     s.querySelectorAll('[data-g3]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-g3'), v = b.getAttribute('data-v'); o[k] = k === 'size' ? +v : v === 'true'; save('unwind.guide3Opts', o); guide3Menu(); }; });
     s.querySelector('#g3Host').onclick = function () { lobby = null; hostOnline(this, { mode: 'guide', gv: 3, gsize: o.size, ghard: o.hard }); };
     s.querySelector('#g3Code').onclick = function () { onlineSheet('home', 0, '', true); };
     s.querySelector('#g3Tut').onclick = function () { g3Help('all', guide3Menu); };
+    s.querySelector('#g3One').onclick = function () { levelsSheet('poems', false, 'light3'); };
   }
 
   /* ---------- How to play ----------
@@ -65,7 +67,7 @@
     chart: ['The keeper: the chart', 'Then the light goes out and you have 30 seconds to draw on your chart from memory. Tap a square and pick what is there. The captain sees your drawings on the radar as you make them. Done ends it early.'],
     trap: ['The keeper: traps', 'While drawing, you can also throw one trap a turn: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It lasts 3 turns. A serpent that swims onto it or next to it, diagonals too, is stunned for 3 turns: it sinks and cannot bite.'],
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: deep treasure and serpents. Tell the keeper where you are, and what you see.'],
-    sail: ['The captain: sailing', 'You have 30 seconds to plan up to 3 moves (2 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch, scroll or use + and − to zoom. Sail ends it early. Then press Next turn when you are both ready.'],
+    sail: ['The captain: sailing', 'You have 30 seconds to plan up to 3 moves (2 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite, unless the serpent is stunned. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Half the treasure lies deep, where only the radar sees it; half floats, where only the light shows it. Sailing over any treasure finds it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
   };
@@ -490,7 +492,7 @@
   var G3_SAILOR = G3ART.sailor;
   function g3Hud() {
     var G = g3.G, el = g3El(), me = g3.role;
-    el.querySelector('.g3-where').textContent = 'Guiding Light 3.0 · ' + (me === 'keeper' ? 'Lighthouse keeper' : 'Boat captain') + (g3.local ? ' · one device' : '');
+    el.querySelector('.g3-where').textContent = 'Guiding Light · ' + (me === 'keeper' ? 'Lighthouse keeper' : 'Boat captain') + (g3.local ? ' · one device' : '');
     var crew = el.querySelector('.g3-crew');
     if (!crew.querySelector('.g3-sailor').firstChild) crew.querySelector('.g3-sailor').innerHTML = G3_SAILOR;
     if (g3.crew !== G.lives) {
@@ -1237,7 +1239,7 @@
     // The usual footer and settings button, for this game.
     el.querySelector('[data-g3nav="menu"]').onclick = function () { audio(); g3Leave(startMenu); };
     el.querySelector('[data-g3nav="help"]').onclick = function () { audio(); g3HelpRequest(); };
-    el.querySelector('[data-g3nav="levels"]').onclick = function () { audio(); var local = g3 && g3.local; g3Leave(function () { levelsSheet(local ? 'boarding' : 'online'); }); };
+    el.querySelector('[data-g3nav="levels"]').onclick = function () { audio(); var local = g3 && g3.local; g3Leave(function () { levelsSheet(local ? 'poems' : 'online', false, local ? 'light3' : ''); }); };
     el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(); };
   })();
 
@@ -1257,7 +1259,7 @@
       var ls = sheet(head + (won && !perfect ? '<p class="note">Find every treasure for a perfect voyage.</p>' : '') + '<button class="primary" id="g3New">New map</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Levels">Back to levels</button></div>', 'start');
       ls.querySelector('#g3New').onclick = function () { closeSheet(); openGuide3Local(opts, bu); };
       ls.querySelector('#g3Look').onclick = look;
-      ls.querySelector('#g3Levels').onclick = function () { closeSheet(); closeGuide3(); levelsSheet('boarding'); };
+      ls.querySelector('#g3Levels').onclick = function () { closeSheet(); closeGuide3(); levelsSheet('poems', false, 'light3'); };
       return;
     }
     var s = sheet(head + '<button class="primary" id="again">Play again</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Lobby">Back to the room</button></div>', 'start');
