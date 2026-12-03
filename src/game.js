@@ -646,11 +646,12 @@
     { set: 'light', title: 'Guiding Light 2.0 1', guide2: 0, hidden: true },
     { set: 'light', title: 'Guiding Light 2.0 2', guide2: 1, hidden: true },
     { set: 'light', title: 'Guiding Light 2.0 3', guide2: 2, hidden: true },
-    // Guiding Light on one device (listed at the end of the Fables): both roles pass the phone. Guiding Light 2.0
+    // Guiding Light, the last Fable: one Hard sea, framed by a short film at each end (guide3-story.js). Its first two
+    // seas are retired (hidden) so saved progress ids stay the same. Guiding Light 2.0
     // above is retired (hidden), kept only so saved progress ids stay the same.
-    { set: 'light3', title: 'Guiding Light 1', guide3: { size: 0, hard: false } },
-    { set: 'light3', title: 'Guiding Light 2', guide3: { size: 1, hard: false } },
-    { set: 'light3', title: 'Guiding Light 3', guide3: { size: 2, hard: true } },
+    { set: 'light3', title: 'Guiding Light 1', guide3: { size: 0, hard: false }, hidden: true },
+    { set: 'light3', title: 'Guiding Light 2', guide3: { size: 1, hard: false }, hidden: true },
+    { set: 'light3', title: 'Guiding Light', guide3: { size: 2, hard: true } },
     // Board hoppers, one set each: portals, codelocks and envelopes.
     { set: 'portal', title: 'Portal Arrows 1', caption: 'Portal arrows go through a portal into the next board: clear their way on both boards.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, portals: 2, lives: 5 } },
     { set: 'portal', title: 'Portal Arrows 2', caption: 'Four boards. A portal arrow can only cross into the board it points at.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, portals: 3, lives: 6 } },
@@ -700,7 +701,7 @@
     ['lock', 'Codelocks', 'A code arrow carries the code to a padlock on another board. Send it, and that lock opens at once.'],
     ['mail', 'Envelopes', 'An envelope arrow posts a letter to another board. Tap the envelope, or bump an arrow into it, and the arrow hidden inside comes out.'],
     ['hostage', 'Hostages', 'A hostage arrow counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is lost and costs a life.'],
-    ['light3', 'Guiding Light', 'A game of memory and talk for two, on one device. Pass the phone: the keeper glimpses the sea in the beam and draws the chart, then the captain plans the route on the radar. 1: small sea. 2: medium sea. 3: large sea, Hard. Online, it is played from a room with a friend.']];
+    ['light3', 'Guiding Light', 'A fisherman lost in a storm, and a light on the shore. A fable for two roles, the lighthouse keeper and the boat\'s captain: play both yourself, pass the phone to a friend, or play with a friend online.']];
   // Matchday and Fowl Play are listed under Challenges.
   var CHALLENGE_SETS = [['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'], ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.']];
   function boardingSet(b) { return b.set || ''; }
@@ -2679,7 +2680,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b1';
+  var BUILD = '2026.12.03-b2';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5876,7 +5877,7 @@
         return '<div class="mprog"><div class="mprogtxt"><span>Your lake</span><b><span class="notr">' + lp.done + ' / ' + lp.total + '</span> cleared · <span class="notr">' + lp.perfect + '</span> perfect</b></div><div class="mbar" role="img" aria-label="' + Math.round(100 * lp.done / lp.total) + '%"><i style="width:' + (100 * lp.done / lp.total).toFixed(1) + '%"></i></div></div>' +
           '<div class="mtiles">' + tile('levels', 'Levels', 'Eight kinds of levels', !tutSeen('boards')) + tile('open', 'Open Waters', 'Endless boards') +
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', 'Rooms with friends', !tutSeen('twins') || !tutSeen('sniper')) +
-          tile('guide', 'Guiding Light', 'The lighthouse game') + tile('settings', 'Settings', 'Sound and music') + '</div>';
+          tile('guide', 'Guiding Light', 'The last fable') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
       languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 MoonFable Games. All rights reserved.<br>Build ' + BUILD + '</p>';
     var s = sheet(html, 'start');
@@ -5889,7 +5890,7 @@
       else if (what === 'levels') levelsSheet();
       else if (what === 'open') levelsSheet('endless');
       else if (what === 'online') { onlineBack = startMenu; onlineSheet('home'); }
-      else if (what === 'guide') guide3Menu();
+      else if (what === 'guide') glStart();
       else if (what === 'daily') openDaily();
       else if (what === 'settings') settingsSheet();
       else if (what === 'leave') { netSend({ t: 'leave' }); netClose(); coop.online = null; var lastL = progress.last || { set: 'calm', index: 0 }; openLevel(lastL.set || 'calm', lastL.index || 0); }
@@ -5961,7 +5962,10 @@
       if (progress.tutorials && progress.tutorials.poemRead) html += '<div class="modes"><button id="mPoemRead"><b>Read the poem again</b><span>The whole poem, with its music.</span></button></div>';
       // Guiding Light closes the Fables, locked until every normal level is cleared.
       var gl = BOARDING_SETS.filter(function (x) { return x[0] === 'light3'; })[0], glOpen = lightOpen();
-      html += '<div class="chapter strong" id="bu-light3">' + gl[1] + '</div>' + (glOpen ? '' : '<div class="lockbox" role="note"><b>Locked</b><span>Guiding Light unlocks once you have cleared every normal level: Calm, Trials, Seasons, Boarding Up and Challenges. Stars are not needed.</span></div>') + '<p class="note">' + gl[2] + '</p>' + boardingGrid('light3', !glOpen);
+      html += '<div class="chapter strong" id="bu-light3">' + gl[1] + '</div>' + (glOpen ? '' : '<div class="lockbox" role="note"><b>Locked</b><span>Guiding Light unlocks once you have cleared every normal level: Calm, Trials, Seasons, Boarding Up and Challenges. Stars are not needed.</span></div>') + '<p class="note">' + gl[2] + '</p>';
+      var gi = glIndex(), gid = 'bu-' + (gi + 1);
+      html += '<div class="lv wide"><button data-gl="1"' + (glOpen ? '' : ' disabled') + ' class="' + (progress.done[gid] ? 'done ' : '') + (progress.perfect[gid] ? 'perfect' : '') + '" aria-label="Guiding Light"><span>Guiding Light</span>' + (progress.done[gid] ? MOON_MARK : '') + (progress.perfect[gid] ? STAR_MARK : '') + '</button></div>';
+      if (progress.done[gid]) html += '<div class="modes"><button id="mGlFilm"><b>Watch the story again</b><span>How it begins, and how it ends.</span></button></div>';
     }
     if (tab === 'endless') {
       html += '<div class="modes"><div class="openbox"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button>' +
@@ -6011,6 +6015,8 @@
     if (s.querySelector('#mTutBoards')) s.querySelector('#mTutBoards').onclick = function () { markTut('boards'); showTutorial(['boards'], 0, false, 'levels:' + tab); };
     s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
+    if (s.querySelector('[data-gl]')) s.querySelector('[data-gl]').onclick = glStart;
+    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { closeSheet(); glFilm('start', function () { glFilm('end', function () { levelsSheet('poems', false, 'light3'); }); }); };
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
     if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devLight) return; devLight = true; levelsSheet('poems', true); };
@@ -7465,6 +7471,9 @@
     g3: function () { return g3 ? { phase: g3.G.phase, turn: g3.G.turn, boat: g3.G.boat, lives: g3.G.lives, ended: g3.G.ended, got: g3.G.got, n: g3.G.n, c: g3.G.c, marks: Object.keys(g3.G.marks).length, plan: g3.G.plan, role: g3.role, left: g3.until ? Math.round(g3.until - performance.now()) : 0, grid: g3.G.grid } : null; },
     g3Act: function (a) { netSend({ t: 'gact', act: a }); },
     g3Menu: function () { guide3Menu(); },
+    glFilm: function (k) { glFilm(k, function () {}); },
+    g3Win: function () { if (!g3) return false; g3.G.ended = 'won'; g3End(); return true; },
+    g3Info: function () { return g3 ? { n: g3.G.n, hard: !!g3.opts.hard, size: g3.opts.size, local: !!g3.local, bu: g3.bu } : null; },
     g3Cam: function () { if (!g3) return null; var c = g3Cam(), r = g3El().querySelector('canvas').getBoundingClientRect(); return { cs: c.cs, ox: c.ox + r.left, oy: c.oy + r.top }; },
     g3Winds: function () { return g3 ? g3.G.winds : null; },
     g3Traps: function () { return g3 ? g3.G.traps : null; },

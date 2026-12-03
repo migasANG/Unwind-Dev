@@ -1247,6 +1247,8 @@
   function g3End() {
     if (!g3) return;
     var G = g3.G, won = G.ended === 'won', perfect = won && G.got === G.treasure.length;
+    // A won voyage first plays the fable's ending: the boat reaches the lighthouse.
+    if (won && !g3.filmDone) { g3.filmDone = true; glFilm('end', g3End); return; }
     if (won) [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f, i * 0.12, 0.07, 1.6); });
     else { pluck(220, 0, 0.08, 1.2); pluck(174.6, 0.2, 0.07, 1.4); }
     track('guide3_end', { result: G.ended, turns: G.turn, treasure: G.got, sailors: G.lives, role: g3.role, local: !!g3.local, perfect: perfect });
@@ -1256,10 +1258,11 @@
     if (g3.local) {
       var bu = g3.bu, opts = g3.opts, id = 'bu-' + (bu + 1);
       if (won && bu >= 0) { progress.done[id] = true; if (perfect) progress.perfect[id] = true; save('unwind.progress2', progress); }
-      var ls = sheet(head + (won && !perfect ? '<p class="note">Find every treasure for a perfect voyage.</p>' : '') + '<button class="primary" id="g3New">New map</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Levels">Back to levels</button></div>', 'start');
+      var ls = sheet(head + (won && !perfect ? '<p class="note">Find every treasure for a perfect voyage.</p>' : '') + '<button class="primary" id="g3New">New map</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Levels">' + (bu === glIndex() ? 'Back to the Fables' : 'Back to levels') + '</button></div>', 'start');
       ls.querySelector('#g3New').onclick = function () { closeSheet(); openGuide3Local(opts, bu); };
       ls.querySelector('#g3Look').onclick = look;
       ls.querySelector('#g3Levels').onclick = function () { closeSheet(); closeGuide3(); levelsSheet('poems', false, 'light3'); };
+      if (ls.querySelector('#g3New') && bu === glIndex()) ls.querySelector('#g3New').textContent = 'Play again';
       return;
     }
     var s = sheet(head + '<button class="primary" id="again">Play again</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Lobby">Back to the room</button></div>', 'start');

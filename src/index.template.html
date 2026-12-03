@@ -495,6 +495,15 @@ body.bigmap #caption.on{left:12px;right:auto;transform:none;bottom:calc(90px + e
 #caption.tipglow{opacity:1;box-shadow:0 0 0 3px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 60%,transparent);animation:tipglow 1.4s ease-in-out infinite}
 body.sheetopen #capTip{display:none}
 @keyframes tipglow{50%{box-shadow:0 0 0 5px var(--gold),0 0 26px color-mix(in srgb,var(--gold) 70%,transparent)}}
+/* Guiding Light, the fable: its opening and closing films (guide3-story.js) */
+#glFilm{position:fixed;inset:0;z-index:62;background:#04060f;transition:opacity .6s ease}
+#glFilm.out{opacity:0;pointer-events:none}
+#glFilm canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glFilm .glf-cap{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:min(88vw,640px);margin:0;text-align:center;color:#f3eedf;font:500 clamp(1.02rem,2.6vw,1.35rem)/1.45 Georgia,'Times New Roman',serif;text-shadow:0 2px 12px rgba(0,0,0,.7);opacity:0;transition:opacity .7s ease,transform .7s ease}
+#glFilm .glf-cap.on{opacity:1;transform:translate(-50%,0)}
+#glFilm .glf-cap.title{bottom:auto;top:40%;font-size:clamp(1.6rem,5vw,2.4rem);letter-spacing:.04em;color:#ffe6a0}
+#glFilm .glf-skip{position:absolute;right:calc(20px + env(safe-area-inset-right,0px));top:calc(18px + env(safe-area-inset-top,0px));padding:10px 22px;border:1px solid rgba(231,236,255,.4);border-radius:999px;background:rgba(11,16,48,.5);color:#e7ecff;font:600 .95rem/1 system-ui,sans-serif;opacity:.8;cursor:pointer}
+#glFilm .glf-skip:hover{opacity:1}
 #intro{position:fixed;inset:0;z-index:60;background:#0b1030;transition:opacity .9s ease}
 #tapBegin{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2b3770,#0b1030 70%);color:#e7ecff;cursor:pointer;transition:opacity .4s ease;outline:none}
 #tapBegin.out{opacity:0;pointer-events:none}
