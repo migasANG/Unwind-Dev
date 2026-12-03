@@ -336,8 +336,15 @@
     thunder(1.85); thunder(6.35);
     // a sighing tune, lost in the dark
     tune([[1.0, 69, 1.2], [1.6, 67, 1.2], [2.2, 65, 2.2], [5.2, 70, 1.1], [5.8, 69, 1.1], [6.4, 67, 1.2], [7.0, 64, 2.4]], 0.06);
-    // the light: the storm opens to D major, bells, and the tune finds its way up
-    pad([38, 50, 57, 62, 66, 69], 9.0, 5.6, 1.15, 900);
+    // the build-up: the storm gathers on A, a drum roll speeds up, a line climbs, Asus4 then A, a breath...
+    pad([33, 45, 57, 64], 7.4, 1.6, 1.0, 600);
+    pad([45, 57, 62, 64], 7.9, 0.75, 0.9, 800); pad([45, 57, 61, 64], 8.5, 0.5, 1.05, 900);
+    [7.2, 7.6, 7.9, 8.15, 8.35, 8.5, 8.62, 8.72, 8.8, 8.86].forEach(function (s0, i) { voice(ctx, dest, hz(38), at(s0), 0.05 + i * 0.012, 0.6, 0.002, WOOD); voice(ctx, dest, hz(26), at(s0), 0.03 + i * 0.008, 0.5, 0.004, FELT); });
+    [57, 59, 60, 62, 64, 65, 67, 69, 71, 73].forEach(function (m, i) { voice(ctx, dest, hz(m), at(7.3 + i * 0.16), 0.03 + i * 0.004, 0.5, 0.01, STEEL); });
+    // ...then the light: the storm opens to D major, bells, and the tune finds its way up
+    pad([26, 38, 50, 57, 62, 66, 69, 74], 9.0, 5.6, 1.3, 1000);
+    voice(ctx, dest, hz(90), at(9.55), 0.03, 3.2, 0.004, BELL);
+    voice(ctx, dest, hz(50), at(9.0), 0.08, 2.4, 0.01, FELT); voice(ctx, dest, hz(62), at(9.0), 0.06, 2.4, 0.01, FELT);
     voice(ctx, dest, hz(81), at(9.1), 0.05, 3.6, 0.004, BELL);
     voice(ctx, dest, hz(86), at(9.35), 0.04, 3.4, 0.004, BELL);
     [62, 66, 69, 74, 78, 81].forEach(function (m, i) { voice(ctx, dest, hz(m), at(9.2 + i * 0.16), 0.03, 2.4, 0.004, STEEL); });
