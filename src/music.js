@@ -321,6 +321,57 @@
     [[93, 21.0], [90, 22.0], [86, 23.2]].forEach(function (p) { star(p[0], p[1], 0.016); });
     return 25.3;
   }
+  // Guiding Light, the fable. The storm (about 14.8 s): a dark D minor, rolling low waves and thunder, until the
+  // lighthouse's light turns it to a warm D major and a hopeful tune.
+  function glStormPiece(ctx, dest, t0) {
+    var at = function (s) { return t0 + s; };
+    var pad = function (notes, s, dur, vol, cut) { notes.forEach(function (m, i) { swell(ctx, dest, hz(m), at(s) + i * 0.04, (i ? 0.03 : 0.055) * (vol || 1), dur, Math.min(1.4, dur * 0.4), cut || (i ? 700 : 380)); }); };
+    var tune = function (list, vol, kind) { list.forEach(function (n) { voice(ctx, dest, hz(n[1]), at(n[0]), vol || 0.07, n[2] || 1.8, 0.02, kind || FELT); }); };
+    var thunder = function (s) { swell(ctx, dest, hz(26), at(s), 0.16, 2.6, 0.05, 160); swell(ctx, dest, hz(31), at(s + 0.08), 0.1, 2.2, 0.04, 200); voice(ctx, dest, hz(38), at(s), 0.08, 1.4, 0.003, WOOD); };
+    // the storm: Dm, Bb, Gm, A, each with a low swell
+    [[0, [38, 50, 53, 57]], [2.3, [34, 50, 53, 58]], [4.6, [31, 50, 55, 58]], [6.9, [33, 49, 52, 57]]].forEach(function (c, i) { pad(c[1], c[0], 2.6, 0.8 + i * 0.12); });
+    // the waves: a low rolling figure that grows
+    var roll = [50, 53, 57, 53, 50, 53, 58, 53, 50, 55, 58, 55, 49, 52, 57, 52];
+    for (var k = 0; k < 32; k++) voice(ctx, dest, hz(roll[k % 16] - 12), at(0.15 + k * 0.28), 0.03 + k * 0.0012, 0.5, 0.008, PIZZ);
+    thunder(1.85); thunder(6.35);
+    // a sighing tune, lost in the dark
+    tune([[1.0, 69, 1.2], [1.6, 67, 1.2], [2.2, 65, 2.2], [5.2, 70, 1.1], [5.8, 69, 1.1], [6.4, 67, 1.2], [7.0, 64, 2.4]], 0.06);
+    // the light: the storm opens to D major, bells, and the tune finds its way up
+    pad([38, 50, 57, 62, 66, 69], 9.0, 5.6, 1.15, 900);
+    voice(ctx, dest, hz(81), at(9.1), 0.05, 3.6, 0.004, BELL);
+    voice(ctx, dest, hz(86), at(9.35), 0.04, 3.4, 0.004, BELL);
+    [62, 66, 69, 74, 78, 81].forEach(function (m, i) { voice(ctx, dest, hz(m), at(9.2 + i * 0.16), 0.03, 2.4, 0.004, STEEL); });
+    tune([[10.2, 74], [10.8, 78], [11.4, 81, 1.4], [12.1, 79], [12.6, 78, 1.2], [13.2, 74, 1.6]], 0.075);
+    voice(ctx, dest, hz(50), at(13.2), 0.05, 1.6, 0.02, FELT);
+    return 14.8;
+  }
+  // The homecoming (about 19.4 s): a tender harp lullaby in D as the boat comes in, a bloom when he sees who kept the
+  // light, and a last phrase that comes home under the title.
+  function glHomePiece(ctx, dest, t0) {
+    var at = function (s) { return t0 + s; };
+    var pad = function (notes, s, dur, vol) { notes.forEach(function (m, i) { swell(ctx, dest, hz(m), at(s) + i * 0.05, (i ? 0.028 : 0.05) * (vol || 1), dur, Math.min(1.5, dur * 0.35), i ? 900 : 420); }); };
+    var harp = function (notes, s, span, vol) { var step = span / notes.length; notes.forEach(function (m, i) { voice(ctx, dest, hz(m), at(s + i * step), vol || 0.028, 2.4, 0.004, STEEL); }); };
+    var tune = function (list, vol) { list.forEach(function (n) { voice(ctx, dest, hz(n[1]), at(n[0]), vol || 0.075, n[2] || 2, 0.02, FELT); }); };
+    var star = function (m, s, vol) { voice(ctx, dest, hz(m), at(s), vol || 0.02, 2, 0.003, CELESTA); };
+    // the boat comes in: D, A/C#, Bm, G
+    [[0.2, [38, 54, 57, 62, 66]], [1.4, [37, 52, 57, 61, 64]], [2.6, [35, 54, 59, 62, 66]], [3.8, [43, 55, 59, 62, 67]]].forEach(function (c) { pad([c[1][0], c[1][2], c[1][3]], c[0], 1.5, 0.85); harp(c[1].slice(1).concat([c[1][3] + 12]), c[0], 1.0, 0.026); });
+    tune([[0.6, 74], [1.2, 76], [1.8, 78, 1.6], [2.8, 81], [3.4, 78], [4.0, 76, 1.4], [4.6, 74, 1.4]]);
+    // the boat touches land, someone at the door: G, D/F#, Em, A
+    [[5.1, [43, 55, 59, 62, 67]], [6.15, [42, 54, 57, 62, 66]], [7.2, [40, 55, 59, 64, 67]], [8.25, [45, 57, 61, 64, 69]]].forEach(function (c) { pad([c[1][0], c[1][2], c[1][3]], c[0], 1.4, 0.9); harp(c[1].slice(1).concat([c[1][3] + 12]), c[0], 0.9, 0.028); });
+    tune([[5.3, 79], [5.8, 78], [6.3, 76, 1.2], [6.9, 78], [7.4, 83, 1.4], [8.3, 81], [8.8, 79], [9.2, 81, 1.2]]);
+    // it was his wife: Bm, G, D, a bloom and bells, little stars for the hearts
+    pad([35, 50, 54, 59, 62, 66], 9.6, 2.0, 1.1); pad([43, 55, 59, 62, 67, 71], 11.2, 1.8, 1.1); pad([38, 50, 57, 62, 66, 69], 12.8, 2.2, 1.15);
+    voice(ctx, dest, hz(86), at(9.65), 0.045, 3.4, 0.004, BELL);
+    harp([62, 66, 71, 74, 78, 83], 9.6, 1.0, 0.03); harp([62, 67, 71, 74, 79, 83], 11.2, 0.9, 0.03); harp([62, 66, 69, 74, 78, 81, 86], 12.8, 1.0, 0.032);
+    tune([[9.8, 86, 1.6], [10.6, 85], [11.3, 83, 1.6], [12.1, 81], [12.9, 78, 1.4], [13.6, 81, 1.4]], 0.08);
+    [[93, 10.0], [90, 10.9], [95, 11.8], [91, 12.7], [93, 13.6]].forEach(function (p) { star(p[0], p[1]); });
+    // the end: the home chord, a bell, and the tune comes home to D
+    pad([38, 50, 57, 62, 66, 69], 14.9, 4.3, 1.1);
+    voice(ctx, dest, hz(74), at(14.95), 0.055, 3.6, 0.004, BELL);
+    tune([[15.4, 81, 1.6], [16.1, 78, 1.6], [16.8, 76, 1.5], [17.5, 74, 2]], 0.07);
+    voice(ctx, dest, hz(50), at(17.5), 0.05, 2, 0.02, FELT);
+    return 19.4;
+  }
   // Three quiet little victory pieces, each with its own melody and instrument. Returns the length in seconds.
   var GUITAR = [[1, 1], [2, 0.28, 0.5], [3, 0.09, 0.25]];
   var CELESTA = [[1, 1], [4, 0.1, 0.25]];
@@ -365,5 +416,5 @@
       o.onended = function () { g.disconnect(); depth.disconnect(); };
     });
   }
-  return { patternBars: patternBars, patternSeconds: patternSeconds, redCardSound: redCardSound, igniteSound: igniteSound, springSound: springSound, windSound: windSound, freezeSound: freezeSound, crackSound: crackSound, fireSound: fireSound, buzzSound: buzzSound, VICTORIES: VICTORIES, timeUp: timeUp, tick: tick, victory: victory, THEMES: THEMES, hz: hz, note: note, scheduleBar: scheduleBar, introPiece: introPiece };
+  return { patternBars: patternBars, patternSeconds: patternSeconds, redCardSound: redCardSound, igniteSound: igniteSound, springSound: springSound, windSound: windSound, freezeSound: freezeSound, crackSound: crackSound, fireSound: fireSound, buzzSound: buzzSound, VICTORIES: VICTORIES, timeUp: timeUp, tick: tick, victory: victory, THEMES: THEMES, hz: hz, note: note, scheduleBar: scheduleBar, introPiece: introPiece, glStormPiece: glStormPiece, glHomePiece: glHomePiece };
 });

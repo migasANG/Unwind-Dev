@@ -49,18 +49,30 @@
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), cap = el.querySelector('.glf-cap'), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var CAPS = start ? [[300, 4700, 'A fisherman was caught by a storm, far from home.'], [4900, 9100, 'Night fell. The waves grew, and the shore was nowhere to be seen.'], [9500, 14000, 'Then, through the dark… a light.']]
       : [[300, 4800, 'Following the light, he found his way between the rocks.'], [5100, 9300, 'At last, the boat touched land. Someone was waiting at the door, lantern in hand.'], [9600, 14600, 'It was his wife. She had kept the light burning all night, guiding him home.'], [14900, 18600, 'Guiding Light · The End']];
-    var TOTAL = start ? 14800 : 19400, alive = true, t0 = performance.now(), shown = -1, notes = {};
+    var TOTAL = start ? 14800 : 19400, alive = true, t0 = performance.now(), shown = -1;
     var rnd = guideRand(start ? 11 : 23), stars = [], rain = [];
     for (var i = 0; i < 90; i++) stars.push([rnd(), rnd() * 0.5, 0.4 + rnd() * 1.3, rnd() * 6]);
     for (var j = 0; j < 140; j++) rain.push([rnd(), rnd(), 0.6 + rnd() * 0.8]);
-    var finish = function () { if (!alive) return; alive = false; el.classList.add('out'); setTimeout(function () { el.remove(); done && done(); }, 600); };
+    // Each film has its own music; the game's theme fades out first and comes back after.
+    var bus = null, ac0 = audio();
+    if (ac0 && audioPrefs.music && M && M.glStormPiece) {
+      introMusic = true;
+      if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
+      bus = ac0.createGain(); bus.gain.value = start ? 0.62 : 0.85; bus.connect(duckBus);
+      (start ? M.glStormPiece : M.glHomePiece)(ac0, bus, ac0.currentTime + 0.1);
+    }
+    var finish = function () {
+      if (!alive) return; alive = false; el.classList.add('out');
+      if (bus) { var b = bus, natural = performance.now() - t0 >= TOTAL - 50; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, natural ? 0.5 : 0.2); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
+      setTimeout(function () { introMusic = false; musicTick(); }, 500);
+      setTimeout(function () { el.remove(); done && done(); }, 600);
+    };
     el.querySelector('.glf-skip').onclick = finish;
     var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     var span = function (t, a, b) { return ease((t - a) / (b - a)); };
-    var note = function (key, fn) { if (!notes[key]) { notes[key] = 1; try { fn(); } catch (e) {} } };
     function waveY(x, t, base, amp, k) { return base + amp * (Math.sin(x * 0.012 * k + t * 0.0016) * 0.6 + Math.sin(x * 0.027 * k - t * 0.0023) * 0.4); }
-    function sea(W, H, t, hz, amp, col) {
-      for (var L = 0; L < 4; L++) {
+    function sea(W, H, t, hz, amp, col, from, to) {
+      for (var L = from || 0; L < (to === undefined ? 4 : to); L++) {
         var base = hz + (H - hz) * (0.08 + L * 0.27), a = amp * (0.45 + L * 0.35);
         g.beginPath(); g.moveTo(0, H);
         for (var x = 0; x <= W + 20; x += 14) g.lineTo(x, waveY(x + L * 130, t + L * 900, base, a, 1 + L * 0.15));
@@ -68,29 +80,58 @@
         g.strokeStyle = 'rgba(190,210,255,' + (0.1 + L * 0.05) + ')'; g.lineWidth = 1.5; g.stroke();
       }
     }
+    function layerY(H, hz, L) { return hz + (H - hz) * (0.08 + L * 0.27); }
     function lighthouse(x, base, s, lit, beamAng, beamLen, beamA) {
-      // the rock
-      g.fillStyle = '#121a3d'; g.beginPath(); g.moveTo(x - 60 * s, base + 8 * s); g.quadraticCurveTo(x - 40 * s, base - 22 * s, x, base - 20 * s); g.quadraticCurveTo(x + 46 * s, base - 22 * s, x + 66 * s, base + 8 * s); g.closePath(); g.fill();
-      var top = base - 150 * s;
+      // The island: layered rocks that run down under the water (the sea in front hides their foot), a tuft of grass,
+      // and the keeper's cottage beside the tower.
+      g.fillStyle = '#0f1736'; g.beginPath(); g.moveTo(x - 92 * s, base + 70 * s); g.lineTo(x - 84 * s, base + 4 * s); g.quadraticCurveTo(x - 70 * s, base - 22 * s, x - 34 * s, base - 26 * s); g.quadraticCurveTo(x + 10 * s, base - 34 * s, x + 46 * s, base - 22 * s); g.quadraticCurveTo(x + 84 * s, base - 12 * s, x + 96 * s, base + 6 * s); g.lineTo(x + 104 * s, base + 70 * s); g.closePath(); g.fill();
+      g.fillStyle = '#1a2550'; g.beginPath(); g.moveTo(x - 80 * s, base); g.quadraticCurveTo(x - 66 * s, base - 18 * s, x - 36 * s, base - 22 * s); g.quadraticCurveTo(x - 50 * s, base - 8 * s, x - 56 * s, base + 4 * s); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(x + 40 * s, base - 20 * s); g.quadraticCurveTo(x + 76 * s, base - 12 * s, x + 88 * s, base + 4 * s); g.quadraticCurveTo(x + 66 * s, base - 4 * s, x + 50 * s, base - 8 * s); g.closePath(); g.fill();
+      g.fillStyle = '#24402f'; g.beginPath(); g.moveTo(x - 44 * s, base - 25 * s); g.quadraticCurveTo(x, base - 36 * s, x + 40 * s, base - 24 * s); g.quadraticCurveTo(x, base - 30 * s, x - 44 * s, base - 25 * s); g.fill();
+      var gy = base - 28 * s;
+      // the cottage
+      var hx = x - 50 * s;
+      g.fillStyle = '#d9d2c4'; g.fillRect(hx - 22 * s, gy - 26 * s, 34 * s, 26 * s);
+      g.fillStyle = '#8f3a33'; g.beginPath(); g.moveTo(hx - 27 * s, gy - 24 * s); g.lineTo(hx - 5 * s, gy - 42 * s); g.lineTo(hx + 17 * s, gy - 24 * s); g.closePath(); g.fill();
+      g.fillStyle = '#5b3a2a'; g.fillRect(hx + 2 * s, gy - 46 * s, 5 * s, 12 * s);
+      g.fillStyle = lit > 0.05 ? '#ffd98a' : '#3a3550'; g.fillRect(hx - 16 * s, gy - 19 * s, 9 * s, 8 * s);
+      g.fillStyle = '#5b4636'; g.fillRect(hx - 16 * s, gy - 15.5 * s, 9 * s, 1.2 * s); g.fillRect(hx - 12 * s, gy - 19 * s, 1.2 * s, 8 * s);
+      var top = gy - 128 * s, bw = 18 * s, tw = 11 * s;
       // beam
       if (beamA > 0) {
-        g.save(); g.translate(x, top - 14 * s); g.rotate(beamAng);
+        g.save(); g.translate(x, top - 15 * s); g.rotate(beamAng);
         var bg = g.createLinearGradient(0, 0, beamLen, 0); bg.addColorStop(0, 'rgba(255,230,160,' + (0.55 * beamA) + ')'); bg.addColorStop(1, 'rgba(255,230,160,0)');
         g.fillStyle = bg; g.beginPath(); g.moveTo(0, -5 * s); g.lineTo(beamLen, -beamLen * 0.12); g.lineTo(beamLen, beamLen * 0.12); g.lineTo(0, 5 * s); g.closePath(); g.fill(); g.restore();
       }
-      // tower, white with red bands
-      g.fillStyle = '#e9e4da'; g.beginPath(); g.moveTo(x - 20 * s, base - 18 * s); g.lineTo(x - 12 * s, top); g.lineTo(x + 12 * s, top); g.lineTo(x + 20 * s, base - 18 * s); g.closePath(); g.fill();
-      g.fillStyle = '#c4473e';
-      [[0.25, 0.4], [0.6, 0.75]].forEach(function (b) { var y1 = base - 18 * s - (base - 18 * s - top) * b[0], y2 = base - 18 * s - (base - 18 * s - top) * b[1], w1 = 20 - 8 * b[0], w2 = 20 - 8 * b[1]; g.beginPath(); g.moveTo(x - w1 * s, y1); g.lineTo(x - w2 * s, y2); g.lineTo(x + w2 * s, y2); g.lineTo(x + w1 * s, y1); g.closePath(); g.fill(); });
-      // door
-      g.fillStyle = lit > 1 ? 'rgba(255,214,130,' + Math.min(1, lit - 1) + ')' : '#3a2f2a'; g.beginPath(); g.moveTo(x - 6 * s, base - 18 * s); g.lineTo(x - 6 * s, base - 34 * s); g.quadraticCurveTo(x, base - 40 * s, x + 6 * s, base - 34 * s); g.lineTo(x + 6 * s, base - 18 * s); g.fill();
-      // gallery, lamp room and roof
-      g.fillStyle = '#2b2440'; g.fillRect(x - 17 * s, top - 2 * s, 34 * s, 4 * s);
-      var glow = g.createRadialGradient(x, top - 14 * s, 0, x, top - 14 * s, 46 * s); glow.addColorStop(0, 'rgba(255,226,150,' + (0.9 * Math.min(1, lit)) + ')'); glow.addColorStop(1, 'rgba(255,226,150,0)');
-      g.fillStyle = glow; g.beginPath(); g.arc(x, top - 14 * s, 46 * s, 0, 7); g.fill();
-      g.fillStyle = lit > 0.05 ? '#ffe6a0' : '#4b4766'; g.fillRect(x - 9 * s, top - 22 * s, 18 * s, 18 * s);
-      g.fillStyle = '#c4473e'; g.beginPath(); g.moveTo(x - 13 * s, top - 22 * s); g.lineTo(x, top - 36 * s); g.lineTo(x + 13 * s, top - 22 * s); g.closePath(); g.fill();
-      return { top: top, lamp: top - 14 * s };
+      // the tower: a stone plinth, then white and red bands, lit from the left
+      g.fillStyle = '#6f6a78'; g.fillRect(x - bw - 4 * s, gy - 8 * s, (bw + 4 * s) * 2, 9 * s);
+      var shade = g.createLinearGradient(x - bw, 0, x + bw, 0); shade.addColorStop(0, '#f4f0e8'); shade.addColorStop(0.6, '#e2dccf'); shade.addColorStop(1, '#b9b2a6');
+      g.fillStyle = shade; g.beginPath(); g.moveTo(x - bw, gy - 8 * s); g.lineTo(x - tw, top); g.lineTo(x + tw, top); g.lineTo(x + bw, gy - 8 * s); g.closePath(); g.fill();
+      var red = g.createLinearGradient(x - bw, 0, x + bw, 0); red.addColorStop(0, '#d65249'); red.addColorStop(0.6, '#c4473e'); red.addColorStop(1, '#93332c');
+      g.fillStyle = red;
+      var hgt = gy - 8 * s - top, wAt = function (f) { return bw - (bw - tw) * f; };
+      [[0.18, 0.33], [0.5, 0.65], [0.82, 0.94]].forEach(function (b) { var y1 = gy - 8 * s - hgt * b[0], y2 = gy - 8 * s - hgt * b[1]; g.beginPath(); g.moveTo(x - wAt(b[0]), y1); g.lineTo(x - wAt(b[1]), y2); g.lineTo(x + wAt(b[1]), y2); g.lineTo(x + wAt(b[0]), y1); g.closePath(); g.fill(); });
+      // two small windows up the tower
+      g.fillStyle = lit > 0.05 ? '#ffd98a' : '#3a3550';
+      [0.42, 0.74].forEach(function (f) { var wy = gy - 8 * s - hgt * f; g.beginPath(); g.moveTo(x - 2.6 * s, wy + 4 * s); g.lineTo(x - 2.6 * s, wy - 2 * s); g.quadraticCurveTo(x, wy - 5 * s, x + 2.6 * s, wy - 2 * s); g.lineTo(x + 2.6 * s, wy + 4 * s); g.closePath(); g.fill(); });
+      // the door (it lights up when it opens)
+      g.fillStyle = lit > 1 ? 'rgba(255,214,130,' + Math.min(1, lit - 1) + ')' : '#3a2f2a'; g.beginPath(); g.moveTo(x - 6 * s, gy - 8 * s); g.lineTo(x - 6 * s, gy - 22 * s); g.quadraticCurveTo(x, gy - 28 * s, x + 6 * s, gy - 22 * s); g.lineTo(x + 6 * s, gy - 8 * s); g.fill();
+      // gallery with its railing
+      g.fillStyle = '#2b2440'; g.fillRect(x - tw - 6 * s, top - 2 * s, (tw + 6 * s) * 2, 4 * s);
+      g.strokeStyle = '#2b2440'; g.lineWidth = 1.4 * s; g.beginPath(); g.moveTo(x - tw - 5 * s, top - 9 * s); g.lineTo(x + tw + 5 * s, top - 9 * s);
+      for (var rp = -3; rp <= 3; rp++) { g.moveTo(x + rp * (tw + 5 * s) / 3, top - 2 * s); g.lineTo(x + rp * (tw + 5 * s) / 3, top - 9 * s); }
+      g.stroke();
+      // the lamp room: glass with frames, and its glow
+      var glow = g.createRadialGradient(x, top - 15 * s, 0, x, top - 15 * s, 52 * s); glow.addColorStop(0, 'rgba(255,226,150,' + (0.9 * Math.min(1, lit)) + ')'); glow.addColorStop(1, 'rgba(255,226,150,0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(x, top - 15 * s, 52 * s, 0, 7); g.fill();
+      g.fillStyle = lit > 0.05 ? '#ffe6a0' : '#4b4766'; g.fillRect(x - 8 * s, top - 23 * s, 16 * s, 18 * s);
+      g.fillStyle = '#2b2440'; [-8, -2.7, 2.7, 8].forEach(function (dx) { g.fillRect(x + dx * s - 0.7 * s, top - 23 * s, 1.4 * s, 18 * s); });
+      g.fillRect(x - 9 * s, top - 6 * s, 18 * s, 2 * s);
+      // the dome, a ball and a vane
+      g.fillStyle = '#c4473e'; g.beginPath(); g.moveTo(x - 11 * s, top - 22 * s); g.quadraticCurveTo(x, top - 40 * s, x + 11 * s, top - 22 * s); g.closePath(); g.fill();
+      g.fillStyle = '#2b2440'; g.fillRect(x - 12 * s, top - 24 * s, 24 * s, 2.5 * s);
+      g.beginPath(); g.arc(x, top - 34 * s, 2.4 * s, 0, 7); g.fill(); g.fillRect(x - 0.6 * s, top - 42 * s, 1.2 * s, 8 * s);
+      return { top: top, lamp: top - 15 * s, ground: gy };
     }
     function fisher(x, y, s, wave) {
       // a fisherman in a yellow raincoat and hat
@@ -112,16 +153,32 @@
       g.fillStyle = '#ffd27a'; g.fillRect(lx - 3 * s, ly - 3 * s, 6 * s, 7 * s); g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly - 5 * s, 7 * s, 2 * s);
     }
     function boat(x, y, s, ang, withFisher, waveArm) {
+      // Close to the boat on the chart: a wooden hull with planks and portholes, a mainsail and a jib, a red pennant,
+      // a lantern on a post at the stern, and a crate and a coil of rope on deck. The bow points right.
       g.save(); g.translate(x, y); g.rotate(ang);
-      // lantern on the bow
-      var lg = g.createRadialGradient(-30 * s, -18 * s, 0, -30 * s, -18 * s, 26 * s); lg.addColorStop(0, 'rgba(255,210,122,.6)'); lg.addColorStop(1, 'rgba(255,210,122,0)');
-      g.fillStyle = lg; g.beginPath(); g.arc(-30 * s, -18 * s, 26 * s, 0, 7); g.fill();
-      g.strokeStyle = '#3b2a20'; g.lineWidth = 2.4 * s; g.beginPath(); g.moveTo(2 * s, -6 * s); g.lineTo(2 * s, -60 * s); g.stroke();
-      g.fillStyle = '#d8d0c0'; g.beginPath(); g.moveTo(4 * s, -58 * s); g.lineTo(28 * s, -14 * s); g.lineTo(4 * s, -14 * s); g.closePath(); g.fill();
-      if (withFisher) fisher(-10 * s, -6 * s, s, waveArm);
-      g.fillStyle = '#7a4f30'; g.beginPath(); g.moveTo(-36 * s, -8 * s); g.lineTo(38 * s, -8 * s); g.lineTo(26 * s, 8 * s); g.lineTo(-26 * s, 8 * s); g.closePath(); g.fill();
-      g.fillStyle = '#5b3a24'; g.fillRect(-32 * s, -8 * s, 66 * s, 3 * s);
-      g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(-30 * s, -18 * s, 3 * s, 0, 7); g.fill();
+      var lx = -30 * s, ly = -34 * s;
+      var lg = g.createRadialGradient(lx, ly, 0, lx, ly, 30 * s); lg.addColorStop(0, 'rgba(255,210,122,.6)'); lg.addColorStop(1, 'rgba(255,210,122,0)');
+      g.fillStyle = lg; g.beginPath(); g.arc(lx, ly, 30 * s, 0, 7); g.fill();
+      // mast, boom, pennant
+      g.strokeStyle = '#4a3020'; g.lineCap = 'round'; g.lineWidth = 2.6 * s; g.beginPath(); g.moveTo(2 * s, -8 * s); g.lineTo(2 * s, -66 * s); g.stroke();
+      g.lineWidth = 1.8 * s; g.beginPath(); g.moveTo(2 * s, -14 * s); g.lineTo(-24 * s, -14 * s); g.stroke();
+      g.fillStyle = '#d24a3e'; g.beginPath(); g.moveTo(2 * s, -66 * s); g.lineTo(-12 * s, -62 * s); g.lineTo(2 * s, -58 * s); g.closePath(); g.fill();
+      // mainsail (behind the mast) and jib (to the bow)
+      g.fillStyle = '#efe6d2'; g.beginPath(); g.moveTo(0, -62 * s); g.quadraticCurveTo(-14 * s, -40 * s, -23 * s, -16 * s); g.lineTo(0, -16 * s); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(160,140,110,.6)'; g.lineWidth = 1 * s; g.beginPath(); g.moveTo(-3 * s, -46 * s); g.quadraticCurveTo(-10 * s, -34 * s, -14 * s, -20 * s); g.stroke();
+      g.fillStyle = '#f7f0df'; g.beginPath(); g.moveTo(5 * s, -60 * s); g.quadraticCurveTo(22 * s, -36 * s, 34 * s, -12 * s); g.lineTo(5 * s, -12 * s); g.closePath(); g.fill();
+      // lantern post at the stern
+      g.strokeStyle = '#4a3020'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(-34 * s, -8 * s); g.lineTo(-34 * s, -40 * s); g.lineTo(-28 * s, -40 * s); g.stroke();
+      g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly - 6 * s, 7 * s, 2 * s); g.fillStyle = '#ffd27a'; g.fillRect(lx - 3 * s, ly - 4 * s, 6 * s, 8 * s); g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly + 4 * s, 7 * s, 1.6 * s);
+      // on deck: a crate and a coil of rope, so the boat is never empty
+      g.fillStyle = '#9a6a3c'; g.fillRect(14 * s, -16 * s, 11 * s, 8 * s); g.strokeStyle = '#6b4526'; g.lineWidth = 1 * s; g.strokeRect(14 * s, -16 * s, 11 * s, 8 * s); g.beginPath(); g.moveTo(14 * s, -12 * s); g.lineTo(25 * s, -12 * s); g.stroke();
+      g.strokeStyle = '#c9a774'; g.lineWidth = 1.6 * s; g.beginPath(); g.ellipse(-12 * s, -10 * s, 5 * s, 2.2 * s, 0, 0, 7); g.stroke(); g.beginPath(); g.ellipse(-12 * s, -12 * s, 3.4 * s, 1.5 * s, 0, 0, 7); g.stroke();
+      if (withFisher) fisher(-20 * s, -8 * s, s, waveArm);
+      // the hull: planks, a rail and two portholes
+      g.fillStyle = '#8a5a36'; g.beginPath(); g.moveTo(-38 * s, -9 * s); g.lineTo(44 * s, -11 * s); g.quadraticCurveTo(36 * s, 4 * s, 24 * s, 10 * s); g.lineTo(-28 * s, 10 * s); g.quadraticCurveTo(-36 * s, 2 * s, -38 * s, -9 * s); g.closePath(); g.fill();
+      g.strokeStyle = '#6a4228'; g.lineWidth = 1.3 * s; g.beginPath(); g.moveTo(-35 * s, -2 * s); g.quadraticCurveTo(4 * s, 0, 38 * s, -4 * s); g.moveTo(-31 * s, 4 * s); g.quadraticCurveTo(4 * s, 6 * s, 32 * s, 3 * s); g.stroke();
+      g.fillStyle = '#5b3a24'; g.beginPath(); g.moveTo(-39 * s, -11 * s); g.lineTo(45 * s, -13 * s); g.lineTo(44 * s, -9.5 * s); g.lineTo(-38 * s, -7.5 * s); g.closePath(); g.fill();
+      g.fillStyle = '#e9c98a'; [-8, 8].forEach(function (px) { g.beginPath(); g.arc(px * s, -2 * s, 2 * s, 0, 7); g.fill(); });
       g.restore();
     }
     function heart(x, y, s, a) {
@@ -142,18 +199,17 @@
         var sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#070b1e'); sky.addColorStop(1, calm > 0 ? '#1d2a5c' : '#1a2246'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
         // flashes of lightning in the storm
         var flash = t < 9000 && (Math.abs(t - 1900) < 90 || Math.abs(t - 2080) < 60 || Math.abs(t - 6400) < 100) ? 0.35 : 0;
-        if (flash) { g.fillStyle = 'rgba(200,215,255,' + flash + ')'; g.fillRect(0, 0, W, hz); note('thunder' + Math.round(t / 1000), function () { pluck(55, 0, 0.09, 1.6); pluck(41.2, 0.05, 0.08, 2); }); }
+        if (flash) { g.fillStyle = 'rgba(200,215,255,' + flash + ')'; g.fillRect(0, 0, W, hz); }
         // dark clouds
         g.fillStyle = 'rgba(14,18,40,' + (0.45 - calm * 0.25) + ')';
         for (var q = 0; q < 7; q++) { var cx = ((q * 0.19 + t * 0.00002 * (1 + q % 3)) % 1.3 - 0.15) * W, cy = H * (0.06 + (q % 3) * 0.07); for (var pf = 0; pf < 5; pf++) { g.beginPath(); g.arc(cx + (pf - 2) * 34 * s, cy + (pf % 2 ? -10 : 6) * s, (30 + (pf % 3) * 12) * s, 0, 7); g.fill(); } }
         // the lighthouse far away, once the storm eases
-        var lhA = span(t, 9000, 10400), lx = W * 0.84, lbase = hz + 4;
+        var lhA = span(t, 9000, 10400), lx = W * 0.84, lbase = layerY(H, hz, 0) + 6 * s;
         if (lhA > 0) {
           g.globalAlpha = lhA;
           var sweep = -Math.PI + ((t - 9000) / 2600) * Math.PI * 0.9, beamLen = W * 0.9;
           lighthouse(lx, lbase, s * 0.45, lhA, Math.min(sweep, -Math.PI * 0.94 + Math.sin(t / 900) * 0.06), beamLen, lhA);
           g.globalAlpha = 1;
-          note('light', function () { pluck(659.25, 0, 0.05, 1.6); pluck(987.77, 0.12, 0.04, 1.8); pluck(1318.5, 0.26, 0.03, 2); });
         }
         sea(W, H, t, hz, 20 * s * storm, ['#18235a', '#121b4a', '#0d153c', '#091030']);
         var bx = W * 0.36, by = waveY(bx + 130, t + 900, hz + (H - hz) * 0.35, 20 * s * storm * 0.8, 1.15) - 4 * s;
@@ -171,23 +227,28 @@
         g.globalAlpha = 1;
         var mx = W * 0.2, my = H * 0.16, mr = 22 * s; var mg = g.createRadialGradient(mx, my, 0, mx, my, mr * 4); mg.addColorStop(0, 'rgba(255,244,214,.25)'); mg.addColorStop(1, 'rgba(255,244,214,0)'); g.fillStyle = mg; g.beginPath(); g.arc(mx, my, mr * 4, 0, 7); g.fill();
         g.fillStyle = '#fff4d6'; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
-        var lxe = W * (W < H ? 0.74 : 0.78), lb = hz + 10 * s, door = 1 + span(t, 5600, 6600);
-        var L2 = lighthouse(lxe, lb, s * 1.05, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5);
-        sea(W, H, t, hz + 6, 5 * s, ['#1c2a63', '#162257', '#111b4a', '#0c143c']);
-        // the pier from the lighthouse's rock
-        var py = lb - 8 * s, p0 = lxe - 60 * s, p1 = W * (W < H ? 0.36 : 0.5);
-        g.fillStyle = '#5b4030'; g.fillRect(p1, py - 4 * s, p0 - p1, 6 * s);
-        for (var pp = p1 + 6 * s; pp < p0; pp += 26 * s) g.fillRect(pp, py, 4 * s, 22 * s);
-        // the boat comes in
-        var arrive = span(t, 200, 5000), bx2 = -60 * s + (p1 - 40 * s + 60 * s) * arrive, by2 = waveY(bx2 + 130, t + 900, hz + 6 + (H - hz) * 0.35, 5 * s * 0.8, 1.15) - 4 * s;
-        by2 = Math.min(by2, py + 18 * s);
-        var stepped = span(t, 5200, 6400), meet = span(t, 6600, 9400);
-        boat(bx2, by2, s * 1.2, Math.sin(t * 0.0018) * 0.06, stepped <= 0, 0);
-        var fx = p1 - 8 * s + stepped * 40 * s + meet * 70 * s, fy = py - 4 * s - Math.sin(stepped * Math.PI) * 16 * s;
-        var wx = lxe - 10 * s - meet * ((lxe - 10 * s) - (fx + 30 * s)), wy = py - 4 * s;
+        var seaCols = ['#1c2a63', '#162257', '#111b4a', '#0c143c'], near = layerY(H, hz + 6, 1);
+        sea(W, H, t, hz + 6, 5 * s, seaCols, 0, 1);
+        // the lighthouse's island sits in the water: the near sea is drawn over its foot
+        var ls = s * 1.05, lxe = W * (W < H ? 0.74 : 0.78), lb = near + 6 * s, door = 1 + span(t, 5600, 6600);
+        var L2 = lighthouse(lxe, lb, ls, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5);
+        sea(W, H, t, hz + 6, 5 * s, seaCols, 1, 2);
+        // the pier, low over the water, from the island's rocks out to where the boat ties up
+        var py = near - 8 * s, p0 = lxe - 70 * ls, p1 = W * (W < H ? 0.36 : 0.5);
+        g.fillStyle = '#4a3326'; for (var pp = p1 + 6 * s; pp < p0; pp += 26 * s) g.fillRect(pp, py, 4 * s, 18 * s);
+        g.fillStyle = '#6b4a34'; g.fillRect(p1, py - 5 * s, p0 - p1 + 10 * s, 6 * s);
+        g.fillStyle = '#7d5a40'; g.fillRect(p1, py - 5 * s, p0 - p1 + 10 * s, 1.6 * s);
+        g.fillStyle = '#4a3326'; g.fillRect(p1 + 2 * s, py - 14 * s, 3.4 * s, 10 * s); g.fillRect(p0 - 4 * s, py - 14 * s, 3.4 * s, 10 * s);
+        // the boat comes in and ties up at the end of the pier
+        var arrive = span(t, 200, 5000), bx2 = -60 * s + (p1 - 44 * s + 60 * s) * arrive, by2 = waveY(bx2 + 130, t + 900, near, 5 * s * 0.8, 1.15) - 2 * s;
+        var stepped = span(t, 5200, 6400), meet = span(t, 6600, 9400), down = span(t, 6600, 7600);
+        boat(bx2, by2, s * 1.2, Math.sin(t * 0.0018) * 0.05, stepped <= 0, 0);
+        var fx = p1 - 6 * s + stepped * 40 * s + meet * 70 * s, fy = py - 5 * s - Math.sin(stepped * Math.PI) * 16 * s;
+        var wx = lxe - 10 * s - meet * ((lxe - 10 * s) - (fx + 30 * s)), wy = L2.ground - 8 * ls + ((py - 5 * s) - (L2.ground - 8 * ls)) * down;
         if (stepped > 0) fisher(fx, fy, s * 1.55, t > 9600 ? t / 200 : 0);
         if (door > 1.3) wife(wx, wy, s * 1.55, t / 260, t > 9600);
-        if (t > 9600) { for (var h = 0; h < 3; h++) { var ht = (t - 9600 - h * 900) / 3000; if (ht > 0 && ht < 1) heart((fx + wx) / 2 + Math.sin(ht * 6 + h) * 10 * s, py - 50 * s - ht * 80 * s, s * (1 + h * 0.2), 1 - ht); } note('reveal', function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f, i * 0.14, 0.06, 2); }); }); }
+        if (t > 9600) { for (var h = 0; h < 3; h++) { var ht = (t - 9600 - h * 900) / 3000; if (ht > 0 && ht < 1) heart((fx + wx) / 2 + Math.sin(ht * 6 + h) * 10 * s, py - 50 * s - ht * 80 * s, s * (1 + h * 0.2), 1 - ht); } }
+        sea(W, H, t, hz + 6, 5 * s, seaCols, 2, 4);
         if (t > 14900) { g.fillStyle = 'rgba(6,9,26,' + (0.55 * span(t, 14900, 16000)) + ')'; g.fillRect(0, 0, W, H); }
       }
       // fade in and out

@@ -43,6 +43,7 @@ window.UnwindI18n = (function () {
     'Watch the story again': 'Ver a história outra vez',
     'How it begins, and how it ends.': 'Como começa, e como acaba.',
     'A fisherman lost in a storm, and a light on the shore. A fable for two roles, the lighthouse keeper and the boat\'s captain: play both yourself, pass the phone to a friend, or play with a friend online.': 'Um pescador perdido numa tempestade, e uma luz na costa. Uma fábula com dois papéis, o faroleiro e o capitão do barco: joga os dois, passa o telemóvel a um amigo, ou joga com um amigo online.',
+    'Special goals': 'Objetivos especiais',
     'Guiding Light': 'Luz Guia',
     'Guiding Light room': 'Sala Luz Guia',
     'Lighthouse keeper': 'Faroleiro',
