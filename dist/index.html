@@ -7989,7 +7989,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b5';
+  var BUILD = '2026.12.03-b6';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -15420,7 +15420,7 @@ window.UnwindI18n = (function () {
     var CAPS = start ? [[300, 4700, 'A fisherman was caught by a storm, far from home.'], [4900, 9100, 'Night fell. The waves grew, and the shore was nowhere to be seen.'], [9500, 14000, 'Then, through the dark… a light.']]
       : [[300, 4800, 'Following the light, he found his way between the rocks.'], [5100, 9300, 'At last, the boat touched land. Someone was waiting at the door, lantern in hand.'], [9600, 14600, 'It was his wife. She had kept the light burning all night, guiding him home.'], [14900, 18600, 'Guiding Light · The End']];
     var TOTAL = start ? 14800 : 19400, alive = true, t0 = performance.now(), shown = -1;
-    var rnd = guideRand(start ? 11 : 23), stars = [], rain = [], spray = [];
+    var rnd = guideRand(start ? 11 : 23), stars = [], rain = [];
     for (var i = 0; i < 90; i++) stars.push([rnd(), rnd() * 0.5, 0.4 + rnd() * 1.3, rnd() * 6]);
     for (var j = 0; j < 140; j++) rain.push([rnd(), rnd(), 0.6 + rnd() * 0.8]);
     // Each film has its own music; the game's theme fades out first and comes back after.
@@ -15466,16 +15466,7 @@ window.UnwindI18n = (function () {
       g.beginPath(); g.moveTo(x + 40 * s, base - 20 * s); g.quadraticCurveTo(x + 76 * s, base - 12 * s, x + 88 * s, base + 4 * s); g.quadraticCurveTo(x + 66 * s, base - 4 * s, x + 50 * s, base - 8 * s); g.closePath(); g.fill();
       g.fillStyle = '#24402f'; g.beginPath(); g.moveTo(x - 44 * s, base - 25 * s); g.quadraticCurveTo(x, base - 36 * s, x + 40 * s, base - 24 * s); g.quadraticCurveTo(x, base - 30 * s, x - 44 * s, base - 25 * s); g.fill();
       var gy = base - 28 * s;
-      // the cottage (only in the far view)
-      var hx = x - 50 * s;
-      if (!opt.noHouse) {
-      g.fillStyle = '#d9d2c4'; g.fillRect(hx - 22 * s, gy - 26 * s, 34 * s, 26 * s);
-      g.fillStyle = '#8f3a33'; g.beginPath(); g.moveTo(hx - 27 * s, gy - 24 * s); g.lineTo(hx - 5 * s, gy - 42 * s); g.lineTo(hx + 17 * s, gy - 24 * s); g.closePath(); g.fill();
-      g.fillStyle = '#5b3a2a'; g.fillRect(hx + 2 * s, gy - 46 * s, 5 * s, 12 * s);
-      g.fillStyle = lit > 0.05 ? '#ffd98a' : '#3a3550'; g.fillRect(hx - 16 * s, gy - 19 * s, 9 * s, 8 * s);
-      g.fillStyle = '#5b4636'; g.fillRect(hx - 16 * s, gy - 15.5 * s, 9 * s, 1.2 * s); g.fillRect(hx - 12 * s, gy - 19 * s, 1.2 * s, 8 * s);
-      }
-      var top = gy - 128 * s * (opt.tall || 1), bw = 18 * s, tw = 11 * s;
+      var top = gy - 128 * s * (opt.tall || 1), bw = 18 * s, tw = 11 * s, u = tw / 8.5, lampY = top - 9.5 * u;
       if (opt.quay) {
         // A stone quay built into the island's left side, its top level with the pier, its face going down into the
         // sea; steps climb from it, against the rock, up to the tower's plinth, with a rail.
@@ -15494,7 +15485,7 @@ window.UnwindI18n = (function () {
       }
       // beam
       if (beamA > 0) {
-        g.save(); g.translate(x, top - 15 * s); g.rotate(beamAng);
+        g.save(); g.translate(x, lampY); g.rotate(beamAng);
         var bg = g.createLinearGradient(0, 0, beamLen, 0); bg.addColorStop(0, 'rgba(255,230,160,' + (0.55 * beamA) + ')'); bg.addColorStop(1, 'rgba(255,230,160,0)');
         g.fillStyle = bg; g.beginPath(); g.moveTo(0, -5 * s); g.lineTo(beamLen, -beamLen * 0.12); g.lineTo(beamLen, beamLen * 0.12); g.lineTo(0, 5 * s); g.closePath(); g.fill(); g.restore();
       }
@@ -15511,22 +15502,26 @@ window.UnwindI18n = (function () {
       (opt.tall ? [0.3, 0.55, 0.78] : [0.42, 0.74]).forEach(function (f) { var wy = gy - 8 * s - hgt * f; g.beginPath(); g.moveTo(x - 2.6 * s, wy + 4 * s); g.lineTo(x - 2.6 * s, wy - 2 * s); g.quadraticCurveTo(x, wy - 5 * s, x + 2.6 * s, wy - 2 * s); g.lineTo(x + 2.6 * s, wy + 4 * s); g.closePath(); g.fill(); });
       // the door (it lights up when it opens)
       g.fillStyle = lit > 1 ? 'rgba(255,214,130,' + Math.min(1, lit - 1) + ')' : '#3a2f2a'; g.beginPath(); g.moveTo(x - 6 * s, gy - 8 * s); g.lineTo(x - 6 * s, gy - 22 * s); g.quadraticCurveTo(x, gy - 28 * s, x + 6 * s, gy - 22 * s); g.lineTo(x + 6 * s, gy - 8 * s); g.fill();
-      // gallery with its railing
-      g.fillStyle = '#2b2440'; g.fillRect(x - tw - 6 * s, top - 2 * s, (tw + 6 * s) * 2, 4 * s);
-      g.strokeStyle = '#2b2440'; g.lineWidth = 1.4 * s; g.beginPath(); g.moveTo(x - tw - 5 * s, top - 9 * s); g.lineTo(x + tw + 5 * s, top - 9 * s);
-      for (var rp = -3; rp <= 3; rp++) { g.moveTo(x + rp * (tw + 5 * s) / 3, top - 2 * s); g.lineTo(x + rp * (tw + 5 * s) / 3, top - 9 * s); }
-      g.stroke();
-      // the lamp room: glass with frames, and its glow
-      var glow = g.createRadialGradient(x, top - 15 * s, 0, x, top - 15 * s, 52 * s); glow.addColorStop(0, 'rgba(255,226,150,' + (0.9 * Math.min(1, lit)) + ')'); glow.addColorStop(1, 'rgba(255,226,150,0)');
-      g.fillStyle = glow; g.beginPath(); g.arc(x, top - 15 * s, 52 * s, 0, 7); g.fill();
-      g.fillStyle = lit > 0.05 ? '#ffe6a0' : '#4b4766'; g.fillRect(x - 8 * s, top - 23 * s, 16 * s, 18 * s);
-      g.fillStyle = '#2b2440'; [-8, -2.7, 2.7, 8].forEach(function (dx) { g.fillRect(x + dx * s - 0.7 * s, top - 23 * s, 1.4 * s, 18 * s); });
-      g.fillRect(x - 9 * s, top - 6 * s, 18 * s, 2 * s);
-      // the dome, a ball and a vane
-      g.fillStyle = '#c4473e'; g.beginPath(); g.moveTo(x - 11 * s, top - 22 * s); g.quadraticCurveTo(x, top - 40 * s, x + 11 * s, top - 22 * s); g.closePath(); g.fill();
-      g.fillStyle = '#2b2440'; g.fillRect(x - 12 * s, top - 24 * s, 24 * s, 2.5 * s);
-      g.beginPath(); g.arc(x, top - 34 * s, 2.4 * s, 0, 7); g.fill(); g.fillRect(x - 0.6 * s, top - 42 * s, 1.2 * s, 8 * s);
-      return { top: top, lamp: top - 15 * s, ground: gy, plinth: gy - 8 * s, plinthL: x - bw - 4 * s, quay: quayInfo };
+      // The top is the game intro's lighthouse (lighthouseArt): its units are u, its tower top (-76) sits at top.
+      var X = function (v) { return x + v * u; }, Y = function (v) { return top + (v + 76) * u; };
+      var rr = function (x0, y0, w, h, r, col) { g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(X(x0), Y(y0), w * u, h * u, r * u); else g.rect(X(x0), Y(y0), w * u, h * u); g.fill(); };
+      var halo = g.createRadialGradient(x, lampY, 0, x, lampY, 52 * s); halo.addColorStop(0, 'rgba(255,226,150,' + (0.7 * Math.min(1, lit)) + ')'); halo.addColorStop(1, 'rgba(255,226,150,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(x, lampY, 52 * s, 0, 7); g.fill();
+      // the gallery: a dark walkway with a railing, wider than the tower top it rests on
+      rr(-14, -79, 28, 4.5, 1.5, '#3a3f66');
+      g.strokeStyle = '#3a3f66'; g.lineWidth = 1.4 * u; g.lineCap = 'round'; g.beginPath();
+      [-13, -6.5, 0, 6.5, 13].forEach(function (v) { g.moveTo(X(v), Y(-79)); g.lineTo(X(v), Y(-84)); }); g.moveTo(X(-13.5), Y(-84)); g.lineTo(X(13.5), Y(-84)); g.stroke();
+      // the lamp room: glass with dark frames, sitting on the gallery
+      rr(-8.5, -93, 17, 15, 1.5, '#3a3f66'); rr(-6.5, -91.5, 13, 12, 1, lit > 0.05 ? '#ffe9a8' : '#4b4766');
+      g.strokeStyle = '#d9b867'; g.lineWidth = 1 * u; g.beginPath(); g.moveTo(X(-2.2), Y(-91.5)); g.lineTo(X(-2.2), Y(-79.5)); g.moveTo(X(2.2), Y(-91.5)); g.lineTo(X(2.2), Y(-79.5)); g.stroke();
+      // a rounded red roof with a small vent ball on top, overlapping the lamp room
+      g.fillStyle = '#c0394b'; g.beginPath(); g.moveTo(X(-11), Y(-92)); g.quadraticCurveTo(X(-10), Y(-101), X(0), Y(-104)); g.quadraticCurveTo(X(10), Y(-101), X(11), Y(-92)); g.closePath(); g.fill();
+      rr(-11.5, -93.5, 23, 3, 1.5, '#9e2c3c');
+      g.fillStyle = '#9e2c3c'; g.beginPath(); g.arc(X(0), Y(-106), 2.2 * u, 0, 7); g.fill();
+      // the lamp's own glow, as in the intro
+      var lamp = g.createRadialGradient(x, lampY, 0, x, lampY, 26 * u); lamp.addColorStop(0, 'rgba(255,233,168,' + (0.6 * Math.min(1, lit)) + ')'); lamp.addColorStop(1, 'rgba(255,233,168,0)');
+      g.fillStyle = lamp; g.beginPath(); g.arc(x, lampY, 26 * u, 0, 7); g.fill();
+      return { top: top, lamp: lampY, ground: gy, plinth: gy - 8 * s, plinthL: x - bw - 4 * s, quay: quayInfo };
     }
     function fisher(x, y, s, wave, hold) {
       // a fisherman in a yellow raincoat and hat; wave: waving at the light; hold: {x, y, k} a hand reaching to the lantern
@@ -15612,21 +15607,18 @@ window.UnwindI18n = (function () {
           g.globalAlpha = 1;
         }
         var stormCols = ['#18235a', '#121b4a', '#0d153c', '#091030'];
-        sea(W, H, t, hz, 20 * s * storm, stormCols, 0, 2);
-        var amp1 = 20 * s * storm * 0.8, base1 = hz + (H - hz) * 0.35, bx = W * 0.36 + Math.sin(t * 0.0007) * 18 * s * storm;
+        var wav = 14 * s * storm;
+        sea(W, H, t, hz, wav, stormCols, 0, 2);
+        var amp1 = wav * 0.8, base1 = hz + (H - hz) * 0.35, bx = W * 0.36 + Math.sin(t * 0.0007) * 18 * s * storm;
         var wy = function (x) { return waveY(x + 130, t + 900, base1, amp1, 1.15); };
         var by = wy(bx) + 1 * s, slope = Math.atan2(wy(bx + 30 * s) - wy(bx - 30 * s), 60 * s);
-        var ang = slope * 1.15 + Math.sin(t * 0.0047) * 0.06 * storm, lift = (wy(bx) - wy(bx + 4)) * 0.6;
+        var ang = slope * 0.6 + Math.sin(t * 0.0047) * 0.03 * storm, lift = (wy(bx) - wy(bx + 4)) * 0.6;
         var lit = span(t, 10200, 11000) * (1 - span(t, 11800, 13000) * 0.5);
         var fl = Math.sin(t * 0.03) * storm + Math.sin(t * 0.071) * 0.5 * storm;
         boat(bx, by - lift, s * 1.1, ang, true, calm > 0.4 ? t / 260 : 0, fl);
         // the near water laps over the foot of the hull, then the nearer waves roll in front
-        lip(W, H, t, hz, 20 * s * storm, stormCols, 1, 6 * s);
-        sea(W, H, t, hz, 20 * s * storm, stormCols, 2, 4);
-        // spray where the bow slams into the waves
-        if (storm > 0.4) { var slam = Math.max(0, Math.sin(t * 0.0016 + 1.1)); if (slam > 0.92 && spray.length < 40) for (var sp = 0; sp < 3; sp++) spray.push({ x: bx + 38 * s, y: by - 6 * s, vx: (0.6 + rnd() * 1.6) * s, vy: -(1.6 + rnd() * 2.2) * s, life: 1 }); }
-        g.fillStyle = 'rgba(220,230,255,.7)';
-        spray = spray.filter(function (d) { d.x += d.vx; d.y += d.vy; d.vy += 0.12 * s; d.life -= 0.025; if (d.life > 0) { g.globalAlpha = d.life * 0.8; g.beginPath(); g.arc(d.x, d.y, 1.8 * s, 0, 7); g.fill(); } return d.life > 0; }); g.globalAlpha = 1;
+        lip(W, H, t, hz, wav, stormCols, 1, 6 * s);
+        sea(W, H, t, hz, wav, stormCols, 2, 4);
         if (lit > 0) { var gl = g.createRadialGradient(bx, by - 30 * s, 0, bx, by - 30 * s, 120 * s); gl.addColorStop(0, 'rgba(255,230,160,' + (0.35 * lit) + ')'); gl.addColorStop(1, 'rgba(255,230,160,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
         // rain
         var rainA = 1 - span(t, 9000, 12000);
@@ -15644,7 +15636,7 @@ window.UnwindI18n = (function () {
         // the lighthouse (taller and bigger now) on its island, its foot in the water; a quay on the island meets the pier
         var narrow = W < H, ls = s * 1.3, lxe = W * (narrow ? 0.8 : 0.78), lb = near + 4 * s, door = 1 + span(t, 5600, 6600);
         var py = near - 8 * s, deck = py - 5 * s, p1 = W * (narrow ? 0.28 : 0.48), land0 = lxe - 78 * ls;
-        var L2 = lighthouse(lxe, lb, ls, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5, { noHouse: true, tall: 1.6, quay: { x: land0, top: deck } });
+        var L2 = lighthouse(lxe, lb, ls, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5, { tall: 1.6, quay: { x: land0, top: deck } });
         sea(W, H, t, hz + 6, 5 * s, seaCols, 1, 2);
         // the pier: posts into the water, the deck flush with the quay, a bollard at the end
         g.fillStyle = '#4a3326'; for (var pp = p1 + 6 * s; pp < land0 - 2 * s; pp += 24 * s) g.fillRect(pp, py, 4 * s, 22 * s);
