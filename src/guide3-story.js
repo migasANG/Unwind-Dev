@@ -75,7 +75,7 @@
       if (seamless) { el.classList.add('out-now'); if (done) done(); setTimeout(function () { el.remove(); storyMusicBack(); }, 400); return; }
       el.classList.add('out');
       storyMusicBack();
-      setTimeout(function () { el.remove(); done && done(); }, 600);
+      setTimeout(function () { if (done) done(); el.remove(); }, 600);
     };
     el.querySelector('.glf-skip').onclick = finish;
     var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -141,7 +141,9 @@
       g.fillStyle = lit > 0.05 ? '#ffd98a' : '#3a3550';
       (opt.tall ? [0.3, 0.55, 0.78] : [0.42, 0.74]).forEach(function (f) { var wy = gy - 8 * s - hgt * f; g.beginPath(); g.moveTo(x - 2.6 * s, wy + 4 * s); g.lineTo(x - 2.6 * s, wy - 2 * s); g.quadraticCurveTo(x, wy - 5 * s, x + 2.6 * s, wy - 2 * s); g.lineTo(x + 2.6 * s, wy + 4 * s); g.closePath(); g.fill(); });
       // the door (it lights up when it opens)
-      g.fillStyle = lit > 1 ? 'rgba(255,214,130,' + Math.min(1, lit - 1) + ')' : '#3a2f2a'; g.beginPath(); g.moveTo(x - 6 * s, gy - 8 * s); g.lineTo(x - 6 * s, gy - 22 * s); g.quadraticCurveTo(x, gy - 28 * s, x + 6 * s, gy - 22 * s); g.lineTo(x + 6 * s, gy - 8 * s); g.fill();
+      var doorPath = function () { g.beginPath(); g.moveTo(x - 6 * s, gy - 8 * s); g.lineTo(x - 6 * s, gy - 22 * s); g.quadraticCurveTo(x, gy - 28 * s, x + 6 * s, gy - 22 * s); g.lineTo(x + 6 * s, gy - 8 * s); };
+      g.fillStyle = '#3a2f2a'; doorPath(); g.fill();
+      if (lit > 1) { g.fillStyle = 'rgba(255,214,130,' + Math.min(1, lit - 1) + ')'; doorPath(); g.fill(); }
       // The top is the game intro's lighthouse (lighthouseArt): its units are u, its tower top (-76) sits at top.
       var X = function (v) { return x + v * u; }, Y = function (v) { return top + (v + 76) * u; };
       var rr = function (x0, y0, w, h, r, col) { g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(X(x0), Y(y0), w * u, h * u, r * u); else g.rect(X(x0), Y(y0), w * u, h * u); g.fill(); };
@@ -274,7 +276,7 @@
         var seaCols = ['#1c2a63', '#162257', '#111b4a', '#0c143c'], near = layerY(H, hz + 6, 1);
         sea(W, H, t, hz + 6, 5 * s, seaCols, 0, 1);
         // the lighthouse (taller and bigger now) on its island, its foot in the water; a quay on the island meets the pier
-        var narrow = W < H, ls = s * 1.3, lxe = W * (narrow ? 0.8 : 0.78), lb = near + 4 * s, door = 1 + span(t, 5600, 6600);
+        var narrow = W < H, ls = s * 1.3, lxe = W * (narrow ? 0.8 : 0.78), lb = near + 4 * s, door = 1 + span(t, 4900, 5700);
         var py = near - 8 * s, deck = py - 5 * s, p1 = W * (narrow ? 0.28 : 0.48), land0 = lxe - 78 * ls;
         var L2 = lighthouse(lxe, lb, ls, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5, { tall: 1.6, quay: { x: land0, top: deck } });
         sea(W, H, t, hz + 6, 5 * s, seaCols, 1, 2);
@@ -303,7 +305,7 @@
         var sideX = wX - 11 * fs + Math.sin(t / (wWalk ? 140 : 600)) * 2.2 * fs * (1 - lift), sideY = wY - 17 * fs;
         var midX = (fX + wX) / 2, midY = deck - 27 * fs, lX = sideX + (midX - sideX) * lift, lY = sideY + (midY - sideY) * lift;
         if (hop > 0) fisher(fX, fY, fs, 0, { x: lX - 1.5 * fs, y: lY + 1 * fs, k: grab });
-        if (door > 1.3) { wife(wX, wY, fs, { x: lX + 1.5 * fs * lift, y: lY + 1 * fs }); lantern(lX, lY, fs, lift); }
+        if (t > 5900) { wife(wX, wY, fs, { x: lX + 1.5 * fs * lift, y: lY + 1 * fs }); lantern(lX, lY, fs, lift); }
         if (t > 10700) { for (var h = 0; h < 3; h++) { var ht = (t - 10700 - h * 800) / 3000; if (ht > 0 && ht < 1) heart(midX + Math.sin(ht * 6 + h) * 9 * s, lY - 18 * s - ht * 80 * s, s * (1 + h * 0.2), Math.min(1, ht * 5) * (1 - ht)); } }
         sea(W, H, t, hz + 6, 5 * s, seaCols, 2, 4);
         if (t > 14900) { g.fillStyle = 'rgba(6,9,26,' + (0.55 * span(t, 14900, 16000)) + ')'; g.fillRect(0, 0, W, H); }
@@ -330,12 +332,14 @@
     document.body.appendChild(el);
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), alive = true, t0 = performance.now();
     var rnd = guideRand(41), stars = []; for (var i = 0; i < 120; i++) stars.push([rnd(), rnd() * 0.62, 0.4 + rnd() * 1.4, rnd() * 6]);
+    // fish that leap out of the sea now and then, as in the game's intro: [x along the sea, depth 0..1, direction, start in the cycle]
+    var FISH = new Path2D('M-11 0 Q-4 -6 7 -3.2 Q11 -2 12 0 Q11 2 7 3.2 Q-4 6 -11 0 Z M-10 0 L-17 -5 L-15.5 0 L-17 5 Z M-1 -4.4 L3 -8 L5 -3.8 Z'), fishes = [[0.12, 0.25, 1, 0], [0.55, 0.15, -1, 3.1], [0.4, 0.55, 1, 6.3], [0.7, 0.4, -1, 9.2], [0.2, 0.7, 1, 12.4], [0.62, 0.8, -1, 14.6]];
     // its music, played again for as long as the message stays open
     var stopMusic = storyMusic('glMessagePiece', 0.85, true);
     var finish = function () {
       if (!alive) return; alive = false; el.classList.add('out');
       stopMusic(true); storyMusicBack();
-      setTimeout(function () { el.remove(); done && done(); }, 800);
+      setTimeout(function () { if (done) done(); el.remove(); }, 800);
     };
     el.querySelector('.glf-skip').onclick = finish; el.querySelector('.glm-go').onclick = finish;
     function frame(now) {
@@ -348,6 +352,9 @@
       g.fillStyle = sky; g.fillRect(0, 0, W, H);
       stars.forEach(function (st) { g.globalAlpha = 0.3 + 0.55 * Math.abs(Math.sin(now / 1100 + st[3])); g.fillStyle = '#fff'; g.beginPath(); g.arc(st[0] * W, st[1] * H, st[2], 0, 7); g.fill(); });
       g.globalAlpha = 1;
+      // the moon
+      var mx = W * 0.18, my = H * 0.16, mr = 24 * s, mh = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 4); mh.addColorStop(0, 'rgba(255,244,214,.28)'); mh.addColorStop(1, 'rgba(255,244,214,0)');
+      g.fillStyle = mh; g.beginPath(); g.arc(mx, my, mr * 4, 0, 7); g.fill(); g.fillStyle = '#fff4d6'; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
       // the far lighthouse on the horizon, its beam turning slowly
       var lx = W * 0.86, lb = hz + 2, lu = 0.55 * s, ang = Math.PI - 0.04 + Math.sin(t / 5200) * 0.14;
       g.save(); g.translate(lx, lb - 64 * lu); g.rotate(ang);
@@ -375,6 +382,13 @@
       g.restore();
       g.fillStyle = '#16204e'; g.fillRect(bx - 50 * bs, by + 5 * bs, 100 * bs, 8 * bs);
       for (var r = 0; r < 5; r++) { g.fillStyle = 'rgba(255,210,122,' + (0.22 - r * 0.04) + ')'; g.fillRect(bx - 34 * bs + Math.sin(t / 600 + r) * 3, by + (8 + r * 6) * bs, (10 - r) * bs, 1.4); }
+      // leaping fish: a ring where each leaves the water and another where it dives back in
+      var cyc = (t / 1000) % 16;
+      fishes.forEach(function (f) {
+        var u = (cyc - f[3] + 16) % 16, k = 0.6 + f[1] * 0.8, fx = f[0] * W, fy = hz + (H - hz) * (0.1 + f[1] * 0.8), span = 56 * k * s, dur = 1.1;
+        [[0, fx], [dur, fx + f[2] * span]].forEach(function (rg) { var ru = u - rg[0]; if (ru > 0 && ru < 1.4) { g.strokeStyle = 'rgba(196,208,255,' + (0.5 * (1 - ru / 1.4)) + ')'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(rg[1], fy, (6 + ru * 14) * k * s, (2 + ru * 4) * k * s, 0, 0, 7); g.stroke(); } });
+        if (u > 0 && u < dur) { var pr = u / dur, x2 = fx + f[2] * span * pr, y2 = fy - Math.sin(pr * Math.PI) * 26 * k * s, ang2 = Math.atan2(-Math.cos(pr * Math.PI) * 26 * Math.PI, 56); g.save(); g.translate(x2, y2); g.rotate(f[2] * ang2); g.scale(f[2] * 0.9 * k * s, 0.9 * k * s); g.fillStyle = '#05081c'; g.fill(FISH); g.restore(); }
+      });
       for (var q = 0; q < 26; q++) { var f = q / 26, gx = lx - 20 * s + Math.sin(q * 12.9898) * (14 + f * 60) * s, gy = hz + 6 + f * (H - hz) * 0.8, a = 0.25 + 0.35 * Math.abs(Math.sin(t / 700 + q)); g.fillStyle = 'rgba(255,226,150,' + (a * (1 - f) * 0.8) + ')'; g.fillRect(gx, gy, (8 + f * 18) * s, 1.6); }
       requestAnimationFrame(frame);
     }
