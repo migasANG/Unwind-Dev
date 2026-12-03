@@ -510,6 +510,7 @@ body.sheetopen #capTip{display:none}
 /* Guiding Light, the fable: its opening and closing films (guide3-story.js) */
 #glFilm{position:fixed;inset:0;z-index:62;background:#04060f;transition:opacity .6s ease}
 #glFilm.out{opacity:0;pointer-events:none}
+#glFilm.out-now{pointer-events:none}
 #glFilm canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #glFilm .glf-cap{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:min(88vw,640px);margin:0;text-align:center;color:#f3eedf;font:500 clamp(1.02rem,2.6vw,1.35rem)/1.45 Georgia,'Times New Roman',serif;text-shadow:0 2px 12px rgba(0,0,0,.7);opacity:0;transition:opacity .7s ease,transform .7s ease}
 #glFilm .glf-cap.on{opacity:1;transform:translate(-50%,0)}
@@ -654,7 +655,7 @@ body.sheetopen #capTip{display:none}
 .chapter.strong{font-weight:600}
 .lstatus{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e85d04 14%,transparent);font-weight:600;font-size:.875rem}
 /* While a menu is open the scene behind it holds still, so the blur is drawn once instead of every frame. */
-body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast),body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast) *{animation-play-state:paused!important}
+body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast):not(#poemEnd):not(#glFilm):not(#glMsg),body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast):not(#poemEnd):not(#glFilm):not(#glMsg) *{animation-play-state:paused!important}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--card);font-weight:600;font-size:.9375rem;text-align:center;box-shadow:0 6px 24px color-mix(in srgb,var(--ink) 35%,transparent);animation:pop .3s cubic-bezier(.3,1.4,.5,1) both;transition:opacity .4s ease}
 .toast.out{opacity:0}
 .otp{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -676,6 +677,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 @keyframes slideout{from{transform:none}to{transform:translateX(-100%)}}
 @keyframes fadeout{from{opacity:1}to{opacity:0}}
 .sheet.closing{animation:fadeout .42s ease both;pointer-events:none}
+.sheet.noanim{animation:none}
 .sheet.side.closing{animation:fadeout .34s ease both}
 .sheet.side.closing .cardbox>.card{animation:none}
 .smoke{animation:smoke 5s ease-in infinite}

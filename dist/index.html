@@ -512,6 +512,7 @@ body.sheetopen #capTip{display:none}
 /* Guiding Light, the fable: its opening and closing films (guide3-story.js) */
 #glFilm{position:fixed;inset:0;z-index:62;background:#04060f;transition:opacity .6s ease}
 #glFilm.out{opacity:0;pointer-events:none}
+#glFilm.out-now{pointer-events:none}
 #glFilm canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #glFilm .glf-cap{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:min(88vw,640px);margin:0;text-align:center;color:#f3eedf;font:500 clamp(1.02rem,2.6vw,1.35rem)/1.45 Georgia,'Times New Roman',serif;text-shadow:0 2px 12px rgba(0,0,0,.7);opacity:0;transition:opacity .7s ease,transform .7s ease}
 #glFilm .glf-cap.on{opacity:1;transform:translate(-50%,0)}
@@ -656,7 +657,7 @@ body.sheetopen #capTip{display:none}
 .chapter.strong{font-weight:600}
 .lstatus{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e85d04 14%,transparent);font-weight:600;font-size:.875rem}
 /* While a menu is open the scene behind it holds still, so the blur is drawn once instead of every frame. */
-body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast),body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast) *{animation-play-state:paused!important}
+body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast):not(#poemEnd):not(#glFilm):not(#glMsg),body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.toast):not(#poemEnd):not(#glFilm):not(#glMsg) *{animation-play-state:paused!important}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--card);font-weight:600;font-size:.9375rem;text-align:center;box-shadow:0 6px 24px color-mix(in srgb,var(--ink) 35%,transparent);animation:pop .3s cubic-bezier(.3,1.4,.5,1) both;transition:opacity .4s ease}
 .toast.out{opacity:0}
 .otp{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -678,6 +679,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 @keyframes slideout{from{transform:none}to{transform:translateX(-100%)}}
 @keyframes fadeout{from{opacity:1}to{opacity:0}}
 .sheet.closing{animation:fadeout .42s ease both;pointer-events:none}
+.sheet.noanim{animation:none}
 .sheet.side.closing{animation:fadeout .34s ease both}
 .sheet.side.closing .cardbox>.card{animation:none}
 .smoke{animation:smoke 5s ease-in infinite}
@@ -6903,16 +6905,13 @@ window.UnwindI18n = (function () {
     };
     requestAnimationFrame(draw);
     // A slow chord for each line as it appears.
-    var chords = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66], [261.63, 329.63, 392, 523.25]];
-    duck(true);
-    var timers = lines.concat(['end']).map(function (_, k) { return setTimeout(function () { (chords[k] || chords[4]).forEach(function (f, j) { pluck(f, j * 0.18, 0.05, 2.6); }); }, 1200 + k * GAP * 1000); });
-    // The sea underneath, and a voice reading each line as it appears.
-    var stopSea = seaAmbience();
-    lines.forEach(function (ln, k) { timers.push(setTimeout(function () { readAloud(ln.replace(/[{}]/g, '')); }, 1500 + k * GAP * 1000)); });
+    var timers = [];
+    // Under it, a small quiet piece of music (no voice).
+    var stopSea = storyMusic('glMessagePiece', 0.55, true);
     el.querySelector('#poemSkip').onclick = function () { el.querySelector('#poemOk').onclick(); };
     el.querySelector('#poemOk').onclick = function () {
       if (!alive) return;
-      alive = false; timers.forEach(clearTimeout); duck(false); stopSea();
+      alive = false; timers.forEach(clearTimeout); stopSea(true); storyMusicBack();
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
       el.classList.add('out'); setTimeout(function () { el.remove(); }, 600);
       if (done) done();
@@ -8025,7 +8024,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b7';
+  var BUILD = '2026.12.03-b8';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11505,7 +11504,10 @@ window.UnwindI18n = (function () {
     }
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
     html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">MoonFable Games</span>. All rights reserved.</p>';
+    // Coming back from another menu, the levels menu is simply there: no fade-in.
+    var back = !inPlace && ($('sheetHost').firstChild || document.querySelector('.sheet.closing'));
     var s = inPlace ? sheetInPlace(html) : sheet(html, 'tall');
+    if (back && s && s.classList) s.classList.add('noanim');
     if (scrollTo) { var target = s.querySelector('#bu-' + scrollTo); if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 30); }
     // Each tab opens where it was left, even after playing a level or going online.
     var lvCard = $('sheetHost').querySelector('.card');
@@ -11543,12 +11545,12 @@ window.UnwindI18n = (function () {
     s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     if (s.querySelector('[data-gl]')) s.querySelector('[data-gl]').onclick = glStart;
-    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { if (!lightOpen()) return; closeSheet(); glFilm('start', function () { glFilm('end', function () { glMessage(function () { levelsSheet('poems', false, 'light3'); }); }); }); };
+    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { if (!lightOpen()) return; closeSheet(); glFilm('start', function () { glFilm('end', function () { glMessage(function () { levelsSheet('poems', false, 'light3'); }); }, true); }, true); };
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
     if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devLight) return; devLight = true; levelsSheet('poems', true); };
     s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { openPoem(undefined, +b.getAttribute('data-poem')); }; });
-    if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); poemFinale(null, room.boards.map(function (L) { return L.line; })); };
+    if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); closeSheet(); poemFinale(function () { levelsSheet('poems'); }, room.boards.map(function (L) { return L.line; })); };
     if (tab !== 'endless') return;
     s.querySelector('#mOpen').onclick = function () { openEndless(); };
     s.querySelector('#mGo').onclick = function () {
@@ -15381,7 +15383,7 @@ window.UnwindI18n = (function () {
     if (!g3) return;
     var G = g3.G, won = G.ended === 'won', perfect = won && G.got === G.treasure.length;
     // A won voyage first plays the fable's ending: the boat reaches the lighthouse.
-    if (won && !g3.filmDone && lightOpen()) { g3.filmDone = true; glFilm('end', function () { glMessage(g3End); }); return; }
+    if (won && !g3.filmDone && lightOpen()) { g3.filmDone = true; glFilm('end', function () { glMessage(g3End); }, true); return; }
     if (won) [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f, i * 0.12, 0.07, 1.6); });
     else { pluck(220, 0, 0.08, 1.2); pluck(174.6, 0.2, 0.07, 1.4); }
     track('guide3_end', { result: G.ended, turns: G.turn, treasure: G.got, sailors: G.lives, role: g3.role, local: !!g3.local, perfect: perfect });
@@ -15446,7 +15448,21 @@ window.UnwindI18n = (function () {
   }
 
   // The films. kind 'start': the storm and the light. kind 'end': home, and who kept the light.
-  function glFilm(kind, done) {
+  // Story music: the game's theme fades out and a piece plays on its own bus (again and again with loop) until stop.
+  function storyMusic(piece, gain, loop) {
+    var ac0 = audio(), bus = null, timer = null, alive = true;
+    if (!ac0 || !audioPrefs.music || !M || !M[piece]) return function () {};
+    introMusic = true;
+    if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
+    bus = ac0.createGain(); bus.gain.value = gain; bus.connect(duckBus);
+    var play = function () { if (!alive) return; var len = M[piece](ac0, bus, ac0.currentTime + 0.1); if (loop) timer = setTimeout(play, len * 1000); };
+    play();
+    return function (slow) { if (!alive) return; alive = false; clearTimeout(timer); bus.gain.cancelScheduledValues(ac0.currentTime); bus.gain.setTargetAtTime(0, ac0.currentTime, slow ? 0.5 : 0.2); var b = bus; setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); };
+  }
+  // The game's music comes back only once no story screen is left.
+  function storyMusicBack() { setTimeout(function () { if (!document.querySelector('#glFilm:not(.out), #glMsg:not(.out), #poemEnd:not(.out)')) { introMusic = false; musicTick(); } }, 700); }
+  // seamless: the next screen (done) opens on top before this one goes, so nothing shows in between.
+  function glFilm(kind, done, seamless) {
     var start = kind === 'start';
     var el = document.createElement('div');
     el.id = 'glFilm'; el.className = 'notr';
@@ -15460,18 +15476,13 @@ window.UnwindI18n = (function () {
     for (var i = 0; i < 90; i++) stars.push([rnd(), rnd() * 0.5, 0.4 + rnd() * 1.3, rnd() * 6]);
     for (var j = 0; j < 140; j++) rain.push([rnd(), rnd(), 0.6 + rnd() * 0.8]);
     // Each film has its own music; the game's theme fades out first and comes back after.
-    var bus = null, ac0 = audio();
-    if (ac0 && audioPrefs.music && M && M.glStormPiece) {
-      introMusic = true;
-      if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
-      bus = ac0.createGain(); bus.gain.value = start ? 0.62 : 0.85; bus.connect(duckBus);
-      (start ? M.glStormPiece : M.glHomePiece)(ac0, bus, ac0.currentTime + 0.1);
-    }
+    var stopMusic = storyMusic(start ? 'glStormPiece' : 'glHomePiece', start ? 0.62 : 0.85, false);
     var finish = function () {
-      if (!alive) return; alive = false; el.classList.add('out');
-      if (bus) { var b = bus, natural = performance.now() - t0 >= TOTAL - 50; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, natural ? 0.5 : 0.2); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
-      // the game's music comes back, unless the closing message has taken over
-      setTimeout(function () { if (!$('glMsg')) { introMusic = false; musicTick(); } }, 700);
+      if (!alive) return; alive = false;
+      stopMusic(performance.now() - t0 >= TOTAL - 50);
+      if (seamless) { el.classList.add('out-now'); if (done) done(); setTimeout(function () { el.remove(); storyMusicBack(); }, 400); return; }
+      el.classList.add('out');
+      storyMusicBack();
       setTimeout(function () { el.remove(); done && done(); }, 600);
     };
     el.querySelector('.glf-skip').onclick = finish;
@@ -15728,18 +15739,10 @@ window.UnwindI18n = (function () {
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), alive = true, t0 = performance.now();
     var rnd = guideRand(41), stars = []; for (var i = 0; i < 120; i++) stars.push([rnd(), rnd() * 0.62, 0.4 + rnd() * 1.4, rnd() * 6]);
     // its music, played again for as long as the message stays open
-    var bus = null, ac0 = audio(), loop = null;
-    if (ac0 && audioPrefs.music && M && M.glMessagePiece) {
-      introMusic = true;
-      if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
-      bus = ac0.createGain(); bus.gain.value = 0.85; bus.connect(duckBus);
-      var play = function () { if (!alive || !bus) return; var len = M.glMessagePiece(ac0, bus, ac0.currentTime + 0.1); loop = setTimeout(play, len * 1000); };
-      play();
-    }
+    var stopMusic = storyMusic('glMessagePiece', 0.85, true);
     var finish = function () {
-      if (!alive) return; alive = false; el.classList.add('out'); clearTimeout(loop);
-      if (bus) { var b = bus; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, 0.45); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
-      setTimeout(function () { introMusic = false; musicTick(); }, 900);
+      if (!alive) return; alive = false; el.classList.add('out');
+      stopMusic(true); storyMusicBack();
       setTimeout(function () { el.remove(); done && done(); }, 800);
     };
     el.querySelector('.glf-skip').onclick = finish; el.querySelector('.glm-go').onclick = finish;
@@ -15754,7 +15757,7 @@ window.UnwindI18n = (function () {
       stars.forEach(function (st) { g.globalAlpha = 0.3 + 0.55 * Math.abs(Math.sin(now / 1100 + st[3])); g.fillStyle = '#fff'; g.beginPath(); g.arc(st[0] * W, st[1] * H, st[2], 0, 7); g.fill(); });
       g.globalAlpha = 1;
       // the far lighthouse on the horizon, its beam turning slowly
-      var lx = W * 0.86, lb = hz + 2, lu = 0.55 * s, ang = Math.PI + Math.sin(t / 5200) * 0.5;
+      var lx = W * 0.86, lb = hz + 2, lu = 0.55 * s, ang = Math.PI - 0.04 + Math.sin(t / 5200) * 0.14;
       g.save(); g.translate(lx, lb - 64 * lu); g.rotate(ang);
       var bg = g.createLinearGradient(0, 0, W * 0.7, 0); bg.addColorStop(0, 'rgba(255,230,160,.32)'); bg.addColorStop(1, 'rgba(255,230,160,0)');
       g.fillStyle = bg; g.beginPath(); g.moveTo(0, -3 * lu); g.lineTo(W * 0.7, -W * 0.06); g.lineTo(W * 0.7, W * 0.06); g.lineTo(0, 3 * lu); g.closePath(); g.fill(); g.restore();
@@ -15762,10 +15765,24 @@ window.UnwindI18n = (function () {
       g.fillStyle = '#0e1536'; g.beginPath(); g.moveTo(lx - 9 * lu, lb - 8 * lu); g.lineTo(lx - 6 * lu, lb - 58 * lu); g.lineTo(lx + 6 * lu, lb - 58 * lu); g.lineTo(lx + 9 * lu, lb - 8 * lu); g.closePath(); g.fill();
       var lamp = g.createRadialGradient(lx, lb - 64 * lu, 0, lx, lb - 64 * lu, 30 * lu); lamp.addColorStop(0, 'rgba(255,233,168,.9)'); lamp.addColorStop(1, 'rgba(255,233,168,0)');
       g.fillStyle = lamp; g.beginPath(); g.arc(lx, lb - 64 * lu, 30 * lu, 0, 7); g.fill();
-      // a calm sea with the light's glitter on it
+      // a calm sea with the light's glitter on it, and a little boat resting on it, its lantern lit
       var sea = g.createLinearGradient(0, hz, 0, H); sea.addColorStop(0, '#1b2558'); sea.addColorStop(1, '#0a1030'); g.fillStyle = sea; g.fillRect(0, hz, W, H - hz);
       g.strokeStyle = 'rgba(190,210,255,.12)'; g.lineWidth = 1.2;
       for (var k = 0; k < 6; k++) { var yy = hz + (H - hz) * (0.12 + k * 0.16); g.beginPath(); for (var x = 0; x <= W; x += 16) { var y2 = yy + Math.sin(x * 0.02 + t * 0.0009 + k) * (1.5 + k * 0.6); if (x) g.lineTo(x, y2); else g.moveTo(x, y2); } g.stroke(); }
+      var bx = W * 0.3, by = hz + (H - hz) * 0.16 + Math.sin(t / 900) * 1.5 * s, bs = 0.75 * s, ba = Math.sin(t / 1300) * 0.03;
+      g.save(); g.translate(bx, by); g.rotate(ba);
+      var bl = g.createRadialGradient(-30 * bs, -34 * bs, 0, -30 * bs, -34 * bs, 34 * bs); bl.addColorStop(0, 'rgba(255,210,122,.55)'); bl.addColorStop(1, 'rgba(255,210,122,0)'); g.fillStyle = bl; g.beginPath(); g.arc(-30 * bs, -34 * bs, 34 * bs, 0, 7); g.fill();
+      g.strokeStyle = '#3a2618'; g.lineCap = 'round'; g.lineWidth = 2.4 * bs; g.beginPath(); g.moveTo(2 * bs, -8 * bs); g.lineTo(2 * bs, -64 * bs); g.moveTo(2 * bs, -14 * bs); g.lineTo(-24 * bs, -14 * bs); g.stroke();
+      g.fillStyle = '#d24a3e'; g.beginPath(); g.moveTo(2 * bs, -64 * bs); g.lineTo(-11 * bs, -60 * bs); g.lineTo(2 * bs, -56 * bs); g.closePath(); g.fill();
+      g.fillStyle = '#d9cfb8'; g.beginPath(); g.moveTo(0, -60 * bs); g.quadraticCurveTo(-14 * bs, -38 * bs, -23 * bs, -16 * bs); g.lineTo(0, -16 * bs); g.closePath(); g.fill();
+      g.fillStyle = '#e6dcc5'; g.beginPath(); g.moveTo(5 * bs, -58 * bs); g.quadraticCurveTo(22 * bs, -34 * bs, 33 * bs, -12 * bs); g.lineTo(5 * bs, -12 * bs); g.closePath(); g.fill();
+      g.strokeStyle = '#3a2618'; g.lineWidth = 2 * bs; g.beginPath(); g.moveTo(-34 * bs, -8 * bs); g.lineTo(-34 * bs, -40 * bs); g.lineTo(-29 * bs, -40 * bs); g.stroke();
+      g.fillStyle = '#ffd27a'; g.fillRect(-33 * bs, -38 * bs, 6 * bs, 8 * bs);
+      g.fillStyle = '#6e4529'; g.beginPath(); g.moveTo(-38 * bs, -9 * bs); g.lineTo(44 * bs, -11 * bs); g.quadraticCurveTo(36 * bs, 4 * bs, 24 * bs, 10 * bs); g.lineTo(-28 * bs, 10 * bs); g.quadraticCurveTo(-36 * bs, 2 * bs, -38 * bs, -9 * bs); g.closePath(); g.fill();
+      g.fillStyle = '#4e2f1c'; g.fillRect(-38 * bs, -11 * bs, 82 * bs, 3 * bs);
+      g.restore();
+      g.fillStyle = '#16204e'; g.fillRect(bx - 50 * bs, by + 5 * bs, 100 * bs, 8 * bs);
+      for (var r = 0; r < 5; r++) { g.fillStyle = 'rgba(255,210,122,' + (0.22 - r * 0.04) + ')'; g.fillRect(bx - 34 * bs + Math.sin(t / 600 + r) * 3, by + (8 + r * 6) * bs, (10 - r) * bs, 1.4); }
       for (var q = 0; q < 26; q++) { var f = q / 26, gx = lx - 20 * s + Math.sin(q * 12.9898) * (14 + f * 60) * s, gy = hz + 6 + f * (H - hz) * 0.8, a = 0.25 + 0.35 * Math.abs(Math.sin(t / 700 + q)); g.fillStyle = 'rgba(255,226,150,' + (a * (1 - f) * 0.8) + ')'; g.fillRect(gx, gy, (8 + f * 18) * s, 1.6); }
       requestAnimationFrame(frame);
     }

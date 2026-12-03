@@ -1248,7 +1248,7 @@
     if (!g3) return;
     var G = g3.G, won = G.ended === 'won', perfect = won && G.got === G.treasure.length;
     // A won voyage first plays the fable's ending: the boat reaches the lighthouse.
-    if (won && !g3.filmDone && lightOpen()) { g3.filmDone = true; glFilm('end', function () { glMessage(g3End); }); return; }
+    if (won && !g3.filmDone && lightOpen()) { g3.filmDone = true; glFilm('end', function () { glMessage(g3End); }, true); return; }
     if (won) [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f, i * 0.12, 0.07, 1.6); });
     else { pluck(220, 0, 0.08, 1.2); pluck(174.6, 0.2, 0.07, 1.4); }
     track('guide3_end', { result: G.ended, turns: G.turn, treasure: G.got, sailors: G.lives, role: g3.role, local: !!g3.local, perfect: perfect });

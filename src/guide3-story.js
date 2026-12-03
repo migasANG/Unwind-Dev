@@ -40,7 +40,21 @@
   }
 
   // The films. kind 'start': the storm and the light. kind 'end': home, and who kept the light.
-  function glFilm(kind, done) {
+  // Story music: the game's theme fades out and a piece plays on its own bus (again and again with loop) until stop.
+  function storyMusic(piece, gain, loop) {
+    var ac0 = audio(), bus = null, timer = null, alive = true;
+    if (!ac0 || !audioPrefs.music || !M || !M[piece]) return function () {};
+    introMusic = true;
+    if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
+    bus = ac0.createGain(); bus.gain.value = gain; bus.connect(duckBus);
+    var play = function () { if (!alive) return; var len = M[piece](ac0, bus, ac0.currentTime + 0.1); if (loop) timer = setTimeout(play, len * 1000); };
+    play();
+    return function (slow) { if (!alive) return; alive = false; clearTimeout(timer); bus.gain.cancelScheduledValues(ac0.currentTime); bus.gain.setTargetAtTime(0, ac0.currentTime, slow ? 0.5 : 0.2); var b = bus; setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); };
+  }
+  // The game's music comes back only once no story screen is left.
+  function storyMusicBack() { setTimeout(function () { if (!document.querySelector('#glFilm:not(.out), #glMsg:not(.out), #poemEnd:not(.out)')) { introMusic = false; musicTick(); } }, 700); }
+  // seamless: the next screen (done) opens on top before this one goes, so nothing shows in between.
+  function glFilm(kind, done, seamless) {
     var start = kind === 'start';
     var el = document.createElement('div');
     el.id = 'glFilm'; el.className = 'notr';
@@ -54,18 +68,13 @@
     for (var i = 0; i < 90; i++) stars.push([rnd(), rnd() * 0.5, 0.4 + rnd() * 1.3, rnd() * 6]);
     for (var j = 0; j < 140; j++) rain.push([rnd(), rnd(), 0.6 + rnd() * 0.8]);
     // Each film has its own music; the game's theme fades out first and comes back after.
-    var bus = null, ac0 = audio();
-    if (ac0 && audioPrefs.music && M && M.glStormPiece) {
-      introMusic = true;
-      if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
-      bus = ac0.createGain(); bus.gain.value = start ? 0.62 : 0.85; bus.connect(duckBus);
-      (start ? M.glStormPiece : M.glHomePiece)(ac0, bus, ac0.currentTime + 0.1);
-    }
+    var stopMusic = storyMusic(start ? 'glStormPiece' : 'glHomePiece', start ? 0.62 : 0.85, false);
     var finish = function () {
-      if (!alive) return; alive = false; el.classList.add('out');
-      if (bus) { var b = bus, natural = performance.now() - t0 >= TOTAL - 50; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, natural ? 0.5 : 0.2); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
-      // the game's music comes back, unless the closing message has taken over
-      setTimeout(function () { if (!$('glMsg')) { introMusic = false; musicTick(); } }, 700);
+      if (!alive) return; alive = false;
+      stopMusic(performance.now() - t0 >= TOTAL - 50);
+      if (seamless) { el.classList.add('out-now'); if (done) done(); setTimeout(function () { el.remove(); storyMusicBack(); }, 400); return; }
+      el.classList.add('out');
+      storyMusicBack();
       setTimeout(function () { el.remove(); done && done(); }, 600);
     };
     el.querySelector('.glf-skip').onclick = finish;
@@ -322,18 +331,10 @@
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), alive = true, t0 = performance.now();
     var rnd = guideRand(41), stars = []; for (var i = 0; i < 120; i++) stars.push([rnd(), rnd() * 0.62, 0.4 + rnd() * 1.4, rnd() * 6]);
     // its music, played again for as long as the message stays open
-    var bus = null, ac0 = audio(), loop = null;
-    if (ac0 && audioPrefs.music && M && M.glMessagePiece) {
-      introMusic = true;
-      if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
-      bus = ac0.createGain(); bus.gain.value = 0.85; bus.connect(duckBus);
-      var play = function () { if (!alive || !bus) return; var len = M.glMessagePiece(ac0, bus, ac0.currentTime + 0.1); loop = setTimeout(play, len * 1000); };
-      play();
-    }
+    var stopMusic = storyMusic('glMessagePiece', 0.85, true);
     var finish = function () {
-      if (!alive) return; alive = false; el.classList.add('out'); clearTimeout(loop);
-      if (bus) { var b = bus; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, 0.45); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
-      setTimeout(function () { introMusic = false; musicTick(); }, 900);
+      if (!alive) return; alive = false; el.classList.add('out');
+      stopMusic(true); storyMusicBack();
       setTimeout(function () { el.remove(); done && done(); }, 800);
     };
     el.querySelector('.glf-skip').onclick = finish; el.querySelector('.glm-go').onclick = finish;
@@ -348,7 +349,7 @@
       stars.forEach(function (st) { g.globalAlpha = 0.3 + 0.55 * Math.abs(Math.sin(now / 1100 + st[3])); g.fillStyle = '#fff'; g.beginPath(); g.arc(st[0] * W, st[1] * H, st[2], 0, 7); g.fill(); });
       g.globalAlpha = 1;
       // the far lighthouse on the horizon, its beam turning slowly
-      var lx = W * 0.86, lb = hz + 2, lu = 0.55 * s, ang = Math.PI + Math.sin(t / 5200) * 0.5;
+      var lx = W * 0.86, lb = hz + 2, lu = 0.55 * s, ang = Math.PI - 0.04 + Math.sin(t / 5200) * 0.14;
       g.save(); g.translate(lx, lb - 64 * lu); g.rotate(ang);
       var bg = g.createLinearGradient(0, 0, W * 0.7, 0); bg.addColorStop(0, 'rgba(255,230,160,.32)'); bg.addColorStop(1, 'rgba(255,230,160,0)');
       g.fillStyle = bg; g.beginPath(); g.moveTo(0, -3 * lu); g.lineTo(W * 0.7, -W * 0.06); g.lineTo(W * 0.7, W * 0.06); g.lineTo(0, 3 * lu); g.closePath(); g.fill(); g.restore();
@@ -356,10 +357,24 @@
       g.fillStyle = '#0e1536'; g.beginPath(); g.moveTo(lx - 9 * lu, lb - 8 * lu); g.lineTo(lx - 6 * lu, lb - 58 * lu); g.lineTo(lx + 6 * lu, lb - 58 * lu); g.lineTo(lx + 9 * lu, lb - 8 * lu); g.closePath(); g.fill();
       var lamp = g.createRadialGradient(lx, lb - 64 * lu, 0, lx, lb - 64 * lu, 30 * lu); lamp.addColorStop(0, 'rgba(255,233,168,.9)'); lamp.addColorStop(1, 'rgba(255,233,168,0)');
       g.fillStyle = lamp; g.beginPath(); g.arc(lx, lb - 64 * lu, 30 * lu, 0, 7); g.fill();
-      // a calm sea with the light's glitter on it
+      // a calm sea with the light's glitter on it, and a little boat resting on it, its lantern lit
       var sea = g.createLinearGradient(0, hz, 0, H); sea.addColorStop(0, '#1b2558'); sea.addColorStop(1, '#0a1030'); g.fillStyle = sea; g.fillRect(0, hz, W, H - hz);
       g.strokeStyle = 'rgba(190,210,255,.12)'; g.lineWidth = 1.2;
       for (var k = 0; k < 6; k++) { var yy = hz + (H - hz) * (0.12 + k * 0.16); g.beginPath(); for (var x = 0; x <= W; x += 16) { var y2 = yy + Math.sin(x * 0.02 + t * 0.0009 + k) * (1.5 + k * 0.6); if (x) g.lineTo(x, y2); else g.moveTo(x, y2); } g.stroke(); }
+      var bx = W * 0.3, by = hz + (H - hz) * 0.16 + Math.sin(t / 900) * 1.5 * s, bs = 0.75 * s, ba = Math.sin(t / 1300) * 0.03;
+      g.save(); g.translate(bx, by); g.rotate(ba);
+      var bl = g.createRadialGradient(-30 * bs, -34 * bs, 0, -30 * bs, -34 * bs, 34 * bs); bl.addColorStop(0, 'rgba(255,210,122,.55)'); bl.addColorStop(1, 'rgba(255,210,122,0)'); g.fillStyle = bl; g.beginPath(); g.arc(-30 * bs, -34 * bs, 34 * bs, 0, 7); g.fill();
+      g.strokeStyle = '#3a2618'; g.lineCap = 'round'; g.lineWidth = 2.4 * bs; g.beginPath(); g.moveTo(2 * bs, -8 * bs); g.lineTo(2 * bs, -64 * bs); g.moveTo(2 * bs, -14 * bs); g.lineTo(-24 * bs, -14 * bs); g.stroke();
+      g.fillStyle = '#d24a3e'; g.beginPath(); g.moveTo(2 * bs, -64 * bs); g.lineTo(-11 * bs, -60 * bs); g.lineTo(2 * bs, -56 * bs); g.closePath(); g.fill();
+      g.fillStyle = '#d9cfb8'; g.beginPath(); g.moveTo(0, -60 * bs); g.quadraticCurveTo(-14 * bs, -38 * bs, -23 * bs, -16 * bs); g.lineTo(0, -16 * bs); g.closePath(); g.fill();
+      g.fillStyle = '#e6dcc5'; g.beginPath(); g.moveTo(5 * bs, -58 * bs); g.quadraticCurveTo(22 * bs, -34 * bs, 33 * bs, -12 * bs); g.lineTo(5 * bs, -12 * bs); g.closePath(); g.fill();
+      g.strokeStyle = '#3a2618'; g.lineWidth = 2 * bs; g.beginPath(); g.moveTo(-34 * bs, -8 * bs); g.lineTo(-34 * bs, -40 * bs); g.lineTo(-29 * bs, -40 * bs); g.stroke();
+      g.fillStyle = '#ffd27a'; g.fillRect(-33 * bs, -38 * bs, 6 * bs, 8 * bs);
+      g.fillStyle = '#6e4529'; g.beginPath(); g.moveTo(-38 * bs, -9 * bs); g.lineTo(44 * bs, -11 * bs); g.quadraticCurveTo(36 * bs, 4 * bs, 24 * bs, 10 * bs); g.lineTo(-28 * bs, 10 * bs); g.quadraticCurveTo(-36 * bs, 2 * bs, -38 * bs, -9 * bs); g.closePath(); g.fill();
+      g.fillStyle = '#4e2f1c'; g.fillRect(-38 * bs, -11 * bs, 82 * bs, 3 * bs);
+      g.restore();
+      g.fillStyle = '#16204e'; g.fillRect(bx - 50 * bs, by + 5 * bs, 100 * bs, 8 * bs);
+      for (var r = 0; r < 5; r++) { g.fillStyle = 'rgba(255,210,122,' + (0.22 - r * 0.04) + ')'; g.fillRect(bx - 34 * bs + Math.sin(t / 600 + r) * 3, by + (8 + r * 6) * bs, (10 - r) * bs, 1.4); }
       for (var q = 0; q < 26; q++) { var f = q / 26, gx = lx - 20 * s + Math.sin(q * 12.9898) * (14 + f * 60) * s, gy = hz + 6 + f * (H - hz) * 0.8, a = 0.25 + 0.35 * Math.abs(Math.sin(t / 700 + q)); g.fillStyle = 'rgba(255,226,150,' + (a * (1 - f) * 0.8) + ')'; g.fillRect(gx, gy, (8 + f * 18) * s, 1.6); }
       requestAnimationFrame(frame);
     }

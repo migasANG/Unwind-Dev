@@ -1558,16 +1558,13 @@
     };
     requestAnimationFrame(draw);
     // A slow chord for each line as it appears.
-    var chords = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66], [261.63, 329.63, 392, 523.25]];
-    duck(true);
-    var timers = lines.concat(['end']).map(function (_, k) { return setTimeout(function () { (chords[k] || chords[4]).forEach(function (f, j) { pluck(f, j * 0.18, 0.05, 2.6); }); }, 1200 + k * GAP * 1000); });
-    // The sea underneath, and a voice reading each line as it appears.
-    var stopSea = seaAmbience();
-    lines.forEach(function (ln, k) { timers.push(setTimeout(function () { readAloud(ln.replace(/[{}]/g, '')); }, 1500 + k * GAP * 1000)); });
+    var timers = [];
+    // Under it, a small quiet piece of music (no voice).
+    var stopSea = storyMusic('glMessagePiece', 0.55, true);
     el.querySelector('#poemSkip').onclick = function () { el.querySelector('#poemOk').onclick(); };
     el.querySelector('#poemOk').onclick = function () {
       if (!alive) return;
-      alive = false; timers.forEach(clearTimeout); duck(false); stopSea();
+      alive = false; timers.forEach(clearTimeout); stopSea(true); storyMusicBack();
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
       el.classList.add('out'); setTimeout(function () { el.remove(); }, 600);
       if (done) done();
@@ -2680,7 +2677,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b7';
+  var BUILD = '2026.12.03-b8';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5980,7 +5977,10 @@
     }
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
     html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">MoonFable Games</span>. All rights reserved.</p>';
+    // Coming back from another menu, the levels menu is simply there: no fade-in.
+    var back = !inPlace && ($('sheetHost').firstChild || document.querySelector('.sheet.closing'));
     var s = inPlace ? sheetInPlace(html) : sheet(html, 'tall');
+    if (back && s && s.classList) s.classList.add('noanim');
     if (scrollTo) { var target = s.querySelector('#bu-' + scrollTo); if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 30); }
     // Each tab opens where it was left, even after playing a level or going online.
     var lvCard = $('sheetHost').querySelector('.card');
@@ -6018,12 +6018,12 @@
     s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     if (s.querySelector('[data-gl]')) s.querySelector('[data-gl]').onclick = glStart;
-    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { if (!lightOpen()) return; closeSheet(); glFilm('start', function () { glFilm('end', function () { glMessage(function () { levelsSheet('poems', false, 'light3'); }); }); }); };
+    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { if (!lightOpen()) return; closeSheet(); glFilm('start', function () { glFilm('end', function () { glMessage(function () { levelsSheet('poems', false, 'light3'); }); }, true); }, true); };
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
     if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devLight) return; devLight = true; levelsSheet('poems', true); };
     s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { openPoem(undefined, +b.getAttribute('data-poem')); }; });
-    if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); poemFinale(null, room.boards.map(function (L) { return L.line; })); };
+    if (s.querySelector('#mPoemRead')) s.querySelector('#mPoemRead').onclick = function () { var room = E.specialRoom('poem', window.UnwindI18n.lang()); closeSheet(); poemFinale(function () { levelsSheet('poems'); }, room.boards.map(function (L) { return L.line; })); };
     if (tab !== 'endless') return;
     s.querySelector('#mOpen').onclick = function () { openEndless(); };
     s.querySelector('#mGo').onclick = function () {
