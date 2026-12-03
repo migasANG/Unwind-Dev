@@ -2680,7 +2680,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b6';
+  var BUILD = '2026.12.03-b7';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5967,7 +5967,7 @@
       html += '<div class="chapter strong" id="bu-light3">' + gl[1] + '</div>' + (glOpen ? '' : '<div class="lockbox" role="note"><b>Locked</b><span>Guiding Light unlocks once you have cleared every normal level: Calm, Trials, Seasons, Boarding Up and Challenges. Stars are not needed.</span></div>') + '<p class="note">' + gl[2] + '</p>';
       var gi = glIndex(), gid = 'bu-' + (gi + 1);
       html += '<div class="lv wide"><button data-gl="1"' + (glOpen ? '' : ' disabled') + ' class="' + (progress.done[gid] ? 'done ' : '') + (progress.perfect[gid] ? 'perfect' : '') + '" aria-label="Guiding Light"><span>Guiding Light</span>' + (progress.done[gid] ? MOON_MARK : '') + (progress.perfect[gid] ? STAR_MARK : '') + '</button></div>';
-      if (progress.done[gid]) html += '<div class="modes"><button id="mGlFilm"><b>Watch the story again</b><span>How it begins, and how it ends.</span></button></div>';
+      if (progress.done[gid] && glOpen) html += '<div class="modes"><button id="mGlFilm"><b>Watch the story again</b><span>How it begins, and how it ends.</span></button></div>';
     }
     if (tab === 'endless') {
       html += '<div class="modes"><div class="openbox"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button>' +
@@ -6018,7 +6018,7 @@
     s.querySelectorAll('[id^="mFilm-"]').forEach(function (b) { b.onclick = function () { var k = b.id.slice(6); markTut(k); showTutorial([k], 0, false, 'levels:' + tab); }; });
     s.querySelectorAll('[data-bu]').forEach(function (b) { b.onclick = function () { openBoarding(+b.getAttribute('data-bu')); }; });
     if (s.querySelector('[data-gl]')) s.querySelector('[data-gl]').onclick = glStart;
-    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { closeSheet(); glFilm('start', function () { glFilm('end', function () { levelsSheet('poems', false, 'light3'); }); }); };
+    if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { if (!lightOpen()) return; closeSheet(); glFilm('start', function () { glFilm('end', function () { glMessage(function () { levelsSheet('poems', false, 'light3'); }); }); }); };
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
     if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devLight) return; devLight = true; levelsSheet('poems', true); };
@@ -7474,6 +7474,7 @@
     g3Act: function (a) { netSend({ t: 'gact', act: a }); },
     g3Menu: function () { guide3Menu(); },
     glFilm: function (k) { glFilm(k, function () {}); },
+    glMessage: function () { glMessage(function () {}); },
     g3Win: function () { if (!g3) return false; g3.G.ended = 'won'; g3End(); return true; },
     g3Info: function () { return g3 ? { n: g3.G.n, hard: !!g3.opts.hard, size: g3.opts.size, local: !!g3.local, bu: g3.bu } : null; },
     g3Cam: function () { if (!g3) return null; var c = g3Cam(), r = g3El().querySelector('canvas').getBoundingClientRect(); return { cs: c.cs, ox: c.ox + r.left, oy: c.oy + r.top }; },

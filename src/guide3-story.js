@@ -64,7 +64,8 @@
     var finish = function () {
       if (!alive) return; alive = false; el.classList.add('out');
       if (bus) { var b = bus, natural = performance.now() - t0 >= TOTAL - 50; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, natural ? 0.5 : 0.2); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
-      setTimeout(function () { introMusic = false; musicTick(); }, 500);
+      // the game's music comes back, unless the closing message has taken over
+      setTimeout(function () { if (!$('glMsg')) { introMusic = false; musicTick(); } }, 700);
       setTimeout(function () { el.remove(); done && done(); }, 600);
     };
     el.querySelector('.glf-skip').onclick = finish;
@@ -237,12 +238,12 @@
           g.globalAlpha = 1;
         }
         var stormCols = ['#18235a', '#121b4a', '#0d153c', '#091030'];
-        var wav = 14 * s * storm;
+        var wav = 17 * s * storm;
         sea(W, H, t, hz, wav, stormCols, 0, 2);
         var amp1 = wav * 0.8, base1 = hz + (H - hz) * 0.35, bx = W * 0.36 + Math.sin(t * 0.0007) * 18 * s * storm;
         var wy = function (x) { return waveY(x + 130, t + 900, base1, amp1, 1.15); };
         var by = wy(bx) + 1 * s, slope = Math.atan2(wy(bx + 30 * s) - wy(bx - 30 * s), 60 * s);
-        var ang = slope * 0.6 + Math.sin(t * 0.0047) * 0.03 * storm, lift = (wy(bx) - wy(bx + 4)) * 0.6;
+        var ang = slope * 0.85 + Math.sin(t * 0.0047) * 0.045 * storm, lift = (wy(bx) - wy(bx + 4)) * 0.6;
         var lit = span(t, 10200, 11000) * (1 - span(t, 11800, 13000) * 0.5);
         var fl = Math.sin(t * 0.03) * storm + Math.sin(t * 0.071) * 0.5 * storm;
         boat(bx, by - lift, s * 1.1, ang, true, calm > 0.4 ? t / 260 : 0, fl);
@@ -302,6 +303,64 @@
       var fade = Math.max(1 - span(t, 0, 700), span(t, TOTAL - 800, TOTAL));
       if (fade > 0) { g.fillStyle = 'rgba(4,6,18,' + fade + ')'; g.fillRect(0, 0, W, H); }
       if (t >= TOTAL) { finish(); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // The closing message, after the ending: a quiet night sea with the lighthouse far away, and a few words from the
+  // team, line by line, with its own music. Continue (or Skip) closes it.
+  var GL_MESSAGE = ['Life is full of storms and waves', 'Some days are gonna be harder than others', 'But surely there is someone holding out a light for you in the darkness', 'May you find that someone and never lose them to the storms'];
+  function glMessage(done) {
+    var el = document.createElement('div');
+    el.id = 'glMsg'; el.className = 'notr';
+    var delay = [1.0, 4.0, 7.0, 10.6];
+    el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="glm-text">' + GL_MESSAGE.map(function (ln, i) { return '<p style="animation-delay:' + delay[i] + 's">' + T0(ln) + '</p>'; }).join('') +
+      '<p class="glm-sig" style="animation-delay:14.4s">' + T0('From the team') + '</p><p class="glm-team" style="animation-delay:15.4s">MoonFable Games</p>' +
+      '<button type="button" class="primary glm-go" style="animation-delay:17s">' + T0('Continue') + '</button></div><button type="button" class="glf-skip">' + T0('Skip') + '</button>';
+    document.body.appendChild(el);
+    var cv = el.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), alive = true, t0 = performance.now();
+    var rnd = guideRand(41), stars = []; for (var i = 0; i < 120; i++) stars.push([rnd(), rnd() * 0.62, 0.4 + rnd() * 1.4, rnd() * 6]);
+    // its music, played again for as long as the message stays open
+    var bus = null, ac0 = audio(), loop = null;
+    if (ac0 && audioPrefs.music && M && M.glMessagePiece) {
+      introMusic = true;
+      if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(ac0.currentTime); oldBus.gain.setTargetAtTime(0, ac0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
+      bus = ac0.createGain(); bus.gain.value = 0.85; bus.connect(duckBus);
+      var play = function () { if (!alive || !bus) return; var len = M.glMessagePiece(ac0, bus, ac0.currentTime + 0.1); loop = setTimeout(play, len * 1000); };
+      play();
+    }
+    var finish = function () {
+      if (!alive) return; alive = false; el.classList.add('out'); clearTimeout(loop);
+      if (bus) { var b = bus; b.gain.cancelScheduledValues(ac0.currentTime); b.gain.setTargetAtTime(0, ac0.currentTime, 0.45); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 3000); bus = null; }
+      setTimeout(function () { introMusic = false; musicTick(); }, 900);
+      setTimeout(function () { el.remove(); done && done(); }, 800);
+    };
+    el.querySelector('.glf-skip').onclick = finish; el.querySelector('.glm-go').onclick = finish;
+    function frame(now) {
+      if (!alive && !el.isConnected) return;
+      var t = now - t0, W = window.innerWidth, H = window.innerHeight;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var hz = H * 0.74, s = Math.max(0.8, Math.min(1.4, Math.min(W / 900, H / 640)));
+      var sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#070b20'); sky.addColorStop(0.65, '#141d4a'); sky.addColorStop(1, '#3a2f5a');
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      stars.forEach(function (st) { g.globalAlpha = 0.3 + 0.55 * Math.abs(Math.sin(now / 1100 + st[3])); g.fillStyle = '#fff'; g.beginPath(); g.arc(st[0] * W, st[1] * H, st[2], 0, 7); g.fill(); });
+      g.globalAlpha = 1;
+      // the far lighthouse on the horizon, its beam turning slowly
+      var lx = W * 0.86, lb = hz + 2, lu = 0.55 * s, ang = Math.PI + Math.sin(t / 5200) * 0.5;
+      g.save(); g.translate(lx, lb - 64 * lu); g.rotate(ang);
+      var bg = g.createLinearGradient(0, 0, W * 0.7, 0); bg.addColorStop(0, 'rgba(255,230,160,.32)'); bg.addColorStop(1, 'rgba(255,230,160,0)');
+      g.fillStyle = bg; g.beginPath(); g.moveTo(0, -3 * lu); g.lineTo(W * 0.7, -W * 0.06); g.lineTo(W * 0.7, W * 0.06); g.lineTo(0, 3 * lu); g.closePath(); g.fill(); g.restore();
+      g.fillStyle = '#0c1230'; g.beginPath(); g.moveTo(lx - 34 * lu, lb + 2); g.quadraticCurveTo(lx, lb - 16 * lu, lx + 38 * lu, lb + 2); g.closePath(); g.fill();
+      g.fillStyle = '#0e1536'; g.beginPath(); g.moveTo(lx - 9 * lu, lb - 8 * lu); g.lineTo(lx - 6 * lu, lb - 58 * lu); g.lineTo(lx + 6 * lu, lb - 58 * lu); g.lineTo(lx + 9 * lu, lb - 8 * lu); g.closePath(); g.fill();
+      var lamp = g.createRadialGradient(lx, lb - 64 * lu, 0, lx, lb - 64 * lu, 30 * lu); lamp.addColorStop(0, 'rgba(255,233,168,.9)'); lamp.addColorStop(1, 'rgba(255,233,168,0)');
+      g.fillStyle = lamp; g.beginPath(); g.arc(lx, lb - 64 * lu, 30 * lu, 0, 7); g.fill();
+      // a calm sea with the light's glitter on it
+      var sea = g.createLinearGradient(0, hz, 0, H); sea.addColorStop(0, '#1b2558'); sea.addColorStop(1, '#0a1030'); g.fillStyle = sea; g.fillRect(0, hz, W, H - hz);
+      g.strokeStyle = 'rgba(190,210,255,.12)'; g.lineWidth = 1.2;
+      for (var k = 0; k < 6; k++) { var yy = hz + (H - hz) * (0.12 + k * 0.16); g.beginPath(); for (var x = 0; x <= W; x += 16) { var y2 = yy + Math.sin(x * 0.02 + t * 0.0009 + k) * (1.5 + k * 0.6); if (x) g.lineTo(x, y2); else g.moveTo(x, y2); } g.stroke(); }
+      for (var q = 0; q < 26; q++) { var f = q / 26, gx = lx - 20 * s + Math.sin(q * 12.9898) * (14 + f * 60) * s, gy = hz + 6 + f * (H - hz) * 0.8, a = 0.25 + 0.35 * Math.abs(Math.sin(t / 700 + q)); g.fillStyle = 'rgba(255,226,150,' + (a * (1 - f) * 0.8) + ')'; g.fillRect(gx, gy, (8 + f * 18) * s, 1.6); }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

@@ -384,6 +384,25 @@
     voice(ctx, dest, hz(50), at(17.5), 0.05, 2, 0.02, FELT);
     return 19.4;
   }
+  // Guiding Light's closing message (about 25 s, played again while the message stays open): a slow, warm piano
+  // lullaby in D over soft strings and harp, with a few celesta stars.
+  function glMessagePiece(ctx, dest, t0) {
+    var at = function (s) { return t0 + s; };
+    var chords = [[0, 38, [50, 54, 57]], [3, 35, [50, 54, 59]], [6, 43, [50, 55, 59]], [9, 45, [52, 57, 61]], [12, 42, [50, 54, 57]], [15, 43, [50, 55, 59]], [18, 45, [52, 57, 62]], [19.5, 45, [52, 57, 61]], [21, 38, [50, 54, 57, 62]]];
+    chords.forEach(function (c, i) {
+      var len = i + 1 < chords.length ? chords[i + 1][0] - c[0] : 4;
+      swell(ctx, dest, hz(c[1]), at(c[0]), 0.045, len + 0.4, Math.min(1.2, len * 0.4), 380);
+      c[2].forEach(function (m, k) { swell(ctx, dest, hz(m), at(c[0]) + k * 0.05, 0.02, len + 0.4, Math.min(1.2, len * 0.4), 900); });
+      voice(ctx, dest, hz(c[1] + 12), at(c[0]), 0.05, 2.6, 0.02, FELT);
+      c[2].concat([c[2][1] + 12]).forEach(function (m, k) { voice(ctx, dest, hz(m + 12), at(c[0] + 0.15 + k * 0.22), 0.022, 2.4, 0.004, STEEL); });
+    });
+    [[0.6, 78, 1.6], [1.5, 81, 1.2], [2.3, 78, 1.2], [3.0, 76, 2.2], [4.2, 74, 1.2], [4.9, 76, 1.2], [6.0, 79, 1.6], [6.9, 78, 1.2], [7.6, 76, 1.8],
+     [9.0, 73, 1.4], [9.8, 76, 1.4], [10.6, 81, 2.2], [12.0, 83, 1.6], [12.8, 81, 1.2], [13.5, 78, 1.8], [15.0, 79, 1.4], [15.8, 78, 1.2], [16.5, 76, 1.8],
+     [18.0, 76, 1.2], [18.7, 78, 1.2], [19.5, 76, 1.2], [20.2, 73, 1.2], [21.0, 74, 3.6]].forEach(function (n) { voice(ctx, dest, hz(n[1]), at(n[0]), 0.07, n[2] + 0.6, 0.02, FELT); });
+    [[93, 2.0], [90, 5.5], [95, 10.7], [93, 13.6], [90, 17.0], [98, 21.3]].forEach(function (p) { voice(ctx, dest, hz(p[0]), at(p[1]), 0.016, 2, 0.003, CELESTA); });
+    voice(ctx, dest, hz(86), at(21.05), 0.03, 3.6, 0.004, BELL);
+    return 25;
+  }
   // Three quiet little victory pieces, each with its own melody and instrument. Returns the length in seconds.
   var GUITAR = [[1, 1], [2, 0.28, 0.5], [3, 0.09, 0.25]];
   var CELESTA = [[1, 1], [4, 0.1, 0.25]];
@@ -428,5 +447,5 @@
       o.onended = function () { g.disconnect(); depth.disconnect(); };
     });
   }
-  return { patternBars: patternBars, patternSeconds: patternSeconds, redCardSound: redCardSound, igniteSound: igniteSound, springSound: springSound, windSound: windSound, freezeSound: freezeSound, crackSound: crackSound, fireSound: fireSound, buzzSound: buzzSound, VICTORIES: VICTORIES, timeUp: timeUp, tick: tick, victory: victory, THEMES: THEMES, hz: hz, note: note, scheduleBar: scheduleBar, introPiece: introPiece, glStormPiece: glStormPiece, glHomePiece: glHomePiece };
+  return { patternBars: patternBars, patternSeconds: patternSeconds, redCardSound: redCardSound, igniteSound: igniteSound, springSound: springSound, windSound: windSound, freezeSound: freezeSound, crackSound: crackSound, fireSound: fireSound, buzzSound: buzzSound, VICTORIES: VICTORIES, timeUp: timeUp, tick: tick, victory: victory, THEMES: THEMES, hz: hz, note: note, scheduleBar: scheduleBar, introPiece: introPiece, glStormPiece: glStormPiece, glHomePiece: glHomePiece, glMessagePiece: glMessagePiece };
 });
