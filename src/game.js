@@ -1363,12 +1363,13 @@
   function openPoem(line, idx) {
     idx = idx || 0;
     var P = POEMS[idx], pr = poemProgress(P.id);
-    if (pr.finished) { pr.written = []; pr.at = 0; pr.hits = 0; pr.finished = false; }
+    if (pr.finished) { pr.written = []; pr.at = 0; pr.hits = 0; pr.rewound = false; pr.finished = false; }
     var room = E.specialRoom(P.key, window.UnwindI18n.lang()), n = room.boards.length;
     if (line === undefined) line = pr.at || 0;
     line = Math.max(0, Math.min(n - 1, line));
     var L = room.boards[line];
-    L.lives = 3; L.hints = 1;
+    // Fables have no lives: bumps only cost the star.
+    L.lives = null; L.hints = 1;
     L.caption = line === 1 && !(progress.tutorials && progress.tutorials.poemBackTip) ? 'Line 2 of ' + n + ': tap this message to go back to line 1.' : 'Line ' + (line + 1) + ' of ' + n + ': push the letters into their slots.';
     save('unwind.progress2', progress);
     begin({ id: P.id, mode: 'poem', poem: idx, line: line, n: n, lines: room.boards.map(function (B) { return B.line; }), level: L, title: P.title + ' · Line ' + (line + 1) + ' of ' + n, chapter: CHAPTERS[timeChapter()], sunY: 40 });
@@ -1398,14 +1399,14 @@
       while (poemUndo.length) { poemRewind(); var t = E.solveSpecial(current.level, state, 40000); if (t.solved || !t.exhausted) break; }
       setCaption('Back to where the line can still be written. Try another order.');
     };
-    s.querySelector('#pbRestart').onclick = function () { closeSheet(); openPoem(current.line, current.poem); };
+    s.querySelector('#pbRestart').onclick = function () { closeSheet(); poemProgress(POEMS[current.poem].id).rewound = true; save('unwind.progress2', progress); openPoem(current.line, current.poem); };
   }
   function poemLineDone() {
     var c = current, P = POEMS[c.poem], pr = poemProgress(P.id), i = c.line;
     ended = true; refresh();
     pr.written[i] = true; pr.hits = (pr.hits || 0) + collisions;
     // Each line keeps its own moon (written) and star (written without a single bump), like a level.
-    progress.done[P.id + '-' + (i + 1)] = true; if (collisions === 0) progress.perfect[P.id + '-' + (i + 1)] = true;
+    progress.done[P.id + '-' + (i + 1)] = true; if (collisions === 0 && !c.rewound) progress.perfect[P.id + '-' + (i + 1)] = true;
     // Back on an earlier line, finishing it returns to the furthest line; otherwise the next unwritten one.
     var next = -1;
     if (i < pr.at && !pr.written[pr.at]) next = pr.at;
@@ -1423,7 +1424,7 @@
       setTimeout(function () { host.hidden = true; host.classList.remove('on', 'out'); }, 500);
       if (current !== c) return;
       // The poem counts as cleared the moment its last line is written, even if the finale is never closed.
-      if (next < 0) { pr.finished = true; progress.done[P.id] = true; if (!pr.hits) progress.perfect[P.id] = true; save('unwind.progress2', progress); poemFinale(function () { ended = false; finish(true); }, c.lines); }
+      if (next < 0) { pr.finished = true; progress.done[P.id] = true; if (!pr.hits && !pr.rewound) progress.perfect[P.id] = true; save('unwind.progress2', progress); poemFinale(function () { ended = false; finish(true); }, c.lines); }
       else openPoem(next, c.poem);
     }, 3600);
   }
@@ -1457,6 +1458,8 @@
   function poemSnap() { poemUndo.push({ removed: state.removed.slice(), launches: state.launches, history: state.history.slice(), snaps: (state.snaps || []).slice(), props: state.props.map(function (p) { return Object.assign({}, p); }), ghostFlip: state.ghostFlip }); }
   function poemRewind() {
     var u = poemUndo.pop(); if (!u) return;
+    // Stepping back means the line (and so the fable) was not written perfectly.
+    if (current && current.mode === 'poem') { current.rewound = true; poemProgress(POEMS[current.poem].id).rewound = true; }
     state.removed = u.removed; state.launches = u.launches; state.history = u.history; state.snaps = u.snaps; state.props = u.props; state.ghostFlip = u.ghostFlip; state.falls = [];
     trips = []; bounces = {}; flights = [];
     current.level.arrows.forEach(function (a) { if (a.kind === 'compass') { angles[a.id] = E.dirOf(a, state) * 90; a.vis = angles[a.id]; } });
@@ -2677,7 +2680,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b9';
+  var BUILD = '2026.12.03-b10';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5606,7 +5609,7 @@
     ended = true; refresh();
     var c = current, secs = Math.max(1, Math.round(activeMs / 1000));
     var perfect = won && collisions === 0 && c.level.lives !== null;
-    if (c.mode === 'poem') { var ppr = poemProgress(POEMS[c.poem].id); if (!won) { ppr.hits = (ppr.hits || 0) + collisions; save('unwind.progress2', progress); } perfect = won && !ppr.hits; }
+    if (c.mode === 'poem') { var ppr = poemProgress(POEMS[c.poem].id); if (!won) { ppr.hits = (ppr.hits || 0) + collisions; save('unwind.progress2', progress); } perfect = won && !ppr.hits && !ppr.rewound; }
     track(won ? 'level_complete' : 'level_fail', { launches: state.launches, collisions: collisions, seconds: secs, mode: c.mode, set: c.set, perfect: perfect, why: why });
     var stats = { secs: secs, perfect: perfect, launches: state.launches, livesLeft: state.lives, hits: collisions, hints: hintsUsed, rewinds: rewinds };
     if (won) {
@@ -5877,7 +5880,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', 'Rooms with friends', !tutSeen('twins') || !tutSeen('sniper')) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 MoonFable Games. All rights reserved.<br>Build ' + BUILD + '</p>';
+      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + '</p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
@@ -5978,7 +5981,7 @@
       '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button></div></div>';
     }
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
-    html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">MoonFable Games</span>. All rights reserved.</p>';
+    html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">Moonfable Games</span>. All rights reserved.</p>';
     // Coming back from another menu, the levels menu is simply there: no fade-in.
     var back = !inPlace && ($('sheetHost').firstChild || document.querySelector('.sheet.closing, #glFilm, #glMsg, #poemEnd'));
     var s = inPlace ? sheetInPlace(html) : sheet(html, 'tall');
@@ -6967,7 +6970,7 @@
     // the coast and the boat, and the moon's reflection at the end, joined by two slow tilts.
     var KEYS = [[0, 0], [3900, 0], [9600, 1.05, 'io'], [14400, 1.05], [20100, 2, 'io'], [25300, 2]], FADE = 900, TOTAL = 25300;
     var T = function (str) { return window.UnwindI18n ? window.UnwindI18n.t(str) : str; };
-    var LINE1 = T('A cozy and relaxing puzzle game with arrows'), LINE2 = T('Created by MoonFable Games');
+    var LINE1 = T('A cozy and relaxing puzzle game with arrows'), LINE2 = T('Created by Moonfable Games');
     var HOPE1 = T('We hope you can enjoy...'), HOPE2 = T('...and relax with our game'), PRESENT = T('We present to you:'), CARE = T('Made with care, one arrow at a time');
     // The moon, drawn once to its own small canvas, so its reflection is the very same moon, upside down.
     var moonArt = null, moonArtR = 0, reflBuf = null;

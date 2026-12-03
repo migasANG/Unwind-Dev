@@ -74,8 +74,9 @@
       stopMusic(performance.now() - t0 >= TOTAL - 50);
       if (seamless) { el.classList.add('out-now'); if (done) done(); setTimeout(function () { el.remove(); storyMusicBack(); }, 400); return; }
       el.classList.add('out');
+      if (done) done();
       storyMusicBack();
-      setTimeout(function () { if (done) done(); el.remove(); }, 600);
+      setTimeout(function () { el.remove(); }, 600);
     };
     el.querySelector('.glf-skip').onclick = finish;
     var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -327,7 +328,7 @@
     el.id = 'glMsg'; el.className = 'notr';
     var delay = [1.0, 4.0, 7.0, 10.6];
     el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="glm-text">' + GL_MESSAGE.map(function (ln, i) { return '<p style="animation-delay:' + delay[i] + 's">' + T0(ln) + '</p>'; }).join('') +
-      '<p class="glm-sig" style="animation-delay:14.4s">' + T0('From the team') + '</p><p class="glm-team" style="animation-delay:15.4s">MoonFable Games</p>' +
+      '<p class="glm-sig" style="animation-delay:14.4s">' + T0('From the team') + '</p><p class="glm-team" style="animation-delay:15.4s">Moonfable Games</p>' +
       '<button type="button" class="primary glm-go" style="animation-delay:17s">' + T0('Continue') + '</button></div><button type="button" class="glf-skip">' + T0('Skip') + '</button>';
     document.body.appendChild(el);
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), alive = true, t0 = performance.now();
@@ -338,8 +339,10 @@
     var stopMusic = storyMusic('glMessagePiece', 0.85, true);
     var finish = function () {
       if (!alive) return; alive = false; el.classList.add('out');
-      stopMusic(true); storyMusicBack();
-      setTimeout(function () { if (done) done(); el.remove(); }, 800);
+      stopMusic(true);
+      if (done) done();
+      storyMusicBack();
+      setTimeout(function () { el.remove(); }, 800);
     };
     el.querySelector('.glf-skip').onclick = finish; el.querySelector('.glm-go').onclick = finish;
     function frame(now) {
