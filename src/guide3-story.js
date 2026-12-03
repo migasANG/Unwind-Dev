@@ -80,9 +80,15 @@
         g.strokeStyle = 'rgba(190,210,255,' + (0.1 + L * 0.05) + ')'; g.lineWidth = 1.5; g.stroke();
       }
     }
+    function lip(W, H, t, hz, amp, col, L, drop) {
+      var base = hz + (H - hz) * (0.08 + L * 0.27), a = amp * (0.45 + L * 0.35);
+      g.beginPath(); g.moveTo(0, H);
+      for (var x = 0; x <= W + 20; x += 10) g.lineTo(x, waveY(x + L * 130, t + L * 900, base, a, 1 + L * 0.15) + drop);
+      g.lineTo(W, H); g.closePath(); g.fillStyle = col[L]; g.fill();
+    }
     function layerY(H, hz, L) { return hz + (H - hz) * (0.08 + L * 0.27); }
     function lighthouse(x, base, s, lit, beamAng, beamLen, beamA, opt) {
-      opt = opt || {};
+      opt = opt || {}; var quayInfo = null;
       // The island: layered rocks that run down under the water (the sea in front hides their foot), a tuft of grass,
       // and the keeper's cottage beside the tower.
       g.fillStyle = '#0f1736'; g.beginPath(); g.moveTo(x - 92 * s, base + 70 * s); g.lineTo(x - 84 * s, base + 4 * s); g.quadraticCurveTo(x - 70 * s, base - 22 * s, x - 34 * s, base - 26 * s); g.quadraticCurveTo(x + 10 * s, base - 34 * s, x + 46 * s, base - 22 * s); g.quadraticCurveTo(x + 84 * s, base - 12 * s, x + 96 * s, base + 6 * s); g.lineTo(x + 104 * s, base + 70 * s); g.closePath(); g.fill();
@@ -100,6 +106,22 @@
       g.fillStyle = '#5b4636'; g.fillRect(hx - 16 * s, gy - 15.5 * s, 9 * s, 1.2 * s); g.fillRect(hx - 12 * s, gy - 19 * s, 1.2 * s, 8 * s);
       }
       var top = gy - 128 * s * (opt.tall || 1), bw = 18 * s, tw = 11 * s;
+      if (opt.quay) {
+        // A stone quay built into the island's left side, its top level with the pier, its face going down into the
+        // sea; steps climb from it, against the rock, up to the tower's plinth, with a rail.
+        var q = opt.quay, qTop = q.top, qL = q.x, qR = x - 30 * s, foot = base + 60 * s;
+        g.fillStyle = '#4f4b5c'; g.beginPath(); g.moveTo(qL, foot); g.lineTo(qL, qTop); g.lineTo(qR, qTop); g.lineTo(qR + 10 * s, foot); g.closePath(); g.fill();
+        g.fillStyle = '#6d6979'; g.fillRect(qL, qTop - 2 * s, qR - qL, 3.2 * s);
+        g.strokeStyle = 'rgba(30,26,44,.5)'; g.lineWidth = 1 * s; g.beginPath();
+        for (var row = 0; row < 4; row++) { var ry = qTop + 7 * s + row * 9 * s; g.moveTo(qL, ry); g.lineTo(qR + 2 * s, ry); for (var bxq = qL + ((row % 2) ? 8 : 16) * s; bxq < qR; bxq += 16 * s) { g.moveTo(bxq, ry - 9 * s); g.lineTo(bxq, ry); } }
+        g.stroke();
+        var sx0 = qL + (qR - qL) * 0.45, sx1 = x - bw - 2 * s, sy1 = gy - 8 * s, n = 7;
+        for (var k = 0; k < n; k++) { var f0 = k / n, f1 = (k + 1) / n, ax = sx0 + (sx1 - sx0) * f0, ay = qTop + (sy1 - qTop) * f1;
+          g.fillStyle = k % 2 ? '#625e6f' : '#5a5668'; g.fillRect(ax, ay, sx1 - ax + 4 * s, qTop - ay + 1 * s); g.fillStyle = '#7c7787'; g.fillRect(ax, ay, sx1 - ax + 4 * s, 1.3 * s); }
+        g.strokeStyle = '#3b3346'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(sx0 + 2 * s, qTop - 11 * s); g.lineTo(sx1 + 2 * s, sy1 - 11 * s);
+        [0, 0.5, 1].forEach(function (f) { var px = sx0 + 2 * s + (sx1 - sx0) * f, pyy = qTop + (sy1 - qTop) * f; g.moveTo(px, pyy); g.lineTo(px, pyy - 11 * s); }); g.stroke();
+        quayInfo = { stepFoot: { x: sx0, y: qTop }, stepTop: { x: sx1, y: sy1 } };
+      }
       // beam
       if (beamA > 0) {
         g.save(); g.translate(x, top - 15 * s); g.rotate(beamAng);
@@ -134,29 +156,32 @@
       g.fillStyle = '#c4473e'; g.beginPath(); g.moveTo(x - 11 * s, top - 22 * s); g.quadraticCurveTo(x, top - 40 * s, x + 11 * s, top - 22 * s); g.closePath(); g.fill();
       g.fillStyle = '#2b2440'; g.fillRect(x - 12 * s, top - 24 * s, 24 * s, 2.5 * s);
       g.beginPath(); g.arc(x, top - 34 * s, 2.4 * s, 0, 7); g.fill(); g.fillRect(x - 0.6 * s, top - 42 * s, 1.2 * s, 8 * s);
-      return { top: top, lamp: top - 15 * s, ground: gy, plinth: gy - 8 * s, plinthL: x - bw - 4 * s };
+      return { top: top, lamp: top - 15 * s, ground: gy, plinth: gy - 8 * s, plinthL: x - bw - 4 * s, quay: quayInfo };
     }
-    function fisher(x, y, s, wave, reach) {
-      // a fisherman in a yellow raincoat and hat; wave: waving at the light; reach (0..1): an arm held out to the right
+    function fisher(x, y, s, wave, hold) {
+      // a fisherman in a yellow raincoat and hat; wave: waving at the light; hold: {x, y, k} a hand reaching to the lantern
       g.fillStyle = '#e2a93b'; g.beginPath(); g.moveTo(x - 7 * s, y); g.lineTo(x - 5 * s, y - 20 * s); g.lineTo(x + 5 * s, y - 20 * s); g.lineTo(x + 7 * s, y); g.closePath(); g.fill();
       g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y - 25 * s, 5 * s, 0, 7); g.fill();
       g.fillStyle = '#e2a93b'; g.beginPath(); g.ellipse(x, y - 29 * s, 9 * s, 2.6 * s, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x, y - 29 * s, 5.2 * s, Math.PI, 0); g.fill();
-      g.strokeStyle = '#d29a30'; g.lineWidth = 3 * s; g.lineCap = 'round';
+      g.strokeStyle = '#b97c1c'; g.lineWidth = 3.2 * s; g.lineCap = 'round';
       if (wave) { g.beginPath(); g.moveTo(x + 4 * s, y - 17 * s); g.lineTo(x + 12 * s, y - 28 * s - 3 * s * Math.sin(wave)); g.stroke(); }
-      else if (reach) { g.beginPath(); g.moveTo(x + 4 * s, y - 17 * s); g.lineTo(x + (6 + 8 * reach) * s, y - (9 + 9 * reach) * s); g.stroke(); }
+      else if (hold && hold.k > 0) { var rx = x + 6 * s, ry = y - 9 * s; g.beginPath(); g.moveTo(x + 4 * s, y - 17 * s); g.lineTo(rx + (hold.x - rx) * hold.k, ry + (hold.y - ry) * hold.k); g.stroke(); }
     }
-    function wife(x, y, s, swing, raise) {
-      // the keeper: a long dress, a shawl, hair in a bun, and a lantern that she lifts (raise 0..1) towards him
+    function wife(x, y, s, hold) {
+      // the keeper: a long dress, a shawl, hair in a bun; her hand goes to the lantern at hold {x, y}
       g.fillStyle = '#7d3c58'; g.beginPath(); g.moveTo(x - 9 * s, y); g.quadraticCurveTo(x - 6 * s, y - 14 * s, x - 5 * s, y - 22 * s); g.lineTo(x + 5 * s, y - 22 * s); g.quadraticCurveTo(x + 6 * s, y - 14 * s, x + 9 * s, y); g.closePath(); g.fill();
       g.fillStyle = '#3c6e8f'; g.beginPath(); g.moveTo(x - 6 * s, y - 23 * s); g.lineTo(x + 6 * s, y - 23 * s); g.lineTo(x + 4 * s, y - 15 * s); g.lineTo(x - 4 * s, y - 15 * s); g.closePath(); g.fill();
       g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y - 28 * s, 5 * s, 0, 7); g.fill();
       g.fillStyle = '#5a3424'; g.beginPath(); g.arc(x, y - 30 * s, 5.4 * s, Math.PI * 0.95, Math.PI * 2.05); g.fill(); g.beginPath(); g.arc(x + 1 * s, y - 35 * s, 3 * s, 0, 7); g.fill();
-      var lx = x - (10 + 1 * raise) * s + Math.sin(swing) * 2.2 * s * (1 - raise), ly = y - (12 + 30 * raise) * s + Math.abs(Math.cos(swing)) * 1 * s * (1 - raise);
-      g.strokeStyle = '#6c3350'; g.lineWidth = 2.6 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 4 * s, y - 20 * s); g.lineTo(lx, ly - 5 * s); g.stroke();
-      var r = (34 + 18 * raise) * s, lg = g.createRadialGradient(lx, ly, 0, lx, ly, r); lg.addColorStop(0, 'rgba(255,214,120,' + (0.7 + 0.2 * raise) + ')'); lg.addColorStop(1, 'rgba(255,214,120,0)');
-      g.fillStyle = lg; g.beginPath(); g.arc(lx, ly, r, 0, 7); g.fill();
-      g.strokeStyle = '#2b2440'; g.lineWidth = 1 * s; g.beginPath(); g.moveTo(lx, ly - 5 * s); g.lineTo(lx, ly - 3 * s); g.stroke();
-      g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly - 3.5 * s, 7 * s, 1.6 * s); g.fillStyle = '#ffd27a'; g.fillRect(lx - 3 * s, ly - 2 * s, 6 * s, 6.5 * s); g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly + 4.5 * s, 7 * s, 1.4 * s);
+      g.strokeStyle = '#5e2a45'; g.lineWidth = 3 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 4 * s, y - 20 * s); g.lineTo(hold.x, hold.y); g.stroke();
+    }
+    function lantern(lx, ly, s, glow) {
+      // the lantern hangs from its ring at (lx, ly)
+      var r = (34 + 20 * glow) * s, cy = ly + 7 * s, lg = g.createRadialGradient(lx, cy, 0, lx, cy, r);
+      lg.addColorStop(0, 'rgba(255,214,120,' + (0.7 + 0.25 * glow) + ')'); lg.addColorStop(1, 'rgba(255,214,120,0)');
+      g.fillStyle = lg; g.beginPath(); g.arc(lx, cy, r, 0, 7); g.fill();
+      g.strokeStyle = '#2b2440'; g.lineWidth = 1 * s; g.beginPath(); g.arc(lx, ly + 1 * s, 1.6 * s, 0, 7); g.moveTo(lx, ly + 2.6 * s); g.lineTo(lx, ly + 3.6 * s); g.stroke();
+      g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly + 3.4 * s, 7 * s, 1.6 * s); g.fillStyle = '#ffd27a'; g.fillRect(lx - 3 * s, ly + 5 * s, 6 * s, 6.5 * s); g.fillStyle = '#2b2440'; g.fillRect(lx - 3.5 * s, ly + 11.5 * s, 7 * s, 1.4 * s);
     }
     function boat(x, y, s, ang, withFisher, waveArm, flap) {
       flap = flap || 0;
@@ -216,7 +241,8 @@
           lighthouse(lx, lbase, s * 0.45, lhA, Math.min(sweep, -Math.PI * 0.94 + Math.sin(t / 900) * 0.06), beamLen, lhA);
           g.globalAlpha = 1;
         }
-        sea(W, H, t, hz, 20 * s * storm, ['#18235a', '#121b4a', '#0d153c', '#091030']);
+        var stormCols = ['#18235a', '#121b4a', '#0d153c', '#091030'];
+        sea(W, H, t, hz, 20 * s * storm, stormCols, 0, 2);
         var amp1 = 20 * s * storm * 0.8, base1 = hz + (H - hz) * 0.35, bx = W * 0.36 + Math.sin(t * 0.0007) * 18 * s * storm;
         var wy = function (x) { return waveY(x + 130, t + 900, base1, amp1, 1.15); };
         var by = wy(bx) + 1 * s, slope = Math.atan2(wy(bx + 30 * s) - wy(bx - 30 * s), 60 * s);
@@ -224,11 +250,9 @@
         var lit = span(t, 10200, 11000) * (1 - span(t, 11800, 13000) * 0.5);
         var fl = Math.sin(t * 0.03) * storm + Math.sin(t * 0.071) * 0.5 * storm;
         boat(bx, by - lift, s * 1.1, ang, true, calm > 0.4 ? t / 260 : 0, fl);
-        // the near water laps over the foot of the hull
-        g.save(); g.beginPath(); g.rect(bx - 70 * s, by - 20 * s, 140 * s, H); g.clip();
-        var crest = []; for (var wxp = bx - 70 * s; wxp <= bx + 70 * s; wxp += 6) crest.push([wxp, wy(wxp) + 4 * s]);
-        g.beginPath(); g.moveTo(bx - 70 * s, H); crest.forEach(function (pt) { g.lineTo(pt[0], pt[1]); }); g.lineTo(bx + 70 * s, H); g.closePath(); g.fillStyle = '#121b4a'; g.fill();
-        g.beginPath(); crest.forEach(function (pt, n) { if (n) g.lineTo(pt[0], pt[1]); else g.moveTo(pt[0], pt[1]); }); g.strokeStyle = 'rgba(200,215,255,.2)'; g.lineWidth = 1.5; g.stroke(); g.restore();
+        // the near water laps over the foot of the hull, then the nearer waves roll in front
+        lip(W, H, t, hz, 20 * s * storm, stormCols, 1, 6 * s);
+        sea(W, H, t, hz, 20 * s * storm, stormCols, 2, 4);
         // spray where the bow slams into the waves
         if (storm > 0.4) { var slam = Math.max(0, Math.sin(t * 0.0016 + 1.1)); if (slam > 0.92 && spray.length < 40) for (var sp = 0; sp < 3; sp++) spray.push({ x: bx + 38 * s, y: by - 6 * s, vx: (0.6 + rnd() * 1.6) * s, vy: -(1.6 + rnd() * 2.2) * s, life: 1 }); }
         g.fillStyle = 'rgba(220,230,255,.7)';
@@ -247,38 +271,38 @@
         g.fillStyle = '#fff4d6'; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
         var seaCols = ['#1c2a63', '#162257', '#111b4a', '#0c143c'], near = layerY(H, hz + 6, 1);
         sea(W, H, t, hz + 6, 5 * s, seaCols, 0, 1);
-        // the lighthouse's island sits in the water: the near sea is drawn over its foot
-        var ls = s * 1.05, lxe = W * (W < H ? 0.74 : 0.78), lb = near + 4 * s, door = 1 + span(t, 5600, 6600);
-        var L2 = lighthouse(lxe, lb, ls, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5, { noHouse: true, tall: 1.5 });
+        // the lighthouse (taller and bigger now) on its island, its foot in the water; a quay on the island meets the pier
+        var narrow = W < H, ls = s * 1.3, lxe = W * (narrow ? 0.8 : 0.78), lb = near + 4 * s, door = 1 + span(t, 5600, 6600);
+        var py = near - 8 * s, deck = py - 5 * s, p1 = W * (narrow ? 0.28 : 0.48), land0 = lxe - 78 * ls;
+        var L2 = lighthouse(lxe, lb, ls, door, -Math.PI + Math.sin(t / 2200) * 0.05, W * 0.85, 1 - dawn * 0.5, { noHouse: true, tall: 1.6, quay: { x: land0, top: deck } });
         sea(W, H, t, hz + 6, 5 * s, seaCols, 1, 2);
-        // the pier: low over the water, out from a stone landing on the island; steps climb from the landing to the door
-        var py = near - 8 * s, p1 = W * (W < H ? 0.36 : 0.5), land0 = lxe - 74 * ls, land1 = lxe - 46 * ls, p0 = land0;
-        var stTop = { x: L2.plinthL + 2 * ls, y: L2.plinth }, stFoot = { x: land1, y: py - 5 * s };
-        g.fillStyle = '#5c5868'; g.beginPath(); g.moveTo(land0, py - 5 * s); g.lineTo(land1 + 4 * ls, py - 5 * s); g.lineTo(land1 + 8 * ls, py + 14 * s); g.lineTo(land0 - 2 * s, py + 14 * s); g.closePath(); g.fill();
-        g.fillStyle = '#76717f'; g.fillRect(land0, py - 5 * s, land1 + 4 * ls - land0, 2 * s);
-        var nSteps = 6; for (var k = 0; k < nSteps; k++) { var f0 = k / nSteps, f1 = (k + 1) / nSteps, sx0 = stFoot.x + (stTop.x - stFoot.x) * f0, sy1 = stFoot.y + (stTop.y - stFoot.y) * f1;
-          g.fillStyle = k % 2 ? '#6a6676' : '#625e6f'; g.fillRect(sx0, sy1, stTop.x - sx0 + 6 * ls, (stFoot.y - sy1)); g.fillStyle = '#7f7a88'; g.fillRect(sx0, sy1, stTop.x - sx0 + 6 * ls, 1.4 * s); }
-        g.strokeStyle = '#3b3346'; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo(stFoot.x - 2 * s, stFoot.y - 12 * s); g.lineTo(stTop.x - 2 * s, stTop.y - 12 * s); g.moveTo(stFoot.x - 2 * s, stFoot.y); g.lineTo(stFoot.x - 2 * s, stFoot.y - 12 * s); g.moveTo(stTop.x - 2 * s, stTop.y); g.lineTo(stTop.x - 2 * s, stTop.y - 12 * s); g.stroke();
-        g.fillStyle = '#4a3326'; for (var pp = p1 + 6 * s; pp < p0; pp += 26 * s) g.fillRect(pp, py, 4 * s, 18 * s);
-        g.fillStyle = '#6b4a34'; g.fillRect(p1, py - 5 * s, p0 - p1 + 2 * s, 6 * s);
-        g.fillStyle = '#7d5a40'; g.fillRect(p1, py - 5 * s, p0 - p1 + 2 * s, 1.6 * s);
-        g.fillStyle = '#4a3326'; g.fillRect(p1 + 2 * s, py - 14 * s, 3.4 * s, 10 * s);
+        // the pier: posts into the water, the deck flush with the quay, a bollard at the end
+        g.fillStyle = '#4a3326'; for (var pp = p1 + 6 * s; pp < land0 - 2 * s; pp += 24 * s) g.fillRect(pp, py, 4 * s, 22 * s);
+        g.fillStyle = '#6b4a34'; g.fillRect(p1, deck, land0 - p1 + 1 * s, 6 * s);
+        g.fillStyle = '#7d5a40'; g.fillRect(p1, deck, land0 - p1 + 1 * s, 1.6 * s);
+        g.strokeStyle = 'rgba(40,26,18,.55)'; g.lineWidth = 1 * s; g.beginPath(); for (var pl = p1 + 9 * s; pl < land0; pl += 9 * s) { g.moveTo(pl, deck + 1.6 * s); g.lineTo(pl, deck + 6 * s); } g.stroke();
+        g.fillStyle = '#4a3326'; g.fillRect(p1 + 2 * s, deck - 7 * s, 4 * s, 7 * s); g.fillRect(p1 + 1 * s, deck - 8 * s, 6 * s, 2 * s);
         // the boat comes in and ties up at the end of the pier
-        var arrive = span(t, 200, 5000), bx2 = -60 * s + (p1 - 44 * s + 60 * s) * arrive, by2 = waveY(bx2 + 130, t + 900, near, 5 * s * 0.8, 1.15) - 2 * s;
+        var arrive = span(t, 200, 5000), bx2 = -60 * s + (p1 - 44 * s + 60 * s) * arrive, by2 = waveY(bx2 + 130, t + 900, near, 5 * s * 0.8, 1.15) - 1 * s;
         boat(bx2, by2, s * 1.2, Math.sin(t * 0.0018) * 0.05 + (1 - arrive) * Math.sin(t * 0.004) * 0.04, span(t, 5200, 5600) <= 0, 0, 0.15 * Math.sin(t * 0.01) * (1 - arrive));
-        // they walk to each other: she comes out, down the steps and along the pier; he steps ashore, waits, then goes to her
-        var meetX = (p1 + land0) / 2 + 10 * s, fs = s * 1.55;
-        var hop = span(t, 5200, 6000), fGo = span(t, 7400, 9400), fx = p1 - 6 * s + hop * 30 * s + fGo * (meetX - 21 * s - (p1 + 24 * s)), fy = py - 5 * s - Math.sin(hop * Math.PI) * 14 * s;
-        var path = [{ x: lxe, y: L2.plinth }, stTop, stFoot, { x: land0, y: py - 5 * s }, { x: meetX + 21 * s, y: py - 5 * s }], plen = 0, segs = [];
-        for (var q = 1; q < path.length; q++) { var dl = Math.hypot(path[q].x - path[q - 1].x, path[q].y - path[q - 1].y); segs.push(dl); plen += dl; }
-        var wGo = span(t, 6300, 9400), d = wGo * plen, wxp = path[0].x, wyp = path[0].y;
-        for (q = 1; q < path.length; q++) { if (d <= segs[q - 1]) { var u = segs[q - 1] ? d / segs[q - 1] : 0; wxp = path[q - 1].x + (path[q].x - path[q - 1].x) * u; wyp = path[q - 1].y + (path[q].y - path[q - 1].y) * u; break; } d -= segs[q - 1]; wxp = path[q].x; wyp = path[q].y; }
+        lip(W, H, t, hz + 6, 5 * s, seaCols, 1, 5 * s);
+        // they walk to each other: she comes out of the door, down the steps, across the quay and along the pier; he
+        // steps ashore, waits a moment, then walks to her
+        var fs = s * 1.55, meetX = (p1 + land0) / 2 + 8 * s, gap = 24 * s;
+        var hop = span(t, 5200, 6000), fGo = span(t, 7400, 9400), fx0 = p1 + 18 * s, fx = p1 - 6 * s + hop * 24 * s + fGo * (meetX - gap - fx0), fy = deck - Math.sin(hop * Math.PI) * 14 * s;
+        var Q = L2.quay, path = [{ x: lxe, y: L2.plinth }, Q.stepTop, Q.stepFoot, { x: land0, y: deck }, { x: meetX + gap, y: deck }], plen = 0, segs = [];
+        for (var qn = 1; qn < path.length; qn++) { var dl = Math.hypot(path[qn].x - path[qn - 1].x, path[qn].y - path[qn - 1].y); segs.push(dl); plen += dl; }
+        var wGo = span(t, 6300, 9400), dd = wGo * plen, wxp = path[0].x, wyp = path[0].y;
+        for (qn = 1; qn < path.length; qn++) { if (dd <= segs[qn - 1]) { var u = segs[qn - 1] ? dd / segs[qn - 1] : 0; wxp = path[qn - 1].x + (path[qn].x - path[qn - 1].x) * u; wyp = path[qn - 1].y + (path[qn].y - path[qn - 1].y) * u; break; } dd -= segs[qn - 1]; wxp = path[qn].x; wyp = path[qn].y; }
         var wWalk = wGo > 0 && wGo < 1, fWalk = fGo > 0 && fGo < 1;
-        // the meeting: she lifts the lantern between them, he reaches for her, they lean in
-        var lift = span(t, 9300, 10300), lean = span(t, 10100, 11000) * 2.5 * s;
-        if (hop > 0) fisher(fx + lean, fy - (fWalk ? Math.abs(Math.sin(t / 130)) * 2 * s : 0), fs, 0, span(t, 9500, 10400));
-        if (door > 1.3) wife(wxp - lean, wyp - (wWalk ? Math.abs(Math.sin(t / 140)) * 2 * s : 0), fs, wWalk ? t / 140 : t / 600, lift);
-        if (t > 10300) { for (var h = 0; h < 3; h++) { var ht = (t - 10300 - h * 800) / 3000; if (ht > 0 && ht < 1) heart(meetX + Math.sin(ht * 6 + h) * 9 * s, py - 62 * s - ht * 80 * s, s * (1 + h * 0.2), Math.min(1, ht * 5) * (1 - ht)); } }
+        // the meeting: she brings the lantern up between them and they both take hold of it, then lean in
+        var lift = span(t, 9300, 10400), grab = span(t, 9900, 10700), lean = span(t, 10500, 11400) * 3 * s;
+        var fX = fx + lean, fY = fy - (fWalk ? Math.abs(Math.sin(t / 130)) * 2 * s : 0), wX = wxp - lean, wY = wyp - (wWalk ? Math.abs(Math.sin(t / 140)) * 2 * s : 0);
+        var sideX = wX - 11 * fs + Math.sin(t / (wWalk ? 140 : 600)) * 2.2 * fs * (1 - lift), sideY = wY - 17 * fs;
+        var midX = (fX + wX) / 2, midY = deck - 27 * fs, lX = sideX + (midX - sideX) * lift, lY = sideY + (midY - sideY) * lift;
+        if (hop > 0) fisher(fX, fY, fs, 0, { x: lX - 1.5 * fs, y: lY + 1 * fs, k: grab });
+        if (door > 1.3) { wife(wX, wY, fs, { x: lX + 1.5 * fs * lift, y: lY + 1 * fs }); lantern(lX, lY, fs, lift); }
+        if (t > 10700) { for (var h = 0; h < 3; h++) { var ht = (t - 10700 - h * 800) / 3000; if (ht > 0 && ht < 1) heart(midX + Math.sin(ht * 6 + h) * 9 * s, lY - 18 * s - ht * 80 * s, s * (1 + h * 0.2), Math.min(1, ht * 5) * (1 - ht)); } }
         sea(W, H, t, hz + 6, 5 * s, seaCols, 2, 4);
         if (t > 14900) { g.fillStyle = 'rgba(6,9,26,' + (0.55 * span(t, 14900, 16000)) + ')'; g.fillRect(0, 0, W, H); }
       }

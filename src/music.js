@@ -328,19 +328,24 @@
     var pad = function (notes, s, dur, vol, cut) { notes.forEach(function (m, i) { swell(ctx, dest, hz(m), at(s) + i * 0.04, (i ? 0.03 : 0.055) * (vol || 1), dur, Math.min(1.4, dur * 0.4), cut || (i ? 700 : 380)); }); };
     var tune = function (list, vol, kind) { list.forEach(function (n) { voice(ctx, dest, hz(n[1]), at(n[0]), vol || 0.07, n[2] || 1.8, 0.02, kind || FELT); }); };
     var thunder = function (s) { swell(ctx, dest, hz(26), at(s), 0.16, 2.6, 0.05, 160); swell(ctx, dest, hz(31), at(s + 0.08), 0.1, 2.2, 0.04, 200); voice(ctx, dest, hz(38), at(s), 0.08, 1.4, 0.003, WOOD); };
-    // the storm: Dm, Bb, Gm, A, each with a low swell
-    [[0, [38, 50, 53, 57]], [2.3, [34, 50, 53, 58]], [4.6, [31, 50, 55, 58]], [6.9, [33, 49, 52, 57]]].forEach(function (c, i) { pad(c[1], c[0], 2.6, 0.8 + i * 0.12); });
-    // the waves: a low rolling figure that grows
-    var roll = [50, 53, 57, 53, 50, 53, 58, 53, 50, 55, 58, 55, 49, 52, 57, 52];
-    for (var k = 0; k < 32; k++) voice(ctx, dest, hz(roll[k % 16] - 12), at(0.15 + k * 0.28), 0.03 + k * 0.0012, 0.5, 0.008, PIZZ);
-    thunder(1.85); thunder(6.35);
-    // a sighing tune, lost in the dark
-    tune([[1.0, 69, 1.2], [1.6, 67, 1.2], [2.2, 65, 2.2], [5.2, 70, 1.1], [5.8, 69, 1.1], [6.4, 67, 1.2], [7.0, 64, 2.4]], 0.06);
-    // the build-up: the storm gathers on A, a drum roll speeds up, a line climbs, Asus4 then A, a breath...
-    pad([33, 45, 57, 64], 7.4, 1.6, 1.0, 600);
-    pad([45, 57, 62, 64], 7.9, 0.75, 0.9, 800); pad([45, 57, 61, 64], 8.5, 0.5, 1.05, 900);
-    [7.2, 7.6, 7.9, 8.15, 8.35, 8.5, 8.62, 8.72, 8.8, 8.86].forEach(function (s0, i) { voice(ctx, dest, hz(38), at(s0), 0.05 + i * 0.012, 0.6, 0.002, WOOD); voice(ctx, dest, hz(26), at(s0), 0.03 + i * 0.008, 0.5, 0.004, FELT); });
-    [57, 59, 60, 62, 64, 65, 67, 69, 71, 73].forEach(function (m, i) { voice(ctx, dest, hz(m), at(7.3 + i * 0.16), 0.03 + i * 0.004, 0.5, 0.01, STEEL); });
+    // The storm, on a steady pulse (four bars of 2.25 s): Dm, Bb, Gm, then A for the build-up. Strings hold the
+    // chords over a low rolling figure that grows like the waves; a lament on the piano rides on top.
+    var e = 0.28125, bars = [[38, [50, 53, 57]], [34, [50, 53, 58]], [31, [50, 55, 58]], [33, [49, 52, 57]]];
+    bars.forEach(function (b, n) {
+      var s0 = n * 8 * e;
+      swell(ctx, dest, hz(b[0]), at(s0), 0.06, 8 * e + 0.15, 0.6, 300);
+      if (n < 3) b[1].forEach(function (m, i) { swell(ctx, dest, hz(m), at(s0) + i * 0.03, 0.022 + n * 0.004, 8 * e + 0.2, 0.7, 760); });
+      var r = b[0] + 12, fig = n < 3 ? [0, 7, 12, 7, 0, 7, 12, 7] : [0, 0, 12, 0, 0, 12, 0, 12];
+      fig.forEach(function (d, k) { swell(ctx, dest, hz(r + d), at(s0 + k * e), 0.03 + (n * 8 + k) * 0.0011, e * 1.25, 0.025, 520); });
+    });
+    tune([[0.56, 69, 1.1], [1.125, 74, 1.4], [1.97, 72, 0.9], [2.25, 70, 1.1], [2.81, 69, 0.7], [3.09, 67, 0.7], [3.375, 65, 1.9], [4.78, 67, 0.7], [5.06, 70, 1.1], [5.625, 74, 1.5], [6.47, 72, 0.8], [6.75, 73, 2.2]], 0.07);
+    // thunder with the lightning: a deep, soft rumble
+    [1.9, 6.4].forEach(function (s0) { swell(ctx, dest, hz(29), at(s0), 0.09, 2.2, 0.08, 150); voice(ctx, dest, hz(38), at(s0), 0.05, 1.6, 0.004, FELT); });
+    // the build-up on A: the strings swell, a drum roll quickens, the harp climbs, and a breath before the light
+    [33, 45, 52, 57, 61, 64].forEach(function (m, i) { swell(ctx, dest, hz(m), at(6.75) + i * 0.02, (i ? 0.026 : 0.05) * 1.2, 2.2, 1.9, i ? 900 : 380); });
+    var roll = []; for (var k = 0; k < 4; k++) roll.push(6.75 + k * e); for (k = 0; k < 7; k++) roll.push(7.875 + k * e / 2); for (k = 0; k < 4; k++) roll.push(8.86 - (3 - k) * 0.07);
+    roll.forEach(function (s0, i) { voice(ctx, dest, hz(45), at(s0), 0.035 + i * 0.006, 0.5, 0.002, WOOD); voice(ctx, dest, hz(33), at(s0), 0.025 + i * 0.004, 0.45, 0.004, FELT); });
+    [57, 61, 64, 69, 73, 76, 81, 85].forEach(function (m, i) { voice(ctx, dest, hz(m), at(7.65 + i * 0.15), 0.024 + i * 0.003, 1.2, 0.004, STEEL); });
     // ...then the light: the storm opens to D major, bells, and the tune finds its way up
     pad([26, 38, 50, 57, 62, 66, 69, 74], 9.0, 5.6, 1.3, 1000);
     voice(ctx, dest, hz(90), at(9.55), 0.03, 3.2, 0.004, BELL);
