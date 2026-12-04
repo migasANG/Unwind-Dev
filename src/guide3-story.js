@@ -6,6 +6,7 @@
   var GL_STORY = { size: 2, hard: true };
   function glIndex() { for (var i = 0; i < BOARDING.length; i++) if (BOARDING[i].set === 'light3' && !BOARDING[i].hidden) return i; return -1; }
   function glStart() {
+    if (DEMO) { demoLocked(function () { levelsSheet('poems'); }); return; }
     if (!lightOpen()) { levelsSheet('poems', false, 'light3'); return; }
     if ($('sheetHost').firstChild) closeSheet();
     glFilm('start', glChoice);

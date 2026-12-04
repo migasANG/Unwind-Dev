@@ -1,5 +1,8 @@
 (function () {
   'use strict';
+  // The itch.io demo is the same game with a few modes locked (set by tools/build-public.js with DEMO=1, or ?demo=1 while testing).
+  var DEMO = !!window.UNWIND_DEMO || /[?&]demo=1\b/.test(location.search);
+  var DEMO_TABS = ['poems', 'online', 'boarding'], DEMO_CHALLENGES = 3;
   var E = window.UnwindEngine, M = window.UnwindMusic, SETS = window.UNWIND_LEVELS;
   Object.keys(SETS).forEach(function (k) { SETS[k].forEach(E.prepare); });
   var SET_INFO = {
@@ -708,11 +711,25 @@
   // The order the challenge sets are listed in (Matchday and Fowl Play sit among them).
   var CH_ORDER = ['golden', 'thaw', 'red', 'trigger', 'hostage', 'match', 'wood', 'snipe', 'moon'];
   // The next challenge in the order the menu lists them (new levels sit with their own group). -1 at the end of a group.
+  // In the demo only the first few Golden ticket challenges can be played.
+  function demoChallengeOk(i) {
+    var c = CHALLENGES[i]; if (!DEMO) return true; if (!c || c.goal !== 'golden') return false;
+    return CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === 'golden'; }).length <= DEMO_CHALLENGES;
+  }
+  var DEMO_LOCK_TEXT = 'This is part of the full game. The demo has Calm, Trials, Seasons, Open Waters, the Daily puzzle and the first Golden ticket challenges.';
+  function demoLockBox() { return '<div class="lockbox demolock" role="note"><b>Full game only</b><span>' + DEMO_LOCK_TEXT + '</span></div>'; }
+  function demoLocked(back) {
+    var s = sheet('<div class="row"><h2>Full game only</h2><button class="close" id="x" aria-label="Close">×</button></div><p class="note">' + DEMO_LOCK_TEXT + '</p><p class="note">Follow the game and hear about the full release on our Discord.</p>' +
+      '<a class="tomenu discord" href="' + DISCORD_INVITE + '" target="_blank" rel="noopener"><span>Join our Discord</span></a><button class="tomenu" id="dBack">Back</button>');
+    var go = function () { if (back) back(); else levelsSheet(); };
+    s.querySelector('#x').onclick = go; s.querySelector('#dBack').onclick = go;
+  }
   function nextChallenge(i) {
     var g = CHALLENGES[i].goal, same = [];
     CHALLENGES.forEach(function (c, j) { if (c.goal === g) same.push(j); });
     var at = same.indexOf(i);
-    return at + 1 < same.length ? same[at + 1] : -1;
+    var nx = at + 1 < same.length ? same[at + 1] : -1;
+    return nx >= 0 && !demoChallengeOk(nx) ? -1 : nx;
   }
   // The level after this one, in the order the menu lists them: on through its set, then into the next Boarding Up set
   // (Matchday and Fowl Play stop at the end of their own set). -1 when there is none.
@@ -741,6 +758,7 @@
     }).join('') + '</div>';
   }
   function openBoarding(i) {
+    if (DEMO) { demoLocked(); return; }
     var b = BOARDING[i];
     if (b.guide2 !== undefined) { openGuide2(b.guide2, i); return; }
     if (b.guide3) { openGuide3Local(b.guide3, i); return; }
@@ -1367,6 +1385,7 @@
     return pr;
   }
   function openPoem(line, idx) {
+    if (DEMO) { demoLocked(function () { levelsSheet('poems'); }); return; }
     idx = idx || 0;
     var P = POEMS[idx], pr = poemProgress(P.id);
     if (pr.finished) { pr.written = []; pr.at = 0; pr.hits = 0; pr.rewound = false; pr.finished = false; }
@@ -1593,6 +1612,7 @@
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
   function openChallenge(i) {
+    if (!demoChallengeOk(i)) { demoLocked(function () { levelsSheet('extra'); }); return; }
     var c = CHALLENGES[i];
     if (!c) { levelsSheet('extra'); return; }
     var g = challengeGroup(c), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === c.goal; }).length;
@@ -2594,6 +2614,7 @@
   // Where closing the online screen leads: the menu it was opened from, if any.
   var onlineBack = null, onlineOrigin = null;
   function onlineSheet(screen, filter, notice, openCode) {
+    if (DEMO) { demoLocked(startMenu); return; }
     var mine = load('unwind.onlineName', '') || '', html;
     if (screen === 'public' && !publicRooms) {
       // Fetch the real list first, then draw it.
@@ -2686,7 +2707,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.04-b15';
+  var BUILD = '2026.12.04-b16';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5883,10 +5904,10 @@
         var lp = lakeProgress(), tile = function (go, title, sub, dot) { return '<button data-go="' + go + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + MENU_ICONS[go] + '</svg><b>' + title + '</b><span>' + sub + '</span>' + (dot ? '<i class="mdot" aria-label="New"></i>' : '') + '</button>'; };
         return '<div class="mprog"><div class="mprogtxt"><span>Your lake</span><b><span class="notr">' + lp.done + ' / ' + lp.total + '</span> cleared · <span class="notr">' + lp.perfect + '</span> perfect</b></div><div class="mbar" role="img" aria-label="' + Math.round(100 * lp.done / lp.total) + '%"><i style="width:' + (100 * lp.done / lp.total).toFixed(1) + '%"></i></div></div>' +
           '<div class="mtiles">' + tile('levels', 'Levels', 'Eight kinds of levels', !tutSeen('boards')) + tile('open', 'Open Waters', 'Endless boards') +
-          tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', 'Rooms with friends', !tutSeen('twins') || !tutSeen('sniper')) +
+          tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + '</p>';
+      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + (DEMO ? ' · Demo' : '') + '</p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
@@ -5928,6 +5949,8 @@
     var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
     html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
+    // Demo: locked tabs show only a note (the tab bar above still shows which one is selected).
+    if (DEMO && DEMO_TABS.indexOf(tab) >= 0) { html += demoLockBox(); tab = 'demo-locked'; }
     var grid = function (set, from, to) {
       var out = '<div class="lv">', info = SET_INFO[set];
       for (var i = from; i < to; i++) {
@@ -5936,7 +5959,7 @@
       }
       return out + '</div>';
     };
-    if (tab !== 'online' && tab !== 'endless') html += '<div class="legend"><span>' + MOON_MARK.replace('class="mk m"', 'style="fill:var(--mark-moon,#2f86d6)"') + 'Completed</span><span>' + STAR_MARK.replace('class="mk s"', 'style="fill:var(--mark-star,#f0a000)"') + 'Perfect, no lives lost</span></div>';
+    if (tab !== 'online' && tab !== 'endless' && tab !== 'demo-locked') html += '<div class="legend"><span>' + MOON_MARK.replace('class="mk m"', 'style="fill:var(--mark-moon,#2f86d6)"') + 'Completed</span><span>' + STAR_MARK.replace('class="mk s"', 'style="fill:var(--mark-star,#f0a000)"') + 'Perfect, no lives lost</span></div>';
     if (tab === 'extra' || tab === 'online' || tab === 'endless') {}
     else if (tab === 'boarding') {
       BOARDING_SETS.forEach(function (set, si) {
@@ -5964,15 +5987,18 @@
     if (tab === 'extra') {
       html += '<div class="chapter strong">Daily</div><div class="modes"><button id="mDaily"><b>Today\'s puzzle</b><span>' + (progress.daily === todayKey() ? 'Cleared today. Play it again any time.' : 'One new board each day.') + '</span></button></div>';
       CH_ORDER.map(function (k) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === k; })[0] || CHALLENGE_SETS.filter(function (x) { return x[0] === k; })[0]; }).forEach(function (g) {
+        if (DEMO && (Array.isArray(g) || g.goal !== 'golden')) return;
         if (Array.isArray(g)) { html += '<div class="chapter strong" id="bu-' + g[0] + '">' + g[1] + '</div><p class="note">' + g[2] + '</p>' + boardingGrid(g[0]); return; }
         html += '<div class="chapter strong">' + g.name + '</div><p class="note">' + g.note + '</p><div class="lv">';
         CHALLENGES.forEach(function (c, i) {
           if (c.goal !== g.goal) return;
           var id = 'ch-' + (i + 1), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === g.goal; }).length;
+          if (DEMO && n > DEMO_CHALLENGES) return;
           html += '<button data-ch="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + g.name + ' ' + n + '">' + n + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
         });
         html += '</div>';
       });
+      if (DEMO) html += demoLockBox();
     }
     if (tab === 'poems') {
       html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
