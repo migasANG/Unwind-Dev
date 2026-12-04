@@ -2712,7 +2712,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.04-b17';
+  var BUILD = '2026.12.04-b18';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -6963,6 +6963,7 @@
     };
     // Matchday and Fowl Play live under Challenges now; the Fables have a section of their own.
     if (!DEMO) html += '<details class="mpx"' + (sk && sk !== 'poem' ? ' open' : '') + '><summary>Challenge Specials</summary>' + sp.filter(function (it) { return it.key !== 'poem'; }).map(spItem).join('') + '</details>';
+    if (DEMO) html += '<div class="lockbox demolock" role="note"><b>More in the full game</b><span>The full game adds many more arrows and specials: arrows linked across several boards, Matchday and Fowl Play challenges, and the Fables.</span></div>';
     if (!DEMO) html += '<details class="mpx"' + (sk === 'poem' ? ' open' : '') + '><summary>Fables Uniques</summary>' + sp.filter(function (it) { return it.key === 'poem'; }).map(spItem).join('') + '</details>';
     var s = sheet(html);
     s.classList.add('side');
