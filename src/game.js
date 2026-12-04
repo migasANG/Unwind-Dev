@@ -467,7 +467,12 @@
     s.querySelector('#bgFocus').onclick = focusBackground;
     if (pick) wireBackgrounds(s, function () { if (backgroundChoice() === 'default') { bgCycle.gapUntil = 0; startCycleSection(); } applyBackgroundNow(); refresh(); });
   }
-  function endlessOpts() { return progress.endlessOpts || { hard: false, timed: false }; }
+  function endlessOpts() {
+    var o = progress.endlessOpts || { hard: false, timed: false };
+    // Demo: Moonlight's Shine and linked boards (with their cross-board arrows) are full-game only.
+    if (DEMO && (o.moon || (o.boards || 1) > 1)) { o = Object.assign({}, o, { moon: false, boards: 1 }); progress.endlessOpts = o; }
+    return o;
+  }
   function endlessPlan() {
     var o = Object.assign({}, endlessOpts()), scale = o.scale || 1, picked = effectChoice();
     if ((o.boards || 1) > 1) { scale = Math.min(5, scale); o.scale = scale; }
@@ -2707,7 +2712,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.04-b16';
+  var BUILD = '2026.12.04-b17';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -6019,8 +6024,8 @@
       html += '<div class="modes"><div class="openbox"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button>' +
       '<div class="setting"><span>Difficulty<small>' + (endlessOpts().hard ? '2 lives, no hints, and combo arrows that mix up to 3 effects' : 'No lives to lose and a hint on every board') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Difficulty"><button data-ohard="0" aria-pressed="' + !endlessOpts().hard + '">Normal</button><button data-ohard="1" aria-pressed="' + !!endlessOpts().hard + '">Hard</button></div>' +
       '<div class="setting"><span>Timer<small>Clear each board before the clock runs out</small></span></div><div class="sizes lseg" role="group" aria-label="Timer"><button data-otimed="0" aria-pressed="' + !endlessOpts().timed + '">No timer</button><button data-otimed="1" aria-pressed="' + !!endlessOpts().timed + '">Timed</button></div>' +
-      '<div class="setting"><span>Moonlight\u2019s Shine<small>' + (endlessOpts().moon ? 'Night: only arrows the moonlight reaches can be seen' : 'Daylight: every arrow can be seen') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Moonlight\u2019s Shine"><button data-omoon="0" aria-pressed="' + !endlessOpts().moon + '">Daylight</button><button data-omoon="1" aria-pressed="' + !!endlessOpts().moon + '">Moonlight</button></div>' +
-      '<div class="setting"><span>Boards<small>' + ((endlessOpts().boards || 1) > 1 ? 'You play every board, up to 5x each. The timer adds up every board and doubles it.' : 'One board, or several linked boards to play alone') + '</small></span></div><div class="sizes lseg o3" role="group" aria-label="Boards">' + [1, 2, 4].map(function (x) { return '<button data-oboards="' + x + '" aria-pressed="' + ((endlessOpts().boards || 1) === x) + '">' + (x === 1 ? '1 board' : x + ' boards') + '</button>'; }).join('') + '</div>' +
+      '<div class="setting"><span>Moonlight\u2019s Shine<small>' + (DEMO ? 'Moonlight is in the full game' : endlessOpts().moon ? 'Night: only arrows the moonlight reaches can be seen' : 'Daylight: every arrow can be seen') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Moonlight\u2019s Shine"><button data-omoon="0" aria-pressed="' + !endlessOpts().moon + '">Daylight</button><button data-omoon="1" aria-pressed="' + !!endlessOpts().moon + '"' + (DEMO ? ' disabled title="Full game only"' : '') + '>Moonlight</button></div>' +
+      '<div class="setting"><span>Boards<small>' + (DEMO ? 'Linked boards are in the full game' : (endlessOpts().boards || 1) > 1 ? 'You play every board, up to 5x each. The timer adds up every board and doubles it.' : 'One board, or several linked boards to play alone') + '</small></span></div><div class="sizes lseg o3" role="group" aria-label="Boards">' + [1, 2, 4].map(function (x) { return '<button data-oboards="' + x + '" aria-pressed="' + ((endlessOpts().boards || 1) === x) + '"' + (DEMO && x > 1 ? ' disabled title="Full game only"' : '') + '>' + (x === 1 ? '1 board' : x + ' boards') + '</button>'; }).join('') + '</div>' +
       '<button class="typesbtn" id="oTypes"><span>Arrow types<small id="oTypesLbl">' + typesLabel(endlessOpts().off, (endlessOpts().boards || 1) > 1) + '</small><small id="oSeasLbl">' + seasonsLabel(effectChoice().list) + '</small></span><b>›</b></button>' +
       '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button></div></div>';
     }
@@ -6935,7 +6940,8 @@
     ];
     var hereMp = {};
     if (current.coop && coop) { coop.boards.forEach(function (B) { B.level.arrows.forEach(function (a) { if (a.sniper && !B.state.removed[a.id]) hereMp.sniper = 1; if (a.coopGroup !== undefined) hereMp.twinshared = 1; if (a.portal && !B.state.removed[a.id]) hereMp.portal = 1; if (a.courier && !B.state.removed[a.id]) hereMp.courier = 1; if (a.mail && !B.state.removed[a.id]) hereMp.envelope = 1; }); }); }
-    html += '<details class="mpx"' + (current.coop ? ' open' : '') + '><summary>Multiple board arrows</summary>' + mp.map(function (it) {
+    // Demo: linked-board arrows, challenge specials and the Fables are full-game only, so the Guide leaves them out.
+    if (!DEMO) html += '<details class="mpx"' + (current.coop ? ' open' : '') + '><summary>Multiple board arrows</summary>' + mp.map(function (it) {
       return '<div class="guide-item"><svg viewBox="0 0 62 46" aria-hidden="true">' + it.art + '</svg><div><h3>' + it.title + (hereMp[it.key] ? '<span class="onboard">On this board</span>' : '') + '</h3><p>' + it.text + '</p><button class="watch" data-watch="' + it.key + '">▶ Watch how it works</button></div></div>';
     }).join('') + '</details>';
     var sk = special(), wood = '#9a6234';
@@ -6956,8 +6962,8 @@
       return '<div class="guide-item"><svg viewBox="0 0 62 46" aria-hidden="true">' + it.art + '</svg><div><h3>' + it.title + (hereSp[it.key] ? '<span class="onboard">On this board</span>' : '') + '</h3><p>' + it.text + '</p><button class="watch" data-watch="' + it.key + '">▶ Watch how it works</button></div></div>';
     };
     // Matchday and Fowl Play live under Challenges now; the Fables have a section of their own.
-    html += '<details class="mpx"' + (sk && sk !== 'poem' ? ' open' : '') + '><summary>Challenge Specials</summary>' + sp.filter(function (it) { return it.key !== 'poem'; }).map(spItem).join('') + '</details>';
-    html += '<details class="mpx"' + (sk === 'poem' ? ' open' : '') + '><summary>Fables Uniques</summary>' + sp.filter(function (it) { return it.key === 'poem'; }).map(spItem).join('') + '</details>';
+    if (!DEMO) html += '<details class="mpx"' + (sk && sk !== 'poem' ? ' open' : '') + '><summary>Challenge Specials</summary>' + sp.filter(function (it) { return it.key !== 'poem'; }).map(spItem).join('') + '</details>';
+    if (!DEMO) html += '<details class="mpx"' + (sk === 'poem' ? ' open' : '') + '><summary>Fables Uniques</summary>' + sp.filter(function (it) { return it.key === 'poem'; }).map(spItem).join('') + '</details>';
     var s = sheet(html);
     s.classList.add('side');
     s.querySelector('#x').onclick = closeSheet;
