@@ -6730,8 +6730,14 @@ window.UnwindI18n = (function () {
      controls. Losing a line retries that line. The hint button can also go back to an earlier line. */
   var POEMS = [{ id: 'po-1', key: 'poem', title: 'The Way Home' }, { id: 'po-2', key: 'poem2', title: 'Among the Stars' }];
   function poemProgress(id) {
-    progress.poems = progress.poems || {};
-    return progress.poems[id] || (progress.poems[id] = { written: [], at: 0, hits: 0 });
+    if (!progress.poems || typeof progress.poems !== 'object') progress.poems = {};
+    var pr = progress.poems[id];
+    if (!pr || typeof pr !== 'object') pr = progress.poems[id] = { written: [], at: 0, hits: 0 };
+    // Progress saved by older builds (or for boards that have since changed) is repaired, never trusted.
+    if (!Array.isArray(pr.written)) pr.written = [];
+    if (typeof pr.at !== 'number' || !(pr.at >= 0)) pr.at = 0;
+    if (typeof pr.hits !== 'number') pr.hits = 0;
+    return pr;
   }
   function openPoem(line, idx) {
     idx = idx || 0;
@@ -8053,7 +8059,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.04-b13';
+  var BUILD = '2026.12.04-b14';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11454,11 +11460,23 @@ window.UnwindI18n = (function () {
     s.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-go')); }; });
   }
   var levelsScroll = {};
+  var LEVEL_TABS = ['calm', 'trials', 'seasons', 'boarding', 'extra', 'poems', 'endless', 'online'];
   function levelsSheet(tab, inPlace, scrollTo) {
+    // A broken saved value must never lock the player out of the menu: retry once on the first tab.
+    try { return levelsSheetBuild(tab, inPlace, scrollTo); }
+    catch (e) {
+      try { console.error('levels menu', e); track('levels_error', { tab: String(tab || progress.lastTab), msg: String(e && e.message).slice(0, 120) }); } catch (e2) {}
+      progress.lastTab = 'calm'; save('unwind.progress2', progress);
+      if (tab === 'calm') throw e;
+      return levelsSheetBuild('calm', false);
+    }
+  }
+  function levelsSheetBuild(tab, inPlace, scrollTo) {
     // With no tab asked for, the menu opens on the category the player last looked at.
     tab = tab || progress.lastTab || (current && current.mode === 'poem' ? 'poems' : current && current.set) || 'calm';
     if (SET_INFO[tab] && SET_INFO[tab].season) tab = 'seasons';
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
+    if (LEVEL_TABS.indexOf(tab) < 0) tab = 'calm';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
     var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
