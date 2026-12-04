@@ -2680,7 +2680,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.03-b12';
+  var BUILD = '2026.12.04-b13';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -7329,6 +7329,60 @@
     requestAnimationFrame(draw);
   }
   var DISCORD_INVITE = 'https://discord.gg/RMydMkhFMb';
+  // In-game problem reports. They go to a small Cloudflare Worker that posts them to the Discord #bug-reports forum.
+  var REPORT_URL = 'https://unwind-reports.miguelima.workers.dev/report';
+  var REPORT_CATS = ['Gameplay', 'Visual / UI', 'Audio', 'Online', 'Crash / Freeze', 'Other'];
+  function reportWhere() {
+    if (!current) return 'menu';
+    var moves = state && state.launches != null ? ', move ' + state.launches : '';
+    return (current.title || current.id || '?') + ' [' + (current.id || '?') + ', ' + (current.mode || '?') + moves + ']';
+  }
+  function reportSheet() {
+    var pt = window.UnwindI18n.lang() === 'pt', where = reportWhere();
+    var html = '<div class="row"><h2>Report a problem</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
+      '<form class="report" id="rForm" novalidate>' +
+      '<label class="rlab" for="rCat">What kind of problem?</label>' +
+      '<select id="rCat">' + REPORT_CATS.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '</select>' +
+      '<label class="rlab" for="rMsg">What happened?</label>' +
+      '<textarea id="rMsg" rows="5" maxlength="1500" placeholder="' + (pt ? 'Ex.: Na fábula 2, o verso 4 não aceitou a palavra depois de eu…' : 'E.g. In fable 2, verse 4 would not take the word after I…') + '"></textarea>' +
+      '<label class="rlab" for="rContact">Your Discord name or email <span class="ropt">(optional, if you want a reply)</span></label>' +
+      '<input id="rContact" maxlength="100" autocomplete="off" placeholder="' + (pt ? 'opcional' : 'optional') + '">' +
+      '<input id="rWebsite" class="rhp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.</p>' +
+      '<p class="rstatus" id="rStatus" role="status"></p>' +
+      '<button class="tomenu rsend" id="rSend" type="submit">Send report</button>' +
+      '<button class="tomenu" id="rBack" type="button">Back</button>' +
+      '</form>';
+    var s = sheet(html);
+    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#rBack').onclick = function () { settingsSheet(); };
+    var status = s.querySelector('#rStatus'), send = s.querySelector('#rSend');
+    var say = function (txt, kind) { status.textContent = txt; status.className = 'rstatus' + (kind ? ' ' + kind : ''); };
+    s.querySelector('#rForm').onsubmit = function (ev) {
+      ev.preventDefault();
+      var msg = s.querySelector('#rMsg').value.trim();
+      if (msg.length < 8) { say('Please describe the problem in a few words.', 'bad'); s.querySelector('#rMsg').focus(); return; }
+      send.disabled = true; say('Sending…');
+      var body = {
+        category: s.querySelector('#rCat').value, message: msg,
+        contact: s.querySelector('#rContact').value.trim(), website: s.querySelector('#rWebsite').value,
+        meta: { build: BUILD, lang: window.UnwindI18n.lang(), where: where, screen: innerWidth + 'x' + innerHeight + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
+      };
+      var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+      fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }).then(function (j) { return { status: r.status, j: j }; }); })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (res.j && res.j.ok) {
+            track('report_sent', { category: body.category });
+            s.querySelector('#rForm').innerHTML = '<p class="rthanks">Thank you! Your report was sent to the team.</p><button class="tomenu" id="rDone" type="button">Back to Settings</button>';
+            s.querySelector('#rDone').onclick = function () { settingsSheet(); };
+          } else if (res.status === 429) { send.disabled = false; say('You have sent several reports recently. Please try again in an hour.', 'bad'); }
+          else { send.disabled = false; say('The report could not be sent. You can post it in our Discord instead.', 'bad'); }
+        })
+        .catch(function () { clearTimeout(timer); send.disabled = false; say('The report could not be sent. You can post it in our Discord instead.', 'bad'); });
+    };
+  }
   function settingsSheet() {
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
     var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div>' + languageRow() +
@@ -7340,9 +7394,11 @@
     // The community server. A real link, so it opens in a new tab everywhere (window.open is blocked in some hosts).
     html += '<a class="tomenu discord" id="discordLink" href="' + DISCORD_INVITE + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.8 16.8 0 0 0 15.1 4l-.5 1a15.6 15.6 0 0 0-5.2 0L8.9 4a16.8 16.8 0 0 0-4.2 1.3C2 9.3 1.3 13.2 1.6 17a17 17 0 0 0 5.1 2.6l1.1-1.8c-.6-.2-1.2-.5-1.7-.9l.4-.3a12 12 0 0 0 11 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.8a17 17 0 0 0 5.1-2.6c.4-4.4-.7-8.3-3.3-11.7ZM8.5 14.7c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg><span>Join our Discord</span></a>' +
       '<p class="discordNote">Chat with other players, share ideas and report bugs</p>';
+    html += '<button class="tomenu" id="reportBtn">Report a problem</button>';
     if (!g3) html += '<button class="tomenu" id="playIntro">Play the intro</button>';
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
     var s = sheet(html);
+    s.querySelector('#reportBtn').onclick = function () { reportSheet(); };
     if (s.querySelector('#playIntro')) s.querySelector('#playIntro').onclick = function () { closeSheet(); playIntro(); };
     wireLanguage(s);
     s.querySelector('#toMenu').onclick = function () { if (g3) g3Leave(startMenu); else startMenu(); };

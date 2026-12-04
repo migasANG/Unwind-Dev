@@ -643,6 +643,19 @@ body.sheetopen #capTip{display:none}
 .tomenu.discord{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:#fff;background:#5865f2;border-color:#5865f2}
 .tomenu.discord:active{background:#4752c4}
 .discordNote{margin:-4px 0 4px;text-align:center;font-size:12.5px;opacity:.7}
+.report{display:flex;flex-direction:column;gap:8px}
+.report .rlab{font-weight:700;font-size:14px;margin-top:4px}
+.report .ropt{font-weight:400;opacity:.65;font-size:12.5px}
+.report select,.report textarea,.report input{font:inherit;font-size:15px;color:inherit;background:rgba(127,127,127,.12);border:1.5px solid rgba(127,127,127,.35);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.report textarea{resize:vertical;min-height:110px}
+.report select:focus,.report textarea:focus,.report input:focus{outline:none;border-color:currentColor}
+.report .rhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.report .rinfo{font-size:12.5px;opacity:.65;margin:2px 0}
+.report .rstatus{min-height:1.2em;font-size:13.5px;margin:0}
+.report .rstatus.bad{color:#e0565b}
+.report .rsend{background:#5865f2;border-color:#5865f2;color:#fff}
+.report .rsend:disabled{opacity:.55}
+.report .rthanks{text-align:center;font-weight:700;margin:16px 0}
 .typesbox .primary{height:46px;border-radius:23px}
 .card.start{max-width:380px;gap:14px;text-align:center;padding-block:30px}
 .card.start>*{flex:none}
