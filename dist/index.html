@@ -5467,25 +5467,31 @@ window.UnwindI18n = (function () {
 
   /* ---------- Sound: everything is a short note. There is no drone, and silence is true silence. ---------- */
   var colors = CHAPTERS[0], audioUnlocked = false;
-  var ac = null, dryBus = null, sfxBus = null, musicBus = null, duckBus = null, sectionBus = null, jingleBus = null, analyser = null, musicBar = 0, nextBarAt = 0, playingTheme = -1;
+  var ac = null, master = null, dryBus = null, sfxBus = null, musicBus = null, duckBus = null, sectionBus = null, jingleBus = null, analyser = null, musicBar = 0, nextBarAt = 0, playingTheme = -1;
   var ARROW_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
   // Volume bars: each is 0 to 1, on top of the game's own balance between music and sounds.
-  function musicLevel() { return audioPrefs.music ? 0.8 * (audioPrefs.musicVol === undefined ? 1 : audioPrefs.musicVol) : 0; }
-  function soundLevel() { return audioPrefs.sound ? 0.7 * (audioPrefs.soundVol === undefined ? 1 : audioPrefs.soundVol) : 0; }
+  // Levels sit near -20 dB so players don't crank the phone volume (cheap Bluetooth earphones hiss when they do); the master limiter keeps the sum from clipping.
+  function musicLevel() { return audioPrefs.music ? 2.4 * (audioPrefs.musicVol === undefined ? 1 : audioPrefs.musicVol) : 0; }
+  function soundVol() { return audioPrefs.sound ? (audioPrefs.soundVol === undefined ? 1 : audioPrefs.soundVol) : 0; }
+  function soundLevel() { return 1.2 * soundVol(); }
+  function sampleLevel() { return 0.7 * soundVol(); }
   function audio() {
     if (!audioPrefs.music && !audioPrefs.sound) return null;
     if (!ac) {
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       ac = new C();
+      master = ac.createDynamicsCompressor();
+      master.threshold.value = -3; master.knee.value = 0; master.ratio.value = 20; master.attack.value = 0.003; master.release.value = 0.25;
+      master.connect(ac.destination);
       sfxBus = ac.createGain(); musicBus = ac.createGain(); duckBus = ac.createGain(); dryBus = ac.createGain();
       // Recorded sounds skip the echo the synth sounds use.
-      dryBus.gain.value = soundLevel(); dryBus.connect(ac.destination);
+      dryBus.gain.value = sampleLevel(); dryBus.connect(master);
       sfxBus.gain.value = soundLevel(); musicBus.gain.value = musicLevel(); duckBus.gain.value = 1;
       var delay = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
       delay.delayTime.value = 0.34; fb.gain.value = 0.38; wet.gain.value = 0.3;
-      duckBus.connect(musicBus); sfxBus.connect(ac.destination); musicBus.connect(ac.destination);
-      sfxBus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ac.destination);
+      duckBus.connect(musicBus); sfxBus.connect(master); musicBus.connect(master);
+      sfxBus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
       analyser = ac.createAnalyser(); analyser.fftSize = 2048; musicBus.connect(analyser);
       setInterval(musicTick, 200);
     }
@@ -5631,7 +5637,7 @@ window.UnwindI18n = (function () {
     if (!audioPrefs.music && !audioPrefs.sound) return;
     var c = audio(); if (!c) return;
     stopJingle();
-    jingleBus = c.createGain(); jingleBus.gain.value = 0.9; jingleBus.connect(c.destination);
+    jingleBus = c.createGain(); jingleBus.gain.value = 2.4; jingleBus.connect(master);
     // A random cozy piece, never the same one twice in a row.
     var piece = lastVictory;
     while (piece === lastVictory) piece = Math.floor(Math.random() * M.VICTORIES.length);
@@ -6894,7 +6900,7 @@ window.UnwindI18n = (function () {
       var u = new SpeechSynthesisUtterance(text), v = poemVoice || pickVoice();
       if (v) u.voice = v;
       u.lang = v ? v.lang : window.UnwindI18n.lang() === 'pt' ? 'pt-PT' : 'en-GB';
-      u.rate = 0.78; u.pitch = 0.92; u.volume = Math.min(1, soundLevel() / 0.7);
+      u.rate = 0.78; u.pitch = 0.92; u.volume = Math.min(1, soundVol());
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -8085,7 +8091,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.04-b18';
+  var BUILD = '2026.12.07-b19';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -13021,13 +13027,13 @@ window.UnwindI18n = (function () {
     };
     s.querySelector('#vSound').oninput = function () {
       audioPrefs.soundVol = this.value / 100; save('unwind.audio', audioPrefs); audio(); s.querySelector('#vSoundPct').textContent = this.value + '%';
-      if (sfxBus && ac) { sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); dryBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); }
+      if (sfxBus && ac) { sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); dryBus.gain.setTargetAtTime(sampleLevel(), ac.currentTime, 0.05); }
     };
     s.querySelector('#vSound').onchange = function () { pluck(659, 0, 0.2, 0.8); };
     s.querySelector('#sSound').onclick = function () {
       audioPrefs.sound = !audioPrefs.sound; save('unwind.audio', audioPrefs);
       audio();
-      if (sfxBus && ac) { sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); dryBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); }
+      if (sfxBus && ac) { sfxBus.gain.setTargetAtTime(soundLevel(), ac.currentTime, 0.05); dryBus.gain.setTargetAtTime(sampleLevel(), ac.currentTime, 0.05); }
       this.setAttribute('aria-checked', audioPrefs.sound); refresh();
     };
     s.querySelectorAll('[data-theme-id]').forEach(function (b) {
