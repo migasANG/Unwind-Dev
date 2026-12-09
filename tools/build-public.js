@@ -14,6 +14,6 @@ const DEMO=process.env.DEMO==='1', OUT=DEMO?'public-demo':'public';
  t=t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/>\s+</g,'><').replace(/\n\s*/g,'\n').replace('__JS__',()=>js.replace(/<\/script/g,'<\\/script'));
  fs.mkdirSync(p(OUT),{recursive:true});
  fs.writeFileSync(p(OUT+'/index.html'),`<!doctype html>\n<!-- ${NOTICE} -->\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="copyright" content="${NOTICE}"><style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>\n${t}\n</html>\n`);
- fs.mkdirSync(p(OUT+'/bg'),{recursive:true});fs.readdirSync(p('src/bg')).forEach(f=>fs.copyFileSync(p('src/bg/'+f),p(OUT+'/bg/'+f)));
+ fs.mkdirSync(p(OUT+'/bg'),{recursive:true});fs.readdirSync(p('src/bg')).filter(f=>!(DEMO&&/^keeper-/.test(f))).forEach(f=>fs.copyFileSync(p('src/bg/'+f),p(OUT+'/bg/'+f)));
  console.log(OUT+' bytes',fs.statSync(p(OUT+'/index.html')).size);
 })().catch(e=>{console.error(e);process.exit(1)});
