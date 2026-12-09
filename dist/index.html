@@ -5470,6 +5470,9 @@ window.UnwindI18n = (function () {
   // The background moved out of the Open Waters menu into the in-game button: everyone starts again on Default once.
   if (!progress.bgMoved) { progress.bgMoved = true; if (progress.endlessOpts) delete progress.endlessOpts.background; }
   var audioPrefs = load('unwind.audio', { music: true, sound: true, theme: 'auto' });
+  // Music and sound start at 35% until the player moves a volume slider; after that their own setting is kept.
+  if (audioPrefs.musicVol === undefined) audioPrefs.musicVol = 0.35;
+  if (audioPrefs.soundVol === undefined) audioPrefs.soundVol = 0.35;
   // Every session starts on Follow the level, while music and sound on/off are remembered.
   audioPrefs.theme = 'auto';
   var events = load('unwind.events', []);
@@ -8108,7 +8111,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.07-b19';
+  var BUILD = '2026.12.09-b20';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
