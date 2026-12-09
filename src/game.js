@@ -13,7 +13,8 @@
     } catch (e) {}
   }
   function cgSync() {
-    var playing = !!current && !ended && !document.getElementById('sheetHost').firstChild &&
+    var sh = document.getElementById('sheetHost').firstChild;
+    var playing = !!current && !ended && (!sh || !!sh.querySelector('.card.tutorial')) &&
       !document.querySelector('#glFilm, #glMsg, #poemEnd') && !(document.getElementById('tapBegin') || { offsetParent: null }).offsetParent;
     if (playing === CG.playing) return;
     CG.playing = playing;
@@ -2738,7 +2739,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.09-b20';
+  var BUILD = '2026.12.09-b21';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -7724,6 +7725,14 @@
   openLevel(SETS[last.set] ? last.set : 'calm', Math.min(last.index || 0, (SETS[last.set] || SETS.calm).length - 1));
   // Browsers, especially on phones, only allow sound after a tap, so the first tap starts the music.
   (function () {
+    // CrazyGames: players land straight in their board, with no start menu, "Tap to begin" or intro (the intro stays in Settings).
+    // Sound starts with their first tap, as browsers require.
+    if (window.UNWIND_CG) {
+      holdTutorials = false; started = true; introStart = performance.now();
+      maybeTutorials();
+      if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900);
+      return;
+    }
     startMenu();
     // The intro plays every time the game starts.
     // Temporary until release: a "Tap to begin" screen first, so the intro starts with its music.
