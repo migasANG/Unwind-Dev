@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   // The itch.io demo is the same game with a few modes locked (set by tools/build-public.js with DEMO=1, or ?demo=1 while testing).
+  var PRIVACY_URL = 'https://migasang.github.io/unwind-game/privacy.html';
   var DEMO = !!window.UNWIND_DEMO || /[?&]demo=1\b/.test(location.search);
   // CrazyGames build only: their SDK is told when a board is being played and when play stops (menus, results, cut-scenes).
   var CG = { sdk: null, playing: false };
@@ -15,7 +16,7 @@
   function cgSync() {
     var sh = document.getElementById('sheetHost').firstChild;
     var playing = !!current && !ended && (!sh || !!sh.querySelector('.card.tutorial')) &&
-      !document.querySelector('#glFilm, #glMsg, #poemEnd') && !(document.getElementById('tapBegin') || { offsetParent: null }).offsetParent;
+      !document.querySelector('#glFilm, #glMsg, #poemEnd') && !document.getElementById('tapBegin');
     if (playing === CG.playing) return;
     CG.playing = playing;
     try { CG.sdk.game[playing ? 'gameplayStart' : 'gameplayStop'](); } catch (e) {}
@@ -2739,7 +2740,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.09-b21';
+  var BUILD = '2026.12.09-b22';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5939,7 +5940,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + (DEMO ? ' · Demo' : '') + '</p>';
+      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + (DEMO ? ' · Demo' : '') + ' · <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
@@ -7426,7 +7427,7 @@
       '<label class="rlab" for="rContact">Your Discord name or email <span class="ropt">(optional, if you want a reply)</span></label>' +
       '<input id="rContact" maxlength="100" autocomplete="off" placeholder="' + (pt ? 'opcional' : 'optional') + '">' +
       '<input id="rWebsite" class="rhp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.' + (window.UNWIND_CG ? ' <span>' + T0('Your contact is only used to reply to you, and reports are not shared with anyone.') + '</span>' : '') + '</p>' +
+      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.' + ' <span>' + T0('Your contact is only used to reply to you, and reports are not shared with anyone.') + '</span> <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>' +
       '<p class="rstatus" id="rStatus" role="status"></p>' +
       '<button class="tomenu rsend" id="rSend" type="submit">Send report</button>' +
       '<button class="tomenu" id="rBack" type="button">Back</button>' +
@@ -7725,14 +7726,6 @@
   openLevel(SETS[last.set] ? last.set : 'calm', Math.min(last.index || 0, (SETS[last.set] || SETS.calm).length - 1));
   // Browsers, especially on phones, only allow sound after a tap, so the first tap starts the music.
   (function () {
-    // CrazyGames: players land straight in their board, with no start menu, "Tap to begin" or intro (the intro stays in Settings).
-    // Sound starts with their first tap, as browsers require.
-    if (window.UNWIND_CG) {
-      holdTutorials = false; started = true; introStart = performance.now();
-      maybeTutorials();
-      if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900);
-      return;
-    }
     startMenu();
     // The intro plays every time the game starts.
     // Temporary until release: a "Tap to begin" screen first, so the intro starts with its music.
