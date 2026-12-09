@@ -2,6 +2,23 @@
   'use strict';
   // The itch.io demo is the same game with a few modes locked (set by tools/build-public.js with DEMO=1, or ?demo=1 while testing).
   var DEMO = !!window.UNWIND_DEMO || /[?&]demo=1\b/.test(location.search);
+  // CrazyGames build only: their SDK is told when a board is being played and when play stops (menus, results, cut-scenes).
+  var CG = { sdk: null, playing: false };
+  if (window.UNWIND_CG && window.CrazyGames && window.CrazyGames.SDK) {
+    try {
+      window.CrazyGames.SDK.init().then(function () {
+        var env = window.CrazyGames.SDK.environment;
+        if (env === 'crazygames' || env === 'local') { CG.sdk = window.CrazyGames.SDK; setInterval(cgSync, 400); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function cgSync() {
+    var playing = !!current && !ended && !document.getElementById('sheetHost').firstChild &&
+      !document.querySelector('#glFilm, #glMsg, #poemEnd') && !(document.getElementById('tapBegin') || { offsetParent: null }).offsetParent;
+    if (playing === CG.playing) return;
+    CG.playing = playing;
+    try { CG.sdk.game[playing ? 'gameplayStart' : 'gameplayStop'](); } catch (e) {}
+  }
   var DEMO_TABS = ['poems', 'online', 'boarding'], DEMO_CHALLENGES = 3;
   var E = window.UnwindEngine, M = window.UnwindMusic, SETS = window.UNWIND_LEVELS;
   Object.keys(SETS).forEach(function (k) { SETS[k].forEach(E.prepare); });
@@ -7405,7 +7422,7 @@
       '<label class="rlab" for="rContact">Your Discord name or email <span class="ropt">(optional, if you want a reply)</span></label>' +
       '<input id="rContact" maxlength="100" autocomplete="off" placeholder="' + (pt ? 'opcional' : 'optional') + '">' +
       '<input id="rWebsite" class="rhp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.</p>' +
+      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.' + (window.UNWIND_CG ? ' <span>' + T0('Your contact is only used to reply to you, and reports are not shared with anyone.') + '</span>' : '') + '</p>' +
       '<p class="rstatus" id="rStatus" role="status"></p>' +
       '<button class="tomenu rsend" id="rSend" type="submit">Send report</button>' +
       '<button class="tomenu" id="rBack" type="button">Back</button>' +
