@@ -2,7 +2,10 @@
   'use strict';
   // The itch.io demo is the same game with a few modes locked (set by tools/build-public.js with DEMO=1, or ?demo=1 while testing).
   var PRIVACY_URL = 'https://migasang.github.io/unwind-game/privacy.html';
-  var DEMO = !!window.UNWIND_DEMO || /[?&]demo=1\b/.test(location.search);
+  // Holiday event build: the full game until UNWIND_DEMO_AFTER, then it becomes the demo again by itself.
+  var EVENT_ENDS = window.UNWIND_DEMO_AFTER || 0;
+  var DEMO = !!window.UNWIND_DEMO || /[?&]demo=1\b/.test(location.search) || (EVENT_ENDS && Date.now() >= EVENT_ENDS);
+  var EVENT_ON = !DEMO && EVENT_ENDS && Date.now() < EVENT_ENDS;
   // CrazyGames build only: their SDK is told when a board is being played and when play stops (menus, results, cut-scenes).
   var CG = { sdk: null, playing: false };
   if (window.UNWIND_CG && window.CrazyGames && window.CrazyGames.SDK) {
@@ -2740,7 +2743,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.09-b22';
+  var BUILD = '2026.12.24-b23';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5940,7 +5943,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + (DEMO ? ' · Demo' : '') + ' · <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
+      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);

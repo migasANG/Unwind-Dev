@@ -3,11 +3,13 @@ const fs=require('fs'),path=require('path'),{minify}=require('terser');
 const p=f=>path.join(__dirname,'..',f),rd=f=>fs.readFileSync(p(f),'utf8');
 const NOTICE='© 2026 Miguel Lima. All rights reserved. No licence is granted to copy, modify, publish or use this work without written agreement.';
 // CG=1 builds the CrazyGames demo: the demo plus their SDK (public-crazygames/).
-const CG=process.env.CG==='1', DEMO=CG||process.env.DEMO==='1', OUT=CG?'public-crazygames':DEMO?'public-demo':'public';
+// EVENT_UNTIL=<ISO time> builds the holiday event build (public-event/): the full game, which turns itself back into the demo at that moment.
+const EVENT=process.env.EVENT_UNTIL?Date.parse(process.env.EVENT_UNTIL):0; if(process.env.EVENT_UNTIL&&!EVENT)throw new Error('bad EVENT_UNTIL');
+const CG=process.env.CG==='1', DEMO=CG||process.env.DEMO==='1', OUT=CG?'public-crazygames':DEMO?'public-demo':EVENT?'public-event':'public';
 (async()=>{
  const strip=s=>s.replace(/\/\*TEST-HOOK-START\*\/[\s\S]*?\/\*TEST-HOOK-END\*\//,'');
  const opts={compress:{passes:2},mangle:{toplevel:true},format:{comments:false}};
- const js=(await minify((DEMO?'window.UNWIND_DEMO=true;\n':'')+(CG?'window.UNWIND_CG=true;\n':'')+rd('src/engine.js')+'\n'+rd('src/music.js')+'\n'+'window.UNWIND_LEVELS='+rd('src/levels.json')+';\n'+'window.UNWIND_CHALLENGES='+rd('src/challenges.json')+';\n'+rd('src/guide.js')+'\n'+rd('src/guide2.js')+'\n'+rd('src/guide3.js')+'\n'+rd('src/i18n.js')+'\n'+strip(rd('src/game.js')).replace('/*__GUIDE_UI__*/',()=>rd('src/guide-ui.js')).replace('/*__GUIDE2_UI__*/',()=>rd('src/guide2-ui.js')).replace('/*__GUIDE3_UI__*/',()=>rd('src/guide3-art.js')+rd('src/guide3-ui.js')+'\n'+rd('src/guide3-story.js')).replace('/*__PHOTO_SCENES__*/',()=>rd('src/photo-scenes.js')),opts)).code;
+ const js=(await minify((DEMO?'window.UNWIND_DEMO=true;\n':'')+(CG?'window.UNWIND_CG=true;\n':'')+(EVENT?'window.UNWIND_DEMO_AFTER='+EVENT+';\n':'')+rd('src/engine.js')+'\n'+rd('src/music.js')+'\n'+'window.UNWIND_LEVELS='+rd('src/levels.json')+';\n'+'window.UNWIND_CHALLENGES='+rd('src/challenges.json')+';\n'+rd('src/guide.js')+'\n'+rd('src/guide2.js')+'\n'+rd('src/guide3.js')+'\n'+rd('src/i18n.js')+'\n'+strip(rd('src/game.js')).replace('/*__GUIDE_UI__*/',()=>rd('src/guide-ui.js')).replace('/*__GUIDE2_UI__*/',()=>rd('src/guide2-ui.js')).replace('/*__GUIDE3_UI__*/',()=>rd('src/guide3-art.js')+rd('src/guide3-ui.js')+'\n'+rd('src/guide3-story.js')).replace('/*__PHOTO_SCENES__*/',()=>rd('src/photo-scenes.js')),opts)).code;
  if(/unwindTest|\.solve\(\)\.sequence/.test(js)&&js.includes('unwindTest'))throw new Error('test hook still present');
  let t=rd('src/index.template.html');
  t=t.replace(/<script>\/\*__ENGINE__\*\/<\/script>\s*<script>window\.UNWIND_LEVELS=\/\*__LEVELS__\*\/;(?:window\.UNWIND_CHALLENGES=\/\*__CHALLENGES__\*\/;)?<\/script>\s*<script>\/\*__MUSIC__\*\/<\/script>\s*<script>\/\*__GAME__\*\/<\/script>/,'<script>__JS__</script>');
