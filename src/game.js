@@ -3155,7 +3155,7 @@
         // The same choices, in the same order, as the Online tab of the levels menu.
         '<div class="chapter strong">Play with friends</div><div class="modes"><button id="oPublic"><b>Public rooms</b><span>Browse open rooms and jump in.</span></button><button id="oHost"><b>Host a room</b><span>Pick the settings and invite friends with a code, or open it to everyone.</span></button><button id="oCode"><b>Enter a room code</b><span>A friend sent you a code for a private room.</span></button></div>' +
         '<div class="chapter">Dev tests</div><div class="modes"><button id="mCoop"><b>Co-op test: 4 boards</b><span>Temporary. You control all four boards.</span></button><button id="mCoopBig"><b>Co-op test: big boards</b><span>Same test, each board three times the size.</span></button><button id="mSimRoom"><b>Room preview (simulated)</b><span>The room screen with pretend players, no server needed.</span></button></div>' +
-        '<p class="note" style="text-align:center" id="oVer">Game build ' + BUILD + '</p>' +
+        '<p class="note" style="text-align:center" id="oVer">Version ' + VERSION + '</p>' +
         '<div class="ocodebox" id="oBox" hidden><div class="obox" role="dialog" aria-label="Enter a room code"><h3>Enter a room code</h3><div class="otp" id="oOtp" role="group" aria-label="Room code">' + [0, 1, 2, 3, 4, 5].map(function (i) { return (i === 3 ? '<span class="otpdash" aria-hidden="true">-</span>' : '') + '<input class="otpc" data-i="' + i + '" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Character ' + (i + 1) + '">'; }).join('') + '</div><p class="oerr" id="oErr"></p><div class="obtns"><button id="oCancel">Cancel</button><button class="primary" id="oJoin" disabled>Join</button></div></div></div>';
     }
     var host = $('sheetHost').firstChild, card = host && host.querySelector('.card.online');
@@ -3176,7 +3176,7 @@
     nameIn.oninput = saveName;
     card.querySelector('#oNameRnd').onclick = function () { nameIn.value = lobbyName(); saveName(); };
     card.querySelector('#oHost').onclick = function () { saveName(); lobby = null; hostOnline(this); };
-    fetch(netBase() + '/').then(function (r) { return r.text(); }).then(function (t) { var v = t.match(/Version (\d+)/), el = card.querySelector('#oVer'); if (el) el.textContent = 'Game build ' + BUILD + ' · Server ' + (v ? 'version ' + v[1] : 'version 1–5') ; }).catch(function () { var el = card.querySelector('#oVer'); if (el) el.textContent = 'Game build ' + BUILD + ' · Server not reachable'; if (card.isConnected && !card.querySelector('.srvdown')) { var row = card.querySelector('.row'); if (row) { row.insertAdjacentHTML('afterend', serverDownBox()); wireServerDown(card, function () { onlineSheet('home'); }); window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush(); } }; });
+    fetch(netBase() + '/').then(function (r) { return r.text(); }).then(function (t) { var v = t.match(/Version (\d+)/), el = card.querySelector('#oVer'); if (el) el.textContent = 'Version ' + VERSION + ' · Server ' + (v ? 'version ' + v[1] : 'version 1–5') ; }).catch(function () { var el = card.querySelector('#oVer'); if (el) el.textContent = 'Version ' + VERSION + ' · Server not reachable'; if (card.isConnected && !card.querySelector('.srvdown')) { var row = card.querySelector('.row'); if (row) { row.insertAdjacentHTML('afterend', serverDownBox()); wireServerDown(card, function () { onlineSheet('home'); }); window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush(); } }; });
     var rj = card.querySelector('#oRejoin');
     if (rj) {
       var lr = load('unwind.lastRoom', '');
@@ -3220,7 +3220,8 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b36';
+  // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
+  var VERSION = '0.9.0.35', BUILD = '2026.12.26-b37';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -6488,7 +6489,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Build ' + BUILD + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
+      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
@@ -8071,7 +8072,7 @@
       var body = {
         category: s.querySelector('#rCat').value, message: msg,
         contact: s.querySelector('#rContact').value.trim(), website: s.querySelector('#rWebsite').value,
-        meta: { build: BUILD, lang: window.UnwindI18n.lang(), where: where, screen: innerWidth + 'x' + innerHeight + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
+        meta: { build: VERSION + ' (' + BUILD + ')', lang: window.UnwindI18n.lang(), where: where, screen: innerWidth + 'x' + innerHeight + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
       };
       var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
       fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
@@ -8105,7 +8106,7 @@
       '<p class="discordNote">Chat with other players, share ideas and report bugs</p>';
     html += '<button class="tomenu" id="reportBtn">Report a problem</button>';
     if (!g3) html += '<button class="tomenu" id="playIntro">Play the intro</button>';
-    html += '<button class="tomenu" id="toMenu">Go to Main Menu</button></div>' +
+    html += '<button class="tomenu" id="toMenu">Go to Main Menu</button><p class="note" style="margin:0;text-align:center">Version ' + VERSION + '</p></div>' +
       '<div class="pane off" data-pane="play">' + FOLLOW_ROWS.map(function (f) {
         return '<div class="setting big"><span id="l-' + f[0] + '">' + f[1] + '<small data-say="' + f[0] + '"></small></span><button class="switch" data-follow="' + f[0] + '" role="switch" aria-labelledby="l-' + f[0] + '" aria-checked="' + !!playPrefs[f[0]] + '"></button></div>';
       }).join('') + '</div>';
