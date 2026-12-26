@@ -131,6 +131,24 @@
       arrows: [P(0, [[2, 3], [2, 2]], 0), P(1, [[1, 0], [2, 0], [3, 0]], 1), P(2, [[1, 1], [0, 1]], 3)],
       steps: [{ tap: 0, expect: 'hit', say: 'This arrow is blocked' }, { tap: 2, expect: 'ok', spinWith: 0, say: 'A launch can bring a gust that spins an arrow' }, { tap: 0, expect: 'ok', say: 'Now it has a new way out' }, { tap: 1, expect: 'ok', say: '' }] }
   };
+  // How each challenge is won, shown on its first level.
+  Object.assign(TUTORIALS, {
+    chgolden: { title: 'Golden ticket', text: 'Here you want to get stuck. When no arrow on the board can leave, a golden arrow appears, and that wins the challenge. Leave arrows that block each other, and send the rest away.', w: 5, h: 4, safe: true,
+      arrows: [P(0, [[0, 1], [1, 1]], 1), P(1, [[4, 1], [3, 1]], 3), P(2, [[1, 3], [2, 3]], 1), P(3, [[2, 0], [1, 0]], 3)],
+      steps: [{ tap: 3, expect: 'ok', say: 'The two middle arrows block each other: leave them' }, { tap: 2, expect: 'ok', say: 'Send away every arrow that can still leave' }], end: 'Stuck! A golden arrow appears: you win' },
+    chthaw: { title: 'Break the Ice', text: 'Thaw every frozen arrow to win. The ice never melts by itself here: hit it with another arrow. The hit costs no life, and you do not have to clear the board.', w: 5, h: 4, keepIce: true,
+      frozen: [0, 2], arrows: [P(0, [[4, 0], [4, 1]], 2), P(1, [[0, 0], [1, 0]], 1), P(2, [[3, 2], [3, 3]], 2), P(3, [[0, 2], [1, 2]], 1)],
+      steps: [{ tap: 1, expect: 'thaw', say: 'Hit a frozen arrow to break its ice, for free' }, { tap: 3, expect: 'thaw', say: 'Now the next one' }], end: 'No ice left: you win, whatever is still there' },
+    chred: { title: 'Red Card Rush', text: 'Every red card arrow has a number: how many launches are left before it is sent off. Launch all of them in time to win. If one runs out while it is still on the board, the challenge is over.', w: 5, h: 4,
+      arrows: [P(0, [[0, 1], [1, 1], [2, 1]], 1, { red: 3 }), P(1, [[4, 2], [4, 1]], 0), P(2, [[1, 3], [2, 3]], 1, { red: 1 }), P(3, [[2, 0], [1, 0]], 3)],
+      steps: [{ tap: 2, expect: 'ok', say: 'This one has 1 launch left: play it first' }, { tap: 1, expect: 'ok', say: 'Every launch counts, so only clear what is in the way' }, { tap: 0, expect: 'ok', say: 'Gone before its count ran out' }], end: 'All the red cards are off: you win' },
+    chtrigger: { title: 'Trigger Happy', text: 'Every arrow here is trigger-happy. The dots show what it sees: when a moving arrow crosses them, it fires too, clear or not. Blocked, it costs a life. Follow the chain in your head before you tap, and clear the board to win.', w: 5, h: 4,
+      arrows: [P(0, [[2, 3], [2, 2]], 0, { trigger: true }), P(1, [[0, 1], [1, 1]], 1, { trigger: true }), P(2, [[4, 3], [4, 2]], 0, { trigger: true }), P(3, [[4, 0], [3, 0]], 3, { trigger: true }), P(4, [[1, 3], [0, 3]], 3, { trigger: true })],
+      steps: [{ tap: 4, expect: 'ok', say: 'No arrow sees this one leave, so nothing else fires' }, { tap: 3, expect: 'ok', say: 'This one crosses the dots of others: a whole chain fires' }], end: 'Every way was clear, so the board is won' },
+    chmoon: { title: 'Moonlight\u2019s Shine', text: 'It is night. You only see the arrows the moonlight reaches: those beside open water joined to the sea. Each arrow that leaves lets the light further in. Clear the whole board to win.', w: 5, h: 5, moon: true,
+      arrows: [P(0, [[4, 4], [4, 3], [4, 2], [4, 1]], 0), P(1, [[1, 2], [2, 2]], 1), P(2, [[0, 0], [1, 0], [2, 0], [3, 0]], 1), P(3, [[0, 4], [1, 4], [2, 4], [3, 4]], 1), P(4, [[0, 3], [0, 2], [0, 1]], 0)],
+      steps: [{ tap: 0, expect: 'ok', say: 'You only see what the moonlight reaches' }, { tap: 1, expect: 'ok', say: 'An arrow leaves, and the light shows a hidden one' }, { tap: 2, expect: 'ok', say: 'Work from the edges inwards' }, { tap: 4, expect: 'ok', say: '\u00a0' }, { tap: 3, expect: 'ok', say: '\u00a0' }], end: 'Nothing left in the dark: you win' }
+  });
   // Starts a fresh copy of a demo, or plays one spin of the wind.
   function tutorialStart(key) {
     var d = JSON.parse(JSON.stringify(TUTORIALS[key]));
@@ -138,7 +156,9 @@
     var s = newState(lvl);
     (d.frozen || []).forEach(function (id) { s.frozen[id] = 99; });
     (d.burning || []).forEach(function (b) { s.burning[b[1] * d.w + b[0]] = b[2]; });
-    return { level: lvl, state: s, steps: d.steps, end: d.end };
+    if (d.safe) s.safe = true;
+    if (d.keepIce) s.keepIce = true;
+    return { level: lvl, state: s, steps: d.steps, end: d.end, moon: d.moon };
   }
   function tutorialSpin(level, id) {
     var a = level.arrows[id], t = a.cells[0];
@@ -642,7 +662,7 @@
     states[kick.b].props.push(ball);
     return ball;
   }
-  // One tap on a board of a room, with the ball carried across boards. Out and own goals cost a life.
+  // One tap on a board of a room, with the ball carried across boards. After an out or an own goal the ball comes back.
   function roomTap(boards, states, b, id, kick) {
     var L = boards[b], S = states[b], res = tap(L, S, id), out = { res: res, ball: null };
     (res.pushed || []).forEach(function (pu) {
@@ -659,7 +679,161 @@
         res.failed = S.lives !== null && S.lives <= 0;
       }
     });
+    // Matchday tacklers: a sniper arrow that leaves sideways slides on into the next board.
+    if (res.ok && L.goals) res.results.forEach(function (r) {
+      var m = L.arrows[r.id];
+      if (!m.sniper) return;
+      var t = tackle(boards, states, b, r.check.endDir, tipOf(m, S)[1]);
+      if (t) (out.tackles = out.tackles || []).push(Object.assign({ by: r.id }, t));
+    });
     return out;
+  }
+  /* What a tackler meets on the next board: the first defender in its row is taken off the pitch, and a ball is kicked
+     on the way the tackler was going. A goalkeeper stops it. peek: only look, change nothing. */
+  function tackle(boards, states, b, d, y, peek) {
+    var to = d === 1 ? b + 1 : d === 3 ? b - 1 : -1;
+    if (to < 0 || to >= boards.length || y >= boards[to].h) return null;
+    var L = boards[to], S = states[to], x = d === 1 ? -1 : L.w, out = { b: to, dir: d, path: [[x, y]], kind: 'none' };
+    for (;;) {
+      x += DX[d];
+      out.path.push([x, y]);
+      if (x < 0 || x >= L.w) return out;
+      var k = y * L.w + x, o = L.grid[k], i = propAt(L, S, k);
+      if (i >= 0) {
+        var p = S.props[i], from = [p.x, p.y];
+        out.kind = 'ball'; out.id = p.id;
+        if (peek) return out;
+        if (!pushMoves(L, S, p, d)) return out;
+        var pu = slideProp(L, S, p, d);
+        out.push = pu;
+        if (pu.exit) {
+          out.ball = carry(boards, states, to, pu);
+          if (out.ball.result === 'out' || out.ball.result === 'own') { out.ballSpot = { b: to, x: from[0], y: from[1] }; resetBall(boards, states, out.ballSpot, p); }
+        }
+        return out;
+      }
+      if (o !== -1 && !S.removed[o]) {
+        out.kind = L.arrows[o].keeper ? 'keeper' : 'arrow'; out.id = o;
+        if (!peek && out.kind === 'arrow') S.removed[o] = true;
+        return out;
+      }
+    }
+  }
+  /* Finds a way to score on a Matchday pitch from any position. Only what matters is kept: which arrows are gone,
+     how many launches each board has had (for the red cards) and where the ball is. Positions closest to a goal are
+     looked at first. Returns { solved, path: [[board, arrow]...], exhausted }. opts: until (clock time), limit, shortest. */
+  function solveMatch(boards, states, opts) {
+    opts = opts || {};
+    var n = boards.length, B = boards.map(function (L) {
+      return { w: L.w, h: L.h, grid: L.grid, goal: (L.goals || []).filter(function (g) { return !g.own; }).map(function (g) { return g.ys; })[0] || [],
+        arrows: L.arrows.map(function (a) { var h = headOf(a); return { id: a.id, x: h[0], y: h[1], d: a.dir, red: a.red === undefined ? 99 : a.red, keeper: !!a.keeper, sniper: !!a.sniper }; }) };
+    });
+    var rem = [], lau = [], ball = null;
+    states.forEach(function (S, b) {
+      var m = 0; S.removed.forEach(function (r, i) { if (r) m |= 1 << i; });
+      rem.push(m); lau.push(S.launches);
+      (S.props || []).forEach(function (p) { if (p.kind === 'ball' && !p.gone) ball = [b, p.x, p.y]; });
+    });
+    if (!ball) return { solved: false, path: [], exhausted: true };
+    var taken = function (b, x, y, R) { var o = B[b].grid[y * B[b].w + x]; return o !== -1 && !(R[b] >> o & 1); };
+    // Rolls the ball: 'goal', null when nothing useful happens, or its new place.
+    var roll = function (R, bl, d) {
+      var b = bl[0], x = bl[1], y = bl[2];
+      for (;;) {
+        var nx = x + DX[d], ny = y + DY[d], nb = b;
+        if (ny < 0 || ny >= B[b].h) return null;
+        if (nx < 0) { nb = b - 1; if (nb < 0) return null; nx = B[nb].w - 1; }
+        else if (nx >= B[b].w) { nb = b + 1; if (nb >= n) return B[b].goal.indexOf(y) >= 0 ? 'goal' : null; nx = 0; }
+        if (taken(nb, nx, ny, R)) break;
+        b = nb; x = nx; y = ny;
+      }
+      return b === bl[0] && x === bl[1] && y === bl[2] ? null : [b, x, y];
+    };
+    var play = function (cur, b, a) {
+      if (cur.rem[b] >> a.id & 1 || a.keeper || cur.lau[b] >= a.red) return null;
+      var x = a.x, y = a.y, bl = cur.ball, W = B[b].w, H = B[b].h;
+      for (;;) {
+        x += DX[a.d]; y += DY[a.d];
+        if (x < 0 || y < 0 || x >= W || y >= H) break;
+        if (bl[0] === b && bl[1] === x && bl[2] === y) {
+          var to = roll(cur.rem, bl, a.d);
+          return to === 'goal' ? 'goal' : to ? { rem: cur.rem, lau: cur.lau, ball: to } : null;
+        }
+        if (taken(b, x, y, cur.rem)) return null;
+      }
+      var R = cur.rem.slice(), Q = cur.lau.slice(), ball2 = bl;
+      R[b] |= 1 << a.id; Q[b]++;
+      var nb = a.d === 1 ? b + 1 : a.d === 3 ? b - 1 : -1;
+      if (a.sniper && nb >= 0 && nb < n) {
+        for (var sx = a.d === 1 ? 0 : B[nb].w - 1; sx >= 0 && sx < B[nb].w; sx += DX[a.d]) {
+          if (bl[0] === nb && bl[1] === sx && bl[2] === a.y) { var t2 = roll(R, bl, a.d); if (t2 === 'goal') return 'goal'; if (t2) ball2 = t2; break; }
+          if (taken(nb, sx, a.y, R)) { var o = B[nb].grid[a.y * B[nb].w + sx]; if (!B[nb].arrows[o].keeper) R[nb] |= 1 << o; break; }
+        }
+      }
+      return { rem: R, lau: Q, ball: ball2 };
+    };
+    var keyOf = function (c) { var k = c.ball[0] * 10000 + c.ball[1] * 100 + c.ball[2] + ''; for (var i = 0; i < n; i++) k += '|' + c.rem[i] + '.' + Math.min(c.lau[i], 9); return k; };
+    // Buckets by moves so far plus a rough count of the boards still to cross.
+    var far = function (bl) { return opts.shortest ? 0 : (n - 1 - bl[0]) * 2 + (B[bl[0]].goal.length && B[bl[0]].goal.indexOf(bl[2]) < 0 ? 1 : 0); };
+    var start = { rem: rem, lau: lau, ball: ball, up: null, by: null, g: 0 }, seen = new Map(), buckets = [[start]], at = 0, count = 0;
+    seen.set(keyOf(start), 1);
+    while (at < buckets.length) {
+      var q = buckets[at];
+      if (!q || !q.length) { at++; continue; }
+      var cur = opts.shortest ? q[q.head = q.head || 0] : q.pop();
+      if (opts.shortest) { q.head++; if (!cur) { at++; continue; } }
+      if ((++count & 255) === 0 && opts.until && (typeof performance !== 'undefined' ? performance.now() : Date.now()) > opts.until) return { solved: false, path: [], exhausted: false, count: count };
+      if (opts.limit && count > opts.limit) return { solved: false, path: [], exhausted: false, count: count };
+      for (var b = 0; b < n; b++) for (var i = 0; i < B[b].arrows.length; i++) {
+        var nx = play(cur, b, B[b].arrows[i]);
+        if (!nx) continue;
+        if (nx === 'goal') {
+          var path = [[b, i]];
+          for (var c = cur; c.by; c = c.up) path.unshift(c.by);
+          return { solved: true, path: path, exhausted: true, count: count };
+        }
+        var k = keyOf(nx);
+        if (seen.has(k)) continue;
+        seen.set(k, 1);
+        nx.up = cur; nx.by = [b, i]; nx.g = cur.g + 1;
+        var f = Math.max(at, nx.g + far(nx.ball));
+        (buckets[f] = buckets[f] || []).push(nx);
+      }
+    }
+    return { solved: false, path: [], exhausted: true, count: count };
+  }
+  /* Finds a way to clear a Fowl Play room: launches, pushes and throws, never a move that costs a life or breaks eggs.
+     Returns { solved, first: { b, id } or { b, aim: direction }, path, exhausted }. */
+  function solveSling(boards, states, until) {
+    var clone = function (S) { return { removed: S.removed.slice(), launches: S.launches, lives: 99, props: S.props.map(function (p) { return Object.assign({}, p); }), broken: Object.assign({}, S.broken), loaded: S.loaded, redStay: S.redStay, history: [], frozen: {}, burning: {}, snaps: [], ghostFlip: S.ghostFlip || 0, arrowsRef: S.arrowsRef }; };
+    var keyOf = function (sts) { return sts.map(function (S) { return S.removed.map(function (r) { return r ? 1 : 0; }).join('') + ((S.launches + (S.ghostFlip || 0)) % 2) + S.props.filter(function (p) { return !p.gone; }).map(function (p) { return p.x + ',' + p.y + (p.loaded ? 'L' : ''); }).sort().join(';') + Object.keys(S.broken).sort().join(); }).join('/'); };
+    var start = { S: states.map(clone), up: null, mv: null }, seen = {}, queue = [start], head = 0, kick = { b: 0, x: 0, y: 0 };
+    seen[keyOf(start.S)] = 1;
+    while (head < queue.length) {
+      if ((head & 31) === 0 && until && performance.now() > until) return { solved: false, exhausted: false };
+      var cur = queue[head++], list = [];
+      boards.forEach(function (L, b) {
+        L.arrows.forEach(function (a) { if (!cur.S[b].removed[a.id] && isReady(cur.S[b], a)) list.push({ b: b, id: a.id }); });
+        if (L.sling && cur.S[b].loaded !== -1) for (var d = 0; d < 4; d++) list.push({ b: b, aim: d });
+      });
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i], T = cur.S.map(clone);
+        if (m.aim !== undefined) { var th = throwBird(boards, T, m.b, m.aim); if (!th || th.noop) continue; }
+        else {
+          // A launch or a push that moves something; anything else is a wasted or costly tap.
+          var c = check(boards[m.b], T[m.b], boards[m.b].arrows[m.id]);
+          if (!c.clear && c.prop === undefined) continue;
+          var r = roomTap(boards, T, m.b, m.id, kick).res;
+          if (!r.ok && !(r.pushed && r.pushed.some(function (p) { return p.moved; }))) continue;
+        }
+        var node = { S: T, up: cur, mv: m };
+        if (T.every(isWon)) { var path = []; for (var q = node; q.mv; q = q.up) path.unshift(q.mv); return { solved: true, first: path[0], path: path, exhausted: true }; }
+        var k = keyOf(T);
+        if (seen[k]) continue;
+        seen[k] = 1; queue.push(node);
+      }
+    }
+    return { solved: false, exhausted: true };
   }
   // An arrow that would hit a frozen arrow counts as a useful move.
   function iceHits(level, state) {
@@ -2002,38 +2176,39 @@
   }
   var SPECIALS = {
     // Matchday: a row of boards and one ball. Score on the right; the goal on the left is your own.
-    fb1: { kind: 'football', w: 5, h: 5, goal: [1, 2, 3], kicks: [{ b: 0, x: 3, y: 3 }], lives: 5, boards: [
+    fb1: { kind: 'football', w: 5, h: 5, goal: [1, 2, 3], kicks: [{ b: 0, x: 3, y: 3 }], lives: null, boards: [
       [['1,3 2,3'], ['1,1 2,1'], ['0,4 0,3', { red: 2 }], ['3,0 3,1 3,2', { red: 1 }], ['4,3 4,2 4,1']],
       [['2,3 2,4'], ['2,0 2,1'], ['4,4 3,4'], ['0,2 1,2 2,2'], ['4,1 3,1', { red: 2 }], ['1,3 0,3']],
       [['3,1 3,0'], ['3,3 3,4', { red: 1 }], ['0,4 1,4'], ['1,0 0,0'], ['2,1 2,2 2,3']]
     ] },
-    fb2: { kind: 'football', w: 5, h: 5, goal: [1, 2, 3], kicks: [{ b: 1, x: 4, y: 3 }], lives: 5, boards: [
+    fb2: { kind: 'football', w: 5, h: 5, goal: [1, 2, 3], kicks: [{ b: 1, x: 4, y: 3 }], lives: null, boards: [
       [['3,0 4,0'], ['4,4 3,4'], ['2,4 2,3'], ['2,1 1,1 0,1', { red: 1 }], ['3,1 3,2 3,3']],
       [['2,0 2,1'], ['3,4 2,4', { red: 2 }], ['0,3 1,3'], ['4,2 3,2'], ['4,0 4,1'], ['0,2 1,2 2,2']],
       [['3,3 4,3', { red: 1 }], ['0,3 1,3'], ['2,0 3,0'], ['1,1 1,0'], ['2,2 2,3', { red: 2 }], ['4,1 3,1 2,1']],
       [['1,3 1,4'], ['2,4 2,3', { red: 2 }], ['2,0 1,0'], ['4,0 4,1', { red: 1 }], ['0,1 0,2 0,3']]
     ] },
-    fb3: { kind: 'football', w: 5, h: 5, goal: [1, 2, 3], kicks: [{ b: 1, x: 3, y: 1 }], lives: 5, boards: [
+    fb3: { kind: 'football', w: 5, h: 5, goal: [1, 2, 3], kicks: [{ b: 1, x: 3, y: 1 }], lives: null, boards: [
       [['3,0 4,0'], ['4,4 3,4'], ['2,4 2,3'], ['4,2 3,2 2,2'], ['2,1 1,1', { red: 2 }]],
       [['1,2 1,3'], ['2,4 2,3'], ['1,0 2,0', { red: 2 }], ['0,1 1,1'], ['4,4 4,3'], ['4,2 4,1 4,0']],
       [['4,2 3,2'], ['2,1 2,0', { red: 1 }], ['0,4 1,4'], ['0,0 1,0'], ['0,2 1,2 2,2'], ['4,3 3,3 2,3']],
       [['1,1 2,1', { red: 2 }], ['4,1 4,2'], ['0,3 1,3'], ['3,4 3,3'], ['4,0 3,0'], ['2,3 2,2'], ['0,1 0,2']],
       [['4,1 4,0'], ['2,1 3,1', { red: 2 }], ['3,4 3,3', { red: 1 }], ['0,4 1,4'], ['1,0 0,0'], ['1,2 2,2']]
     ] },
-    fb4: { kind: 'football', w: 6, h: 6, goal: [2, 3, 4], kicks: [{ b: 2, x: 3, y: 3 }], lives: 5, boards: [
-      [['3,0 4,0'], ['5,5 4,5'], ['3,5 3,4'], ['3,2 2,2 1,2', { red: 1 }], ['4,2 4,3 4,4'], ['2,5 2,4 2,3', { red: 2 }], ['4,1 3,1 2,1']],
-      [['2,5 2,4'], ['1,1 2,1', { red: 2 }], ['0,2 1,2'], ['4,5 5,5'], ['4,0 4,1'], ['1,3 1,4'], ['4,2 4,3 4,4'], ['3,5 3,4 3,3']],
-      [['3,2 3,1', { red: 1 }], ['3,0 4,0'], ['2,0 2,1'], ['1,5 2,5', { red: 2 }], ['0,4 1,4'], ['4,4 4,5', { red: 1 }], ['5,3 4,3'], ['2,3 1,3 0,3', { red: 3 }]],
-      [['2,0 1,0'], ['2,4 2,3', { red: 2 }], ['5,0 5,1', { red: 1 }], ['0,5 1,5'], ['3,5 4,5'], ['1,1 1,2 1,3', { red: 2 }], ['4,1 3,1'], ['3,3 3,2']]
+    // Tacklers join in: sniper arrows that slide on into the next board. Neither level can be won without them.
+    fb4: { kind: 'football', w: 6, h: 6, goal: [2, 3, 4], kicks: [{ b: 1, x: 1, y: 2 }], lives: null, boards: [
+      [['1,2 2,2'], ['3,3 3,2'], ['5,1 4,1', { red: 1 }], ['4,5 3,5 2,5'], ['5,4 5,3'], ['3,1 2,1', { red: 1 }], ['0,4 0,5'], ['4,2 5,2', { sniper: true }]],
+      [['3,0 3,1 3,2'], ['5,2 4,2', { sniper: true }], ['3,5 2,5 1,5', { sniper: true }], ['3,3 2,3 1,3'], ['4,4 4,5'], ['4,0 4,1'], ['0,4 0,5'], ['5,3 4,3']],
+      [['4,1 4,2'], ['4,5 3,5'], ['3,3 3,2'], ['0,5 1,5'], ['1,2 2,2', { sniper: true }], ['1,1 1,0', { red: 1 }], ['4,0 5,0', { sniper: true }], ['0,3 0,2', { red: 1 }]],
+      [['1,1 0,1'], ['5,5 5,4'], ['3,5 2,5'], ['3,1 2,1', { sniper: true }], ['0,5 1,5', { red: 3 }], ['2,2 2,3 2,4'], ['0,3 0,4'], ['4,0 4,1', { red: 2 }]]
     ] },
-    fb5: { kind: 'football', w: 7, h: 7, goal: [2, 3, 4], kicks: [{ b: 3, x: 4, y: 4 }], lives: 5, boards: [
-      [['5,2 5,1'], ['1,0 2,0'], ['4,0 3,0'], ['3,2 3,3'], ['3,5 3,4'], ['6,6 5,6']],
-      [['6,1 5,1', { red: 2 }], ['0,3 1,3'], ['3,3 2,3'], ['2,5 3,5'], ['5,5 4,5'], ['1,0 1,1']],
-      [['2,4 2,5'], ['3,6 3,5'], ['2,1 3,1', { red: 2 }], ['1,2 2,2'], ['5,6 6,6'], ['5,0 5,1', { red: 1 }], ['5,2 5,3', { red: 2 }]],
-      [['6,4 5,4'], ['2,2 2,3', { red: 2 }], ['1,5 2,5'], ['0,0 1,0'], ['4,6 5,6'], ['3,1 4,1'], ['6,1 5,1']],
-      [['4,2 4,1', { red: 1 }], ['4,0 5,0'], ['3,0 3,1'], ['2,5 3,5', { red: 2 }], ['1,4 2,4'], ['5,4 5,5', { red: 1 }], ['0,6 1,6']]
+    fb5: { kind: 'football', w: 7, h: 7, goal: [2, 3, 4], kicks: [{ b: 2, x: 5, y: 4 }], lives: null, boards: [
+      [['6,6 5,6', { red: 1 }], ['3,6 4,6', { sniper: true }], ['1,0 2,0'], ['2,6 2,5 2,4', { red: 2 }], ['6,0 5,0'], ['3,3 3,4 3,5'], ['6,3 6,4'], ['0,6 0,5'], ['3,0 3,1 3,2'], ['1,2 2,2', { sniper: true }]],
+      [['3,4 4,4', { red: 2 }], ['5,4 6,4'], ['4,0 4,1'], ['4,6 4,5', { red: 2 }], ['6,0 6,1'], ['2,6 2,5'], ['1,2 2,2'], ['6,2 5,2'], ['0,3 0,4'], ['1,0 2,0 3,0']],
+      [['2,4 1,4 0,4', { red: 2 }], ['6,2 5,2'], ['3,6 4,6', { sniper: true }], ['1,0 1,1'], ['6,3 6,4'], ['3,4 3,5'], ['1,3 1,2'], ['6,5 6,6'], ['2,3 3,3', { red: 2 }], ['5,5 5,6']],
+      [['5,4 4,4', { sniper: true }], ['4,6 5,6 6,6', { sniper: true }], ['4,1 4,2 4,3'], ['5,5 4,5'], ['6,2 5,2'], ['3,6 3,5', { red: 2 }], ['2,5 2,4'], ['1,4 0,4'], ['0,3 1,3'], ['0,0 0,1', { red: 2 }]],
+      [['6,4 5,4'], ['1,6 2,6'], ['2,3 2,4'], ['4,4 3,4'], ['0,6 0,5'], ['1,2 0,2', { sniper: true }], ['1,1 0,1'], ['4,1 4,2'], ['2,1 3,1', { red: 1 }], ['4,6 3,6']]
     ] },
-    fb6: { kind: 'football', w: 7, h: 7, goal: [2, 3, 4], kicks: [{ b: 3, x: 4, y: 2 }], lives: 5, boards: [
+    fb6: { kind: 'football', w: 7, h: 7, goal: [2, 3, 4], kicks: [{ b: 3, x: 4, y: 2 }], lives: null, boards: [
       [["5,4 5,5"], ["1,6 2,6"], ["4,6 3,6"], ["3,4 3,3"], ["3,1 3,2"], ["6,0 5,0"], ["2,0 1,0"], ["4,2 4,3 4,4"], ["0,5 1,5"]],
       [["6,5 5,5", { red: 2 }], ["0,3 1,3"], ["3,3 2,3"], ["2,1 3,1"], ["5,1 4,1"], ["1,6 1,5"], ["3,4 3,5 3,6"], ["6,6 5,6", { red: 2 }], ["1,0 1,1"]],
       [["2,2 2,1"], ["3,0 3,1"], ["2,5 3,5", { red: 2 }], ["1,4 2,4"], ["5,0 6,0"], ["5,6 5,5", { red: 1 }], ["5,4 5,3", { red: 2 }], ["4,5 4,6"], ["0,3 1,3", { red: 2 }]],
@@ -2063,7 +2238,7 @@
       { w: 7, h: 6, sling: [2, 1], walls: [[3, 1, 'r']], arrows: [['3,2 3,3'], ['3,5 3,4'], ['2,5 2,4'], ['0,1 1,1'], ['1,2 1,3', { ghostPhase: 1 }], ['5,5 6,5']] }
     ] },
     sl6: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
-      { w: 6, h: 6, sling: [2, 1], birds: [[5,  4]], walls: [[2, 0, 'b'], [3, 0, 'b']], arrows: [['1,3 1,4', { phase: true }], ['2,3 3,3'], ['5,1 5,2 5,3'], ['4,4 3,4'], ['3,1 3,0']] },
+      { w: 6, h: 6, sling: [2, 1], birds: [[5,  4]], walls: [[2, 0, 'b'], [3, 0, 'b']], arrows: [['1,3 1,4', { phase: true }], ['2,3 3,3'], ['5,1 5,2 5,3'], ['4,4 3,4'], ['3,1 4,1']] },
       { w: 6, h: 6, sling: [4, 2], birds: [[4,  3]], walls: [[0, 1, 'r']], arrows: [['0,0 1,0 2,0', { phase: true }], ['5,1 4,1', { ghostPhase: 0 }], ['2,4 1,4', { ghostPhase: 0 }], ['3,0 4,0', { ghostPhase: 0 }], ['4,5 4,4'], ['2,2 2,3']] },
       { w: 6, h: 6, sling: [2, 2], nests: [[3, 1]], birds: [[2,  3]], walls: [[2, 2, 'r'], [4, 4, 'b'], [0, 3, 'b']], arrows: [['4,2 4,3'], ['3,4 3,3', { phase: true }], ['5,5 5,4', { phase: true }], ['0,3 1,3']] }
     ] },
@@ -2126,7 +2301,7 @@
     TUTORIALS: TUTORIALS, applyTypes: applyTypes, chosenCount: chosenCount, coopRoom: coopRoom, coopNeighbour: coopNeighbour, TURN: TURN, ensurePlay: ensurePlay, boardClearable: boardClearable, traitCount: traitCount, tutorialStart: tutorialStart, tutorialSpin: tutorialSpin, isReady: isReady, paired: paired, unstickGhosts: unstickGhosts, isGhost: isGhost, tipOf: tipOf, tipAtTail: tipAtTail, hasRedCard: hasRedCard, isRedCarded: isRedCarded, effectsOf: effectsOf, hasEffect: hasEffect, endlessBoard: endlessBoard, endlessSpec: endlessSpec, timeLimitFor: timeLimitFor, iceHits: iceHits, seasonStep: seasonStep, resetBoard: resetBoard, pivotOptions: pivotOptions, DX: DX, DY: DY, rng32: rng32, prepare: prepare, newState: newState, headOf: headOf, dirOf: dirOf,
     check: check, canLaunch: canLaunch, tap: tap, rewind: rewind, legalMoves: legalMoves, isWon: isWon,
     SPECIALS: SPECIALS, specialRoom: specialRoom, BIRD_COLORS: BIRD_COLORS,
-    edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap,
+    edgeKey: edgeKey, wallOn: wallOn, propAt: propAt, slideProp: slideProp, pushMoves: pushMoves, settle: settle, slotsDone: slotsDone, findProp: findProp, anyMove: anyMove, carry: carry, throwBird: throwBird, solveSpecial: solveSpecial, resetBall: resetBall, roomTap: roomTap, tackle: tackle, solveMatch: solveMatch, solveSling: solveSling,
     isStuck: isStuck, sightOf: sightOf, roomMoves: roomMoves, portalWay: portalWay, sealedNow: sealedNow, roomMail: roomMail, mailArrive: mailArrive, openEnvelope: openEnvelope, envelopeKey: envelopeKey, hasHidden: hasHidden, roomClearable: roomClearable, hostageTick: hostageTick, hostageNeed: hostageNeed, hostagePlay: hostagePlay, hostageSolo: hostageSolo, roomHasPlay: roomHasPlay, roomRescue: roomRescue, solve: solve, perfectRun: perfectRun, replays: replays, trapRate: trapRate, depthOf: depthOf, generate: generate
   };
 });

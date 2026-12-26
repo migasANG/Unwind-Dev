@@ -62,6 +62,8 @@
   };
   // The alternative painted scenes share their season's colours and music.
   SEASON_ORDER.forEach(function (k) { SEASONS[k + '-alt'] = Object.assign({}, SEASONS[k], { name: SEASONS[k].name + ' - Alternative' }); });
+  // Matchday is played on its own painted pitch.
+  SEASONS.pitch = Object.assign({}, SEASONS.spring, { name: 'Matchday', a: '#5fc0ff', b: '#9ad94a', ink: '#0f3320', card: '#f6fdf0' });
   function chapterFor(i, total) { return CHAPTERS[Math.min(4, Math.floor(i / total * 5))]; }
 
   // Storage can throw in private windows, so every access is guarded.
@@ -171,7 +173,8 @@
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
   // Moonlight's Shine always plays at night, so its background never changes.
-  function rotating() { return !!current && current.goal !== 'moon' && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
+  // Matchday has its own pitch.
+  function rotating() { return !!current && current.goal !== 'moon' && !current.scene && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
@@ -625,7 +628,7 @@
     if (room.endless) room.boards.forEach(function (l) { l.seed = Math.floor(Math.random() * 1e9); });
     room.names = names || room.names || COOP_NAMES;
     coopZoomK = 1; coopFocus = -1;
-    coop = { room: room, make: make, n: room.boards.length, idx: 0, lives: room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [], drops: [] }; }) };
+    coop = { room: room, make: make, n: room.boards.length, idx: 0, lives: room.lives === null ? null : room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [], drops: [] }; }) };
     numberLocks(room.boards);
     var twinBase = 0;
     // Twin pairs are lettered across the whole room (board 1 A, B; board 2 C…), every board now, not just the first.
@@ -640,7 +643,7 @@
       B.state = E.newState(B.level); B.state.safe = !room.tutorial && !room.kind; B.state.rescueEarly = !!room.endless;
     });
     if (!rotating()) resetCycle();
-    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'moon' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : backgroundPalette(), sunY: 34, background: !room.moon });
+    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'moon' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : room.kind === 'football' ? SEASONS.pitch : backgroundPalette(), sunY: 34, background: !room.moon && room.kind !== 'football', scene: room.kind === 'football' ? 'pitch' : null });
     state.safe = !room.tutorial && !room.kind; state.rescueEarly = !!room.endless;
     coop.boards[0].state = state;
     coopSyncLives();
@@ -674,8 +677,8 @@
     { set: 'match', title: 'Matchday 1', special: 'fb1', caption: 'Kick the ball into the goal on the right. The goal on the left is your own.' },
     { set: 'match', title: 'Matchday 2', special: 'fb2', caption: 'Red cards that run out stay on the pitch for good. Clear the way in time.' },
     { set: 'match', title: 'Matchday 3', special: 'fb3', caption: 'Five boards. Sometimes the way forward starts by going back.' },
-    { set: 'match', title: 'Matchday 4', special: 'fb4', caption: 'Bigger pitches. The ball starts in attack, but the way to goal begins back in midfield.' },
-    { set: 'match', title: 'Matchday 5', special: 'fb5', caption: 'Five big boards. Switch lanes twice, and mind your own goal.' },
+    { set: 'match', title: 'Matchday 4', special: 'fb4', caption: 'Tacklers! A sniper arrow slides on to the next board and takes out the first defender it meets, or kicks the ball.' },
+    { set: 'match', title: 'Matchday 5', special: 'fb5', caption: 'Five big boards full of defenders. Plan which tackler clears the way, and which one hits the ball.' },
     { set: 'wood', title: 'Fowl Play 1', special: 'sl1', caption: 'Push the bird onto the slingshot, then throw it at the wooden wall.' },
     { set: 'wood', title: 'Fowl Play 2', special: 'sl2', caption: 'A thrown bird breaks the first arrow it hits. Birds can slide to other boards.' },
     { set: 'wood', title: 'Fowl Play 3', special: 'sl3', caption: 'A nest! A bird that slides into it rests there. Stop the bird in the nest, then steer it onto the slingshot.' },
@@ -744,7 +747,7 @@
     ['hostage', 'Hostages', 'A hostage arrow counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is lost and costs a life.'],
     ['light3', 'Guiding Light', 'A fisherman lost in a storm, and a light on the shore. A fable for two roles, the lighthouse keeper and the boat\'s captain: play both yourself, pass the phone to a friend, or play with a friend online.']];
   // Matchday and Fowl Play are listed under Challenges.
-  var CHALLENGE_SETS = [['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Basic and red card arrows only, and red cards that run out stay for good.'], ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.']];
+  var CHALLENGE_SETS = [['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Red cards that run out stay for good, and in the last two levels tacklers slide from board to board. No lives to lose and unlimited hints.'], ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win. Unlimited hints.']];
   function boardingSet(b) { return b.set || ''; }
   // The order the challenge sets are listed in (Matchday and Fowl Play sit among them).
   var CH_ORDER = ['golden', 'thaw', 'red', 'trigger', 'hostage', 'match', 'wood', 'snipe', 'moon'];
@@ -784,7 +787,9 @@
   function filmButton(key, title) { var d = tutDef(key); return d ? '<div class="modes">' + tutButton('mFilm-' + key, key, title || d.title, FILM_SUB) + '</div>' : ''; }
   var CALM_FILMS = { 'First steps': 'goal', Twins: 'twin', Compass: 'compass', Sleepers: 'sleeper', Mirrors: 'mirror', Patient: 'patient', Ghost: 'ghost', Phase: 'phase', 'Red card': 'red', Reverse: 'uno', 'Trigger-happy': 'trigger' };
   var SEASON_FILMS = { winter: 'ice', spring: 'flower', summer: 'fire', autumn: 'wind' };
-  var CHALLENGE_FILMS = { match: ['football'], wood: ['sling', 'birdbreak', 'nest'], thaw: ['ice'], trigger: ['trigger'], moon: [], hostage: ['hostage'], snipe: ['sniper', 'hostage'], red: ['red'], golden: [] };
+  // The film that opens the first level of each challenge: how it is won.
+  var CHALLENGE_FILMS = { golden: 'chgolden', thaw: 'chthaw', red: 'chred', trigger: 'chtrigger', moon: 'chmoon', hostage: 'chhostage', snipe: 'chsnipe', match: 'chmatch', wood: 'chwood' };
+  function firstOfGoal(i) { return CHALLENGES[i] && !CHALLENGES.slice(0, i).some(function (c) { return c.goal === CHALLENGES[i].goal; }); }
   // The level buttons of one Boarding Up set (also used for Matchday and Fowl Play under Challenges).
   function boardingGrid(key, locked) {
     var shown = 0;
@@ -869,7 +874,7 @@
   }
   // What the trips look like on board b right now, in the same shape as timed animations.
   function tripAnims(now, b) {
-    return trips.filter(function (o) { return o.segs[o.i].b === b; }).map(function (o) {
+    return trips.filter(function (o) { return o.kind !== 'tackle' && o.segs[o.i].b === b; }).map(function (o) {
       var sg = o.segs[o.i], last = o.i === o.segs.length - 1, waiting = now < o.segStart;
       return { b: b, id: o.id, kind: o.kind, color: o.color, ch: o.ch, pts: sg.path, start: waiting ? now : o.segStart, dur: waiting ? 1e9 : segDur(o, sg), easeOut: last && !o.linear && !o.gravity, fadeOut: last && o.fadeOut, gravity: o.gravity, fly: o.fly, fast: o.fast };
     });
@@ -1163,6 +1168,16 @@
     } else if (f.kind === 'doomed') {
       // An arrow a bird is about to break stays in sight until the bird reaches it.
       if (f.trip ? !f.trip.done : now < f.hitAt) { setStroke(f.color, Math.max(3, cs * 0.17), 1); var res = strokeWindow(f.pts, 0, f.len); chevron(res.end, res.tan, cs * 0.24); }
+    } else if (f.kind === 'tackle') {
+      // A tackler crossing the board: a red arrow with grass flying up behind it.
+      if (f.trip.i === 1 && !f.trip.done && now >= f.trip.segStart) {
+        var tq = Math.min(1, (now - f.trip.segStart) / segDur(f.trip, f.trip.segs[1])), far = pathCells(f.pts) * tq, tw = Math.max(3, cs * 0.17), tl = 1.3;
+        for (var gi = 0; gi < 7; gi++) { var gb = pointAlong(f.pts, Math.max(0, far - gi * 0.35)); ctx.globalAlpha = 0.55 - gi * 0.07; ctx.fillStyle = gi % 2 ? '#3f8f2a' : '#7cc23c'; ctx.beginPath(); ctx.ellipse(gb.x, gb.y + cs * (0.16 + 0.05 * Math.sin(now / 40 + gi)), cs * 0.09, cs * 0.05, gi, 0, 7); ctx.fill(); }
+        sniperGlow(f.pts, Math.max(0, far - tl), far, tw, now);
+        setStroke(arrowColor({ sniper: true }), tw, 1);
+        var tr2 = strokeWindow(f.pts, Math.max(0, far - tl), far); chevron(tr2.end, tr2.tan, cs * 0.24);
+        sniperSparks(f.pts, Math.max(0, far - tl), far, tr2, now);
+      }
     } else if (f.kind === 'impact') {
       ctx.globalAlpha = 1 - t; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.p.x, f.p.y, cs * (0.2 + e * 0.7), 0, 7); ctx.fill();
       for (var k = 0; k < 10; k++) { var a4 = k * 0.63 + 0.3, d4 = cs * (0.2 + e * 1.2); ctx.fillStyle = k % 2 ? (f.color || '#d4161f') : colors.ink; ctx.save(); ctx.translate(f.p.x + Math.cos(a4) * d4, f.p.y + Math.sin(a4) * d4); ctx.rotate(a4 + t * 6); ctx.fillRect(-cs * 0.06, -cs * 0.03, cs * 0.12, cs * 0.06); ctx.restore(); }
@@ -1195,8 +1210,9 @@
         ctx.save(); ctx.globalAlpha = 0.55; ctx.strokeStyle = colors.hint; ctx.lineWidth = Math.max(2, cs * 0.06); ctx.setLineDash([cs * 0.12, cs * 0.12]); ctx.lineDashOffset = -now / 40; ctx.lineCap = 'round';
         ctx.beginPath(); pv.pts.forEach(function (q, i) { var p = px(q); ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y); }); ctx.stroke(); ctx.restore();
       }
-      var cx = c.x + E.DX[d] * cs * 0.95, cy = c.y + E.DY[d] * cs * 0.95, r = cs * 0.3 * pulse;
-      ctx.save(); ctx.globalAlpha = 0.95; ctx.fillStyle = colors.hint; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+      var lit = aim.hint === d, cx = c.x + E.DX[d] * cs * 0.95, cy = c.y + E.DY[d] * cs * 0.95, r = cs * (lit ? 0.38 : 0.3) * pulse;
+      if (lit) { ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(cx, cy, r * 1.5, 0, 7); ctx.fill(); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha = aim.hint === undefined || lit ? 0.95 : 0.4; ctx.fillStyle = colors.hint; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
       ctx.strokeStyle = colors.card; ctx.lineWidth = Math.max(2, cs * 0.07); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       chevron({ x: cx + E.DX[d] * r * 0.35, y: cy + E.DY[d] * r * 0.35 }, [E.DX[d], E.DY[d]], r * 0.7);
       ctx.restore();
@@ -1301,7 +1317,7 @@
     if (last === 'out' || last === 'own') {
       collisions++;
       specialSound('out'); buzz(30);
-      setCaption(last === 'own' ? 'Own goal! That costs a life. The ball goes back to where it was kicked from.' : 'Out! That costs a life. The ball goes back to where it was kicked from.');
+      setCaption(last === 'own' ? 'Own goal! The ball goes back to where it was kicked from.' : 'Out! The ball goes back to where it was kicked from.');
       if (inRoom()) coopSyncLives(); refresh();
       if (state.lives === 0) { finish(false, 'lives'); return; }
       // The message shows first; a second later the ball comes back where it was kicked from.
@@ -1360,6 +1376,7 @@
     var b = curIdx(), levels = roomLevels(), states = roomStates();
     var loadedBird = E.findProp(state, state.loaded), color = loadedBird && loadedBird.color;
     var r = E.throwBird(levels, states, b, d);
+    if (aim && aim.hint !== undefined) setCaption(inRoom() ? coopBoardCaption(coop.idx) : baseCaption());
     aim = null;
     if (!r) return;
     if (r.noop) { setCaption('Something is right in front of it.'); pluck(220, 0, 0.07, 0.3); return; }
@@ -1601,8 +1618,7 @@
   function challengeHintRoom() {
     var levels = coop.boards.map(function (B) { return B.level; }), g = current.goal, groups = coop.room.groups, n = coop.n, until = performance.now() + 2500, exhausted = true;
     var met = function (sts) {
-      if (g === 'snipe') return levels.every(function (L, b) { return L.arrows.every(function (a) { return !a.hostage || (sts[b].removed[a.id] && !(sts[b].hostageLost && sts[b].hostageLost[a.id])); }); });
-      return sts.every(E.isWon) && !sts.some(function (S) { return S.hostageLost && Object.keys(S.hostageLost).length; });
+      return hostagesSafe(levels, sts);
     };
     var apply = function (sts, b, id) {
       var L = levels[b], S = sts[b], a = L.arrows[id], res = E.tap(L, S, id);
@@ -1645,6 +1661,30 @@
       dead[key] = true;
       return null;
     };
+    // While the room matches a point on its known solution, the next move of it is the hint.
+    if (coop.room.solution) {
+      var now = rkey(start), at = levels.map(function (L, b) { var S = E.newState(L); S.lives = 99; S.safe = start[b].safe; return S; });
+      for (var q = 0; q < coop.room.solution.length; q++) {
+        var mv = coop.room.solution[q];
+        if (rkey(at) === now) return { b: mv[0], id: mv[1], exhausted: true };
+        if (!apply(at, mv[0], mv[1])) break;
+      }
+    }
+    // The shortest way, if it is near enough to find quickly.
+    var line = [{ sts: start, first: null }], seen = {}, soon = performance.now() + 900;
+    for (var h = 0; h < line.length && performance.now() < soon; h++) {
+      var ms = E.roomMoves(levels, line[h].sts, groups);
+      for (var w = 0; w < ms.length; w++) {
+        if (g === 'snipe' && levels[ms[w][0]].arrows[ms[w][1]].hostage) continue;
+        var nx = line[h].sts.map(hintClone);
+        if (!apply(nx, ms[w][0], ms[w][1])) continue;
+        var first = line[h].first || { b: ms[w][0], id: ms[w][1], exhausted: true };
+        if (met(nx)) return first;
+        var nk = rkey(nx);
+        if (!seen[nk]) { seen[nk] = 1; line.push({ sts: nx, first: first }); }
+      }
+    }
+    until = performance.now() + 2500;
     var found = dfs(start, 0);
     return found && found.b >= 0 ? { b: found.b, id: found.id, exhausted: true } : { b: -1, id: -1, exhausted: exhausted };
   }
@@ -1674,6 +1714,31 @@
     track('hint_used', { challenge: current.goal });
     pluck(M.hz(M.THEMES[wantedTheme()].pent[7]), 0, 0.12, 1);
     focusArrow(hintArrow);
+    refresh();
+  }
+  // Matchday and Fowl Play sit among the challenges, so they give hints without limit too.
+  function specialHints() { return !!(current && current.coop && coop && !coop.online && (coop.room.kind === 'football' || coop.room.kind === 'sling')); }
+  function specialHint() {
+    if (ended || busy()) return;
+    var levels = roomLevels(), states = roomStates(), t0 = performance.now(), pick = null, sure = true, sol;
+    if (coop.room.kind === 'football') {
+      sol = E.solveMatch(levels, states, { shortest: true, until: t0 + 1800 });
+      if (!sol.solved && !sol.exhausted) sol = E.solveMatch(levels, states, { until: t0 + 3200 });
+      if (sol.solved) pick = { b: sol.path[0][0], id: sol.path[0][1] };
+    } else {
+      sol = E.solveSling(levels, states, t0 + 3000);
+      if (sol.solved) pick = sol.first;
+    }
+    sure = sol.exhausted;
+    if (!pick) { setCaption(sure ? 'The goal can no longer be reached from here. Restart to try again.' : 'No sure way found from here. You can play on, or restart.'); return; }
+    if (pick.b !== coop.idx) coopSwitch(pick.b);
+    hintsUsed++; track('hint_used', { special: coop.room.kind });
+    pluck(M.hz(M.THEMES[wantedTheme()].pent[7]), 0, 0.12, 1);
+    if (pick.aim !== undefined) {
+      // Throw the bird: the slingshot opens with the right way lit up.
+      aim = { b: curIdx(), start: performance.now(), preview: aimPreview(), hint: pick.aim };
+      hintArrow = -1; setCaption('Throw the bird this way: tap the lit chevron.');
+    } else { aim = null; hintArrow = pick.id; hintStart = performance.now(); focusArrow(hintArrow); }
     refresh();
   }
   // The hint button shows a move straight away, like on any other level.
@@ -1829,23 +1894,33 @@
     { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and unlimited hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
     { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and unlimited hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
     { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and unlimited hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
-    { goal: 'hostage', name: 'Hostage Rescue', note: 'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.', caption: 'Challenge: rescue every hostage, then clear every board.' },
-    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostage is your target. It is tied up and cannot be launched: take it out with a sniper shot from the other board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first, and remember every move on the shooter\u2019s board counts. Two lives and unlimited hints.', caption: 'Challenge: take the hostage out with a sniper shot before its count runs out.' },
+    { goal: 'hostage', name: 'Hostage Rescue', note: 'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0. The moment the last one is free, you win. Lose one and the challenge is over.', caption: 'Challenge: rescue every hostage before its count runs out.' },
+    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostages are your targets. They are tied up and cannot be launched: take each one out with a sniper shot from another board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first: a shot that lands on a hostage\u2019s board and misses loses the challenge. From level 3 on there are four boards and several hostages, in a new place each time. Two lives and unlimited hints.', caption: 'Challenge: take every hostage out with a sniper shot before its count runs out.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
-  function openChallenge(i) {
+  // Challenges with several rooms draw one at random. Restart keeps the same one; opening the level again draws a new one.
+  var lastRoom = { i: -1, k: -1 };
+  function openChallenge(i, again) {
     if (!demoChallengeOk(i)) { demoLocked(function () { levelsSheet('extra'); }); return; }
     var c = CHALLENGES[i];
     if (!c) { levelsSheet('extra'); return; }
     var g = challengeGroup(c), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === c.goal; }).length;
     if (c.room) {
       // A challenge on several linked boards: the same room every time, from its seed.
+      var pick = c.room;
+      if (c.rooms) {
+        var k = lastRoom.k;
+        if (!again || lastRoom.i !== i) { do k = Math.floor(Math.random() * c.rooms.length); while (c.rooms.length > 1 && lastRoom.i === i && k === lastRoom.k); }
+        lastRoom = { i: i, k: k }; pick = c.rooms[k];
+      }
       withLoading(function () {
         openCoopRoom(function () {
-          var room = E.coopRoom(c.room.seed, Object.assign({}, c.room.spec));
-          // Hand-placed hostages: [board, arrow, count].
-          (c.room.hostages || []).forEach(function (h) { room.boards[h[0]].arrows[h[1]].hostage = h[2]; });
+          var room = E.coopRoom(pick.seed, Object.assign({}, c.room.spec));
+          room.solution = pick.solution;
+          if (firstOfGoal(i)) room.film = CHALLENGE_FILMS[c.goal];
+          // Placed hostages: [board, arrow, count].
+          (pick.hostages || []).forEach(function (h) { room.boards[h[0]].arrows[h[1]].hostage = h[2]; });
           room.title = g.name + ' ' + n; room.caption = g.caption;
           return room;
         }, BOARD_NAMES);
@@ -1866,13 +1941,20 @@
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
     boardLayer = null; refresh();
   }
+  // Every hostage has left its board, and none by its clock running out.
+  function hostagesSafe(levels, sts) {
+    return levels.every(function (L, b) { return L.arrows.every(function (a) { return !a.hostage || (sts[b].removed[a.id] && !(sts[b].hostageLost && sts[b].hostageLost[a.id])); }); });
+  }
+  // How long the radio line lasts once a hostage is free, with a breath after it.
+  function rescueWait() { return Math.round(250 + (sampleBufs.rescued ? sampleBufs.rescued.duration : 0.95) * 1000 + 450); }
   function challengeMet() {
     var g = current.goal, l = current.level;
     if (g === 'golden') return !!(state.freed && Object.keys(state.freed).length);
     if (g === 'thaw') return Object.keys(state.frozen).length === 0;
     if (g === 'trigger' || g === 'moon') return E.isWon(state);
-    if (g === 'snipe') return coop.boards.every(function (B) { return B.level.arrows.every(function (a) { return !a.hostage || (B.state.removed[a.id] && !(B.state.hostageLost && B.state.hostageLost[a.id])); }); });
-    if (g === 'hostage') return coopAllWon() && !coop.boards.some(function (B) { return B.state && B.state.hostageLost && Object.keys(B.state.hostageLost).length; });
+    if (g === 'snipe') return hostagesSafe(coop.boards.map(function (B) { return B.level; }), coop.boards.map(function (B) { return B.state; }));
+    // Hostage Rescue is won the moment the last hostage is free; the other arrows can stay.
+    if (g === 'hostage') return hostagesSafe(coop.boards.map(function (B) { return B.level; }), coop.boards.map(function (B) { return B.state; }));
     // Sent off: won the moment the last red card arrow leaves the board.
     if (g === 'red') { var reds = l.arrows.filter(function (a) { return a.red !== undefined; }); return reds.length > 0 && reds.every(function (a) { return state.removed[a.id]; }); }
     return false;
@@ -1880,7 +1962,18 @@
   function challengeCheck() {
     if (ended || !current || current.mode !== 'challenge') return;
     if (state.lives !== null && state.lives <= 0) return;
-    if (challengeMet()) { setTimeout(function () { if (!ended) finish(true); }, current.goal === 'snipe' ? 0 : 500); return; }
+    if (challengeMet()) {
+      if (current.goal === 'hostage') {
+        // The win waits for the radio line, and nothing more can be played meanwhile.
+        if (coop.saved) return;
+        coop.saved = true;
+        setCaption('Every hostage is safe!');
+        setTimeout(function () { if (!ended) finish(true); }, rescueWait());
+        return;
+      }
+      setTimeout(function () { if (!ended) finish(true); }, current.goal === 'snipe' ? 0 : 500);
+      return;
+    }
     // Sent off is lost as soon as any red card runs out while its arrow is still on the board.
     if (current.goal === 'red' && current.level.arrows.some(function (a) { return a.red !== undefined && !state.removed[a.id] && E.hasRedCard(state, a); })) { setTimeout(function () { if (!ended) finish(false, 'expired'); }, 700); return; }
     if (E.isWon(state) && current.goal !== 'hostage' && current.goal !== 'snipe') finish(false, 'goal');
@@ -1919,7 +2012,7 @@
     }
   };
   function openCoopTutorial(key) { markTut(key); openCoopRoom(COOP_TUTORIALS[key], ['Ana', 'Bruno']); }
-  function coopRestart() { if (current && current.mode === 'challenge') { openChallenge(current.index); return; } var make = coop.make, names = coop.room.names, you = coop.you; withLoading(function () { openCoopRoom(make, names); if (you) { coop.you = you; coopSwitch(you); } }); }
+  function coopRestart() { if (current && current.mode === 'challenge') { openChallenge(current.index, true); return; } var make = coop.make, names = coop.room.names, you = coop.you; withLoading(function () { openCoopRoom(make, names); if (you) { coop.you = you; coopSwitch(you); } }); }
   // Building boards can take a moment, so a loading card shows first. Its spinner runs on the compositor, so it keeps turning.
   var loadingSync = false, loadingHold = false;
   function withLoading(fn, text) {
@@ -2065,6 +2158,7 @@
         }, Math.max(0, tp * flp.duration));
       }
       if (!m.sniper) return;
+      if (l.goals) { tackleRun(from, m, (res.tackles || []).filter(function (t) { return t.by === m.id; })[0], flights[flights.length - res.results.length + k]); return; }
       var c = r.check, corner = c.path && c.path.length ? c.path[c.path.length - 1] : E.headOf(m), to = E.coopNeighbour(from, c.endDir, coop.n);
       var fl = flights[flights.length - res.results.length + k];
       var q = Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel), t = (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44;
@@ -2076,6 +2170,34 @@
       }, Math.max(0, t * fl.duration));
     });
     coopNav();
+  }
+  /* Matchday's tacklers: once the sniper arrow has left its board, the view follows it to the next one, where it takes
+     a defender off the pitch or kicks the ball. The rules have already been played; this only shows them. */
+  function tackleRun(from, m, t, fl) {
+    var q = Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel), leave = (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration, t0 = performance.now();
+    if (!t || t.kind === 'none') { setCaption(t ? 'The tackler slid across board ' + (t.b + 1) + ' and hit nothing.' : 'The tackler slid off the pitch.'); return; }
+    var L = coop.boards[t.b].level, pts = t.path.slice(), out = pts[pts.length - 1];
+    // It enters from outside the board and stops just before what it hits.
+    pts = [[pts[0][0] - E.DX[t.dir] * 1.5, pts[0][1]], [out[0] - E.DX[t.dir] * 0.55, out[1]]];
+    var ballTrip = null;
+    if (t.push && t.push.moved !== false) {
+      var segs = t.ball ? t.ball.segs : [{ b: t.b, path: t.push.path }], last = t.ball ? t.ball.result : 'moved';
+      if (last === 'out') { segs = segs.slice(); var ls = segs[segs.length - 1], lp = ls.path, e1 = lp[lp.length - 1], e0 = lp[lp.length - 2] || e1; segs[segs.length - 1] = { b: ls.b, path: lp.concat([[e1[0] + (e1[0] - e0[0]) * 1.2, e1[1]]]), exit: ls.exit }; }
+      ballTrip = startTrip({ segs: segs, kind: 'ball', id: t.id, perCell: 62, delay: 1e9, fadeOut: last === 'out', onEnd: function (now) { ballLanded(last, now, t.ballSpot); } });
+    }
+    var trip = startTrip({ segs: [{ b: from, path: [[0, 0], [0, 0]] }, { b: t.b, path: pts }], kind: 'tackle', id: 'tackle' + m.id, perCell: 70, delay: Math.max(0, leave - 140), linear: true, onEnd: function (now) {
+      specialFxAdd({ kind: 'impact', b: t.b, cell: out, color: '#b3122e', start: now, dur: 600 });
+      if (t.kind === 'arrow') { sniperBlast(); setCaption('Tackled! That defender is off the pitch.'); }
+      else if (t.kind === 'keeper') { thud(); setCaption('The goalkeeper stops the tackler.'); }
+      else if (ballTrip) { specialSound('kick'); buzz(16); setCaption('The tackler hits the ball!'); ballTrip.segStart = now; }
+      else { thud(); setCaption('Something is in the way: it cannot move there.'); }
+      refresh(); coopNav();
+    } });
+    specialFxAdd({ kind: 'tackle', b: t.b, pts: pts, trip: trip, start: t0, dur: 1e9 });
+    if (t.kind === 'arrow') {
+      var a = L.arrows[t.id], h = E.headOf(a);
+      specialFxAdd({ kind: 'doomed', b: t.b, pts: a.cells.concat([[h[0] + E.DX[a.dir] * 2, h[1] + E.DY[a.dir] * 2]]), len: lengthOf(a), color: arrowColor(a), trip: trip, start: t0, dur: 1e9 });
+    }
   }
   /* After anything leaves a board: codelocks whose code arrow has gone open with a big unlock, and envelope arrows
      that have gone post their envelope. */
@@ -2505,6 +2627,11 @@
     var l = current.level, a = l.arrows[id], from = coop.idx;
     var c = E.check(l, state, a);
     if (!c.clear) return { why: 'This sniper is blocked on this board.' };
+    if (l.goals) {
+      var tk = E.tackle(roomLevels(), roomStates(), from, c.endDir, E.headOf(a)[1], true);
+      if (!tk) return { why: 'No board that way: this tackler would just leave.' };
+      return { b: tk.b, pts: tk.path, kind: tk.kind, target: tk.kind === 'arrow' ? tk.id : -1 };
+    }
     var corner = c.path && c.path.length ? c.path[c.path.length - 1] : E.headOf(a), to = E.coopNeighbour(from, c.endDir, coop.n);
     if (to < 0) return { why: 'No board that way: this shot would fly off.' };
     var B = coop.boards[to], hit = coopWalk(B.level, B.state, coopEntry(B.level, c.endDir, corner), c.endDir);
@@ -2544,7 +2671,7 @@
         if (fc.why) { setCaption(fc.why); return; }
         coop.preview = fc; coopHold.shownAt = performance.now();
         coopSwitch(fc.b);
-        setCaption(fc.kind === 'arrow' ? 'Your sniper would hit this arrow on board ' + (fc.b + 1) + '.' : fc.kind === 'none' ? 'Your sniper would fly straight across board ' + (fc.b + 1) + '.' : 'Your sniper would stop here on board ' + (fc.b + 1) + '.');
+        setCaption(current.level.goals ? (fc.kind === 'arrow' ? 'Your tackler would take this defender off board ' + (fc.b + 1) + '.' : fc.kind === 'ball' ? 'Your tackler would hit the ball on board ' + (fc.b + 1) + '.' : fc.kind === 'keeper' ? 'The goalkeeper would stop this tackler.' : 'Your tackler would slide straight across board ' + (fc.b + 1) + '.') : fc.kind === 'arrow' ? 'Your sniper would hit this arrow on board ' + (fc.b + 1) + '.' : fc.kind === 'none' ? 'Your sniper would fly straight across board ' + (fc.b + 1) + '.' : 'Your sniper would stop here on board ' + (fc.b + 1) + '.');
       }, 420);
       return;
     }
@@ -2932,7 +3059,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b24';
+  var BUILD = '2026.12.26-b25';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3420,7 +3547,7 @@
     $('timer').hidden = timeLeft === null; $('timebar').hidden = timeLeft === null;
     $('timer').classList.remove('low');
     applyChapter(c.chapter, c.sunY);
-    applySeason(c.background ? (SEASONS[shownBackground()] ? shownBackground() : null) : c.level.season);
+    applySeason(c.scene || (c.background ? (SEASONS[shownBackground()] ? shownBackground() : null) : c.level.season));
     $('where').textContent = c.mode === 'endless' || c.mode === 'daily' || c.coop || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
     if (c.level.flowers && c.level.flowers.length) sendBee(0, performance.now() + 900);
     var rec = progress.records && progress.records[bestKey(c)];
@@ -3543,12 +3670,12 @@
       $('bRewind').setAttribute('data-pause', wantPause);
       $('bRewind').innerHTML = wantPause ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause' : '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Rewind';
     }
-    $('bHint').disabled = (hintsLeft <= 0 && !(current.mode === 'poem' && current.line > 0)) || ended;
+    $('bHint').disabled = (hintsLeft <= 0 && !specialHints() && !(current.mode === 'poem' && current.line > 0)) || ended;
     var onlineGame = !!(current.coop && coop && coop.online);
     $('bHint').hidden = $('bRestart').hidden = $('bRewind').hidden = onlineGame;
     // Boards that give no hints at all (Hard, multi-board play) leave the button out; challenges always have them.
-    if (current.mode === 'challenge') hintsLeft = UNLIMITED_HINTS;
-    if ((current.level.hints === 0 && current.mode !== 'challenge') || (current.coop && !roomChallenge())) $('bHint').hidden = true;
+    if (current.mode === 'challenge' || specialHints()) hintsLeft = UNLIMITED_HINTS;
+    if ((current.level.hints === 0 && current.mode !== 'challenge' && !specialHints()) || (current.coop && !roomChallenge() && !specialHints())) $('bHint').hidden = true;
     // Solo multi-board play has no one else to pause with.
     if (current.coop && coop && !coop.online && (coop.room.boarding !== undefined || coop.room.endless)) $('bRewind').hidden = true;
     if (noRewind()) $('bRewind').hidden = true;
@@ -3596,7 +3723,7 @@
     if (!current) return;
     viewTop = document.querySelector('header.ui').getBoundingClientRect().bottom + 10;
     // The background button is always there; where the board has no row of effect chips, it gets a row of its own.
-    $('bgButton').hidden = false;
+    $('bgButton').hidden = !!current.scene;
     if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += E.effectsOf(current.level).length > 3 && vw < 340 ? 76 : 44; }
     else { $('bgButton').style.top = viewTop + 'px'; viewTop += 44; }
     viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - 54;
@@ -3889,7 +4016,7 @@
     if (activeScene) {
       drawAmbience(now, String(activeScene).replace(/-alt$/, ''));
       // A soft panel keeps the arrows easy to read over the scenery.
-      ctx.globalAlpha = 0.5 * (reduced ? 1 : Math.min(1, (now - introStart) / 500)); ctx.fillStyle = colors.card;
+      ctx.globalAlpha = (activeScene === 'pitch' ? 0.62 : 0.5) * (reduced ? 1 : Math.min(1, (now - introStart) / 500)); ctx.fillStyle = colors.card;
       ctx.beginPath(); ctx.roundRect(ox - cs * 0.2, oy - cs * 0.2, cs * (l.w + 0.4), cs * (l.h + 0.4), cs * 0.4); ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -4463,7 +4590,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust';
+  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.pshot';
   function bakeScene(bg, season) {
     bg.innerHTML = seasonScene(season);
     var src = bg.querySelector('svg');
@@ -4572,6 +4699,12 @@
         '<g class="fishj' + (dir < 0 ? ' l' : '') + '" style="animation-delay:' + (-d).toFixed(2) + 's;--k:' + k + '"><path transform="translate(' + x + ' ' + y + ') scale(' + (dir * k) + ' ' + k + ')" d="' + fish + '" fill="#05081c"/></g>';
     }).join('');
   }
+  // The pitch without its painting (no bg folder, or offline): plain sky, hills and mown grass.
+  function pitchDrawn() {
+    var mown = ''; for (var i = 0; i < 6; i++) mown += '<path d="M' + (i * 180 - 40) + ' 800L' + (440 + i * 22) + ' 420h22L' + (i * 180 + 50) + ' 800Z" fill="#fff" opacity=".1"/>';
+    return svgWrap('<defs>' + gradient('pitS', [[0, '#3aa6ff'], [1, '#c4ecff']]) + gradient('pitG', [[0, '#9ad94a'], [1, '#6fbf3a']]) + '</defs><rect width="1000" height="440" fill="url(#pitS)"/>' + cloud(180, 120, 1.2) + cloud(721, 90, 1) +
+      '<path d="M0 420Q250 330 520 410T1000 380V460H0Z" fill="#7cc98a"/><rect y="420" width="1000" height="380" fill="url(#pitG)"/>' + mown + '<ellipse cx="500" cy="540" rx="190" ry="40" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>');
+  }
   function coastScene() {
     var stars = '', r = E.rng32(1234);
     for (var i = 0; i < 70; i++) {
@@ -4627,6 +4760,7 @@
   /*__PHOTO_SCENES__*/
   function seasonScene(season) {
     if (season === 'coast') return coastScene();
+    if (season === 'pitch' && !photoSeason(season)) return pitchDrawn();
     // An alternative picture that cannot load falls back to its season's drawn scene.
     var altFailed = /-alt$/.test(season) && !photoSeason(season);
     if (altFailed) season = season.replace(/-alt$/, '');
@@ -5565,7 +5699,7 @@
   function hintStillGood() {
     if (hintArrow < 0) return;
     if (state.removed[hintArrow] || !E.canLaunch(current.level, state, hintArrow)) { hintArrow = -1; return; }
-    if (current.mode === 'challenge') return;
+    if (current.mode === 'challenge' || special()) return;
     var probe = { picked: state.picked, removed: state.removed.slice(), launches: state.launches, lives: null, history: [], frozen: {}, burning: Object.assign({}, state.burning), ghostFlip: state.ghostFlip, arrowsRef: current.level.arrows };
     E.tap(current.level, probe, hintArrow);
     var sol = E.solve(current.level, probe, current.level.big ? 2000 : 30000);
@@ -5587,7 +5721,7 @@
     });
   }
   function onTap(id) {
-    if (ended) return;
+    if (ended || (current.coop && coop && coop.saved)) return;
     if (special() && busy()) return;
     if (id <= -9) { if (special()) specialTapCode(id); return; }
     if (id < 0) return;
@@ -5695,6 +5829,7 @@
           track('red_card', { arrow: x.id });
         }
       });
+      if (rt && rt.tackles) res.tackles = rt.tackles;
       if (current.coop) coopAfterLaunch(id, res, now);
       hintStillGood();
       var sk = special();
@@ -6416,13 +6551,19 @@
   // The very first level also explains the point of the game.
   function levelDemos() {
     if (current.mode === 'poem') return ['poem', 'compass'];
+    // The first level of a challenge shows how that challenge is won.
+    if (current.mode === 'challenge' && !current.coop && firstOfGoal(current.index)) return [CHALLENGE_FILMS[current.goal]].concat(mechanicsOf(current.level).filter(function (k) { return { ice: 'thaw', red: 'red', trigger: 'trigger' }[k] !== current.goal; }));
+    if (current.coop && coop && coop.room.film) return [coop.room.film];
     if (current.coop && coop && coop.room.kind) {
       // Each special set has its own demo, plus the arrows it uses (red cards play differently on a pitch).
       var k = coop.room.kind, here = {};
       coop.boards.forEach(function (B) { mechanicsOf(B.level).forEach(function (m) { here[m] = 1; }); });
       if (k === 'football') delete here.red;
       // Birds break arrows from Fowl Play 1, but its demo waits for level 2 so the first level is not too much at once.
-      var first = k === 'football' ? ['football'] : ['sling'].concat(coop.room.key !== 'sl1' ? ['birdbreak'] : []);
+      if (coop.room.key === 'fb1') return ['chmatch'];
+      if (coop.room.key === 'sl1') return ['chwood'];
+      var tack = k === 'football' && coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.sniper; }); });
+      var first = k === 'football' ? (tack ? ['tackle'] : ['chmatch']) : ['chwood'].concat(coop.room.key !== 'sl1' ? ['birdbreak'] : []);
       if (k === 'sling' && coop.boards.some(function (B) { return B.level.nests && B.level.nests.length; })) first.push('nest');
       return first.concat(Object.keys(here));
     }
@@ -6489,6 +6630,12 @@
     hostage: { title: 'Hostage arrows', text: 'Multiple boards only. The number on a hostage counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to rescue it. If it reaches 0, the hostage is lost and you lose a life.', w: 4, h: 3, gap: 1,
       boards: [[[[[0, 1], [1, 1], [2, 1]], { hostage: 3 }], [[[3, 2], [3, 1], [3, 0]]]], [[[[0, 0], [1, 0]]], [[[0, 2], [1, 2], [2, 2]]]]],
       steps: [{ b: 1, tap: 0, say: 'A move on board 2: the hostage counts down' }, { b: 0, tap: 1, say: 'Moves on its own board are free' }, { b: 0, tap: 0, say: 'Launch it to rescue it' }, { b: 1, tap: 1, say: '' }] },
+    chhostage: { title: 'Hostage Rescue', text: 'Hostages count down every time you launch an arrow by hand on another board. Clear their way and launch each one before it reaches 0. The moment the last hostage is out, you win: the other arrows can stay. Lose one, and the challenge is over.', w: 4, h: 3, gap: 1, labels: ['Board 1', 'Board 2'],
+      boards: [[[[[0, 1], [1, 1], [2, 1]], { hostage: 3 }], [[[3, 2], [3, 1], [3, 0]]]], [[[[0, 0], [1, 0]]], [[[0, 2], [1, 2], [2, 2]]]]],
+      steps: [{ b: 1, tap: 0, say: 'A launch on another board: the count drops' }, { b: 0, tap: 1, say: 'Launches on its own board are free. Clear its way' }, { b: 0, tap: 0, say: 'Launch the hostage to rescue it' }], end: 'Every hostage is out: you win' },
+    chsnipe: { title: 'Counter-Snipe', text: 'The hostages are your targets. They are tied up, so only a sniper from another board can take them out. Clear the shot\u2019s way, then fire before the count reaches 0. Hold a sniper to see where it would hit: a shot that misses loses the challenge.', w: 4, h: 3, gap: 1, labels: ['Board 1', 'Board 2'],
+      boards: [[[[[1, 1], [2, 1], [3, 1]], { sniper: true }], [[[0, 2], [1, 2]]]], [[[[3, 2], [3, 1], [3, 0]], { hostage: 3 }], [[[1, 2], [1, 1]]]]],
+      steps: [{ b: 1, tap: 1, say: 'This arrow stands in the shot\u2019s way: clear it' }, { b: 0, tap: 0, say: 'Now fire the sniper at the hostage' }], end: 'Target down! Take out every hostage to win' },
     twinshared: { title: 'Twin-Linked arrows', text: 'Multiple boards only. Same colour and letter, and a +number: how many other boards have its twins. They leave together with their twins on other boards, so every path must be clear. Hold one to see its twins on the other boards.', w: 4, h: 4, gap: 1.3,
       boards: [[[[[1, 3], [1, 2]], { coopGroup: 0 }], [[[0, 1], [1, 1], [2, 1]]]], [[[[2, 3], [2, 2]], { coopGroup: 0 }], [[[0, 0], [0, 1]]]]],
       steps: [{ b: 1, tap: 0, say: 'Its twin on the other board is blocked' }, { b: 0, tap: 1, say: 'Clear the way on that board first' }, { b: 1, tap: 0, say: 'Now both leave together' }, { b: 1, tap: 1, say: '' }] }
@@ -6573,7 +6720,7 @@
     };
     var nextStep = function (now) {
       run.at++;
-      if (run.at >= d.steps.length) { run.finished = now + 1300; return; }
+      if (run.at >= d.steps.length) { if (d.end && sayEl) sayEl.textContent = window.UnwindI18n.t(d.end); run.finished = now + (d.end ? 2300 : 1300); return; }
       var st = d.steps[run.at];
       if (sayEl) sayEl.textContent = st.say || '\u00a0';
       run.tapping = true; run.pending = true; run.phaseEnd = now + 950;
@@ -6608,7 +6755,7 @@
           ctx.globalAlpha = 1; ctx.fillStyle = mixColor(colors.card, colors.ink, 0.07); ctx.strokeStyle = mixColor(colors.card, colors.ink, 0.25); ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.roundRect(ox - cs * 0.15, oy - cs * 0.15, d.w * cs + cs * 0.3, d.h * cs + cs * 0.3, cs * 0.3); ctx.fill(); ctx.stroke();
           ctx.fillStyle = colors.ink; ctx.globalAlpha = 0.8; ctx.font = '600 12px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-          ctx.fillText(d.labels ? d.labels[bi] : bi ? 'Bruno' : 'Ana', ox + d.w * cs / 2, oy - cs * 0.15 - 6);
+          ctx.fillText(d.labels ? window.UnwindI18n.t(d.labels[bi]) : bi ? 'Bruno' : 'Ana', ox + d.w * cs / 2, oy - cs * 0.15 - 6);
           ctx.globalAlpha = 0.16;
           for (var y = 0; y < d.h; y++) for (var x = 0; x < d.w; x++) { var dp = px([x, y]); ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(1.4, cs * 0.04), 0, 7); ctx.fill(); }
         });
@@ -6698,12 +6845,15 @@
   }
   /* Demos for Matchday, Fowl Play and The Poem: small boards played by the real rules, with props that move. */
   var PROP_DEMOS = {
-    football: { title: 'Matchday', text: 'An arrow that hits the ball kicks it and stays. The ball rolls until something stops it, even onto the next board. Score in the goal on the RIGHT: the left one is yours, and an own goal or a ball off the pitch costs a life. Goalkeepers never move, and red cards that run out stay for good.',
-      def: { kind: 'football', w: 4, h: 4, goal: [1, 2, 3], kick: { b: 0, x: 2, y: 1 }, lives: 9, boards: [[['0,1 1,1']], [['1,0 1,1']]] },
+    football: { title: 'Matchday', text: 'An arrow that hits the ball kicks it and stays. The ball rolls until something stops it, even onto the next board. Score in the goal on the RIGHT: the left one is yours. After an own goal or a ball off the pitch, it comes back to where it was kicked from: there are no lives to lose. Goalkeepers never move, and red cards that run out stay for good.',
+      def: { kind: 'football', w: 4, h: 4, goal: [1, 2, 3], kick: { b: 0, x: 2, y: 1 }, lives: null, boards: [[['0,1 1,1']], [['1,0 1,1']]] },
       steps: [{ b: 1, tap: 0, say: 'Clear the ball\'s way first' }, { b: 0, tap: 0, say: 'An arrow that hits the ball kicks it' }], end: 'Goal! Always score on the right' },
     sling: { title: 'Slingshot and birds', text: 'An arrow that hits a bird pushes it, and it slides until something stops it. A bird that slides onto the slingshot sits on it. Tap the slingshot, then a direction, to throw the bird. It breaks the first wooden wall it meets. Clear every arrow to win.',
       def: { kind: 'sling', lives: 9, boards: [{ w: 6, h: 5, sling: [2, 1], birds: [[2, 2]], walls: [[1, 1, 'r']], arrows: [['2,4 2,3'], ['0,1 1,1']] }] },
       steps: [{ b: 0, tap: 0, say: 'An arrow pushes the bird onto the slingshot' }, { b: 0, aim: true, say: 'Tap the slingshot to aim' }, { b: 0, fire: 3, say: 'The bird breaks the wooden wall' }, { b: 0, tap: 1, say: 'Arrows push birds out of the way' }, { b: 0, tap: 1, say: 'Now the arrow can leave' }, { b: 0, tap: 0, say: '' }] },
+    tackle: { title: 'Tacklers', text: 'The red arrow with a sight is a tackler. When it leaves, it slides on to the next board and takes the first defender it meets off the pitch. If it meets the ball first, it kicks it the way it was going. Goalkeepers stop it. Hold a tackler to see what it would hit.',
+      def: { kind: 'football', w: 4, h: 4, goal: [0, 1, 2], kick: { b: 1, x: 0, y: 0 }, lives: null, boards: [[['0,3 1,3', { sniper: true }], ['1,0 2,0', { sniper: true }]], [['1,3 1,2 1,1 1,0']]] },
+      steps: [{ b: 0, tap: 0, say: 'A tackler slides on and takes out a defender' }, { b: 0, tap: 1, say: 'A tackler that meets the ball kicks it' }], end: 'Goal! Tacklers can win the match' },
     birdbreak: { title: 'Birds break arrows', text: 'A thrown bird also breaks the first arrow it hits, then drops on the tile before it. Breaking an arrow is not a launch. Use it to free arrows that block each other.',
       def: { kind: 'sling', lives: 9, birdsBreak: true, boards: [{ w: 5, h: 4, sling: [2, 3], birds: [[2, 3]], walls: [], arrows: [['0,1 1,1'], ['4,1 3,1 2,1']] }] },
       steps: [{ b: 0, tap: 0, say: 'These two arrows block each other' }, { b: 0, aim: true, say: 'Aim the slingshot at one of them' }, { b: 0, fire: 0, say: 'The bird breaks the arrow it hits' }, { b: 0, tap: 0, say: 'Now the other one can leave' }] },
@@ -6714,6 +6864,8 @@
       def: { kind: 'poem', lives: 9, boards: [{ w: 5, h: 4, word: 'OK', pt: 'OK', line: '', ptLine: '', letters: [[1, 1], [3, 1]], slots: [[1, 3], [2, 3]], arrows: [['1,2', { kind: 'compass', dir: 3 }], ['4,1', { kind: 'compass', dir: 2 }], ['3,2', { kind: 'compass', dir: 0 }]] }] },
       steps: [{ b: 0, tap: 0, say: 'An arrow leaves, so the letter falls into its slot' }, { b: 0, tap: 1, say: 'A compass arrow pushes a letter one tile sideways' }], end: 'Fill every slot to write the line' }
   };
+  // The first levels of Matchday and Fowl Play show their films under their own names, so everyone sees them once.
+  PROP_DEMOS.chmatch = PROP_DEMOS.football; PROP_DEMOS.chwood = Object.assign({}, PROP_DEMOS.sling, { title: 'Fowl Play' });
   function playPropDemo(canvas, key, sayEl) {
     var d = PROP_DEMOS[key], box = canvas.parentNode.getBoundingClientRect(), W = Math.max(200, box.width), H = Math.min(240, Math.max(170, W * 0.66)), dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -6762,6 +6914,22 @@
         res.results.forEach(function (r) {
           var m = L.arrows[r.id], pts = trackOf(m, r.check), len = lengthOf(m), travel = (m.kind === 'compass' ? 0 : m.cells.length - 1) + r.check.dist + 8 + len;
           run.flights.push({ b: st.b, pts: pts, len: len, travel: travel, start: now, duration: Math.min(1300, 480 + travel * 42), color: arrowColor(m) });
+        });
+        (rt.tackles || []).forEach(function (t) {
+          // The tackler leaves this board, then slides into the next one.
+          var at = now + 620, end = at + Math.max(260, t.path.length * 110), out = t.path[t.path.length - 1], T = levels[t.b];
+          run.slides = (run.slides || []).concat([{ b: t.b, pts: [[t.path[0][0] - E.DX[t.dir], t.path[0][1]], [out[0] - E.DX[t.dir] * 0.55, out[1]]], start: at, dur: end - at }]);
+          if (t.kind === 'none') return;
+          run.fx.push({ kind: 'impact', b: t.b, cell: out, color: '#b3122e', start: end, dur: 600 });
+          if (t.kind === 'arrow') { var hit = T.arrows[t.id], hh = E.headOf(hit); run.fx.push({ kind: 'doomed', b: t.b, pts: hit.cells.concat([[hh[0] + E.DX[hit.dir] * 2, hh[1] + E.DY[hit.dir] * 2]]), len: lengthOf(hit), color: arrowColor(hit), hitAt: end, start: now, dur: end - now + 60 }); }
+          if (t.push) {
+            var keep3 = propAnims; propAnims = run.anims;
+            var e2 = animTrip(demoSegs(t.ball ? t.ball.segs : [{ b: t.b, path: t.push.path }]), { id: t.id, kind: 'ball' }, end, 105, { edges: true, gap: 250, hold: true });
+            propAnims = keep3;
+            if (t.ball && t.ball.result === 'goal') run.fx.push({ kind: 'goalmini', b: t.ball.segs[t.ball.segs.length - 1].b, start: e2, dur: 1500 });
+            end = e2 + 900;
+          }
+          run.phaseEnd = Math.max(run.phaseEnd, end + 900);
         });
         (states[st.b].falls || []).forEach(function (f) {
           var p = E.findProp(states[st.b], f.id);
@@ -6844,6 +7012,16 @@
             ctx.lineWidth = 5; ctx.strokeStyle = '#1d1d2a'; ctx.strokeText(window.UnwindI18n.t('GOAL!'), ox + L.w * cs / 2, oy + L.h * cs / 2); ctx.fillStyle = '#ffd23f'; ctx.fillText(window.UnwindI18n.t('GOAL!'), ox + L.w * cs / 2, oy + L.h * cs / 2); ctx.restore();
           });
         });
+        run.slides = (run.slides || []).filter(function (sl) {
+          var q = (now - sl.start) / sl.dur;
+          if (q >= 1) return false;
+          if (q < 0) return true;
+          ox = run.offX[sl.b]; var T = run.room.boards[sl.b], far = pathCells(sl.pts) * q;
+          ctx.save(); ctx.beginPath(); ctx.rect(ox - cs * 0.15, oy - cs * 0.15, T.w * cs + cs * 0.3, T.h * cs + cs * 0.3); ctx.clip();
+          setStroke(arrowColor({ sniper: true }), w, 1); var rs2 = strokeWindow(sl.pts, Math.max(0, far - 1.2), far); chevron(rs2.end, rs2.tan, cs * 0.24);
+          ctx.restore();
+          return true;
+        });
         run.flights = run.flights.filter(function (fl) {
           var tn = (now - fl.start) / fl.duration;
           if (tn >= 1) return false;
@@ -6884,7 +7062,7 @@
     var g = canvas.getContext('2d'), alive = true, run;
     var restart = function () {
       var t = E.tutorialStart(key);
-      run = { level: t.level, state: t.state, steps: t.steps, end: t.end, at: -1, phaseEnd: 0, tapping: false, flights: [], bounces: {}, nudges: {}, flips: {}, bees: [], windAt: 0, ripples: [] };
+      run = { level: t.level, state: t.state, steps: t.steps, end: t.end, moon: t.moon, at: -1, phaseEnd: 0, tapping: false, flights: [], bounces: {}, nudges: {}, flips: {}, bees: [], windAt: 0, ripples: [] };
       run.csize = Math.min(W / (run.level.w + 0.6), H / (run.level.h + 0.6));
     };
     restart();
@@ -6910,7 +7088,7 @@
         var tinfo = {};
         res.results.forEach(function (r) {
           var m = l.arrows[r.id], pts = trackOf(m, r.check), len = lengthOf(m), body = m.kind === 'compass' ? 0 : m.cells.length - 1, travel = body + r.check.dist + screenCells() + len;
-          run.flights.push({ pts: pts, len: len, travel: travel, start: now, duration: Math.min(1400, 480 + travel * 42), color: arrowColor(m) });
+          run.flights.push({ pts: pts, len: len, travel: travel, start: now, duration: Math.min(1400, 480 + travel * 42), color: moonInk(m) });
           tinfo[r.id] = { start: now, duration: Math.min(1400, 480 + travel * 42), travel: travel, n: m.cells.length };
         });
         // Trigger-happy arrows set off on the way.
@@ -6937,14 +7115,18 @@
     var draw = function (now) {
       var keep = [ctx, ox, oy, cs, vw, vh, state, current, windAt];
       ctx = g; cs = run.csize; vw = W; vh = H; ox = (W - run.level.w * cs) / 2; oy = (H - run.level.h * cs) / 2;
-      state = run.state; current = { level: run.level }; windAt = run.windAt;
+      state = run.state; current = { level: run.level, goal: run.moon ? 'moon' : undefined }; windAt = run.windAt;
       try {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
         if (!run.finished && run.at < 0) nextStep(now);
-        if (run.finished && now > run.finished) { restart(); nextStep(now); state = run.state; current = { level: run.level }; }
+        if (run.finished && now > run.finished) { restart(); nextStep(now); state = run.state; current = { level: run.level, goal: run.moon ? 'moon' : undefined }; }
         var l = run.level, sv = run.state, w = Math.max(3, cs * 0.17);
         if (!run.finished && now > run.phaseEnd) { if (run.pending) act(now); else nextStep(now); }
-        ctx.globalAlpha = 0.16; ctx.fillStyle = colors.ink;
+        if (run.moon) {
+          // A night board: dark water, and only what the moonlight reaches is drawn.
+          ctx.globalAlpha = 1; ctx.fillStyle = '#111737'; ctx.beginPath(); ctx.roundRect(ox - cs * 0.2, oy - cs * 0.2, l.w * cs + cs * 0.4, l.h * cs + cs * 0.4, cs * 0.3); ctx.fill();
+        }
+        ctx.globalAlpha = 0.16; ctx.fillStyle = run.moon ? '#e7ecff' : colors.ink;
         for (var y = 0; y < l.h; y++) for (var x = 0; x < l.w; x++) { var dp = px([x, y]); ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(1.4, cs * 0.04), 0, 7); ctx.fill(); }
         (l.flowers || []).forEach(function (f, i) { if (i >= sv.launches) drawFlower(px(f), cs * 0.47, f[0] * 7 + f[1] * 3, now, true); });
         (l.mirrors || []).forEach(function (m) {
@@ -6965,13 +7147,21 @@
           var m1 = pointAlong(a.cells, lengthOf(a) / 2), m2 = pointAlong(l.arrows[a.twin].cells, lengthOf(a) / 2);
           setStroke(arrowColor(a), Math.max(1.5, cs * 0.05), 0.55); ctx.setLineDash([cs * 0.08, cs * 0.14]); ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.stroke(); ctx.setLineDash([]);
         });
+        l.arrows.forEach(function (a) { if (a.trigger && !sv.removed[a.id]) drawSight(a, arrowColor(a)); });
         l.arrows.forEach(function (a) {
-          if (sv.removed[a.id]) return;
-          var color = arrowColor(a), isReady = E.isReady(sv, a), frozen = sv.frozen[a.id] !== undefined, ghostForm = E.isGhost(sv, a), carded = E.isRedCarded(sv, a), b = run.bounces[a.id], shift = 0;
+          if (sv.removed[a.id] || moonHides(a)) return;
+          if (run.moon) { if (!a.litAt) a.litAt = run.state.launches ? now : 1; }
+          var gold = !!(sv.freed && sv.freed[a.id]), color = gold ? GOLDEN.body : moonInk(a), isReady = gold || E.isReady(sv, a), frozen = sv.frozen[a.id] !== undefined, ghostForm = E.isGhost(sv, a), carded = E.isRedCarded(sv, a), b = run.bounces[a.id], shift = 0;
           if (b) { var bt = (now - b.start) / 440; if (bt >= 1) delete run.bounces[a.id]; else shift = Math.sin(bt * Math.PI) * b.reach; }
           if (carded) color = mixColor(color, '#c8202f', 0.55);
           var alpha = ghostForm ? 0.3 : isReady || frozen ? 1 : 0.62, nudge = run.nudges[a.id] && now < run.nudges[a.id] ? Math.sin((run.nudges[a.id] - now) / 40) * cs * 0.05 : 0;
+          if (run.moon) alpha = Math.min(1, (now - a.litAt) / 600);
           ctx.save(); ctx.translate(nudge, 0);
+          if (gold) {
+            // The golden arrow glows and pulses, as on the board.
+            var gp = 0.5 + 0.5 * Math.sin(now / 180), gc = px(a.cells[a.cells.length >> 1]);
+            ctx.globalAlpha = 0.25 + gp * 0.25; ctx.fillStyle = GOLDEN.glow; ctx.beginPath(); ctx.arc(gc.x, gc.y, cs * (0.85 + gp * 0.2), 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+          }
           if (a.rot) { var rt = (now - a.rot.start) / 800; if (rt >= 1) delete a.rot; else { var piv = px(a.cells[0]); ctx.translate(piv.x, piv.y); ctx.rotate(-a.rot.turn * (1 - ease(Math.max(0, rt)))); ctx.translate(-piv.x, -piv.y); } }
           if (a.kind === 'compass') {
             var c = px(a.cells[0]), r = cs * 0.37, target = (a.dir + sv.launches) * 90;
@@ -7168,7 +7358,7 @@
     }).join('') + '</details>';
     var sk = special(), wood = '#9a6234';
     var sp = [
-      { key: 'football', title: 'Matchday: the ball', text: 'An arrow that hits the ball kicks it and stays put. The ball rolls until something stops it, even across boards. Score on the right; the left goal is yours. Goalkeepers never move, and run-out red cards stay for good.',
+      { key: 'football', title: 'Matchday: the ball', text: 'An arrow that hits the ball kicks it and stays put. The ball rolls until something stops it, even across boards. Score on the right; the left goal is yours. Goalkeepers never move, and run-out red cards stay for good. Tacklers slide on to the next board: they take out a defender or kick the ball.',
         art: '<rect x="44" y="9" width="14" height="28" stroke="#e0574a" stroke-width="2.5"/>' + line('M4 23H22', ink) + head(28, 23, ink) + '<circle cx="38" cy="23" r="7" fill="#fff" stroke="#26262e" stroke-width="1.5"/><path d="M38 19.5l3 2.2-1.1 3.5h-3.8l-1.1-3.5Z" fill="#26262e"/>' },
       { key: 'sling', title: 'Fowl Play: birds and the slingshot', text: 'Arrows push birds, which slide until something stops them, even onto other boards. A bird that slides onto the slingshot sits on it: tap the slingshot, then a direction, to throw it. It breaks the first wooden wall it meets.',
         art: '<path d="M14 40V26L6 14M14 26l8-12" stroke="#6a4220" stroke-width="4" stroke-linecap="round"/><path d="M6 14Q14 22 22 14" stroke="#3a2c34" stroke-width="2"/><rect x="44" y="6" width="5" height="34" rx="2" fill="' + wood + '"/><ellipse cx="32" cy="22" rx="7" ry="5.5" fill="#3d8bf2"/><circle cx="36" cy="18" r="4" fill="#3d8bf2"/><path d="M39.5 17.5l3 1-3 1Z" fill="#f5a524"/>' },
@@ -7747,6 +7937,7 @@
     audio();
     if (current && current.mode === 'poem') { poemHint(); return; }
     if (current && current.mode === 'challenge') { challengeHint(); return; }
+    if (specialHints()) { specialHint(); return; }
     var l = current.level, sol = E.solve(l, state, l.big ? 6000 : 80000);
     if (E.effectsOf(l).length && sol.solved && sol.sequence.length && !E.canLaunch(l, state, sol.sequence[0])) {
       // The best arrow is frozen or waiting: point at a move that helps right now.
@@ -7854,6 +8045,7 @@
     arrows: function () { return current.level.arrows; },
     rawState: function () { return state; },
     rawLevel: function () { return current.level; },
+    hintAim: function () { return aim ? aim.hint : undefined; },
     dbgHint: function () { return { mode: current.mode, coop: !!current.coop, rc: roomChallenge(), left: hintsLeft, ended: ended, busy: busy(), goal: current.goal, online: coop && coop.online, hidden: $('bHint').hidden }; },
     open: function (set, i) { openLevel(set, i); },
     challenge: function (i) { openChallenge(i); },

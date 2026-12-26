@@ -21,7 +21,7 @@ body{background:var(--sky-a);color:var(--ink);font-family:var(--body);-webkit-ta
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-@media (prefers-reduced-motion:reduce){.scenebg .ppan{animation:none}}
+@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree,.pflag,.pshot{animation:none}}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -324,6 +324,14 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 @keyframes pbird{0%{transform:translate(0,0);opacity:0}4%{opacity:1}25%{transform:translate(calc(var(--fx)*.25*var(--s,1)*1px),calc(-30*var(--s,1)*1px))}50%{transform:translate(calc(var(--fx)*.5*var(--s,1)*1px),calc(10*var(--s,1)*1px))}75%{transform:translate(calc(var(--fx)*.75*var(--s,1)*1px),calc(-20*var(--s,1)*1px))}96%{opacity:1}100%{transform:translate(calc(var(--fx)*var(--s,1)*1px),0);opacity:0}}
 .pfire{animation:pfire 3s ease-in-out infinite alternate}
 @keyframes pfire{0%{opacity:.05;transform:translate(0,0)}60%{opacity:.95}100%{opacity:.2;transform:translate(calc(var(--fx)*var(--s,1)*1px),calc(var(--fy)*var(--s,1)*1px))}}
+.ptree{animation:ptree 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes ptree{from{transform:skewX(.7deg)}to{transform:skewX(-1deg)}}
+.ptree.b{animation-name:ptreeb}@keyframes ptreeb{from{transform:skewX(1.6deg)}to{transform:skewX(-2.4deg) scaleY(1.015)}}
+.pflag{animation:pflag 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:0 30%}.pflag.l{transform-origin:100% 30%;animation-name:pflagl}
+@keyframes pflag{0%,100%{transform:skewY(-5deg) scaleX(1)}30%{transform:skewY(3deg) scaleX(.9)}60%{transform:skewY(8deg) scaleX(.97)}80%{transform:skewY(1deg) scaleX(.88)}}
+@keyframes pflagl{0%,100%{transform:skewY(5deg) scaleX(1)}30%{transform:skewY(-3deg) scaleX(.9)}60%{transform:skewY(-8deg) scaleX(.97)}80%{transform:skewY(-1deg) scaleX(.88)}}
+.pshot{animation:pshot 22s linear infinite;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pshot{0%{transform:translate(calc(var(--fx)*var(--s,1)*-.5px),calc(var(--fy)*var(--s,1)*-.35px)) rotate(-360deg);opacity:0}3%{opacity:1}12%{transform:translate(0,0);opacity:1}15%{transform:translate(0,0);animation-timing-function:ease-out}17.4%{transform:translate(calc(var(--fx)*var(--s,1)*.62px),calc(var(--fy)*var(--s,1)*1.12px)) scale(.62) rotate(340deg);animation-timing-function:ease-in}19%{transform:translate(calc(var(--fx)*var(--s,1)*1px),calc(var(--fy)*var(--s,1)*1px)) scale(.45) rotate(520deg)}21%{transform:translate(calc(var(--fx)*var(--s,1)*1.01px),calc(var(--fy)*var(--s,1)*.79px)) scale(.45) rotate(560deg)}30%{transform:translate(calc(var(--fx)*var(--s,1)*1.02px),calc(var(--fy)*var(--s,1)*.79px)) scale(.45) rotate(560deg);opacity:1}33%,100%{transform:translate(calc(var(--fx)*var(--s,1)*1.02px),calc(var(--fy)*var(--s,1)*.79px)) scale(.45) rotate(560deg);opacity:0}}
 .pgust{animation:pgust 12s ease-in-out infinite;opacity:0}
 @keyframes pgust{0%{transform:translateX(calc(var(--d)*var(--s,1)*-.4px));opacity:0}6%{opacity:.7}18%{opacity:.5}24%{transform:translateX(calc(var(--d)*var(--s,1)*.6px));opacity:0}100%{transform:translateX(calc(var(--d)*var(--s,1)*.6px));opacity:0}}
 @keyframes sweep{from{transform:rotate(-13deg)}to{transform:rotate(5deg)}}

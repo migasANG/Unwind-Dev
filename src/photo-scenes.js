@@ -14,6 +14,8 @@
     'winter-alt': { master: [6144, 2032], land: [0.41667, 0, -593], port: [0.55387, 1995, 0], panW: 3403, clouds: { big: [1091, 154, 488, 210], small: [2700, 150, 553, 235] }, chimney: [1129, 519], windows: [[542, 1129, 203, 226], [1084, 1129, 192, 226], [310, 1140, 85, 124]] },
     'spring-alt': { master: [6144, 2036], land: [0.41667, 0, -592], port: [0.55387, 1992, 0], panW: 3403, clouds: { big: [1090, 132, 487, 208], small: [2700, 130, 551, 235] }, chimney: [1131, 520], windows: [[537, 1103, 198, 209], [1091, 1103, 170, 209], [317, 1114, 68, 113]] },
     'summer-alt': { master: [2016, 956], land: [1.26984, 0, -226], port: [1.41716, 1765, 0], panW: 2857, clouds: { big: [309, 241, 340, 167], small: [1213, 163, 289, 117] }, windows: [[1587, 149, 48, 42]] },
+    // Matchday's pitch. The trees, bushes, flags and clouds are lifted out, so they can move.
+    pitch: { master: [1672, 941], land: [1.5311, 0, 0], port: [2.4, 862, 0], panW: 4013, clouds: { big: [300, 48, 292, 134], small: [1432, 32, 194, 104] } },
     'autumn-alt': { master: [2016, 1044], land: [1.26984, 0, -114], port: [1.41716, 1640, 0], panW: 2857, clouds: { big: [1248, 86, 334, 128] } }
   };
   // An alternative scene has its season's weather, wildlife and music.
@@ -105,6 +107,46 @@
   }
   function photoExtras(season, W, H, U, r, f, T, k, port) {
     var out = '', i;
+    if (season === 'pitch') {
+      var G = PHOTO_GEO.pitch, P = function (x, y) { return port ? [x * k, y * k + G.port[1]] : [x * k, y * k]; };
+      // Two more clouds, where the painting had them.
+      [['big', 1062, 146, 0.8, 95], ['small', 566, 236, 0.86, 120]].forEach(function (c, j) {
+        var p = P(c[1], c[2]), g = G.clouds[c[0]];
+        out += '<image class="pdrift" style="--a:' + (j ? 70 : -90) + ';--b:' + (j ? -80 : 60) + ';animation-duration:' + c[4] + 's;animation-delay:' + (-j * 31 - 12) + 's" href="bg/pitch-cloud-' + c[0] + '.webp" x="' + f(p[0]) + '" y="' + f(p[1]) + '" width="' + f(g[2] * k * c[3]) + '" height="' + f(g[3] * k * c[3]) + '"/>';
+      });
+      // Trees and bushes lean in the wind. The painting underneath hides their edges.
+      [['tree-l', 0, 40, 325, 356, 6.5], ['tree-r', 1450, 138, 222, 250, 7.4], ['bush-l', 0, 795, 216, 146, 4.6], ['bush-r', 1338, 795, 334, 146, 5.2]].forEach(function (t, j) {
+        var p = P(t[1], t[2]);
+        out += '<image class="ptree' + (j > 1 ? ' b' : '') + '" style="animation-duration:' + t[5] + 's;animation-delay:' + (-j * 1.7) + 's" href="bg/pitch-' + t[0] + '.webp" x="' + f(p[0]) + '" y="' + f(p[1]) + '" width="' + f(t[3] * k) + '" height="' + f(t[4] * k) + '"/>';
+      });
+      // Corner flags: the pole stays, the cloth waves.
+      [[169.5, -1], [1505.5, 1]].forEach(function (q, j) {
+        var p = P(q[0], 424), c = q[1] * k;
+        out += '<path d="M' + f(p[0]) + ' ' + f(p[1]) + 'v' + f(46 * k) + '" stroke="#d8392f" stroke-width="' + f(6 * k) + '" stroke-linecap="round"/>' +
+          '<path class="pflag' + (q[1] < 0 ? ' l' : '') + '" style="animation-delay:' + (-j * 0.5) + 's" fill="#f04a3e" d="M' + f(p[0]) + ' ' + f(p[1]) + 'q' + f(22 * c) + ' ' + f(9 * k) + ' ' + f(46 * c) + ' ' + f(23 * k) + 'l' + f(-9 * c) + ' ' + f(4 * k) + ' ' + f(7 * c) + ' ' + f(9 * k) + 'q' + f(-24 * c) + ' ' + f(-2 * k) + ' ' + f(-44 * c) + ' ' + f(3 * k) + 'Z"/>';
+      });
+      // Now and then a ball is shot into the goal.
+      var b0 = P(330, 700), b1 = P(780, 455), br = 15 * k;
+      out += '<g class="pshot" style="--fx:' + f(b1[0] - b0[0]) + ';--fy:' + f(b1[1] - b0[1]) + '"><circle cx="' + f(b0[0]) + '" cy="' + f(b0[1]) + '" r="' + f(br) + '" fill="#fff" stroke="#2a2d3a" stroke-width="' + f(1.6 * k) + '"/>' +
+        [[0, 0, 0.34], [0, -0.82, 0.24], [0.78, -0.24, 0.24], [0.5, 0.68, 0.24], [-0.5, 0.68, 0.24], [-0.78, -0.24, 0.24]].map(function (d) { return '<circle cx="' + f(b0[0] + d[0] * br) + '" cy="' + f(b0[1] + d[1] * br) + '" r="' + f(d[2] * br) + '" fill="#2a2d3a"/>'; }).join('') + '</g>';
+      // Butterflies over the daisies, birds far off, and pollen in the warm air.
+      [['#ffd23f', '#f59f1a', 200, 760], ['#fff', '#b9c4e6', 1330, 780]].forEach(function (c, j) {
+        var p = P(c[2], c[3]), z = 1.2 * U;
+        out += '<g class="pbutter" style="--k:' + f(U) + ';animation-duration:' + (16 + j * 5) + 's;animation-delay:' + (-j * 6) + 's"><g transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') scale(' + f(z) + ')">' +
+          '<g class="pwingl"><path d="M0 0C-4-12-18-14-17-4-16 3-8 4 0 2ZM0 2C-6 4-12 10-8 13-4 15 0 8 0 4Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1"/></g>' +
+          '<g class="pwingr"><path d="M0 0C4-12 18-14 17-4 16 3 8 4 0 2ZM0 2C6 4 12 10 8 13 4 15 0 8 0 4Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1"/></g>' +
+          '<ellipse rx="1.6" ry="6" cy="3" fill="#3b2a24"/></g></g>';
+      });
+      [[0.3, 2, 44, 0, 1, -8]].forEach(function (fl) {
+        var bs = 0.42 * U, birds = '';
+        [[0, 0, 1], [-120, -50, 0.85]].forEach(function (sp, q) {
+          birds += '<g transform="translate(' + sp[0] + ' ' + sp[1] + ') scale(' + sp[2] + ')"><svg x="-60" y="-55" width="120" height="110" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" style="animation-delay:' + (-q * 0.08) + 's" href="' + photoBirdStrip(E.BIRD_COLORS[q * 3]) + '" width="1440" height="110"/></svg></g>';
+        });
+        out += '<g class="pbird" style="--fx:' + Math.round(W * 1.35) + ';animation-duration:' + fl[2] + 's;animation-delay:' + fl[5] + 's"><g transform="translate(' + f(-W * 0.15) + ' ' + f(P(0, 250)[1]) + ') scale(' + f(bs) + ')">' + birds + '</g></g>';
+      });
+      out += photoSheet('prise', 22, W, H, r, function (x, y, a) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f((1.4 + a * 1.4) * U) + '" fill="#fffbe0" opacity="' + f(0.35 + a * 0.4) + '"/>'; }, 'animation-duration:36s');
+      return out;
+    }
     if (season === 'winter') {
       // Snow in three depths, with the odd gust pushing it sideways, and the gusts themselves as faint streaks.
       [[120, 1.6, 22, 0.6, 140], [80, 2.6, 15, 0.8, 220], [36, 3.8, 10.5, 0.95, 320]].forEach(function (L) {
