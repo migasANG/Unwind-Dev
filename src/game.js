@@ -109,6 +109,8 @@
   if (audioPrefs.soundVol === undefined) audioPrefs.soundVol = 0.35;
   // Every session starts on Follow the level, while music and sound on/off are remembered.
   audioPrefs.theme = 'auto';
+  // How the game plays, set under Settings. follow: the view goes along with a sniper arrow to the board it lands on.
+  var playPrefs = load('unwind.play', { follow: true });
   var events = load('unwind.events', []);
 
   // Every analytics event goes through here. Connect a real service in this one function.
@@ -231,6 +233,8 @@
     nextBarAt = at + M.scheduleBar(ac, sectionBus, playingTheme, musicBar++, at);
   }
   // The arrow sound: a sine with a little triangle an octave up, through a soft echo.
+  // While a tune is being written out, its notes go through a tap of their own, so it can be cut off at once.
+  var tuneOut = null, tuneBus = null, tuneEnd = null;
   function pluck(freq, when, vol, decay) {
     if (!audioPrefs.sound) return;
     var c = audio(); if (!c) return;
@@ -239,7 +243,7 @@
     g2.gain.value = 0.12;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(sfxBus);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(tuneOut || sfxBus);
     o.start(t); o2.start(t); o.stop(t + d + 0.05); o2.stop(t + d + 0.05);
     o.onended = function () { g.disconnect(); g2.disconnect(); };
   }
@@ -283,7 +287,19 @@
     setDuck(level === undefined ? 0.1 : level);
     duckTimer = setTimeout(function () { setDuck(1); }, seconds * 1000);
   }
+  function stopTune() {
+    if (!tuneBus) return;
+    var b = tuneBus, now = ac.currentTime; tuneBus = null; clearTimeout(tuneEnd);
+    b.gain.cancelScheduledValues(now); b.gain.setValueAtTime(b.gain.value, now); b.gain.linearRampToValueAtTime(0, now + 0.03);
+    setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 60);
+    setDuck(1); tuneLabel();
+  }
+  function tuneLabel() { var b = $('sheetHost').querySelector('#replayTune'); if (b) b.textContent = tuneBus ? 'Stop my tune' : 'Play my tune'; }
+  // Anything pressed while a tune plays ends it: any button, or the board. The volume sliders do not.
+  document.addEventListener('click', function (ev) { var b = tuneBus && ev.target.closest && ev.target.closest('button,a,summary'); if (b && b.id !== 'replayTune') stopTune(); }, true);
+  document.addEventListener('pointerdown', function (ev) { if (tuneBus && ev.target.id === 'board') stopTune(); }, true);
   function stopJingle() {
+    stopTune();
     if (!jingleBus || !ac) return;
     var j = jingleBus; jingleBus = null;
     j.gain.setTargetAtTime(0, ac.currentTime, 0.12);
@@ -307,8 +323,8 @@
   // each bar chosen to fit the melody, and an ending that comes home to G.
   function playTune() {
     stopJingle();
-    if (!tune.length) return;
-    audio();
+    if (!tune.length || !audioPrefs.sound || !audio()) return;
+    tuneBus = tuneOut = ac.createGain(); tuneBus.connect(sfxBus);
     var notes = tune.slice();
     if (notes.length > 32) { var keep = notes.slice(0, 4).concat(notes.slice(-4)), mid = notes.slice(4, -4), pick = []; for (var q = 0; q < 24; q++) pick.push(mid[Math.floor(q * mid.length / 24)]); notes = keep.slice(0, 4).concat(pick, keep.slice(4)); }
     var beat = 0.34, swing = 0.04;
@@ -337,7 +353,9 @@
     pluck(98, t, 0.24, 3); pluck(196, t, 0.32, 3);
     [246.94, 293.66, 392, 493.88].forEach(function (f, j) { pluck(f, t + 0.12 + j * 0.1, 0.24 - j * 0.03, 2.6); });
     total = t + 2.8;
+    tuneOut = null;
     duckFor(total, 0);
+    tuneEnd = setTimeout(stopTune, total * 1000); tuneLabel();
   }
   function timeUpSound() {
     if (!audioPrefs.sound) return;
@@ -405,15 +423,22 @@
     }); }, next ? 90 : 0); }); });
   }
   // A gentle crossfade: the scene, sky, sun, board and menus all drift to the new colours together.
-  var BG_FADE = 1400, nextFade = 1400;
+  var BG_FADE = 1400, nextFade = 1400, oldBoard = null;
+  // The faded copy still shows the arrows as they were. The moment anything moves it has to go, or it leaves ghosts.
+  function dropOldBoard() {
+    if (!oldBoard) return;
+    var c = oldBoard; oldBoard = null;
+    c.remove();
+  }
   function commitBackground(ask, fresh, next) {
     BG_FADE = nextFade; nextFade = 1400;
     document.documentElement.style.setProperty('--bgfade', (BG_FADE / 1000) + 's');
     var old = $('seasonBg'), sun = $('sun'), board = $('board'), sunWasOn = !sun.hidden;
     document.body.classList.add('bgswap');
     // A copy of the board as it looks now fades out while the real one draws in the new colours.
-    if (!reduced) {
-      var copy = document.createElement('canvas');
+    dropOldBoard();
+    if (!reduced && !flights.length && !Object.keys(bounces).length) {
+      var copy = oldBoard = document.createElement('canvas');
       copy.className = 'boardfade'; copy.width = board.width; copy.height = board.height;
       var cg = copy.getContext('2d');
       cg.drawImage(board, 0, 0);
@@ -430,7 +455,7 @@
       }
       board.parentNode.insertBefore(copy, board.nextSibling);
       requestAnimationFrame(function () { copy.style.opacity = '0'; });
-      setTimeout(function () { copy.remove(); }, BG_FADE + 60);
+      setTimeout(function () { if (oldBoard === copy) oldBoard = null; copy.remove(); }, BG_FADE + 60);
     }
     if (fresh) {
       old.removeAttribute('id');
@@ -1421,6 +1446,8 @@
     var kind = special(), levels = roomLevels(), states = roomStates();
     if (kind === 'poem') { poemCheck(); return; }
     if (kind === 'sling' && inRoom() && coopAllWon()) return;
+    // A tackler still on its way may change everything.
+    if (inRoom() && (coop.tackling || coop.boards.some(function (B) { return B.queue.length; }))) return;
     var any = levels.some(function (L, i) { return E.anyMove(L, states[i]); });
     if (!any) stuckSoon(kind === 'football' ? 'No moves left: the ball can no longer reach the goal.' : 'No moves left: some arrows can never leave now.');
   }
@@ -1748,7 +1775,10 @@
     });
   }
   function specialHint() {
-    if (ended || busy()) return;
+    if (ended || busy() || coop.tackling) return;
+    var due = -1;
+    coop.boards.forEach(function (B, b) { if (due < 0 && B.queue.some(function (q) { return !q.pass; })) due = b; });
+    if (due >= 0) { if (due !== coop.idx) coopSwitch(due); setCaption('A shot is landing on this board. Watch it, then ask for a hint again.'); return; }
     var levels = roomLevels(), states = roomStates(), t0 = performance.now(), pick = null, sure = true, sol;
     // While the last way found is still being followed, its next move is ready at once.
     var here = roomKey(states), known = coop.way && coop.way[here];
@@ -2183,6 +2213,8 @@
         }, Math.max(0, tp * flp.duration));
       }
       if (!m.sniper) return;
+      var held = (res.held || []).filter(function (h) { return h.by === m.id; })[0];
+      if (held) { queueTackle(from, m, held, flights[flights.length - res.results.length + k]); return; }
       if (l.goals) { tackleRun(from, m, (res.tackles || []).filter(function (t) { return t.by === m.id; })[0], flights[flights.length - res.results.length + k]); return; }
       var c = r.check, corner = c.path && c.path.length ? c.path[c.path.length - 1] : E.headOf(m), to = E.coopNeighbour(from, c.endDir, coop.n);
       var fl = flights[flights.length - res.results.length + k];
@@ -2199,7 +2231,8 @@
   /* Matchday's tacklers: once the sniper arrow has left its board, the view follows it to the next one, where it takes
      a defender off the pitch or kicks the ball. The rules have already been played; this only shows them. */
   function tackleRun(from, m, t, fl) {
-    var q = Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel), leave = (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration, t0 = performance.now();
+    // fl: the arrow's flight off its own board. Without one the tackler is already here, and only its last board is shown.
+    var q = fl ? Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel) : 0, leave = fl ? (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration : 0, t0 = performance.now();
     if (!t || t.kind === 'none') { setCaption(t ? 'The tackler slid across every board and hit nothing.' : 'The tackler slid off the pitch.'); return; }
     var L = coop.boards[t.b].level, last0 = t.segs.length - 1, out = t.path[t.path.length - 1];
     // Every board it crosses is shown in turn. It comes in from outside each one, and stops just before what it hits.
@@ -2207,6 +2240,7 @@
       var p0 = sg.path[0], p1 = sg.path[sg.path.length - 1];
       return { b: sg.b, path: [[p0[0] - E.DX[t.dir] * 1.5, p0[1]], i === last0 ? [out[0] - E.DX[t.dir] * 0.55, out[1]] : [p1[0] + E.DX[t.dir] * 1.5, p1[1]]] };
     });
+    if (!fl) legs = legs.slice(-1);
     var ballTrip = null;
     if (t.push && t.push.moved !== false) {
       var segs = t.ball ? t.ball.segs : [{ b: t.b, path: t.push.path }], last = t.ball ? t.ball.result : 'moved';
@@ -2506,11 +2540,51 @@
     B.queue.push(item);
     if (!item.pass) { pluck(659.3, 0, 0.12, 0.5); pluck(523.3, 0.14, 0.12, 0.6); buzz(18); }
     if (to === coop.idx) coopMaybeStart(to);
+    else if (following()) followShots();
     else {
       setCaption('Something is happening on board ' + (to + 1) + '.');
       $('caption').setAttribute('data-goto', to); $('caption').classList.add('goto');
     }
     coopNav();
+  }
+  function following() { return playPrefs.follow && !(coop && coop.online); }
+  // Follow snipers: the view goes to the board a shot is about to land on. Several shots are watched one after another,
+  // and the view never leaves a board where something is still coming in.
+  var followTimer = 0;
+  function followShots() {
+    clearTimeout(followTimer);
+    if (!coop || ended || !following()) return;
+    var live = function (q) { return !q.pass; }, next = -1;
+    coop.boards.forEach(function (B, b) { if (next < 0 && b !== coop.idx && B.queue.some(live)) next = b; });
+    if (next < 0) return;
+    if (coop.boards[coop.idx].queue.some(live) || coopBusy(coop.idx) || coopHold || $('sheetHost').firstChild) { followTimer = setTimeout(followShots, 300); return; }
+    coop.boards[next].queue.forEach(function (q) { q.followed = true; });
+    coopSwitch(next);
+    followTimer = setTimeout(followShots, 300);
+  }
+  // Without following, a tackler waits like any other sniper: it plays once its board is in view.
+  function queueTackle(from, m, h, fl) {
+    var q = Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel), leave = (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration, room = coop;
+    coop.tackling = (coop.tackling || 0) + 1;
+    setTimeout(function () { room.tackling--; if (coop === room && !ended) sendTackle({ from: from, dir: h.dir, y: h.y, m: m }); }, Math.max(0, leave));
+  }
+  function sendTackle(k) {
+    var t = E.tackle(roomLevels(), roomStates(), k.from, k.dir, k.y, true);
+    if (!t || t.kind === 'none') { setCaption(t ? 'The tackler slid across every board and hit nothing.' : 'The tackler slid off the pitch.'); whenIdle(specialCheck); return; }
+    var B = coop.boards[t.b];
+    B.queue.push({ from: k.from, dir: k.dir, entry: [k.dir === 1 ? -1 : B.level.w, k.y], extra: 1, targetId: t.kind === 'arrow' ? t.id : -1, pass: false, flying: null, waiting: false, tackle: k });
+    pluck(659.3, 0, 0.12, 0.5); pluck(523.3, 0.14, 0.12, 0.6); buzz(18);
+    if (t.b === coop.idx) coopMaybeStart(t.b);
+    else { setCaption('Something is happening on board ' + (t.b + 1) + '.'); $('caption').setAttribute('data-goto', t.b); $('caption').classList.add('goto'); }
+    coopNav();
+  }
+  function landTackle(B, b, q) {
+    B.queue = B.queue.filter(function (x) { return x !== q; });
+    var k = q.tackle, look = E.tackle(roomLevels(), roomStates(), k.from, k.dir, k.y, true);
+    // The pitch may have changed since: what it meets now can be on another board.
+    if (!look || look.kind === 'none' || look.b !== b) { sendTackle(k); return; }
+    tackleRun(b, k.m, E.tackle(roomLevels(), roomStates(), k.from, k.dir, k.y), null);
+    setCaption(coopBoardCaption(b)); coopNav();
   }
   // Every sniper on its way to a board warns and flies in on its own, so several can come in at the same time.
   function coopMaybeStart(b) {
@@ -2526,6 +2600,7 @@
       if (!coop || ended || coop.idx !== b || B.queue.indexOf(q) < 0) return;
       // Never at the same time as a parachute.
       if (coopBusy(b, 'sniper')) { setTimeout(function () { coopStartOne(B, b, q); }, 450); return; }
+      if (q.tackle) { if (busy()) setTimeout(function () { coopStartOne(B, b, q); }, 300); else landTackle(B, b, q); return; }
       var hit = coopWalk(B.level, B.state, q.entry, q.dir), dist = 0;
       for (var i = 1; i < hit.pts.length; i++) dist += Math.abs(hit.pts[i][0] - hit.pts[i - 1][0]) + Math.abs(hit.pts[i][1] - hit.pts[i - 1][1]);
       if (hit.kind !== 'none') dist -= 0.55;
@@ -2533,7 +2608,7 @@
       q.flying = { start: nowF + 380, hit: hit, dist: dist, duration: Math.min(1200, 260 + dist * 65) };
       coopEffect('enter', b, px(q.entry), q.dir, nowF);
       pluck(329.6, 0, 0.09, 0.4); pluck(493.9, 0.08, 0.09, 0.4); pluck(659.3, 0.16, 0.1, 0.5);
-    }, q.pass ? 60 : 2000);
+    }, q.pass ? 60 : q.followed || q.tackle ? 1100 : 2000);
     q.waitStart = performance.now();
   }
   function coopResolve(B, q, now) {
@@ -2592,7 +2667,7 @@
       ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.95, r * 0.72); ctx.lineTo(-r * 0.95, r * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(r * 1.05) + 'px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('!', 0, r * 0.18);
-      if (item.waiting && item.waitStart) { var cd = Math.min(1, (now - item.waitStart) / 2000); ctx.strokeStyle = '#d4161f'; ctx.lineWidth = Math.max(2, cs * 0.06); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 1.45, -Math.PI / 2, -Math.PI / 2 + cd * Math.PI * 2); ctx.stroke(); }
+      if (item.waiting && item.waitStart) { var cd = Math.min(1, (now - item.waitStart) / (item.followed || item.tackle ? 1100 : 2000)); ctx.strokeStyle = '#d4161f'; ctx.lineWidth = Math.max(2, cs * 0.06); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 1.45, -Math.PI / 2, -Math.PI / 2 + cd * Math.PI * 2); ctx.stroke(); }
       ctx.restore();
     });
     // Snipers flying in, all at once.
@@ -2819,6 +2894,7 @@
   // Moves the view to another board, with a short slide.
   function coopSwitch(i, focusId) {
     if (!coop || i === coop.idx || i < 0 || i >= coop.n) return;
+    dropOldBoard();
     var from = coop.idx, dx = Math.sign(coopPos(i).c - coopPos(from).c), dy = Math.sign(coopPos(i).r - coopPos(from).r);
     aim = null;
     if (!reduced) {
@@ -3087,7 +3163,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b26';
+  var BUILD = '2026.12.26-b27';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4039,6 +4115,7 @@
     if ($('sheetHost').firstChild && now - lastDrawn < 66) return;
     lastDrawn = now;
     if (current.coop) coopZoomTick();
+    if (oldBoard && (flights.length || trips.length || Object.keys(bounces).length)) dropOldBoard();
     ctx.clearRect(0, 0, vw, vh);
     var l = current.level, w = Math.max(3, cs * 0.17);
     if (activeScene) {
@@ -5788,6 +5865,7 @@
   }
   function onTap(id) {
     if (ended || (current.coop && coop && coop.saved)) return;
+    if (id >= 0 || id <= -9) dropOldBoard();
     if (special() && busy()) return;
     if (id <= -9) { if (special()) specialTapCode(id); return; }
     if (id < 0) return;
@@ -5802,7 +5880,7 @@
     if (current.goal === 'snipe' && current.level.arrows[id].hostage) { nudges[id] = performance.now() + 360; pluck(220, 0, 0.07, 0.3); setCaption('Tied up: only a sniper shot from the other board can take this hostage out.'); return; }
     var l = current.level, now = performance.now(), sk0 = special();
     if (current.mode === 'poem') poemSnap();
-    var rt = sk0 ? E.roomTap(roomLevels(), roomStates(), curIdx(), id, inRoom() ? coop.room.kick || { b: 0, x: 0, y: 0 } : { b: 0, x: 0, y: 0 }) : null, res = rt ? rt.res : E.tap(l, state, id);
+    var rt = sk0 ? E.roomTap(roomLevels(), roomStates(), curIdx(), id, inRoom() ? coop.room.kick || { b: 0, x: 0, y: 0 } : { b: 0, x: 0, y: 0 }, !following()) : null, res = rt ? rt.res : E.tap(l, state, id);
     if (current.mode === 'poem' && !res.ok && !(res.pushed && res.pushed.some(function (pu) { return pu.moved; }))) poemUndo.pop();
     if (res.pushed) { specialPushed(rt, res, now); if (inRoom()) coopSyncLives(); refresh(); whenIdle(specialCheck); return; }
     if (res.eggs) {
@@ -5896,6 +5974,7 @@
         }
       });
       if (rt && rt.tackles) res.tackles = rt.tackles;
+      if (rt && rt.held) res.held = rt.held;
       if (current.coop) coopAfterLaunch(id, res, now);
       hintStillGood();
       var sk = special();
@@ -5928,7 +6007,7 @@
      that set it off reaches that tile, and a blocked one bounces right then and costs a life. */
   function easeBack(q) { q = Math.max(0, Math.min(1, q)); return (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44; }
   function playTriggered(res, l, now, made) {
-    var info = {};
+    var info = {}, game = current;
     res.results.forEach(function (r, k) { var fl = made[k]; if (fl) info[r.id] = { start: fl.start, duration: fl.duration, travel: fl.travel, n: l.arrows[r.id].cells.length }; });
     res.triggered.forEach(function (tr) {
       var p = info[tr.by]; if (!p) return;
@@ -5944,6 +6023,7 @@
       } else {
         collisions++;
         setTimeout(function () {
+          if (current !== game) return;
           bounces[tr.id] = { start: performance.now(), reach: Math.max(0.14, tr.check.dist - 0.62), pts: trackOf(m, tr.check) };
           if (tr.check.blocker >= 0) blockerGlow[tr.check.blocker] = performance.now() + 420;
           thud(); buzz(26); setCaption('A trigger-happy arrow fired into something. A life is lost.');
@@ -6203,7 +6283,7 @@
       else if (bu >= 0) { var nb = nextBoarding(bu); if (nb >= 0) openBoarding(nb); else levelsSheet(CHALLENGE_SETS.some(function (x) { return x[0] === boardingSet(BOARDING[bu]); }) ? 'extra' : boardingSet(BOARDING[bu]) === 'light3' ? 'poems' : 'boarding', false, boardingSet(BOARDING[bu]) === 'light3' ? 'light3' : ''); }
       else levelsSheet();
     };
-    s.querySelector('#replayTune').onclick = function () { audio(); playTune(); };
+    s.querySelector('#replayTune').onclick = function () { audio(); if (tuneBus) stopTune(); else playTune(); };
     s.querySelector('#again').onclick = function () { if (c.coop && coop && coop.online) { netSend({ t: 'lobby' }); closeSheet(); return; } if (c.mode === 'poem') { openPoem(0, c.poem); return; } if (c.mode === 'challenge') { openChallenge(c.index); return; } if (c.coop && coop) coopRestart(); else begin(c); };
     s.querySelector('#winLevels').onclick = function () { levelsSheet(); };
     s.querySelector('#next').focus({ preventScroll: true });
@@ -6630,7 +6710,7 @@
       if (coop.room.key === 'fb1') return ['chmatch'];
       if (coop.room.key === 'sl1') return ['chwood'];
       var tack = k === 'football' && coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.sniper; }); });
-      var first = k === 'football' ? (tack ? ['tackle'] : ['chmatch']) : ['chwood'].concat(coop.room.key !== 'sl1' ? ['birdbreak'] : []);
+      var first = k === 'football' ? (tack ? ['chmatch', 'tackle'] : ['chmatch']) : ['chwood'].concat(coop.room.key !== 'sl1' ? ['birdbreak'] : []);
       if (k === 'sling' && coop.boards.some(function (B) { return B.level.nests && B.level.nests.length; })) first.push('nest');
       return first.concat(Object.keys(here));
     }
@@ -6682,7 +6762,7 @@
       boards: [[[[[0, 1], [1, 1]]], [[[0, 2], [1, 2], [2, 2]]]], [[[[0, 0], [1, 0], [2, 0]]], [[[1, 2], [1, 1]]]]],
       steps: [{ b: 0, tap: 0, say: 'Play the arrows on this board' }, { nav: 1, say: 'Tap the edge button to move to board 2' }, { b: 1, tap: 0, say: 'Board 2 is yours to play too' }, { b: 1, tap: 1, say: 'Lives are shared by all boards' },
         { nav: 0, say: 'Tap it again to go back' }, { b: 0, tap: 1, say: 'Clear every board to win' }] },
-    sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
+    sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
       boards: [[[[[1, 1], [2, 1], [3, 1]], { sniper: true }], [[[0, 0], [1, 0]]]], [[[[0, 1], [1, 1]]], [[[3, 1], [2, 1]]]]],
       steps: [{ b: 1, tap: 1, say: 'These two arrows block each other' }, { b: 0, tap: 0, say: 'A sniper flies on to the next board' }, { b: 1, tap: 1, say: 'It destroyed the first arrow it hit' }, { b: 0, tap: 1, say: '' }] },
     portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it goes into a portal and comes out on the next board, and keeps going through every board in its way. If its way is blocked anywhere, it comes back and a life is lost.', w: 4, h: 3, gap: 1,
@@ -7418,7 +7498,7 @@
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="1.5" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.5"/><path d="M7.4 22.5L14 27L20.6 22.5" stroke="#8a6a3a" stroke-width="1.3"/><rect x="40" y="16" width="16" height="12" rx="1.6" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.6"/><path d="M40.5 16.6L48 22L55.5 16.6" stroke="#8a6a3a" stroke-width="1.4"/><path d="M48 26c-3-2-2.2-4-.8-4 .5 0 .8.5.8.5s.3-.5.8-.5c1.4 0 2.2 2-.8 4z" fill="#c8283a" stroke="none"/>' },
       { key: 'hostage', title: 'Hostage arrow', text: 'Its number counts down every time you launch an arrow by hand on another board (sniper hits and trigger-happy reactions are not moves). Launch it before it reaches 0 to rescue it. At 0 it is lost: you lose a life, or the perfect run on boards without lives, and in a challenge the game.',
         art: line('M4 23H50', '#8a4b1c') + head(56, 23, '#8a4b1c') + '<circle cx="26" cy="23" r="10" fill="#8a4b1c" stroke="' + card + '" stroke-width="2"/><text x="26" y="27.500" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Figtree,system-ui,sans-serif">5</text>' },
-      { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.',
+      { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.',
         art: line('M4 23H50', sn) + head(56, 23, sn) + '<circle cx="26" cy="23" r="9" fill="' + card + '" stroke="' + sn + '" stroke-width="2.5"/><circle cx="26" cy="23" r="3.5" stroke="' + sn + '" stroke-width="2"/>' }
     ];
     var hereMp = {};
@@ -7917,9 +7997,11 @@
         .catch(function () { clearTimeout(timer); send.disabled = false; say('The report could not be sent. You can post it in our Discord instead.', 'bad'); });
     };
   }
+  var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
   function settingsSheet() {
+    var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
-    var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div>' + languageRow() +
+    var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div><div class="tabs two" role="tablist">' + SETTINGS_TABS.map(function (k) { return '<button role="tab" data-stab="' + k[0] + '" aria-selected="' + (k[0] === tab0) + '">' + k[1] + '</button>'; }).join('') + '</div><div class="pane" data-pane="general">' + languageRow() +
       '<div class="setting"><span id="lMusic">Music</span><button class="switch" id="sMusic" role="switch" aria-labelledby="lMusic" aria-checked="' + audioPrefs.music + '"></button></div>' + volumeBar('vMusic', 'Music volume', audioPrefs.musicVol) +
       '<div class="setting"><span id="lSound">Sound effects</span><button class="switch" id="sSound" role="switch" aria-labelledby="lSound" aria-checked="' + audioPrefs.sound + '"></button></div>' + volumeBar('vSound', 'Sound volume', audioPrefs.soundVol) +
       '<p class="now" id="nowPlaying"></p><details class="mpx"><summary>Music themes</summary><div class="modes">' + themeRow('auto', 'Follow the level', 'Matches the time of day or season') + M.THEMES.slice().sort(function (p, q) { return THEME_ORDER.indexOf(p.id) - THEME_ORDER.indexOf(q.id); }).map(function (t) { return themeRow(t.id, t.name, t.mood); }).join('') + '</div></details>';
@@ -7930,8 +8012,16 @@
       '<p class="discordNote">Chat with other players, share ideas and report bugs</p>';
     html += '<button class="tomenu" id="reportBtn">Report a problem</button>';
     if (!g3) html += '<button class="tomenu" id="playIntro">Play the intro</button>';
-    html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
+    html += '<button class="tomenu" id="toMenu">Go to Main Menu</button></div>' +
+      '<div class="pane off" data-pane="play"><div class="setting big"><span id="lFollow">Follow snipers<small id="followSay"></small></span><button class="switch" id="sFollow" role="switch" aria-labelledby="lFollow" aria-checked="' + !!playPrefs.follow + '"></button></div></div>';
     var s = sheet(html);
+    var followSay = function () { s.querySelector('#followSay').textContent = playPrefs.follow ? 'The view goes with a sniper arrow to the next board and shows the hit. Works on Matchday too.' : 'The view stays where it is. The shot waits until you go to its board.'; };
+    followSay();
+    s.querySelector('#sFollow').onclick = function () { playPrefs.follow = !playPrefs.follow; save('unwind.play', playPrefs); this.setAttribute('aria-checked', playPrefs.follow); followSay(); };
+    s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
+      s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
+    }; });
     s.querySelector('#reportBtn').onclick = function () { reportSheet(); };
     if (s.querySelector('#playIntro')) s.querySelector('#playIntro').onclick = function () { closeSheet(); playIntro(); };
     wireLanguage(s);
@@ -8146,6 +8236,9 @@
     coop: function () { return coop; },
     coopSwitch: function (i) { coopSwitch(i); },
     openCoop: function (seed, big) { loadingSync = true; try { openCoop(seed, big); } finally { loadingSync = false; } }, openCoopTutorial: openCoopTutorial, lobby: function () { return lobby; }, openLobby: function () { lobby = null; lobbySheet(); }, openOnline: function (sc) { onlineSheet(sc || 'home'); }, netDrop: function () { if (net.ws) net.ws.close(); }, netSilence: function () { clearInterval(net.ping); net.leaving = true; }, netState: function () { return { ready: net.ws && net.ws.readyState, retries: net.retries, leaving: net.leaving, code: net.code, gameReady: net.ready, pending: (net.pending || []).length }; },
+    follow: function (v) { playPrefs.follow = v; },
+    ghost: function () { return document.querySelectorAll('.boardfade').length; },
+    tuneOn: function () { return !!tuneBus; },
     sideline: function (n) { return document.querySelectorAll('.pitchfx').length; },
     cycle: function () { return { i: bgCycle.i, gap: bgCycle.gapUntil, on: cycleOn(), bar: musicBar, playing: playingTheme, want: wantedTheme(), bg: shownBackground(), season: $('seasonBg').getAttribute('data-season'), color: colors.name }; },
     cycleFinishSong: function () { if (ac) { musicBar = 1e6; nextBarAt = 0; } bgCycle.endAt = 0; },

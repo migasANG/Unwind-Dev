@@ -663,7 +663,8 @@
     return ball;
   }
   // One tap on a board of a room, with the ball carried across boards. After an out or an own goal the ball comes back.
-  function roomTap(boards, states, b, id, kick) {
+  // hold: a tackler is only reported (out.held), and is played with tackle() once someone watches it arrive.
+  function roomTap(boards, states, b, id, kick, hold) {
     var L = boards[b], S = states[b], res = tap(L, S, id), out = { res: res, ball: null };
     (res.pushed || []).forEach(function (pu) {
       if (!pu.exit) return;
@@ -683,6 +684,7 @@
     if (res.ok && L.goals) res.results.forEach(function (r) {
       var m = L.arrows[r.id];
       if (!m.sniper) return;
+      if (hold) { (out.held = out.held || []).push({ by: r.id, dir: r.check.endDir, y: tipOf(m, S)[1] }); return; }
       var t = tackle(boards, states, b, r.check.endDir, tipOf(m, S)[1]);
       if (t) (out.tackles = out.tackles || []).push(Object.assign({ by: r.id }, t));
     });

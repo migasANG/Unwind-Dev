@@ -119,33 +119,43 @@
         var p = P(t[1], t[2]);
         out += '<image class="ptree' + (j > 1 ? ' b' : '') + '" style="animation-duration:' + t[5] + 's;animation-delay:' + (-j * 1.7) + 's" href="bg/pitch-' + t[0] + '.webp" x="' + f(p[0]) + '" y="' + f(p[1]) + '" width="' + f(t[3] * k) + '" height="' + f(t[4] * k) + '"/>';
       });
-      // Corner flags: a wave runs down the cloth from the pole to the tip, growing as it goes, with a darker fold in it.
+      // Corner flags: a plain square of cloth on a white pole. A wave runs along it from the pole to the free edge.
       [[169.5, -1, 1.9], [1505.5, 1, 2.2]].forEach(function (q, j) {
-        var p = P(q[0], 424), len = 54, tall = 40, steps = 12, N2 = 9;
-        var cloth = function (ph, from, to, half) {
+        var p = P(q[0], 424), len = 44, tall = 30, steps = 12, N2 = 10;
+        var edge = function (ph, n, down) {
+          var u = n / N2, turn = u * 5 - ph * Math.PI * 2, w = Math.sin(turn) * 3.6 * Math.pow(u, 0.7), pull = Math.cos(turn) * 1.2 * u;
+          return f(p[0] + q[1] * (len * u + pull) * k) + ' ' + f(p[1] + (down * tall + w + u * 2.5) * k);
+        };
+        var cloth = function (ph, d0, d1) {
           var up = [], dn = [];
-          for (var n = from; n <= to; n++) {
-            var u = n / N2, w = Math.sin(u * 5.4 - ph * Math.PI * 2) * 6.5 * Math.pow(u, 0.8), pull = Math.cos(u * 5.4 - ph * Math.PI * 2) * 2.2 * u;
-            var cx = p[0] + q[1] * (len * u + pull) * k, mid = 18 + w + u * 5, hh = tall * (1 - u * 0.86) / 2;
-            up.push(f(cx) + ' ' + f(p[1] + (mid - (half ? 0 : hh)) * k)); dn.unshift(f(cx) + ' ' + f(p[1] + (mid + hh) * k));
-          }
+          for (var n = 0; n <= N2; n++) { up.push(edge(ph, n, d0)); dn.unshift(edge(ph, n, d1)); }
           return 'M' + up.concat(dn).join('L') + 'Z';
         };
-        var wave = function (from, to, half) {
-          var all = []; for (var m = 0; m <= steps; m++) all.push(cloth(m / steps, from, to, half));
+        var wave = function (d0, d1) {
+          var all = []; for (var m = 0; m <= steps; m++) all.push(cloth(m / steps, d0, d1));
           return 'd="' + all[0] + '">' + (reduced ? '' : '<animate attributeName="d" dur="' + q[2] + 's" repeatCount="indefinite" values="' + all.join(';') + '"/>') + '</path>';
         };
-        out += '<path d="M' + f(p[0]) + ' ' + f(p[1] - 5 * k) + 'v' + f(52 * k) + '" stroke="#f7f7f2" stroke-width="' + f(6 * k) + '" stroke-linecap="round"/><circle cx="' + f(p[0]) + '" cy="' + f(p[1] - 8 * k) + '" r="' + f(5 * k) + '" fill="#ffd23f"/>' +
-          '<g class="pflag"><path fill="#f04a3e" stroke="#c9342b" stroke-width="' + f(1.2 * k) + '" stroke-linejoin="round" ' + wave(0, N2) + '<path fill="#b92a24" opacity=".35" ' + wave(0, N2, true) + '</g>';
+        out += '<g class="pflag"><path fill="#ef4438" stroke="#c9342b" stroke-width="' + f(1.4 * k) + '" stroke-linejoin="round" ' + wave(0, 1) + '<path fill="#d9372d" ' + wave(0.72, 0.97) + '</g>' +
+          '<path d="M' + f(p[0]) + ' ' + f(p[1] - 4 * k) + 'v' + f(52 * k) + '" stroke="#f7f7f2" stroke-width="' + f(5.5 * k) + '" stroke-linecap="round"/>';
       });
       // Now and then the ball is passed across the pitch: once to the right, later back to the left.
-      var br = 17 * k, ballArt = '<circle r="' + f(br) + '" fill="#fff" stroke="#2a2d3a" stroke-width="' + f(1.7 * k) + '"/>' +
-        [[0, 0, 0.34], [0, -0.82, 0.24], [0.78, -0.24, 0.24], [0.5, 0.68, 0.24], [-0.5, 0.68, 0.24], [-0.78, -0.24, 0.24]].map(function (d) { return '<circle cx="' + f(d[0] * br) + '" cy="' + f(d[1] * br) + '" r="' + f(d[2] * br) + '" fill="#2a2d3a"/>'; }).join('');
-      if (!reduced) [[1, 730, 0], [-1, 610, 13]].forEach(function (q) {
-        var y = P(0, q[1])[1], x0 = q[0] > 0 ? -90 * k : W + 90 * k, z = q[1] > 650 ? 1 : 0.72;
-        out += '<g class="ppass" style="--fx:' + f(q[0] * (W + 180 * k)) + ';animation-duration:' + (port ? 34 : 26) + 's;animation-delay:' + (q[2] + 3) + 's"><g transform="translate(' + f(x0) + ' ' + f(y) + ') scale(' + z + ')">' +
-          '<ellipse class="pshade" cy="' + f(br * 1.05) + '" rx="' + f(br * 0.95) + '" ry="' + f(br * 0.26) + '" fill="#1f5a1a" opacity=".3"/>' +
-          '<g class="pbounce" style="--h:' + f(-120 * k) + 'px"><g class="pspin' + (q[0] < 0 ? ' l' : '') + '">' + ballArt + '</g></g></g></g>';
+      // The panels turn with the roll; the light and shade on the ball stay where they are.
+      var br = 19 * k, five = function (cx, cy, r5, rot) { var o = ''; for (var v = 0; v < 5; v++) { var an = rot + v * Math.PI * 2 / 5; o += (v ? 'L' : 'M') + f(cx + Math.cos(an) * r5) + ' ' + f(cy + Math.sin(an) * r5); } return o + 'Z'; };
+      var seams = '', patches = five(0, 0, br * 0.36, -Math.PI / 2);
+      for (i = 0; i < 5; i++) {
+        var an2 = -Math.PI / 2 + i * Math.PI * 2 / 5, ca = Math.cos(an2), sa = Math.sin(an2), l1 = an2 - 0.36, l2 = an2 + 0.36;
+        patches += five(ca * br * 0.99, sa * br * 0.99, br * 0.33, an2 + Math.PI);
+        seams += 'M' + f(ca * br * 0.36) + ' ' + f(sa * br * 0.36) + 'L' + f(ca * br * 0.68) + ' ' + f(sa * br * 0.68);
+        // Between two outer patches the seams meet in a small Y.
+        var mid = an2 + Math.PI / 5;
+        seams += 'M' + f(Math.cos(l2) * br * 0.86) + ' ' + f(Math.sin(l2) * br * 0.86) + 'L' + f(Math.cos(mid) * br * 0.8) + ' ' + f(Math.sin(mid) * br * 0.8) + 'L' + f(Math.cos(an2 + Math.PI * 2 / 5 - 0.36) * br * 0.86) + ' ' + f(Math.sin(an2 + Math.PI * 2 / 5 - 0.36) * br * 0.86) + 'M' + f(Math.cos(mid) * br * 0.8) + ' ' + f(Math.sin(mid) * br * 0.8) + 'L' + f(Math.cos(mid) * br) + ' ' + f(Math.sin(mid) * br);
+      }
+      if (!reduced) [[1, 725, 0], [-1, 605, 13]].forEach(function (q, j) {
+        var y = P(0, q[1])[1], x0 = q[0] > 0 ? -110 * k : W + 110 * k, z = q[1] > 650 ? 1 : 0.72, far2 = W + 220 * k, dd = port ? 32 : 26;
+        out += '<defs><clipPath id="pBall' + j + '"><circle r="' + f(br) + '"/></clipPath><radialGradient id="pBallS' + j + '" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="#1c2a4a" stop-opacity="0"/><stop offset="1" stop-color="#1c2a4a" stop-opacity=".5"/></radialGradient></defs>' +
+          '<g class="ppass" style="--fx:' + f(q[0] * far2) + ';--d:' + dd + 's;--dl:' + (q[2] + 3) + 's;--turn:' + Math.round(q[0] * far2 / (br * z) * 57.3 * 0.55) + 'deg;--h:' + f(-105 * k) + 'px"><g transform="translate(' + f(x0) + ' ' + f(y) + ') scale(' + z + ')">' +
+          '<ellipse class="pshade" cy="' + f(br * 1.02) + '" rx="' + f(br * 1.02) + '" ry="' + f(br * 0.24) + '" fill="#1f5a1a"/>' +
+          '<g class="phop"><g clip-path="url(#pBall' + j + ')"><circle r="' + f(br) + '" fill="#fdfdf8"/><g class="pspin"><path d="' + seams + '" fill="none" stroke="#6d7180" stroke-width="' + f(br * 0.07) + '" stroke-linecap="round"/><path d="' + patches + '" fill="#23252f"/></g><circle r="' + f(br) + '" fill="url(#pBallS' + j + ')"/></g><circle r="' + f(br) + '" fill="none" stroke="#23252f" stroke-width="' + f(br * 0.08) + '"/></g></g></g>';
       });
       // Birds far off, and pollen in the warm air.
       [[0.3, 2, 44, 0, 1, -8]].forEach(function (fl) {

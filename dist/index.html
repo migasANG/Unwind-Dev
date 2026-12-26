@@ -329,10 +329,13 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .ptree{animation:ptree 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ptree{from{transform:skewX(.7deg)}to{transform:skewX(-1deg)}}
 .ptree.b{animation-name:ptreeb}@keyframes ptreeb{from{transform:skewX(1.6deg)}to{transform:skewX(-2.4deg) scaleY(1.015)}}
-.ppass{animation:ppass 26s linear infinite;opacity:0}
-@keyframes ppass{0%{transform:translateX(0);opacity:1}21%{transform:translateX(calc(var(--fx)*var(--s,1)*1px));opacity:1}21.1%,100%{transform:translateX(calc(var(--fx)*var(--s,1)*1px));opacity:0}}
-.pbounce{animation:pbounce 1.36s cubic-bezier(.2,.55,.45,1) infinite alternate}.pspin{animation:pspin .9s linear infinite}.pspin.l{animation-direction:reverse}
-@keyframes pbounce{from{transform:translateY(0)}to{transform:translateY(var(--h))}}@keyframes pspin{to{transform:rotate(360deg)}}
+.ppass,.phop,.pspin,.pshade{animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
+.ppass{animation-name:ppass}.phop{animation-name:phop}.pspin{animation-name:pspin}.pshade{animation-name:pshade;transform-box:fill-box;transform-origin:50% 50%}
+/* One pass: struck low, three hops that die away, then it rolls on over the far line. */
+@keyframes ppass{0%{transform:translateX(0);opacity:1}20%{transform:translateX(calc(var(--fx)*var(--s,1)*1px));opacity:1}20.1%,100%{transform:translateX(calc(var(--fx)*var(--s,1)*1px));opacity:0}}
+@keyframes phop{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}3.6%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.6,0,.8,.4)}7.2%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}9.2%{transform:translateY(calc(var(--h)*.46));animation-timing-function:cubic-bezier(.6,0,.8,.4)}11.2%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}12.3%{transform:translateY(calc(var(--h)*.16));animation-timing-function:cubic-bezier(.6,0,.8,.4)}13.4%,100%{transform:translateY(0)}}
+@keyframes pshade{0%,7.2%,11.2%,13.4%,100%{transform:scale(1);opacity:.32}3.6%{transform:scale(.55);opacity:.14}9.2%{transform:scale(.75);opacity:.22}12.3%{transform:scale(.92);opacity:.29}}
+@keyframes pspin{0%{transform:rotate(0)}20%,100%{transform:rotate(var(--turn))}}
 /* Matchday's sidelines: a referee's whistle in the corner, and shouts from either side. */
 .pitchfx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .pwhistle{position:absolute;top:calc(env(safe-area-inset-top,0px) + 84px);right:22px;width:112px;opacity:0;transform-origin:80% 40%}
@@ -452,6 +455,8 @@ body.bigmap #caption.on{left:12px;right:auto;transform:none;bottom:calc(90px + e
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--card)}
 .note{font-size:.875rem;opacity:.95;margin-top:-6px;line-height:1.45}
 .note.eventNote{font-weight:600;opacity:1;color:var(--accent,inherit)}
+.tabs.two{grid-template-columns:1fr 1fr}.pane{display:flex;flex-direction:column;gap:inherit}.pane.off{display:none}
+.setting.big{align-items:flex-start;padding:6px 0}.setting.big small{display:block;font-size:.84rem;font-weight:400;opacity:.8;margin-top:4px;line-height:1.4}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:500}
 .switch{width:52px;height:30px;border-radius:15px;border:1.5px solid currentColor;position:relative;flex:none}
 .switch::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:currentColor;top:3.5px;left:4px;transition:left .2s ease}
@@ -1500,7 +1505,8 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     return ball;
   }
   // One tap on a board of a room, with the ball carried across boards. After an out or an own goal the ball comes back.
-  function roomTap(boards, states, b, id, kick) {
+  // hold: a tackler is only reported (out.held), and is played with tackle() once someone watches it arrive.
+  function roomTap(boards, states, b, id, kick, hold) {
     var L = boards[b], S = states[b], res = tap(L, S, id), out = { res: res, ball: null };
     (res.pushed || []).forEach(function (pu) {
       if (!pu.exit) return;
@@ -1520,6 +1526,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     if (res.ok && L.goals) res.results.forEach(function (r) {
       var m = L.arrows[r.id];
       if (!m.sniper) return;
+      if (hold) { (out.held = out.held || []).push({ by: r.id, dir: r.check.endDir, y: tipOf(m, S)[1] }); return; }
       var t = tackle(boards, states, b, r.check.endDir, tipOf(m, S)[1]);
       if (t) (out.tackles = out.tackles || []).push(Object.assign({ by: r.id }, t));
     });
@@ -5409,6 +5416,14 @@ window.UnwindI18n = (function () {
     'COME ON!': 'FORÇA!',
     'WHAT A PASS!': 'QUE PASSE!',
     'FOUL!': 'FALTA!',
+    'Stop my tune': 'Parar a minha música',
+    'General': 'Geral',
+    'Play your way': 'Joga à tua maneira',
+    'Follow snipers': 'Seguir os snipers',
+    'The view goes with a sniper arrow to the next board and shows the hit. Works on Matchday too.': 'A vista vai com a seta sniper até ao tabuleiro seguinte e mostra o impacto. Também funciona no Dia de Jogo.',
+    'The view stays where it is. The shot waits until you go to its board.': 'A vista fica onde está. O tiro espera até ires ao tabuleiro dele.',
+    'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.': 'Só em vários tabuleiros. Quando uma seta sniper sai do seu tabuleiro, voa para o seguinte e destrói a primeira seta em que acertar. Nunca acerta em setas do tabuleiro de onde parte: aí, uma seta no caminho bloqueia-a como a qualquer outra. O tiro não conta como jogada. Mantém o dedo nela para veres esse tabuleiro e onde acertava.',
+    'Flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.': 'Voa para o tabuleiro seguinte e destrói a primeira seta em que acertar. Nunca acerta em setas do tabuleiro de onde parte: aí, uma seta no caminho bloqueia-a como a qualquer outra. O tiro não conta como jogada. Mantém o dedo nela para veres esse tabuleiro e onde acertava.',
     'Matchday': 'Dia de Jogo',
     'Fowl Play': 'Penas Eriçadas',
     'Kick the ball into the goal on the right. The goal on the left is your own.': 'Chuta a bola para a baliza da direita. A baliza da esquerda é a tua.',
@@ -5762,6 +5777,8 @@ window.UnwindI18n = (function () {
   if (audioPrefs.soundVol === undefined) audioPrefs.soundVol = 0.35;
   // Every session starts on Follow the level, while music and sound on/off are remembered.
   audioPrefs.theme = 'auto';
+  // How the game plays, set under Settings. follow: the view goes along with a sniper arrow to the board it lands on.
+  var playPrefs = load('unwind.play', { follow: true });
   var events = load('unwind.events', []);
 
   // Every analytics event goes through here. Connect a real service in this one function.
@@ -5884,6 +5901,8 @@ window.UnwindI18n = (function () {
     nextBarAt = at + M.scheduleBar(ac, sectionBus, playingTheme, musicBar++, at);
   }
   // The arrow sound: a sine with a little triangle an octave up, through a soft echo.
+  // While a tune is being written out, its notes go through a tap of their own, so it can be cut off at once.
+  var tuneOut = null, tuneBus = null, tuneEnd = null;
   function pluck(freq, when, vol, decay) {
     if (!audioPrefs.sound) return;
     var c = audio(); if (!c) return;
@@ -5892,7 +5911,7 @@ window.UnwindI18n = (function () {
     g2.gain.value = 0.12;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(sfxBus);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(tuneOut || sfxBus);
     o.start(t); o2.start(t); o.stop(t + d + 0.05); o2.stop(t + d + 0.05);
     o.onended = function () { g.disconnect(); g2.disconnect(); };
   }
@@ -5936,7 +5955,19 @@ window.UnwindI18n = (function () {
     setDuck(level === undefined ? 0.1 : level);
     duckTimer = setTimeout(function () { setDuck(1); }, seconds * 1000);
   }
+  function stopTune() {
+    if (!tuneBus) return;
+    var b = tuneBus, now = ac.currentTime; tuneBus = null; clearTimeout(tuneEnd);
+    b.gain.cancelScheduledValues(now); b.gain.setValueAtTime(b.gain.value, now); b.gain.linearRampToValueAtTime(0, now + 0.03);
+    setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 60);
+    setDuck(1); tuneLabel();
+  }
+  function tuneLabel() { var b = $('sheetHost').querySelector('#replayTune'); if (b) b.textContent = tuneBus ? 'Stop my tune' : 'Play my tune'; }
+  // Anything pressed while a tune plays ends it: any button, or the board. The volume sliders do not.
+  document.addEventListener('click', function (ev) { var b = tuneBus && ev.target.closest && ev.target.closest('button,a,summary'); if (b && b.id !== 'replayTune') stopTune(); }, true);
+  document.addEventListener('pointerdown', function (ev) { if (tuneBus && ev.target.id === 'board') stopTune(); }, true);
   function stopJingle() {
+    stopTune();
     if (!jingleBus || !ac) return;
     var j = jingleBus; jingleBus = null;
     j.gain.setTargetAtTime(0, ac.currentTime, 0.12);
@@ -5960,8 +5991,8 @@ window.UnwindI18n = (function () {
   // each bar chosen to fit the melody, and an ending that comes home to G.
   function playTune() {
     stopJingle();
-    if (!tune.length) return;
-    audio();
+    if (!tune.length || !audioPrefs.sound || !audio()) return;
+    tuneBus = tuneOut = ac.createGain(); tuneBus.connect(sfxBus);
     var notes = tune.slice();
     if (notes.length > 32) { var keep = notes.slice(0, 4).concat(notes.slice(-4)), mid = notes.slice(4, -4), pick = []; for (var q = 0; q < 24; q++) pick.push(mid[Math.floor(q * mid.length / 24)]); notes = keep.slice(0, 4).concat(pick, keep.slice(4)); }
     var beat = 0.34, swing = 0.04;
@@ -5990,7 +6021,9 @@ window.UnwindI18n = (function () {
     pluck(98, t, 0.24, 3); pluck(196, t, 0.32, 3);
     [246.94, 293.66, 392, 493.88].forEach(function (f, j) { pluck(f, t + 0.12 + j * 0.1, 0.24 - j * 0.03, 2.6); });
     total = t + 2.8;
+    tuneOut = null;
     duckFor(total, 0);
+    tuneEnd = setTimeout(stopTune, total * 1000); tuneLabel();
   }
   function timeUpSound() {
     if (!audioPrefs.sound) return;
@@ -6058,15 +6091,22 @@ window.UnwindI18n = (function () {
     }); }, next ? 90 : 0); }); });
   }
   // A gentle crossfade: the scene, sky, sun, board and menus all drift to the new colours together.
-  var BG_FADE = 1400, nextFade = 1400;
+  var BG_FADE = 1400, nextFade = 1400, oldBoard = null;
+  // The faded copy still shows the arrows as they were. The moment anything moves it has to go, or it leaves ghosts.
+  function dropOldBoard() {
+    if (!oldBoard) return;
+    var c = oldBoard; oldBoard = null;
+    c.remove();
+  }
   function commitBackground(ask, fresh, next) {
     BG_FADE = nextFade; nextFade = 1400;
     document.documentElement.style.setProperty('--bgfade', (BG_FADE / 1000) + 's');
     var old = $('seasonBg'), sun = $('sun'), board = $('board'), sunWasOn = !sun.hidden;
     document.body.classList.add('bgswap');
     // A copy of the board as it looks now fades out while the real one draws in the new colours.
-    if (!reduced) {
-      var copy = document.createElement('canvas');
+    dropOldBoard();
+    if (!reduced && !flights.length && !Object.keys(bounces).length) {
+      var copy = oldBoard = document.createElement('canvas');
       copy.className = 'boardfade'; copy.width = board.width; copy.height = board.height;
       var cg = copy.getContext('2d');
       cg.drawImage(board, 0, 0);
@@ -6083,7 +6123,7 @@ window.UnwindI18n = (function () {
       }
       board.parentNode.insertBefore(copy, board.nextSibling);
       requestAnimationFrame(function () { copy.style.opacity = '0'; });
-      setTimeout(function () { copy.remove(); }, BG_FADE + 60);
+      setTimeout(function () { if (oldBoard === copy) oldBoard = null; copy.remove(); }, BG_FADE + 60);
     }
     if (fresh) {
       old.removeAttribute('id');
@@ -7074,6 +7114,8 @@ window.UnwindI18n = (function () {
     var kind = special(), levels = roomLevels(), states = roomStates();
     if (kind === 'poem') { poemCheck(); return; }
     if (kind === 'sling' && inRoom() && coopAllWon()) return;
+    // A tackler still on its way may change everything.
+    if (inRoom() && (coop.tackling || coop.boards.some(function (B) { return B.queue.length; }))) return;
     var any = levels.some(function (L, i) { return E.anyMove(L, states[i]); });
     if (!any) stuckSoon(kind === 'football' ? 'No moves left: the ball can no longer reach the goal.' : 'No moves left: some arrows can never leave now.');
   }
@@ -7401,7 +7443,10 @@ window.UnwindI18n = (function () {
     });
   }
   function specialHint() {
-    if (ended || busy()) return;
+    if (ended || busy() || coop.tackling) return;
+    var due = -1;
+    coop.boards.forEach(function (B, b) { if (due < 0 && B.queue.some(function (q) { return !q.pass; })) due = b; });
+    if (due >= 0) { if (due !== coop.idx) coopSwitch(due); setCaption('A shot is landing on this board. Watch it, then ask for a hint again.'); return; }
     var levels = roomLevels(), states = roomStates(), t0 = performance.now(), pick = null, sure = true, sol;
     // While the last way found is still being followed, its next move is ready at once.
     var here = roomKey(states), known = coop.way && coop.way[here];
@@ -7836,6 +7881,8 @@ window.UnwindI18n = (function () {
         }, Math.max(0, tp * flp.duration));
       }
       if (!m.sniper) return;
+      var held = (res.held || []).filter(function (h) { return h.by === m.id; })[0];
+      if (held) { queueTackle(from, m, held, flights[flights.length - res.results.length + k]); return; }
       if (l.goals) { tackleRun(from, m, (res.tackles || []).filter(function (t) { return t.by === m.id; })[0], flights[flights.length - res.results.length + k]); return; }
       var c = r.check, corner = c.path && c.path.length ? c.path[c.path.length - 1] : E.headOf(m), to = E.coopNeighbour(from, c.endDir, coop.n);
       var fl = flights[flights.length - res.results.length + k];
@@ -7852,7 +7899,8 @@ window.UnwindI18n = (function () {
   /* Matchday's tacklers: once the sniper arrow has left its board, the view follows it to the next one, where it takes
      a defender off the pitch or kicks the ball. The rules have already been played; this only shows them. */
   function tackleRun(from, m, t, fl) {
-    var q = Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel), leave = (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration, t0 = performance.now();
+    // fl: the arrow's flight off its own board. Without one the tackler is already here, and only its last board is shown.
+    var q = fl ? Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel) : 0, leave = fl ? (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration : 0, t0 = performance.now();
     if (!t || t.kind === 'none') { setCaption(t ? 'The tackler slid across every board and hit nothing.' : 'The tackler slid off the pitch.'); return; }
     var L = coop.boards[t.b].level, last0 = t.segs.length - 1, out = t.path[t.path.length - 1];
     // Every board it crosses is shown in turn. It comes in from outside each one, and stops just before what it hits.
@@ -7860,6 +7908,7 @@ window.UnwindI18n = (function () {
       var p0 = sg.path[0], p1 = sg.path[sg.path.length - 1];
       return { b: sg.b, path: [[p0[0] - E.DX[t.dir] * 1.5, p0[1]], i === last0 ? [out[0] - E.DX[t.dir] * 0.55, out[1]] : [p1[0] + E.DX[t.dir] * 1.5, p1[1]]] };
     });
+    if (!fl) legs = legs.slice(-1);
     var ballTrip = null;
     if (t.push && t.push.moved !== false) {
       var segs = t.ball ? t.ball.segs : [{ b: t.b, path: t.push.path }], last = t.ball ? t.ball.result : 'moved';
@@ -8159,11 +8208,51 @@ window.UnwindI18n = (function () {
     B.queue.push(item);
     if (!item.pass) { pluck(659.3, 0, 0.12, 0.5); pluck(523.3, 0.14, 0.12, 0.6); buzz(18); }
     if (to === coop.idx) coopMaybeStart(to);
+    else if (following()) followShots();
     else {
       setCaption('Something is happening on board ' + (to + 1) + '.');
       $('caption').setAttribute('data-goto', to); $('caption').classList.add('goto');
     }
     coopNav();
+  }
+  function following() { return playPrefs.follow && !(coop && coop.online); }
+  // Follow snipers: the view goes to the board a shot is about to land on. Several shots are watched one after another,
+  // and the view never leaves a board where something is still coming in.
+  var followTimer = 0;
+  function followShots() {
+    clearTimeout(followTimer);
+    if (!coop || ended || !following()) return;
+    var live = function (q) { return !q.pass; }, next = -1;
+    coop.boards.forEach(function (B, b) { if (next < 0 && b !== coop.idx && B.queue.some(live)) next = b; });
+    if (next < 0) return;
+    if (coop.boards[coop.idx].queue.some(live) || coopBusy(coop.idx) || coopHold || $('sheetHost').firstChild) { followTimer = setTimeout(followShots, 300); return; }
+    coop.boards[next].queue.forEach(function (q) { q.followed = true; });
+    coopSwitch(next);
+    followTimer = setTimeout(followShots, 300);
+  }
+  // Without following, a tackler waits like any other sniper: it plays once its board is in view.
+  function queueTackle(from, m, h, fl) {
+    var q = Math.min(1, (fl.rayCells + fl.len + 0.4) / fl.travel), leave = (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44 * fl.duration, room = coop;
+    coop.tackling = (coop.tackling || 0) + 1;
+    setTimeout(function () { room.tackling--; if (coop === room && !ended) sendTackle({ from: from, dir: h.dir, y: h.y, m: m }); }, Math.max(0, leave));
+  }
+  function sendTackle(k) {
+    var t = E.tackle(roomLevels(), roomStates(), k.from, k.dir, k.y, true);
+    if (!t || t.kind === 'none') { setCaption(t ? 'The tackler slid across every board and hit nothing.' : 'The tackler slid off the pitch.'); whenIdle(specialCheck); return; }
+    var B = coop.boards[t.b];
+    B.queue.push({ from: k.from, dir: k.dir, entry: [k.dir === 1 ? -1 : B.level.w, k.y], extra: 1, targetId: t.kind === 'arrow' ? t.id : -1, pass: false, flying: null, waiting: false, tackle: k });
+    pluck(659.3, 0, 0.12, 0.5); pluck(523.3, 0.14, 0.12, 0.6); buzz(18);
+    if (t.b === coop.idx) coopMaybeStart(t.b);
+    else { setCaption('Something is happening on board ' + (t.b + 1) + '.'); $('caption').setAttribute('data-goto', t.b); $('caption').classList.add('goto'); }
+    coopNav();
+  }
+  function landTackle(B, b, q) {
+    B.queue = B.queue.filter(function (x) { return x !== q; });
+    var k = q.tackle, look = E.tackle(roomLevels(), roomStates(), k.from, k.dir, k.y, true);
+    // The pitch may have changed since: what it meets now can be on another board.
+    if (!look || look.kind === 'none' || look.b !== b) { sendTackle(k); return; }
+    tackleRun(b, k.m, E.tackle(roomLevels(), roomStates(), k.from, k.dir, k.y), null);
+    setCaption(coopBoardCaption(b)); coopNav();
   }
   // Every sniper on its way to a board warns and flies in on its own, so several can come in at the same time.
   function coopMaybeStart(b) {
@@ -8179,6 +8268,7 @@ window.UnwindI18n = (function () {
       if (!coop || ended || coop.idx !== b || B.queue.indexOf(q) < 0) return;
       // Never at the same time as a parachute.
       if (coopBusy(b, 'sniper')) { setTimeout(function () { coopStartOne(B, b, q); }, 450); return; }
+      if (q.tackle) { if (busy()) setTimeout(function () { coopStartOne(B, b, q); }, 300); else landTackle(B, b, q); return; }
       var hit = coopWalk(B.level, B.state, q.entry, q.dir), dist = 0;
       for (var i = 1; i < hit.pts.length; i++) dist += Math.abs(hit.pts[i][0] - hit.pts[i - 1][0]) + Math.abs(hit.pts[i][1] - hit.pts[i - 1][1]);
       if (hit.kind !== 'none') dist -= 0.55;
@@ -8186,7 +8276,7 @@ window.UnwindI18n = (function () {
       q.flying = { start: nowF + 380, hit: hit, dist: dist, duration: Math.min(1200, 260 + dist * 65) };
       coopEffect('enter', b, px(q.entry), q.dir, nowF);
       pluck(329.6, 0, 0.09, 0.4); pluck(493.9, 0.08, 0.09, 0.4); pluck(659.3, 0.16, 0.1, 0.5);
-    }, q.pass ? 60 : 2000);
+    }, q.pass ? 60 : q.followed || q.tackle ? 1100 : 2000);
     q.waitStart = performance.now();
   }
   function coopResolve(B, q, now) {
@@ -8245,7 +8335,7 @@ window.UnwindI18n = (function () {
       ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.95, r * 0.72); ctx.lineTo(-r * 0.95, r * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(r * 1.05) + 'px Figtree,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('!', 0, r * 0.18);
-      if (item.waiting && item.waitStart) { var cd = Math.min(1, (now - item.waitStart) / 2000); ctx.strokeStyle = '#d4161f'; ctx.lineWidth = Math.max(2, cs * 0.06); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 1.45, -Math.PI / 2, -Math.PI / 2 + cd * Math.PI * 2); ctx.stroke(); }
+      if (item.waiting && item.waitStart) { var cd = Math.min(1, (now - item.waitStart) / (item.followed || item.tackle ? 1100 : 2000)); ctx.strokeStyle = '#d4161f'; ctx.lineWidth = Math.max(2, cs * 0.06); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 1.45, -Math.PI / 2, -Math.PI / 2 + cd * Math.PI * 2); ctx.stroke(); }
       ctx.restore();
     });
     // Snipers flying in, all at once.
@@ -8472,6 +8562,7 @@ window.UnwindI18n = (function () {
   // Moves the view to another board, with a short slide.
   function coopSwitch(i, focusId) {
     if (!coop || i === coop.idx || i < 0 || i >= coop.n) return;
+    dropOldBoard();
     var from = coop.idx, dx = Math.sign(coopPos(i).c - coopPos(from).c), dy = Math.sign(coopPos(i).r - coopPos(from).r);
     aim = null;
     if (!reduced) {
@@ -8740,7 +8831,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b26';
+  var BUILD = '2026.12.26-b27';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -9692,6 +9783,7 @@ window.UnwindI18n = (function () {
     if ($('sheetHost').firstChild && now - lastDrawn < 66) return;
     lastDrawn = now;
     if (current.coop) coopZoomTick();
+    if (oldBoard && (flights.length || trips.length || Object.keys(bounces).length)) dropOldBoard();
     ctx.clearRect(0, 0, vw, vh);
     var l = current.level, w = Math.max(3, cs * 0.17);
     if (activeScene) {
@@ -10597,33 +10689,43 @@ window.UnwindI18n = (function () {
         var p = P(t[1], t[2]);
         out += '<image class="ptree' + (j > 1 ? ' b' : '') + '" style="animation-duration:' + t[5] + 's;animation-delay:' + (-j * 1.7) + 's" href="bg/pitch-' + t[0] + '.webp" x="' + f(p[0]) + '" y="' + f(p[1]) + '" width="' + f(t[3] * k) + '" height="' + f(t[4] * k) + '"/>';
       });
-      // Corner flags: a wave runs down the cloth from the pole to the tip, growing as it goes, with a darker fold in it.
+      // Corner flags: a plain square of cloth on a white pole. A wave runs along it from the pole to the free edge.
       [[169.5, -1, 1.9], [1505.5, 1, 2.2]].forEach(function (q, j) {
-        var p = P(q[0], 424), len = 54, tall = 40, steps = 12, N2 = 9;
-        var cloth = function (ph, from, to, half) {
+        var p = P(q[0], 424), len = 44, tall = 30, steps = 12, N2 = 10;
+        var edge = function (ph, n, down) {
+          var u = n / N2, turn = u * 5 - ph * Math.PI * 2, w = Math.sin(turn) * 3.6 * Math.pow(u, 0.7), pull = Math.cos(turn) * 1.2 * u;
+          return f(p[0] + q[1] * (len * u + pull) * k) + ' ' + f(p[1] + (down * tall + w + u * 2.5) * k);
+        };
+        var cloth = function (ph, d0, d1) {
           var up = [], dn = [];
-          for (var n = from; n <= to; n++) {
-            var u = n / N2, w = Math.sin(u * 5.4 - ph * Math.PI * 2) * 6.5 * Math.pow(u, 0.8), pull = Math.cos(u * 5.4 - ph * Math.PI * 2) * 2.2 * u;
-            var cx = p[0] + q[1] * (len * u + pull) * k, mid = 18 + w + u * 5, hh = tall * (1 - u * 0.86) / 2;
-            up.push(f(cx) + ' ' + f(p[1] + (mid - (half ? 0 : hh)) * k)); dn.unshift(f(cx) + ' ' + f(p[1] + (mid + hh) * k));
-          }
+          for (var n = 0; n <= N2; n++) { up.push(edge(ph, n, d0)); dn.unshift(edge(ph, n, d1)); }
           return 'M' + up.concat(dn).join('L') + 'Z';
         };
-        var wave = function (from, to, half) {
-          var all = []; for (var m = 0; m <= steps; m++) all.push(cloth(m / steps, from, to, half));
+        var wave = function (d0, d1) {
+          var all = []; for (var m = 0; m <= steps; m++) all.push(cloth(m / steps, d0, d1));
           return 'd="' + all[0] + '">' + (reduced ? '' : '<animate attributeName="d" dur="' + q[2] + 's" repeatCount="indefinite" values="' + all.join(';') + '"/>') + '</path>';
         };
-        out += '<path d="M' + f(p[0]) + ' ' + f(p[1] - 5 * k) + 'v' + f(52 * k) + '" stroke="#f7f7f2" stroke-width="' + f(6 * k) + '" stroke-linecap="round"/><circle cx="' + f(p[0]) + '" cy="' + f(p[1] - 8 * k) + '" r="' + f(5 * k) + '" fill="#ffd23f"/>' +
-          '<g class="pflag"><path fill="#f04a3e" stroke="#c9342b" stroke-width="' + f(1.2 * k) + '" stroke-linejoin="round" ' + wave(0, N2) + '<path fill="#b92a24" opacity=".35" ' + wave(0, N2, true) + '</g>';
+        out += '<g class="pflag"><path fill="#ef4438" stroke="#c9342b" stroke-width="' + f(1.4 * k) + '" stroke-linejoin="round" ' + wave(0, 1) + '<path fill="#d9372d" ' + wave(0.72, 0.97) + '</g>' +
+          '<path d="M' + f(p[0]) + ' ' + f(p[1] - 4 * k) + 'v' + f(52 * k) + '" stroke="#f7f7f2" stroke-width="' + f(5.5 * k) + '" stroke-linecap="round"/>';
       });
       // Now and then the ball is passed across the pitch: once to the right, later back to the left.
-      var br = 17 * k, ballArt = '<circle r="' + f(br) + '" fill="#fff" stroke="#2a2d3a" stroke-width="' + f(1.7 * k) + '"/>' +
-        [[0, 0, 0.34], [0, -0.82, 0.24], [0.78, -0.24, 0.24], [0.5, 0.68, 0.24], [-0.5, 0.68, 0.24], [-0.78, -0.24, 0.24]].map(function (d) { return '<circle cx="' + f(d[0] * br) + '" cy="' + f(d[1] * br) + '" r="' + f(d[2] * br) + '" fill="#2a2d3a"/>'; }).join('');
-      if (!reduced) [[1, 730, 0], [-1, 610, 13]].forEach(function (q) {
-        var y = P(0, q[1])[1], x0 = q[0] > 0 ? -90 * k : W + 90 * k, z = q[1] > 650 ? 1 : 0.72;
-        out += '<g class="ppass" style="--fx:' + f(q[0] * (W + 180 * k)) + ';animation-duration:' + (port ? 34 : 26) + 's;animation-delay:' + (q[2] + 3) + 's"><g transform="translate(' + f(x0) + ' ' + f(y) + ') scale(' + z + ')">' +
-          '<ellipse class="pshade" cy="' + f(br * 1.05) + '" rx="' + f(br * 0.95) + '" ry="' + f(br * 0.26) + '" fill="#1f5a1a" opacity=".3"/>' +
-          '<g class="pbounce" style="--h:' + f(-120 * k) + 'px"><g class="pspin' + (q[0] < 0 ? ' l' : '') + '">' + ballArt + '</g></g></g></g>';
+      // The panels turn with the roll; the light and shade on the ball stay where they are.
+      var br = 19 * k, five = function (cx, cy, r5, rot) { var o = ''; for (var v = 0; v < 5; v++) { var an = rot + v * Math.PI * 2 / 5; o += (v ? 'L' : 'M') + f(cx + Math.cos(an) * r5) + ' ' + f(cy + Math.sin(an) * r5); } return o + 'Z'; };
+      var seams = '', patches = five(0, 0, br * 0.36, -Math.PI / 2);
+      for (i = 0; i < 5; i++) {
+        var an2 = -Math.PI / 2 + i * Math.PI * 2 / 5, ca = Math.cos(an2), sa = Math.sin(an2), l1 = an2 - 0.36, l2 = an2 + 0.36;
+        patches += five(ca * br * 0.99, sa * br * 0.99, br * 0.33, an2 + Math.PI);
+        seams += 'M' + f(ca * br * 0.36) + ' ' + f(sa * br * 0.36) + 'L' + f(ca * br * 0.68) + ' ' + f(sa * br * 0.68);
+        // Between two outer patches the seams meet in a small Y.
+        var mid = an2 + Math.PI / 5;
+        seams += 'M' + f(Math.cos(l2) * br * 0.86) + ' ' + f(Math.sin(l2) * br * 0.86) + 'L' + f(Math.cos(mid) * br * 0.8) + ' ' + f(Math.sin(mid) * br * 0.8) + 'L' + f(Math.cos(an2 + Math.PI * 2 / 5 - 0.36) * br * 0.86) + ' ' + f(Math.sin(an2 + Math.PI * 2 / 5 - 0.36) * br * 0.86) + 'M' + f(Math.cos(mid) * br * 0.8) + ' ' + f(Math.sin(mid) * br * 0.8) + 'L' + f(Math.cos(mid) * br) + ' ' + f(Math.sin(mid) * br);
+      }
+      if (!reduced) [[1, 725, 0], [-1, 605, 13]].forEach(function (q, j) {
+        var y = P(0, q[1])[1], x0 = q[0] > 0 ? -110 * k : W + 110 * k, z = q[1] > 650 ? 1 : 0.72, far2 = W + 220 * k, dd = port ? 32 : 26;
+        out += '<defs><clipPath id="pBall' + j + '"><circle r="' + f(br) + '"/></clipPath><radialGradient id="pBallS' + j + '" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="#1c2a4a" stop-opacity="0"/><stop offset="1" stop-color="#1c2a4a" stop-opacity=".5"/></radialGradient></defs>' +
+          '<g class="ppass" style="--fx:' + f(q[0] * far2) + ';--d:' + dd + 's;--dl:' + (q[2] + 3) + 's;--turn:' + Math.round(q[0] * far2 / (br * z) * 57.3 * 0.55) + 'deg;--h:' + f(-105 * k) + 'px"><g transform="translate(' + f(x0) + ' ' + f(y) + ') scale(' + z + ')">' +
+          '<ellipse class="pshade" cy="' + f(br * 1.02) + '" rx="' + f(br * 1.02) + '" ry="' + f(br * 0.24) + '" fill="#1f5a1a"/>' +
+          '<g class="phop"><g clip-path="url(#pBall' + j + ')"><circle r="' + f(br) + '" fill="#fdfdf8"/><g class="pspin"><path d="' + seams + '" fill="none" stroke="#6d7180" stroke-width="' + f(br * 0.07) + '" stroke-linecap="round"/><path d="' + patches + '" fill="#23252f"/></g><circle r="' + f(br) + '" fill="url(#pBallS' + j + ')"/></g><circle r="' + f(br) + '" fill="none" stroke="#23252f" stroke-width="' + f(br * 0.08) + '"/></g></g></g>';
       });
       // Birds far off, and pollen in the warm air.
       [[0.3, 2, 44, 0, 1, -8]].forEach(function (fl) {
@@ -11674,6 +11776,7 @@ window.UnwindI18n = (function () {
   }
   function onTap(id) {
     if (ended || (current.coop && coop && coop.saved)) return;
+    if (id >= 0 || id <= -9) dropOldBoard();
     if (special() && busy()) return;
     if (id <= -9) { if (special()) specialTapCode(id); return; }
     if (id < 0) return;
@@ -11688,7 +11791,7 @@ window.UnwindI18n = (function () {
     if (current.goal === 'snipe' && current.level.arrows[id].hostage) { nudges[id] = performance.now() + 360; pluck(220, 0, 0.07, 0.3); setCaption('Tied up: only a sniper shot from the other board can take this hostage out.'); return; }
     var l = current.level, now = performance.now(), sk0 = special();
     if (current.mode === 'poem') poemSnap();
-    var rt = sk0 ? E.roomTap(roomLevels(), roomStates(), curIdx(), id, inRoom() ? coop.room.kick || { b: 0, x: 0, y: 0 } : { b: 0, x: 0, y: 0 }) : null, res = rt ? rt.res : E.tap(l, state, id);
+    var rt = sk0 ? E.roomTap(roomLevels(), roomStates(), curIdx(), id, inRoom() ? coop.room.kick || { b: 0, x: 0, y: 0 } : { b: 0, x: 0, y: 0 }, !following()) : null, res = rt ? rt.res : E.tap(l, state, id);
     if (current.mode === 'poem' && !res.ok && !(res.pushed && res.pushed.some(function (pu) { return pu.moved; }))) poemUndo.pop();
     if (res.pushed) { specialPushed(rt, res, now); if (inRoom()) coopSyncLives(); refresh(); whenIdle(specialCheck); return; }
     if (res.eggs) {
@@ -11782,6 +11885,7 @@ window.UnwindI18n = (function () {
         }
       });
       if (rt && rt.tackles) res.tackles = rt.tackles;
+      if (rt && rt.held) res.held = rt.held;
       if (current.coop) coopAfterLaunch(id, res, now);
       hintStillGood();
       var sk = special();
@@ -11814,7 +11918,7 @@ window.UnwindI18n = (function () {
      that set it off reaches that tile, and a blocked one bounces right then and costs a life. */
   function easeBack(q) { q = Math.max(0, Math.min(1, q)); return (-0.28 + Math.sqrt(0.0784 + 2.88 * q)) / 1.44; }
   function playTriggered(res, l, now, made) {
-    var info = {};
+    var info = {}, game = current;
     res.results.forEach(function (r, k) { var fl = made[k]; if (fl) info[r.id] = { start: fl.start, duration: fl.duration, travel: fl.travel, n: l.arrows[r.id].cells.length }; });
     res.triggered.forEach(function (tr) {
       var p = info[tr.by]; if (!p) return;
@@ -11830,6 +11934,7 @@ window.UnwindI18n = (function () {
       } else {
         collisions++;
         setTimeout(function () {
+          if (current !== game) return;
           bounces[tr.id] = { start: performance.now(), reach: Math.max(0.14, tr.check.dist - 0.62), pts: trackOf(m, tr.check) };
           if (tr.check.blocker >= 0) blockerGlow[tr.check.blocker] = performance.now() + 420;
           thud(); buzz(26); setCaption('A trigger-happy arrow fired into something. A life is lost.');
@@ -12089,7 +12194,7 @@ window.UnwindI18n = (function () {
       else if (bu >= 0) { var nb = nextBoarding(bu); if (nb >= 0) openBoarding(nb); else levelsSheet(CHALLENGE_SETS.some(function (x) { return x[0] === boardingSet(BOARDING[bu]); }) ? 'extra' : boardingSet(BOARDING[bu]) === 'light3' ? 'poems' : 'boarding', false, boardingSet(BOARDING[bu]) === 'light3' ? 'light3' : ''); }
       else levelsSheet();
     };
-    s.querySelector('#replayTune').onclick = function () { audio(); playTune(); };
+    s.querySelector('#replayTune').onclick = function () { audio(); if (tuneBus) stopTune(); else playTune(); };
     s.querySelector('#again').onclick = function () { if (c.coop && coop && coop.online) { netSend({ t: 'lobby' }); closeSheet(); return; } if (c.mode === 'poem') { openPoem(0, c.poem); return; } if (c.mode === 'challenge') { openChallenge(c.index); return; } if (c.coop && coop) coopRestart(); else begin(c); };
     s.querySelector('#winLevels').onclick = function () { levelsSheet(); };
     s.querySelector('#next').focus({ preventScroll: true });
@@ -12516,7 +12621,7 @@ window.UnwindI18n = (function () {
       if (coop.room.key === 'fb1') return ['chmatch'];
       if (coop.room.key === 'sl1') return ['chwood'];
       var tack = k === 'football' && coop.boards.some(function (B) { return B.level.arrows.some(function (a) { return a.sniper; }); });
-      var first = k === 'football' ? (tack ? ['tackle'] : ['chmatch']) : ['chwood'].concat(coop.room.key !== 'sl1' ? ['birdbreak'] : []);
+      var first = k === 'football' ? (tack ? ['chmatch', 'tackle'] : ['chmatch']) : ['chwood'].concat(coop.room.key !== 'sl1' ? ['birdbreak'] : []);
       if (k === 'sling' && coop.boards.some(function (B) { return B.level.nests && B.level.nests.length; })) first.push('nest');
       return first.concat(Object.keys(here));
     }
@@ -12568,7 +12673,7 @@ window.UnwindI18n = (function () {
       boards: [[[[[0, 1], [1, 1]]], [[[0, 2], [1, 2], [2, 2]]]], [[[[0, 0], [1, 0], [2, 0]]], [[[1, 2], [1, 1]]]]],
       steps: [{ b: 0, tap: 0, say: 'Play the arrows on this board' }, { nav: 1, say: 'Tap the edge button to move to board 2' }, { b: 1, tap: 0, say: 'Board 2 is yours to play too' }, { b: 1, tap: 1, say: 'Lives are shared by all boards' },
         { nav: 0, say: 'Tap it again to go back' }, { b: 0, tap: 1, say: 'Clear every board to win' }] },
-    sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
+    sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
       boards: [[[[[1, 1], [2, 1], [3, 1]], { sniper: true }], [[[0, 0], [1, 0]]]], [[[[0, 1], [1, 1]]], [[[3, 1], [2, 1]]]]],
       steps: [{ b: 1, tap: 1, say: 'These two arrows block each other' }, { b: 0, tap: 0, say: 'A sniper flies on to the next board' }, { b: 1, tap: 1, say: 'It destroyed the first arrow it hit' }, { b: 0, tap: 1, say: '' }] },
     portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it goes into a portal and comes out on the next board, and keeps going through every board in its way. If its way is blocked anywhere, it comes back and a life is lost.', w: 4, h: 3, gap: 1,
@@ -13304,7 +13409,7 @@ window.UnwindI18n = (function () {
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="1.5" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.5"/><path d="M7.4 22.5L14 27L20.6 22.5" stroke="#8a6a3a" stroke-width="1.3"/><rect x="40" y="16" width="16" height="12" rx="1.6" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.6"/><path d="M40.5 16.6L48 22L55.5 16.6" stroke="#8a6a3a" stroke-width="1.4"/><path d="M48 26c-3-2-2.2-4-.8-4 .5 0 .8.5.8.5s.3-.5.8-.5c1.4 0 2.2 2-.8 4z" fill="#c8283a" stroke="none"/>' },
       { key: 'hostage', title: 'Hostage arrow', text: 'Its number counts down every time you launch an arrow by hand on another board (sniper hits and trigger-happy reactions are not moves). Launch it before it reaches 0 to rescue it. At 0 it is lost: you lose a life, or the perfect run on boards without lives, and in a challenge the game.',
         art: line('M4 23H50', '#8a4b1c') + head(56, 23, '#8a4b1c') + '<circle cx="26" cy="23" r="10" fill="#8a4b1c" stroke="' + card + '" stroke-width="2"/><text x="26" y="27.500" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Figtree,system-ui,sans-serif">5</text>' },
-      { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. The hit does not count as a move. Hold it to see that board and where it would hit.',
+      { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.',
         art: line('M4 23H50', sn) + head(56, 23, sn) + '<circle cx="26" cy="23" r="9" fill="' + card + '" stroke="' + sn + '" stroke-width="2.5"/><circle cx="26" cy="23" r="3.5" stroke="' + sn + '" stroke-width="2"/>' }
     ];
     var hereMp = {};
@@ -13803,9 +13908,11 @@ window.UnwindI18n = (function () {
         .catch(function () { clearTimeout(timer); send.disabled = false; say('The report could not be sent. You can post it in our Discord instead.', 'bad'); });
     };
   }
+  var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
   function settingsSheet() {
+    var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
-    var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div>' + languageRow() +
+    var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div><div class="tabs two" role="tablist">' + SETTINGS_TABS.map(function (k) { return '<button role="tab" data-stab="' + k[0] + '" aria-selected="' + (k[0] === tab0) + '">' + k[1] + '</button>'; }).join('') + '</div><div class="pane" data-pane="general">' + languageRow() +
       '<div class="setting"><span id="lMusic">Music</span><button class="switch" id="sMusic" role="switch" aria-labelledby="lMusic" aria-checked="' + audioPrefs.music + '"></button></div>' + volumeBar('vMusic', 'Music volume', audioPrefs.musicVol) +
       '<div class="setting"><span id="lSound">Sound effects</span><button class="switch" id="sSound" role="switch" aria-labelledby="lSound" aria-checked="' + audioPrefs.sound + '"></button></div>' + volumeBar('vSound', 'Sound volume', audioPrefs.soundVol) +
       '<p class="now" id="nowPlaying"></p><details class="mpx"><summary>Music themes</summary><div class="modes">' + themeRow('auto', 'Follow the level', 'Matches the time of day or season') + M.THEMES.slice().sort(function (p, q) { return THEME_ORDER.indexOf(p.id) - THEME_ORDER.indexOf(q.id); }).map(function (t) { return themeRow(t.id, t.name, t.mood); }).join('') + '</div></details>';
@@ -13816,8 +13923,16 @@ window.UnwindI18n = (function () {
       '<p class="discordNote">Chat with other players, share ideas and report bugs</p>';
     html += '<button class="tomenu" id="reportBtn">Report a problem</button>';
     if (!g3) html += '<button class="tomenu" id="playIntro">Play the intro</button>';
-    html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
+    html += '<button class="tomenu" id="toMenu">Go to Main Menu</button></div>' +
+      '<div class="pane off" data-pane="play"><div class="setting big"><span id="lFollow">Follow snipers<small id="followSay"></small></span><button class="switch" id="sFollow" role="switch" aria-labelledby="lFollow" aria-checked="' + !!playPrefs.follow + '"></button></div></div>';
     var s = sheet(html);
+    var followSay = function () { s.querySelector('#followSay').textContent = playPrefs.follow ? 'The view goes with a sniper arrow to the next board and shows the hit. Works on Matchday too.' : 'The view stays where it is. The shot waits until you go to its board.'; };
+    followSay();
+    s.querySelector('#sFollow').onclick = function () { playPrefs.follow = !playPrefs.follow; save('unwind.play', playPrefs); this.setAttribute('aria-checked', playPrefs.follow); followSay(); };
+    s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
+      s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
+    }; });
     s.querySelector('#reportBtn').onclick = function () { reportSheet(); };
     if (s.querySelector('#playIntro')) s.querySelector('#playIntro').onclick = function () { closeSheet(); playIntro(); };
     wireLanguage(s);
@@ -16850,6 +16965,9 @@ window.UnwindI18n = (function () {
     coop: function () { return coop; },
     coopSwitch: function (i) { coopSwitch(i); },
     openCoop: function (seed, big) { loadingSync = true; try { openCoop(seed, big); } finally { loadingSync = false; } }, openCoopTutorial: openCoopTutorial, lobby: function () { return lobby; }, openLobby: function () { lobby = null; lobbySheet(); }, openOnline: function (sc) { onlineSheet(sc || 'home'); }, netDrop: function () { if (net.ws) net.ws.close(); }, netSilence: function () { clearInterval(net.ping); net.leaving = true; }, netState: function () { return { ready: net.ws && net.ws.readyState, retries: net.retries, leaving: net.leaving, code: net.code, gameReady: net.ready, pending: (net.pending || []).length }; },
+    follow: function (v) { playPrefs.follow = v; },
+    ghost: function () { return document.querySelectorAll('.boardfade').length; },
+    tuneOn: function () { return !!tuneBus; },
     sideline: function (n) { return document.querySelectorAll('.pitchfx').length; },
     cycle: function () { return { i: bgCycle.i, gap: bgCycle.gapUntil, on: cycleOn(), bar: musicBar, playing: playingTheme, want: wantedTheme(), bg: shownBackground(), season: $('seasonBg').getAttribute('data-season'), color: colors.name }; },
     cycleFinishSong: function () { if (ac) { musicBar = 1e6; nextBarAt = 0; } bgCycle.endAt = 0; },
