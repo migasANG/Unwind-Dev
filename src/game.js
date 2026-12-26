@@ -6489,7 +6489,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
+      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '#' + window.UnwindI18n.lang() + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
@@ -8054,7 +8054,7 @@
       '<label class="rlab" for="rContact">Your Discord name or email <span class="ropt">(optional, if you want a reply)</span></label>' +
       '<input id="rContact" maxlength="100" autocomplete="off" placeholder="' + (pt ? 'opcional' : 'optional') + '">' +
       '<input id="rWebsite" class="rhp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.' + ' <span>' + T0('Your contact is only used to reply to you, and reports are not shared with anyone.') + '</span> <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>' +
+      '<p class="rinfo">We also send the game version, your device and browser, and where you are in the game. Nothing else.' + ' <span>' + T0('Your contact is only used to reply to you, and reports are not shared with anyone.') + '</span> <a href="' + PRIVACY_URL + '#' + window.UnwindI18n.lang() + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>' +
       '<p class="rstatus" id="rStatus" role="status"></p>' +
       '<button class="tomenu rsend" id="rSend" type="submit">Send report</button>' +
       '<button class="tomenu" id="rBack" type="button">Back</button>' +

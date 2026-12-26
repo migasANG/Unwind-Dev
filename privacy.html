@@ -17,13 +17,14 @@ p,li{color:var(--fg)}
 ul{padding-left:22px}
 a{color:var(--accent)}
 nav{display:flex;gap:12px;margin:0 0 28px}
-nav a{font-weight:600}
-hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+nav a{font-weight:600;padding:6px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+nav a[aria-current]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-<nav><a href="#en">English</a><a href="#pt">Português</a></nav>
+<nav aria-label="Language"><a href="#en" lang="en">English</a><a href="#pt" lang="pt">Português</a></nav>
 
 <section id="en">
 <h1>Privacy Policy</h1>
@@ -60,8 +61,6 @@ hr{border:0;border-top:1px solid var(--line);margin:48px 0}
 <p>If this policy changes, we will update this page and its date.</p>
 </section>
 
-<hr>
-
 <section id="pt" lang="pt">
 <h1>Política de Privacidade</h1>
 <p class="date">Unwind, da Moonfable Games · Atualizada a 9 de dezembro de 2026</p>
@@ -97,5 +96,22 @@ hr{border:0;border-top:1px solid var(--line);margin:48px 0}
 <p>Se esta política mudar, atualizamos esta página e a sua data.</p>
 </section>
 </main>
+<script>
+// Only the chosen language is shown: the one in the link, else the game's own, else the browser's. Without scripts both stay.
+(function () {
+  var titles = { en: 'Privacy Policy · Unwind · Moonfable Games', pt: 'Política de Privacidade · Unwind · Moonfable Games' };
+  function pick() {
+    var h = location.hash.slice(1); if (titles[h]) return h;
+    try { var g = localStorage.getItem('unwind.lang'); if (titles[g]) return g; } catch (e) {}
+    return /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
+  }
+  function show() {
+    var l = pick();
+    ['en', 'pt'].forEach(function (k) { document.getElementById(k).hidden = k !== l; var a = document.querySelector('nav a[href="#' + k + '"]'); if (k === l) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    document.documentElement.lang = l; document.title = titles[l]; window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show); show();
+})();
+</script>
 </body>
 </html>
