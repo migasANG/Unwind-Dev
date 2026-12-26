@@ -103,6 +103,8 @@
   })();
   // The background moved out of the Open Waters menu into the in-game button: everyone starts again on Default once.
   if (!progress.bgMoved) { progress.bgMoved = true; if (progress.endlessOpts) delete progress.endlessOpts.background; }
+  // Older builds kept one best time for all levels on several boards. Nobody can tell which level it came from.
+  if (progress.records) Object.keys(progress.records).forEach(function (k) { if (/^coop-\d+$/.test(k)) delete progress.records[k]; });
   var audioPrefs = load('unwind.audio', { music: true, sound: true, theme: 'auto' });
   // Music and sound start at 35% until the player moves a volume slider; after that their own setting is kept.
   if (audioPrefs.musicVol === undefined) audioPrefs.musicVol = 0.35;
@@ -110,7 +112,9 @@
   // Every session starts on Follow the level, while music and sound on/off are remembered.
   audioPrefs.theme = 'auto';
   // How the game plays, set under Settings. follow: the view goes along with a sniper arrow to the board it lands on.
+  // followMatch: the same for Matchday's tacklers. It starts as the other one was.
   var playPrefs = load('unwind.play', { follow: true });
+  if (playPrefs.followMatch === undefined) playPrefs.followMatch = playPrefs.follow;
   var events = load('unwind.events', []);
 
   // Every analytics event goes through here. Connect a real service in this one function.
@@ -292,9 +296,8 @@
     var b = tuneBus, now = ac.currentTime; tuneBus = null; clearTimeout(tuneEnd);
     b.gain.cancelScheduledValues(now); b.gain.setValueAtTime(b.gain.value, now); b.gain.linearRampToValueAtTime(0, now + 0.03);
     setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 60);
-    setDuck(1); tuneLabel();
+    setDuck(1);
   }
-  function tuneLabel() { var b = $('sheetHost').querySelector('#replayTune'); if (b) b.textContent = tuneBus ? 'Stop my tune' : 'Play my tune'; }
   // Anything pressed while a tune plays ends it: any button, or the board. The volume sliders do not.
   document.addEventListener('click', function (ev) { var b = tuneBus && ev.target.closest && ev.target.closest('button,a,summary'); if (b && b.id !== 'replayTune') stopTune(); }, true);
   document.addEventListener('pointerdown', function (ev) { if (tuneBus && ev.target.id === 'board') stopTune(); }, true);
@@ -355,7 +358,7 @@
     total = t + 2.8;
     tuneOut = null;
     duckFor(total, 0);
-    tuneEnd = setTimeout(stopTune, total * 1000); tuneLabel();
+    tuneEnd = setTimeout(stopTune, total * 1000);
   }
   function timeUpSound() {
     if (!audioPrefs.sound) return;
@@ -1971,7 +1974,7 @@
       withLoading(function () {
         openCoopRoom(function () {
           var room = E.coopRoom(c.room.seed, Object.assign({}, c.room.spec));
-          room.solution = c.room.solution;
+          room.solution = c.room.solution; room.chId = 'ch-' + (i + 1);
           if (firstOfGoal(i)) room.film = CHALLENGE_FILMS[c.goal];
           // Placed hostages: [board, arrow, count].
           (c.room.hostages || []).forEach(function (h) { room.boards[h[0]].arrows[h[1]].hostage = h[2]; });
@@ -2547,7 +2550,7 @@
     }
     coopNav();
   }
-  function following() { return playPrefs.follow && !(coop && coop.online); }
+  function following() { return !(coop && coop.online) && !!(coop && coop.room.kind === 'football' ? playPrefs.followMatch : playPrefs.follow); }
   // Follow snipers: the view goes to the board a shot is about to land on. Several shots are watched one after another,
   // and the view never leaves a board where something is still coming in.
   var followTimer = 0;
@@ -3163,7 +3166,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b27';
+  var BUILD = '2026.12.26-b28';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4112,7 +4115,9 @@
     }
     goldTick(now);
     // Behind an open menu the board is covered and blurred, so it can draw less often.
-    if ($('sheetHost').firstChild && now - lastDrawn < 66) return;
+    // Behind a tutorial nothing moves, so all the power goes to the film.
+    var over = $('sheetHost').firstChild;
+    if (over && now - lastDrawn < (over.classList.contains('tut') ? 1000 : 66)) return;
     lastDrawn = now;
     if (current.coop) coopZoomTick();
     if (oldBoard && (flights.length || trips.length || Object.keys(bounces).length)) dropOldBoard();
@@ -6243,7 +6248,16 @@
       flies + lanterns + '</g></svg>';
   }
   function allLevelCount() { return Object.keys(SETS).reduce(function (n, k) { return n + SETS[k].length; }, 0); }
-  function bestKey(c) { return c.mode === 'endless' ? 'open-' + c.endlessKey : c.id; }
+  // Every level has a best time of its own. Levels on several boards are named by the level, not by the board on screen.
+  function bestKey(c) {
+    if (c.coop && coop) {
+      if (coop.online) return 'online';
+      if (coop.room.chId) return coop.room.chId;
+      if (coop.room.boarding !== undefined) return 'bu-' + (coop.room.boarding + 1);
+      if (coop.room.endless) return 'open-' + coop.room.endless;
+    }
+    return c.mode === 'endless' ? 'open-' + c.endlessKey : c.id;
+  }
   function recordText(ms) { var t = Math.round(ms / 100) / 10, m = Math.floor(t / 60), sec = t - m * 60; var txt = m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); return window.UnwindI18n.lang() === 'pt' ? txt.replace('.', ',') : txt; }
   function winSheet(c, st) {
     if (c.coop && coop && coop.online) { onlineEndSheet(c, true); return; }
@@ -6283,7 +6297,7 @@
       else if (bu >= 0) { var nb = nextBoarding(bu); if (nb >= 0) openBoarding(nb); else levelsSheet(CHALLENGE_SETS.some(function (x) { return x[0] === boardingSet(BOARDING[bu]); }) ? 'extra' : boardingSet(BOARDING[bu]) === 'light3' ? 'poems' : 'boarding', false, boardingSet(BOARDING[bu]) === 'light3' ? 'light3' : ''); }
       else levelsSheet();
     };
-    s.querySelector('#replayTune').onclick = function () { audio(); if (tuneBus) stopTune(); else playTune(); };
+    s.querySelector('#replayTune').onclick = function () { audio(); playTune(); };
     s.querySelector('#again').onclick = function () { if (c.coop && coop && coop.online) { netSend({ t: 'lobby' }); closeSheet(); return; } if (c.mode === 'poem') { openPoem(0, c.poem); return; } if (c.mode === 'challenge') { openChallenge(c.index); return; } if (c.coop && coop) coopRestart(); else begin(c); };
     s.querySelector('#winLevels').onclick = function () { levelsSheet(); };
     s.querySelector('#next').focus({ preventScroll: true });
@@ -6737,9 +6751,28 @@
     var fresh = levelDemos().filter(function (k) { return !progress.tutorials[k]; });
     if (fresh.length) showTutorial(fresh, 0, true);
   }
-  function showTutorial(list, at, firstTime, after) {
+  // The next film: the card on screen slides out to the left, and the new one follows it in from the right.
+  function slideCard(host, html) {
+    var box = host.querySelector('.cardbox'), old = box.querySelector('.card'), hr = host.getBoundingClientRect(), or = old.getBoundingClientRect();
+    host.querySelectorAll('.card.gone').forEach(function (x) { x.remove(); });
+    old.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); });
+    // Losing focus changes the button's corners, so they are held as they were.
+    old.querySelectorAll('button').forEach(function (x) { x.style.borderRadius = getComputedStyle(x).borderRadius; });
+    old.setAttribute('aria-hidden', 'true'); old.inert = true;
+    old.style.cssText = 'position:absolute;margin:0;left:' + (or.left - hr.left) + 'px;top:' + (or.top - hr.top) + 'px;width:' + or.width + 'px;height:' + or.height + 'px;max-width:none;max-height:none';
+    host.appendChild(old);
+    var card = document.createElement('div');
+    card.className = 'card tutorial next'; card.innerHTML = html;
+    box.appendChild(card);
+    old.classList.add('gone');
+    setTimeout(function () { old.remove(); card.classList.remove('next'); }, 460);
+  }
+  function showTutorial(list, at, firstTime, after, slide) {
     var key = list[at], d = tutDef(key), more = list.length > 1 ? '<span class="tutcount">' + (at + 1) + ' of ' + list.length + '</span>' : '';
-    var s = sheet('<div class="row"><h2>' + d.title + '</h2>' + more + '</div><div class="tutbox"><canvas id="tutCanvas" role="img" aria-label="Animated example of ' + d.title + '"></canvas></div><p class="tutsay" id="tutSay" aria-live="off">&nbsp;</p><p>' + d.text + '</p><button class="primary" id="tutOk">Understood</button>', 'tutorial');
+    var html = '<div class="row"><h2>' + d.title + '</h2>' + more + '</div><div class="tutbox"><canvas id="tutCanvas" role="img" aria-label="Animated example of ' + d.title + '"></canvas></div><p class="tutsay" id="tutSay" aria-live="off">&nbsp;</p><p>' + d.text + '</p><button class="primary" id="tutOk">Understood</button>';
+    var s = $('sheetHost').firstChild;
+    if (slide && s && s.classList.contains('tut') && !reduced) slideCard(s, html);
+    else { s = sheet(html, 'tutorial'); s.classList.add('tut'); }
     var stop = (COOP_DEMOS[key] ? playCoopDemo : PROP_DEMOS[key] ? playPropDemo : playDemo)(s.querySelector('#tutCanvas'), key, s.querySelector('#tutSay'));
     track('tutorial_open', { mechanic: key });
     // Seen as soon as it is shown, however the sheet gets closed: every tutorial plays once.
@@ -6748,7 +6781,7 @@
     s.querySelector('#tutOk').onclick = function () {
       stop();
       if (firstTime) { progress.tutorials[key] = 1; save('unwind.progress2', progress); }
-      if (at + 1 < list.length) { showTutorial(list, at + 1, firstTime, after); return; }
+      if (at + 1 < list.length) { showTutorial(list, at + 1, firstTime, after, true); return; }
       closeSheet();
       if (firstTime) { introStart = performance.now(); prepareIntro(current.level); if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900); }
       else if (after && after.indexOf('levels') === 0) levelsSheet(after.split(':')[1] || 'boarding');
@@ -6762,7 +6795,7 @@
       boards: [[[[[0, 1], [1, 1]]], [[[0, 2], [1, 2], [2, 2]]]], [[[[0, 0], [1, 0], [2, 0]]], [[[1, 2], [1, 1]]]]],
       steps: [{ b: 0, tap: 0, say: 'Play the arrows on this board' }, { nav: 1, say: 'Tap the edge button to move to board 2' }, { b: 1, tap: 0, say: 'Board 2 is yours to play too' }, { b: 1, tap: 1, say: 'Lives are shared by all boards' },
         { nav: 0, say: 'Tap it again to go back' }, { b: 0, tap: 1, say: 'Clear every board to win' }] },
-    sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
+    sniper: { title: 'Sniper arrow', text: 'Multiple boards only. When a sniper arrow leaves its board, it flies on to the next board and destroys the first arrow it hits there. It cannot destroy arrows on the board it starts from. The hit does not count as a move. Hold it to see that board and where it would hit.', w: 4, h: 3, gap: 1.3,
       boards: [[[[[1, 1], [2, 1], [3, 1]], { sniper: true }], [[[0, 0], [1, 0]]]], [[[[0, 1], [1, 1]]], [[[3, 1], [2, 1]]]]],
       steps: [{ b: 1, tap: 1, say: 'These two arrows block each other' }, { b: 0, tap: 0, say: 'A sniper flies on to the next board' }, { b: 1, tap: 1, say: 'It destroyed the first arrow it hit' }, { b: 0, tap: 1, say: '' }] },
     portal: { title: 'Portal arrows', text: 'Multiple boards only. A portal arrow does not leave for good: it goes into a portal and comes out on the next board, and keeps going through every board in its way. If its way is blocked anywhere, it comes back and a life is lost.', w: 4, h: 3, gap: 1,
@@ -7498,7 +7531,7 @@
         art: '<rect x="1" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/><rect x="34" y="3" width="27" height="40" rx="5" stroke="' + ink + '" stroke-opacity=".3" stroke-width="1.5"/>' + line('M14 38V12', ink) + '<path d="M8 18L14 11L20 18" stroke="' + ink + '" stroke-width="4.5"/><rect x="7" y="22" width="14" height="10" rx="1.5" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.5"/><path d="M7.4 22.5L14 27L20.6 22.5" stroke="#8a6a3a" stroke-width="1.3"/><rect x="40" y="16" width="16" height="12" rx="1.6" fill="#fbf6ea" stroke="#8a6a3a" stroke-width="1.6"/><path d="M40.5 16.6L48 22L55.5 16.6" stroke="#8a6a3a" stroke-width="1.4"/><path d="M48 26c-3-2-2.2-4-.8-4 .5 0 .8.5.8.5s.3-.5.8-.5c1.4 0 2.2 2-.8 4z" fill="#c8283a" stroke="none"/>' },
       { key: 'hostage', title: 'Hostage arrow', text: 'Its number counts down every time you launch an arrow by hand on another board (sniper hits and trigger-happy reactions are not moves). Launch it before it reaches 0 to rescue it. At 0 it is lost: you lose a life, or the perfect run on boards without lives, and in a challenge the game.',
         art: line('M4 23H50', '#8a4b1c') + head(56, 23, '#8a4b1c') + '<circle cx="26" cy="23" r="10" fill="#8a4b1c" stroke="' + card + '" stroke-width="2"/><text x="26" y="27.500" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Figtree,system-ui,sans-serif">5</text>' },
-      { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. It never hits arrows on the board it starts from: there, an arrow in its way blocks it like any other. The hit does not count as a move. Hold it to see that board and where it would hit.',
+      { key: 'sniper', title: 'Sniper arrow', text: 'Flies on to the next board and destroys the first arrow it hits there. It cannot destroy arrows on the board it starts from. The hit does not count as a move. Hold it to see that board and where it would hit.',
         art: line('M4 23H50', sn) + head(56, 23, sn) + '<circle cx="26" cy="23" r="9" fill="' + card + '" stroke="' + sn + '" stroke-width="2.5"/><circle cx="26" cy="23" r="3.5" stroke="' + sn + '" stroke-width="2"/>' }
     ];
     var hereMp = {};
@@ -7998,6 +8031,8 @@
     };
   }
   var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
+  var FOLLOW_ROWS = [['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
+    ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.']];
   function settingsSheet() {
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
@@ -8013,11 +8048,13 @@
     html += '<button class="tomenu" id="reportBtn">Report a problem</button>';
     if (!g3) html += '<button class="tomenu" id="playIntro">Play the intro</button>';
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button></div>' +
-      '<div class="pane off" data-pane="play"><div class="setting big"><span id="lFollow">Follow snipers<small id="followSay"></small></span><button class="switch" id="sFollow" role="switch" aria-labelledby="lFollow" aria-checked="' + !!playPrefs.follow + '"></button></div></div>';
+      '<div class="pane off" data-pane="play">' + FOLLOW_ROWS.map(function (f) {
+        return '<div class="setting big"><span id="l-' + f[0] + '">' + f[1] + '<small data-say="' + f[0] + '"></small></span><button class="switch" data-follow="' + f[0] + '" role="switch" aria-labelledby="l-' + f[0] + '" aria-checked="' + !!playPrefs[f[0]] + '"></button></div>';
+      }).join('') + '</div>';
     var s = sheet(html);
-    var followSay = function () { s.querySelector('#followSay').textContent = playPrefs.follow ? 'The view goes with a sniper arrow to the next board and shows the hit. Works on Matchday too.' : 'The view stays where it is. The shot waits until you go to its board.'; };
+    var followSay = function () { FOLLOW_ROWS.forEach(function (f) { s.querySelector('[data-say="' + f[0] + '"]').textContent = f[playPrefs[f[0]] ? 2 : 3]; }); };
     followSay();
-    s.querySelector('#sFollow').onclick = function () { playPrefs.follow = !playPrefs.follow; save('unwind.play', playPrefs); this.setAttribute('aria-checked', playPrefs.follow); followSay(); };
+    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); }; });
     s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
       s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
       s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
@@ -8236,7 +8273,7 @@
     coop: function () { return coop; },
     coopSwitch: function (i) { coopSwitch(i); },
     openCoop: function (seed, big) { loadingSync = true; try { openCoop(seed, big); } finally { loadingSync = false; } }, openCoopTutorial: openCoopTutorial, lobby: function () { return lobby; }, openLobby: function () { lobby = null; lobbySheet(); }, openOnline: function (sc) { onlineSheet(sc || 'home'); }, netDrop: function () { if (net.ws) net.ws.close(); }, netSilence: function () { clearInterval(net.ping); net.leaving = true; }, netState: function () { return { ready: net.ws && net.ws.readyState, retries: net.retries, leaving: net.leaving, code: net.code, gameReady: net.ready, pending: (net.pending || []).length }; },
-    follow: function (v) { playPrefs.follow = v; },
+    follow: function (v, m) { playPrefs.follow = v; playPrefs.followMatch = m === undefined ? v : m; },
     ghost: function () { return document.querySelectorAll('.boardfade').length; },
     tuneOn: function () { return !!tuneBus; },
     sideline: function (n) { return document.querySelectorAll('.pitchfx').length; },
