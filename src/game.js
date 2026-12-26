@@ -325,6 +325,8 @@
   // The notes you played, turned into a little song: a lilting rhythm in bars of four, a chord and a bass note under
   // each bar chosen to fit the melody, and an ending that comes home to G.
   function playTune() {
+    // Started over while it still plays: a short breath of silence first.
+    var breath = tuneBus ? 0.2 : 0;
     stopJingle();
     if (!tune.length || !audioPrefs.sound || !audio()) return;
     tuneBus = tuneOut = ac.createGain(); tuneBus.connect(sfxBus);
@@ -335,7 +337,7 @@
     // Chords on G: G, C, D and E minor, as pitch classes (semitones above G) and a low root.
     var CHORDS = [{ pcs: [0, 4, 7], root: 98 }, { pcs: [5, 9, 0], root: 130.81 }, { pcs: [7, 11, 2], root: 73.42 }, { pcs: [9, 0, 4], root: 82.41 }];
     var pc = function (f) { return ((Math.round(12 * Math.log2(f / 196)) % 12) + 12) % 12; };
-    var t = 0.05, i = 0, bar = 0, last = -1, total = 0;
+    var t = 0.05 + breath, i = 0, bar = 0, last = -1, total = 0;
     while (i < notes.length) {
       var rh = RHYTHMS[(bar + notes.length) % RHYTHMS.length], inBar = [];
       for (var k = 0; k < rh.length && i + k < notes.length; k++) inBar.push(notes[i + k]);
@@ -3166,7 +3168,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b28';
+  var BUILD = '2026.12.26-b29';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
