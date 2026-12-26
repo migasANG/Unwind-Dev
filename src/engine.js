@@ -688,34 +688,39 @@
     });
     return out;
   }
-  /* What a tackler meets on the next board: the first defender in its row is taken off the pitch, and a ball is kicked
-     on the way the tackler was going. A goalkeeper stops it. peek: only look, change nothing. */
+  /* A tackler slides across every board in its row until it meets something: the first defender is taken off the pitch,
+     and a ball is kicked on the way the tackler was going. A goalkeeper stops it. segs: its path on each board it
+     crosses; b: the board of the hit. peek: only look, change nothing. */
   function tackle(boards, states, b, d, y, peek) {
-    var to = d === 1 ? b + 1 : d === 3 ? b - 1 : -1;
-    if (to < 0 || to >= boards.length || y >= boards[to].h) return null;
-    var L = boards[to], S = states[to], x = d === 1 ? -1 : L.w, out = { b: to, dir: d, path: [[x, y]], kind: 'none' };
+    var to = b, out = null;
     for (;;) {
-      x += DX[d];
-      out.path.push([x, y]);
-      if (x < 0 || x >= L.w) return out;
-      var k = y * L.w + x, o = L.grid[k], i = propAt(L, S, k);
-      if (i >= 0) {
-        var p = S.props[i], from = [p.x, p.y];
-        out.kind = 'ball'; out.id = p.id;
-        if (peek) return out;
-        if (!pushMoves(L, S, p, d)) return out;
-        var pu = slideProp(L, S, p, d);
-        out.push = pu;
-        if (pu.exit) {
-          out.ball = carry(boards, states, to, pu);
-          if (out.ball.result === 'out' || out.ball.result === 'own') { out.ballSpot = { b: to, x: from[0], y: from[1] }; resetBall(boards, states, out.ballSpot, p); }
+      to += d === 1 ? 1 : d === 3 ? -1 : boards.length;
+      if (to < 0 || to >= boards.length || y >= boards[to].h) return out;
+      var L = boards[to], S = states[to], x = d === 1 ? -1 : L.w, path = [[x, y]];
+      out = out || { dir: d, kind: 'none', segs: [] };
+      out.b = to; out.path = path; out.segs.push({ b: to, path: path });
+      for (;;) {
+        x += DX[d];
+        path.push([x, y]);
+        if (x < 0 || x >= L.w) break;
+        var k = y * L.w + x, o = L.grid[k], i = propAt(L, S, k);
+        if (i >= 0) {
+          var p = S.props[i], from = [p.x, p.y];
+          out.kind = 'ball'; out.id = p.id;
+          if (peek || !pushMoves(L, S, p, d)) return out;
+          var pu = slideProp(L, S, p, d);
+          out.push = pu;
+          if (pu.exit) {
+            out.ball = carry(boards, states, to, pu);
+            if (out.ball.result === 'out' || out.ball.result === 'own') { out.ballSpot = { b: to, x: from[0], y: from[1] }; resetBall(boards, states, out.ballSpot, p); }
+          }
+          return out;
         }
-        return out;
-      }
-      if (o !== -1 && !S.removed[o]) {
-        out.kind = L.arrows[o].keeper ? 'keeper' : 'arrow'; out.id = o;
-        if (!peek && out.kind === 'arrow') S.removed[o] = true;
-        return out;
+        if (o !== -1 && !S.removed[o]) {
+          out.kind = L.arrows[o].keeper ? 'keeper' : 'arrow'; out.id = o;
+          if (!peek && out.kind === 'arrow') S.removed[o] = true;
+          return out;
+        }
       }
     }
   }
@@ -764,10 +769,10 @@
       var R = cur.rem.slice(), Q = cur.lau.slice(), ball2 = bl;
       R[b] |= 1 << a.id; Q[b]++;
       var nb = a.d === 1 ? b + 1 : a.d === 3 ? b - 1 : -1;
-      if (a.sniper && nb >= 0 && nb < n) {
-        for (var sx = a.d === 1 ? 0 : B[nb].w - 1; sx >= 0 && sx < B[nb].w; sx += DX[a.d]) {
-          if (bl[0] === nb && bl[1] === sx && bl[2] === a.y) { var t2 = roll(R, bl, a.d); if (t2 === 'goal') return 'goal'; if (t2) ball2 = t2; break; }
-          if (taken(nb, sx, a.y, R)) { var o = B[nb].grid[a.y * B[nb].w + sx]; if (!B[nb].arrows[o].keeper) R[nb] |= 1 << o; break; }
+      for (var done = !a.sniper || nb < 0; !done && nb >= 0 && nb < n; nb += DX[a.d]) {
+        for (var sx = a.d === 1 ? 0 : B[nb].w - 1; !done && sx >= 0 && sx < B[nb].w; sx += DX[a.d]) {
+          if (bl[0] === nb && bl[1] === sx && bl[2] === a.y) { var t2 = roll(R, bl, a.d); if (t2 === 'goal') return 'goal'; if (t2) ball2 = t2; done = true; }
+          else if (taken(nb, sx, a.y, R)) { var o = B[nb].grid[a.y * B[nb].w + sx]; if (!B[nb].arrows[o].keeper) R[nb] |= 1 << o; done = true; }
         }
       }
       return { rem: R, lau: Q, ball: ball2 };
@@ -2208,39 +2213,39 @@
       [['5,4 4,4', { sniper: true }], ['4,6 5,6 6,6', { sniper: true }], ['4,1 4,2 4,3'], ['5,5 4,5'], ['6,2 5,2'], ['3,6 3,5', { red: 2 }], ['2,5 2,4'], ['1,4 0,4'], ['0,3 1,3'], ['0,0 0,1', { red: 2 }]],
       [['6,4 5,4'], ['1,6 2,6'], ['2,3 2,4'], ['4,4 3,4'], ['0,6 0,5'], ['1,2 0,2', { sniper: true }], ['1,1 0,1'], ['4,1 4,2'], ['2,1 3,1', { red: 1 }], ['4,6 3,6']]
     ] },
-    fb6: { kind: 'football', w: 7, h: 7, goal: [2, 3, 4], kicks: [{ b: 3, x: 4, y: 2 }], lives: null, boards: [
-      [["5,4 5,5"], ["1,6 2,6"], ["4,6 3,6"], ["3,4 3,3"], ["3,1 3,2"], ["6,0 5,0"], ["2,0 1,0"], ["4,2 4,3 4,4"], ["0,5 1,5"]],
-      [["6,5 5,5", { red: 2 }], ["0,3 1,3"], ["3,3 2,3"], ["2,1 3,1"], ["5,1 4,1"], ["1,6 1,5"], ["3,4 3,5 3,6"], ["6,6 5,6", { red: 2 }], ["1,0 1,1"]],
-      [["2,2 2,1"], ["3,0 3,1"], ["2,5 3,5", { red: 2 }], ["1,4 2,4"], ["5,0 6,0"], ["5,6 5,5", { red: 1 }], ["5,4 5,3", { red: 2 }], ["4,5 4,6"], ["0,3 1,3", { red: 2 }]],
-      [["6,2 5,2"], ["2,4 2,3", { red: 2 }], ["1,1 2,1"], ["0,6 1,6"], ["4,0 5,0"], ["3,5 4,5"], ["6,5 5,5"], ["1,2 1,3 1,4"]],
-      [["4,4 4,5", { red: 1 }], ["4,6 5,6"], ["3,6 3,5"], ["2,1 3,1", { red: 2 }], ["1,2 2,2"], ["5,2 5,1", { red: 1 }], ["0,0 1,0"]]
+    fb6: { kind: 'football', w: 7, h: 7, goal: [2, 3, 4], kicks: [{ b: 1, x: 2, y: 2 }], lives: null, boards: [
+      [['4,2 5,2'], ['6,2 6,3'], ['4,5 3,5'], ['2,6 2,5'], ['4,0 4,1'], ['2,1 3,1'], ['5,6 4,6'], ['6,1 5,1'], ['5,3 5,4'], ['0,4 1,4', { sniper: true }]],
+      [['3,2 4,2', { sniper: true }], ['6,2 5,2'], ['4,0 4,1'], ['6,6 6,5'], ['4,5 4,4 4,3'], ['6,4 5,4'], ['3,6 4,6'], ['1,4 2,4'], ['1,5 1,6'], ['1,3 2,3', { sniper: true }]],
+      [['3,0 3,1', { red: 2 }], ['0,1 1,1'], ['5,1 4,1'], ['0,2 0,3'], ['3,5 3,4'], ['0,5 1,5'], ['6,1 6,0'], ['2,5 2,4'], ['5,3 4,3', { sniper: true }], ['6,5 6,4']],
+      [['2,2 1,2', { sniper: true }], ['0,2 0,1'], ['0,0 1,0'], ['6,0 6,1'], ['0,4 0,3'], ['2,4 1,4', { red: 3 }], ['4,0 4,1 4,2'], ['5,2 5,1'], ['3,1 3,2 3,3'], ['5,6 6,6', { sniper: true }]],
+      [['5,2 4,2', { sniper: true }], ['3,1 3,2'], ['5,5 5,4'], ['1,0 0,0', { sniper: true }], ['3,3 4,3'], ['2,3 2,2 2,1'], ['3,4 4,4'], ['0,6 1,6', { red: 1 }], ['4,6 5,6'], ['0,5 1,5']]
     ] },
     // Fowl Play: push birds onto the slingshot, then throw them at the wooden walls. From level 2, birds break arrows too.
     sl1: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
       { w: 6, h: 6, sling: [4, 1], birds: [[4, 3]], walls: [[1, 1, 'r']], arrows: [['4,5 4,4'], ['0,1 1,1'], ['0,4 1,4'], ['5,3 5,2'], ['2,3 2,2']] }
     ] },
     sl2: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
-      { w: 5, h: 5, sling: [1, 3], walls: [], arrows: [['0,1 1,1'], ['4,1 3,1 2,1'], ['2,4 3,4', { ghostPhase: 1 }], ['4,2 4,3']] },
-      { w: 5, h: 5, birds: [[1, 3]], walls: [], arrows: [['4,3 3,3'], ['4,0 3,0 2,0', { phase: true }], ['1,1 1,0'], ['0,0 0,1']] }
+      { w: 5, h: 5, sling: [4, 0], birds: [[1, 1], [1, 2]], walls: [[3, 0, 'r'], [4, 0, 'b']], arrows: [['4,1 3,1'], ['2,0 3,0'], ['0,3 0,2', { phase: true }], ['0,0 0,1'], ['4,4 4,3'], ['3,4 3,3 3,2']] },
+      { w: 5, h: 5, sling: [1, 0], birds: [[2, 4], [0, 0]], walls: [], arrows: [['3,0 2,0'], ['4,0 4,1 4,2', { phase: true }], ['2,2 1,2 0,2', { ghostPhase: 1 }], ['2,3 3,3']] }
     ] },
-    // Fowl Play 3 brings in nests: the nest is the only way to stop the bird where arrows can steer it onto the slingshot.
+    // Every wooden wall in levels 2 to 6 is a real obstacle: take any one away and the level gets shorter.
     sl3: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
-      { w: 6, h: 6, sling: [0, 2], birds: [[0, 3]], walls: [], arrows: [['0,5 0,4'], ['2,0 3,0'], ['4,5 4,4'], ['2,3 3,3', { ghostPhase: 1 }], ['2,5 2,4']] },
-      { w: 6, h: 6, sling: [5, 4], nests: [[3, 2]], birds: [[3, 3]], walls: [[5, 2, 'r']], arrows: [['3,5 3,4'], ['0,2 1,2'], ['5,0 5,1'], ['1,5 2,5'], ['0,4 0,3'], ['2,0 1,0']] }
+      { w: 6, h: 6, sling: [0, 5], nests: [[0, 2]], birds: [[5, 1], [3, 4], [1, 5]], walls: [], arrows: [['3,1 4,1'], ['4,4 4,3 4,2'], ['3,2 2,2', { phase: true }], ['2,3 1,3'], ['3,5 2,5', { ghostPhase: 0 }]] },
+      { w: 6, h: 6, sling: [3, 1], birds: [[2, 5]], walls: [[3, 3, 'b'], [3, 0, 'b']], arrows: [['3,5 3,4', { ghostPhase: 1 }], ['3,2 3,3'], ['5,0 4,0', { ghostPhase: 0 }], ['1,1 2,1'], ['2,0 3,0'], ['5,1 5,2']] }
     ] },
     sl4: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
-      { w: 6, h: 6, birds: [[3, 1]], walls: [], arrows: [['1,1 2,1'], ['0,4 1,4 2,4', { phase: true }], ['4,5 4,4'], ['0,2 0,3', { ghostPhase: 1 }]] },
-      { w: 6, h: 6, sling: [2, 1], birds: [[2, 3]], walls: [[2, 1, 'b']], arrows: [['2,5 2,4'], ['5,5 4,5 3,5', { phase: true }], ['0,4 0,5']] },
-      { w: 6, h: 6, walls: [], arrows: [['2,0 2,1'], ['2,4 2,3'], ['1,3 1,2'], ['4,0 4,1'], ['4,4 4,3'], ['0,5 1,5', { ghostPhase: 0 }]] }
+      { w: 6, h: 6, sling: [5, 3], birds: [[3, 3], [2, 1], [4, 2]], walls: [], arrows: [['1,3 2,3'], ['3,2 2,2'], ['0,3 0,2'], ['0,1 1,1'], ['4,4 4,3'], ['3,1 4,1'], ['3,4 3,5']] },
+      { w: 6, h: 6, sling: [2, 3], nests: [[1, 1]], birds: [[0, 0]], walls: [[3, 5, 'r'], [2, 3, 'b'], [2, 2, 'b'], [2, 1, 'b']], arrows: [['2,5 3,5'], ['2,0 2,1'], ['0,2 0,1'], ['1,3 0,3'], ['4,2 3,2 2,2', { ghostPhase: 0 }], ['0,5 0,4'], ['4,4 3,4']] }
     ] },
     sl5: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
-      { w: 7, h: 6, sling: [2, 3], birds: [[4, 3]], walls: [[2, 1, 'b']], arrows: [['6,3 5,3'], ['2,0 2,1'], ['5,5 4,5 3,5', { phase: true }], ['0,0 0,1']] },
-      { w: 7, h: 6, sling: [2, 1], walls: [[3, 1, 'r']], arrows: [['3,2 3,3'], ['3,5 3,4'], ['2,5 2,4'], ['0,1 1,1'], ['1,2 1,3', { ghostPhase: 1 }], ['5,5 6,5']] }
+      { w: 6, h: 6, sling: [2, 4], nests: [[2, 5]], birds: [], walls: [[3, 4, 'r']], arrows: [['0,4 1,4'], ['1,5 0,5'], ['3,0 2,0 1,0', { ghostPhase: 0 }], ['1,2 0,2'], ['5,4 5,5']] },
+      { w: 6, h: 6, sling: [1, 4], nests: [[2, 2]], birds: [[2, 4], [5, 3], [0, 5]], walls: [[0, 4, 'r']], arrows: [['5,4 4,4'], ['3,5 3,4'], ['5,5 4,5', { ghostPhase: 1 }], ['1,3 1,2'], ['0,3 0,2 0,1'], ['4,1 3,1'], ['1,0 0,0']] },
+      { w: 6, h: 6, sling: [3, 4], nests: [[5, 2]], birds: [[1, 1]], walls: [[3, 3, 'b'], [4, 0, 'r'], [0, 4, 'r']], arrows: [['5,4 4,4', { ghostPhase: 1 }], ['2,5 3,5', { phase: true }], ['5,5 4,5'], ['0,2 0,3 0,4', { ghostPhase: 0 }], ['5,3 4,3'], ['2,2 2,3'], ['3,0 4,0', { phase: true }]] }
     ] },
     sl6: { kind: 'sling', lives: 4, birdsBreak: true, boards: [
-      { w: 6, h: 6, sling: [2, 1], birds: [[5,  4]], walls: [[2, 0, 'b'], [3, 0, 'b']], arrows: [['1,3 1,4', { phase: true }], ['2,3 3,3'], ['5,1 5,2 5,3'], ['4,4 3,4'], ['3,1 4,1']] },
-      { w: 6, h: 6, sling: [4, 2], birds: [[4,  3]], walls: [[0, 1, 'r']], arrows: [['0,0 1,0 2,0', { phase: true }], ['5,1 4,1', { ghostPhase: 0 }], ['2,4 1,4', { ghostPhase: 0 }], ['3,0 4,0', { ghostPhase: 0 }], ['4,5 4,4'], ['2,2 2,3']] },
-      { w: 6, h: 6, sling: [2, 2], nests: [[3, 1]], birds: [[2,  3]], walls: [[2, 2, 'r'], [4, 4, 'b'], [0, 3, 'b']], arrows: [['4,2 4,3'], ['3,4 3,3', { phase: true }], ['5,5 5,4', { phase: true }], ['0,3 1,3']] }
+      { w: 6, h: 6, sling: [4, 3], birds: [[3, 0], [1, 4]], walls: [], arrows: [['1,0 2,0', { ghostPhase: 0 }], ['3,5 2,5'], ['5,4 4,4'], ['3,3 3,4'], ['5,0 5,1'], ['5,5 4,5'], ['2,2 3,2 4,2']] },
+      { w: 6, h: 6, sling: [4, 0], nests: [[5, 5]], birds: [[5, 3]], walls: [[4, 2, 'b'], [4, 0, 'b'], [4, 0, 'r']], arrows: [['1,3 2,3'], ['4,5 4,4 4,3'], ['5,0 5,1'], ['2,1 2,2'], ['3,4 2,4'], ['2,0 1,0'], ['3,5 2,5']] },
+      { w: 6, h: 6, sling: [0, 0], nests: [[2, 3]], birds: [[4, 1]], walls: [[0, 0, 'b'], [0, 2, 'b'], [0, 0, 'r']], arrows: [['0,5 0,4'], ['1,0 2,0'], ['3,5 2,5 1,5'], ['3,2 3,3 3,4'], ['1,2 1,3'], ['3,0 3,1'], ['0,2 0,1']] }
     ] },
     // The Poem: one level, one board per line. Compass arrows push letters into their slots; letters fall.
     poem: { kind: 'poem', lives: 5, boards: [

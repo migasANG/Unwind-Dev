@@ -119,24 +119,35 @@
         var p = P(t[1], t[2]);
         out += '<image class="ptree' + (j > 1 ? ' b' : '') + '" style="animation-duration:' + t[5] + 's;animation-delay:' + (-j * 1.7) + 's" href="bg/pitch-' + t[0] + '.webp" x="' + f(p[0]) + '" y="' + f(p[1]) + '" width="' + f(t[3] * k) + '" height="' + f(t[4] * k) + '"/>';
       });
-      // Corner flags: the pole stays, the cloth waves.
-      [[169.5, -1], [1505.5, 1]].forEach(function (q, j) {
-        var p = P(q[0], 424), c = q[1] * k;
-        out += '<path d="M' + f(p[0]) + ' ' + f(p[1]) + 'v' + f(46 * k) + '" stroke="#d8392f" stroke-width="' + f(6 * k) + '" stroke-linecap="round"/>' +
-          '<path class="pflag' + (q[1] < 0 ? ' l' : '') + '" style="animation-delay:' + (-j * 0.5) + 's" fill="#f04a3e" d="M' + f(p[0]) + ' ' + f(p[1]) + 'q' + f(22 * c) + ' ' + f(9 * k) + ' ' + f(46 * c) + ' ' + f(23 * k) + 'l' + f(-9 * c) + ' ' + f(4 * k) + ' ' + f(7 * c) + ' ' + f(9 * k) + 'q' + f(-24 * c) + ' ' + f(-2 * k) + ' ' + f(-44 * c) + ' ' + f(3 * k) + 'Z"/>';
+      // Corner flags: a wave runs down the cloth from the pole to the tip, growing as it goes, with a darker fold in it.
+      [[169.5, -1, 1.9], [1505.5, 1, 2.2]].forEach(function (q, j) {
+        var p = P(q[0], 424), len = 54, tall = 40, steps = 12, N2 = 9;
+        var cloth = function (ph, from, to, half) {
+          var up = [], dn = [];
+          for (var n = from; n <= to; n++) {
+            var u = n / N2, w = Math.sin(u * 5.4 - ph * Math.PI * 2) * 6.5 * Math.pow(u, 0.8), pull = Math.cos(u * 5.4 - ph * Math.PI * 2) * 2.2 * u;
+            var cx = p[0] + q[1] * (len * u + pull) * k, mid = 18 + w + u * 5, hh = tall * (1 - u * 0.86) / 2;
+            up.push(f(cx) + ' ' + f(p[1] + (mid - (half ? 0 : hh)) * k)); dn.unshift(f(cx) + ' ' + f(p[1] + (mid + hh) * k));
+          }
+          return 'M' + up.concat(dn).join('L') + 'Z';
+        };
+        var wave = function (from, to, half) {
+          var all = []; for (var m = 0; m <= steps; m++) all.push(cloth(m / steps, from, to, half));
+          return 'd="' + all[0] + '">' + (reduced ? '' : '<animate attributeName="d" dur="' + q[2] + 's" repeatCount="indefinite" values="' + all.join(';') + '"/>') + '</path>';
+        };
+        out += '<path d="M' + f(p[0]) + ' ' + f(p[1] - 5 * k) + 'v' + f(52 * k) + '" stroke="#f7f7f2" stroke-width="' + f(6 * k) + '" stroke-linecap="round"/><circle cx="' + f(p[0]) + '" cy="' + f(p[1] - 8 * k) + '" r="' + f(5 * k) + '" fill="#ffd23f"/>' +
+          '<g class="pflag"><path fill="#f04a3e" stroke="#c9342b" stroke-width="' + f(1.2 * k) + '" stroke-linejoin="round" ' + wave(0, N2) + '<path fill="#b92a24" opacity=".35" ' + wave(0, N2, true) + '</g>';
       });
-      // Now and then a ball is shot into the goal.
-      var b0 = P(330, 700), b1 = P(780, 455), br = 15 * k;
-      out += '<g class="pshot" style="--fx:' + f(b1[0] - b0[0]) + ';--fy:' + f(b1[1] - b0[1]) + '"><circle cx="' + f(b0[0]) + '" cy="' + f(b0[1]) + '" r="' + f(br) + '" fill="#fff" stroke="#2a2d3a" stroke-width="' + f(1.6 * k) + '"/>' +
-        [[0, 0, 0.34], [0, -0.82, 0.24], [0.78, -0.24, 0.24], [0.5, 0.68, 0.24], [-0.5, 0.68, 0.24], [-0.78, -0.24, 0.24]].map(function (d) { return '<circle cx="' + f(b0[0] + d[0] * br) + '" cy="' + f(b0[1] + d[1] * br) + '" r="' + f(d[2] * br) + '" fill="#2a2d3a"/>'; }).join('') + '</g>';
-      // Butterflies over the daisies, birds far off, and pollen in the warm air.
-      [['#ffd23f', '#f59f1a', 200, 760], ['#fff', '#b9c4e6', 1330, 780]].forEach(function (c, j) {
-        var p = P(c[2], c[3]), z = 1.2 * U;
-        out += '<g class="pbutter" style="--k:' + f(U) + ';animation-duration:' + (16 + j * 5) + 's;animation-delay:' + (-j * 6) + 's"><g transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') scale(' + f(z) + ')">' +
-          '<g class="pwingl"><path d="M0 0C-4-12-18-14-17-4-16 3-8 4 0 2ZM0 2C-6 4-12 10-8 13-4 15 0 8 0 4Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1"/></g>' +
-          '<g class="pwingr"><path d="M0 0C4-12 18-14 17-4 16 3 8 4 0 2ZM0 2C6 4 12 10 8 13 4 15 0 8 0 4Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1"/></g>' +
-          '<ellipse rx="1.6" ry="6" cy="3" fill="#3b2a24"/></g></g>';
+      // Now and then the ball is passed across the pitch: once to the right, later back to the left.
+      var br = 17 * k, ballArt = '<circle r="' + f(br) + '" fill="#fff" stroke="#2a2d3a" stroke-width="' + f(1.7 * k) + '"/>' +
+        [[0, 0, 0.34], [0, -0.82, 0.24], [0.78, -0.24, 0.24], [0.5, 0.68, 0.24], [-0.5, 0.68, 0.24], [-0.78, -0.24, 0.24]].map(function (d) { return '<circle cx="' + f(d[0] * br) + '" cy="' + f(d[1] * br) + '" r="' + f(d[2] * br) + '" fill="#2a2d3a"/>'; }).join('');
+      if (!reduced) [[1, 730, 0], [-1, 610, 13]].forEach(function (q) {
+        var y = P(0, q[1])[1], x0 = q[0] > 0 ? -90 * k : W + 90 * k, z = q[1] > 650 ? 1 : 0.72;
+        out += '<g class="ppass" style="--fx:' + f(q[0] * (W + 180 * k)) + ';animation-duration:' + (port ? 34 : 26) + 's;animation-delay:' + (q[2] + 3) + 's"><g transform="translate(' + f(x0) + ' ' + f(y) + ') scale(' + z + ')">' +
+          '<ellipse class="pshade" cy="' + f(br * 1.05) + '" rx="' + f(br * 0.95) + '" ry="' + f(br * 0.26) + '" fill="#1f5a1a" opacity=".3"/>' +
+          '<g class="pbounce" style="--h:' + f(-120 * k) + 'px"><g class="pspin' + (q[0] < 0 ? ' l' : '') + '">' + ballArt + '</g></g></g></g>';
       });
+      // Birds far off, and pollen in the warm air.
       [[0.3, 2, 44, 0, 1, -8]].forEach(function (fl) {
         var bs = 0.42 * U, birds = '';
         [[0, 0, 1], [-120, -50, 0.85]].forEach(function (sp, q) {

@@ -21,7 +21,7 @@ body{background:var(--sky-a);color:var(--ink);font-family:var(--body);-webkit-ta
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree,.pflag,.pshot{animation:none}}
+@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree{animation:none}.pitchfx{display:none}}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -327,11 +327,24 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .ptree{animation:ptree 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ptree{from{transform:skewX(.7deg)}to{transform:skewX(-1deg)}}
 .ptree.b{animation-name:ptreeb}@keyframes ptreeb{from{transform:skewX(1.6deg)}to{transform:skewX(-2.4deg) scaleY(1.015)}}
-.pflag{animation:pflag 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:0 30%}.pflag.l{transform-origin:100% 30%;animation-name:pflagl}
-@keyframes pflag{0%,100%{transform:skewY(-5deg) scaleX(1)}30%{transform:skewY(3deg) scaleX(.9)}60%{transform:skewY(8deg) scaleX(.97)}80%{transform:skewY(1deg) scaleX(.88)}}
-@keyframes pflagl{0%,100%{transform:skewY(5deg) scaleX(1)}30%{transform:skewY(-3deg) scaleX(.9)}60%{transform:skewY(-8deg) scaleX(.97)}80%{transform:skewY(-1deg) scaleX(.88)}}
-.pshot{animation:pshot 22s linear infinite;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-@keyframes pshot{0%{transform:translate(calc(var(--fx)*var(--s,1)*-.5px),calc(var(--fy)*var(--s,1)*-.35px)) rotate(-360deg);opacity:0}3%{opacity:1}12%{transform:translate(0,0);opacity:1}15%{transform:translate(0,0);animation-timing-function:ease-out}17.4%{transform:translate(calc(var(--fx)*var(--s,1)*.62px),calc(var(--fy)*var(--s,1)*1.12px)) scale(.62) rotate(340deg);animation-timing-function:ease-in}19%{transform:translate(calc(var(--fx)*var(--s,1)*1px),calc(var(--fy)*var(--s,1)*1px)) scale(.45) rotate(520deg)}21%{transform:translate(calc(var(--fx)*var(--s,1)*1.01px),calc(var(--fy)*var(--s,1)*.79px)) scale(.45) rotate(560deg)}30%{transform:translate(calc(var(--fx)*var(--s,1)*1.02px),calc(var(--fy)*var(--s,1)*.79px)) scale(.45) rotate(560deg);opacity:1}33%,100%{transform:translate(calc(var(--fx)*var(--s,1)*1.02px),calc(var(--fy)*var(--s,1)*.79px)) scale(.45) rotate(560deg);opacity:0}}
+.ppass{animation:ppass 26s linear infinite;opacity:0}
+@keyframes ppass{0%{transform:translateX(0);opacity:1}21%{transform:translateX(calc(var(--fx)*var(--s,1)*1px));opacity:1}21.1%,100%{transform:translateX(calc(var(--fx)*var(--s,1)*1px));opacity:0}}
+.pbounce{animation:pbounce 1.36s cubic-bezier(.2,.55,.45,1) infinite alternate}.pspin{animation:pspin .9s linear infinite}.pspin.l{animation-direction:reverse}
+@keyframes pbounce{from{transform:translateY(0)}to{transform:translateY(var(--h))}}@keyframes pspin{to{transform:rotate(360deg)}}
+/* Matchday's sidelines: a referee's whistle in the corner, and shouts from either side. */
+.pitchfx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pwhistle{position:absolute;top:calc(env(safe-area-inset-top,0px) + 84px);right:22px;width:112px;opacity:0;transform-origin:80% 40%}
+.scenebg .pitchfx .pwhistle svg{display:block;position:static;inset:auto;width:78px;height:56px;margin-left:auto;overflow:visible}
+.pwhistle b{display:block;margin-top:2px;text-align:right;font:900 26px/1 Figtree,system-ui,sans-serif;letter-spacing:.02em;color:#ffe14d;-webkit-text-stroke:6px #a3151f;paint-order:stroke fill;transform:rotate(-4deg)}
+.pwhistle.on{animation:pwhin 3.2s ease-out both}.pwhistle.on svg{animation:pwhshake .09s linear 22 alternate}
+.pwhistle .toot{opacity:0}.pwhistle.on .toot{animation:ptoot .42s ease-out 5}.pwhistle.on .toot.b{animation-delay:.14s}
+@keyframes pwhin{0%{opacity:0;transform:translateX(70px) scale(.6)}9%{opacity:1;transform:none}12%{transform:scale(1.08)}16%,84%{opacity:1;transform:none}100%{opacity:0;transform:translateX(50px) scale(.8)}}
+@keyframes pwhshake{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes ptoot{0%{opacity:0;transform:translateX(6px)}30%{opacity:1}100%{opacity:0;transform:translateX(-9px)}}
+.pshout{position:absolute;white-space:nowrap;font:900 clamp(24px,4.2vw,54px)/1 Figtree,system-ui,sans-serif;letter-spacing:.02em;color:var(--c,#fff);-webkit-text-stroke:clamp(6px,.8vw,10px) #14361d;paint-order:stroke fill;opacity:0;animation:pshoutl 2.6s ease-out both}
+.pshout.l{left:12px;transform-origin:0 60%}.pshout.r{right:12px;transform-origin:100% 60%;animation-name:pshoutr}
+@keyframes pshoutl{0%{opacity:0;transform:translateX(-60%) rotate(-9deg) scale(.3)}10%{opacity:1;transform:rotate(-9deg) scale(1.18)}16%{transform:rotate(-7deg) scale(1)}22%{transform:rotate(-10deg) scale(1.05)}28%{transform:rotate(-7deg)}34%,72%{opacity:1;transform:rotate(-9deg) scale(1.02)}100%{opacity:0;transform:translateY(-46px) rotate(-9deg) scale(1.1)}}
+@keyframes pshoutr{0%{opacity:0;transform:translateX(60%) rotate(9deg) scale(.3)}10%{opacity:1;transform:rotate(9deg) scale(1.18)}16%{transform:rotate(7deg) scale(1)}22%{transform:rotate(10deg) scale(1.05)}28%{transform:rotate(7deg)}34%,72%{opacity:1;transform:rotate(9deg) scale(1.02)}100%{opacity:0;transform:translateY(-46px) rotate(9deg) scale(1.1)}}
 .pgust{animation:pgust 12s ease-in-out infinite;opacity:0}
 @keyframes pgust{0%{transform:translateX(calc(var(--d)*var(--s,1)*-.4px));opacity:0}6%{opacity:.7}18%{opacity:.5}24%{transform:translateX(calc(var(--d)*var(--s,1)*.6px));opacity:0}100%{transform:translateX(calc(var(--d)*var(--s,1)*.6px));opacity:0}}
 @keyframes sweep{from{transform:rotate(-13deg)}to{transform:rotate(5deg)}}
