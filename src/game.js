@@ -350,7 +350,7 @@
     var chords = (full ? one + two.slice(0, 2) + one.charAt(0) + 'G' : one.slice(0, 2) + one.charAt(3) + 'G').split(''), bars = chords.length;
     // Pace.
     var gap = moves.map(function (m, i) { return i ? Math.max(0, m.at - moves[i - 1].at) : null; }), sorted = gap.slice(1).sort(function (x, y) { return x - y; }), mid = sorted.length ? Math.max(1, sorted[sorted.length >> 1]) : 1500;
-    var beat = Math.max(0.46, Math.min(0.56, 0.45 + mid / 40000)), bar = beat * 4;
+    var beat = Math.max(0.34, Math.min(0.41, 0.33 + mid / 55000)), bar = beat * 4;
     var paceOf = function (from, to) { var g = gap.slice(Math.floor(from * N), Math.max(Math.floor(from * N) + 1, Math.ceil(to * N))).filter(function (x) { return x !== null; }); return g.length ? g.reduce(function (x, y) { return x + Math.min(y, mid * 3); }, 0) / g.length / mid : 1; };
     var RH = { slow: [2, 2], calm: [3, 1], even: [2, 1, 1], quick: [1, 1, 2] };
     var rhythm = function (from, to, k) { var p = paceOf(from, to); return RH[p > 1.4 ? 'slow' : p < 0.75 ? 'quick' : (seed >>> (5 + k)) & 1 ? 'even' : 'calm']; };
@@ -385,9 +385,9 @@
       put(ch[0], t, 0.17, bar * 1.05);
       if (b < bars - 1) ((seed >>> 11) & 1 ? [[1, 1], [2, 2], [1, 3]] : [[2, 1], [1, 2], [2, 3]]).forEach(function (p) { put(ch[p[0]], t + p[1] * beat, 0.07, beat * 2.4); });
       notes.forEach(function (n, k) {
-        put(hz(n[0]), t + n[1] * beat, k ? 0.25 : 0.3, Math.max(1.2, n[2] * beat * 1.9));
+        put(hz(n[0]), t + n[1] * beat, k ? 0.25 : 0.3, Math.max(0.9, n[2] * beat * 1.9));
         // The second voice: the chord note below, very quiet.
-        if (clean && full && b === 6 && k === 0) { var low = n[0] - 1; while (low > 0 && ch[3].indexOf(pcOf(low)) < 0) low--; put(hz(low), t + n[1] * beat, 0.1, Math.max(1.2, n[2] * beat * 1.8)); }
+        if (clean && full && b === 6 && k === 0) { var low = n[0] - 1; while (low > 0 && ch[3].indexOf(pcOf(low)) < 0) low--; put(hz(low), t + n[1] * beat, 0.1, Math.max(0.9, n[2] * beat * 1.8)); }
       });
     }
     // Home: the last note sits on a slow, soft roll of the G chord.
@@ -3216,7 +3216,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b34';
+  var BUILD = '2026.12.26-b35';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
