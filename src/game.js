@@ -354,6 +354,8 @@
   });
 
   /* ---------- Level state ---------- */
+  // Challenges give unlimited hints: the count never runs out and the button shows no number.
+  var UNLIMITED_HINTS = 1e9;
   var current = null, state = null, hintsLeft = 1, hintArrow = -1, stuckShown = false, blockerGlow = {};
   var flights = [], bounces = {}, ripples = [], angles = {}, introStart = 0, collisions = 0, ended = false;
   var lastHintAmt = 0, wakes = [], HINT_IN = 500, HINT_HOLD = 3000, HINT_OUT = 800, cards = [], embers = [], bee = null, beesLeaving = [], ambience = [], windAt = 0, hintStart = 0, tune = [], tuneBase = 0, hintsUsed = 0, rewinds = 0, activeMs = 0, lastFrame = 0, timeLeft = null, lastSecond = -1, nudges = {};
@@ -1489,6 +1491,191 @@
       else openPoem(next, c.poem);
     }, 3600);
   }
+  /* ---------- Challenge hints: unlimited, and they aim at the challenge's goal, not at clearing the board ---------- */
+  function roomChallenge() { return !!(current && current.mode === 'challenge' && current.coop && coop && !coop.online); }
+  // A copy of a board state that the search can play on without touching the real one.
+  function hintFlat(v) {
+    if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) if (v[i] && typeof v[i] === 'object') return false; return true; }
+    for (var k in v) if (v[k] && typeof v[k] === 'object') return false;
+    return true;
+  }
+  function hintClone(S) {
+    var o = {};
+    for (var k in S) {
+      var v = S[k];
+      if (k === 'arrowsRef') o[k] = v;
+      else if (k === 'history' || k === 'snaps') o[k] = [];
+      else if (!v || typeof v !== 'object') o[k] = v;
+      else if (hintFlat(v)) o[k] = Array.isArray(v) ? v.slice() : Object.assign({}, v);
+      else o[k] = JSON.parse(JSON.stringify(v));
+    }
+    return o;
+  }
+  // Wind turns arrows on the level itself: the search must not turn the real ones.
+  function hintLevel(l) { return E.hasEffect && E.hasEffect(l, 'autumn') ? null : l; }
+  function hintGoalMet(g, l, S) {
+    if (g === 'golden') return !!(S.freed && Object.keys(S.freed).length);
+    if (g === 'thaw') return Object.keys(S.frozen || {}).length === 0;
+    if (g === 'red') { var reds = l.arrows.filter(function (a) { return a.red !== undefined; }); return reds.length > 0 && reds.every(function (a) { return S.removed[a.id]; }); }
+    return E.isWon(S);
+  }
+  // Ways a single-board challenge is lost: a life gone, a red card run out, or the board cleared before the goal.
+  function hintGoalLost(g, l, S) {
+    if (S.lives < 99) return true;
+    if (g === 'red' && l.arrows.some(function (a) { return a.red !== undefined && !S.removed[a.id] && E.hasRedCard(S, a); })) return true;
+    return E.isWon(S) && !hintGoalMet(g, l, S);
+  }
+  function hintKey(S) {
+    var burn = Object.keys(S.burning || {}).filter(function (k) { return S.burning[k] > S.launches; }).sort().join(',');
+    return S.removed.map(Number).join('') + '|' + (S.launches % 4) + '|' + Object.keys(S.frozen || {}).sort().join(',') + '|' + Object.keys(S.freed || {}).join(',') + '|' + ((S.ghostFlip || 0) % 2) + '|' + burn + '|' + JSON.stringify(S.hostage || 0);
+  }
+  // Plays one move on a copied state the way the game would. False if it costs a life, does nothing or loses the challenge.
+  function hintPlay(g, l, S, id) {
+    if (S.removed[id] || !E.isReady(S, l.arrows[id])) return false;
+    var before = hintKey(S), res = E.tap(l, S, id);
+    // A blocked arrow is still a move if it changed the board for free, like thawing the frozen arrow it hit.
+    if (!res.ok && (S.lives < 99 || hintKey(S) === before)) return false;
+    // (On windy boards the search skips the season step, since wind would turn the real arrows.)
+    if (res.ok && !res.won && hintLevel(l)) E.seasonStep(l, S);
+    return !hintGoalLost(g, l, S);
+  }
+  // Every one-board challenge comes with a known solution. While the board matches a point on it, its next move is the hint.
+  function hintFromSolution() {
+    var c = CHALLENGES[current.index], l = current.level, g = current.goal, now = hintKey(state);
+    if (!c || !c.solution) return -1;
+    var S = E.newState(l);
+    S.lives = 99; S.safe = state.safe; S.keepIce = state.keepIce;
+    (c.frozen || []).forEach(function (id) { S.frozen[id] = 9999; });
+    for (var i = 0; i < c.solution.length; i++) {
+      if (hintKey(S) === now) return g === 'moon' && moonHides(l.arrows[c.solution[i]]) ? -1 : c.solution[i];
+      if (!hintPlay(g, l, S, c.solution[i])) return -1;
+    }
+    return -1;
+  }
+  // Off the known solution: play on at random from here, many times, and keep a run that reaches the goal.
+  function hintByPlaying(until) {
+    var l = current.level, g = current.goal;
+    while (performance.now() < until) {
+      var S = hintClone(state), first = -1;
+      S.lives = 99;
+      for (var n = 0; n < 150; n++) {
+        var ids = l.arrows.filter(function (a) { return !S.removed[a.id] && E.isReady(S, a) && !(first < 0 && g === 'moon' && moonHides(a)); }).map(function (a) { return a.id; }), done = false;
+        while (ids.length && !done) {
+          var id = ids.splice(Math.floor(Math.random() * ids.length), 1)[0], T = hintClone(S);
+          if (hintPlay(g, l, T, id)) { S = T; done = true; if (first < 0) first = id; }
+        }
+        if (!done) break;
+        if (hintGoalMet(g, l, S)) return first;
+      }
+    }
+    return -1;
+  }
+  // Shortest way to the goal on one board. Returns the first arrow of it, -1 if none was found.
+  function challengeHintSingle() {
+    var known = hintFromSolution();
+    if (known >= 0) return { id: known, exhausted: true };
+    var l = current.level, g = current.goal, start = hintClone(state), t0 = performance.now();
+    start.lives = 99;
+    var seen = {}, queue = [{ S: start, first: -1 }], head = 0;
+    seen[hintKey(start)] = 1;
+    while (head < queue.length) {
+      var cur = queue[head++];
+      for (var i = 0; i < l.arrows.length; i++) {
+        var a = l.arrows[i];
+        if (cur.S.removed[a.id] || !E.isReady(cur.S, a)) continue;
+        // Under the moon, only point at an arrow the player can see.
+        if (cur.first === -1 && g === 'moon' && moonHides(a)) continue;
+        if (performance.now() - t0 > 700) return { id: hintByPlaying(t0 + 2200), exhausted: false };
+        var S = hintClone(cur.S);
+        if (!hintPlay(g, l, S, a.id)) continue;
+        var first = cur.first === -1 ? a.id : cur.first;
+        if (hintGoalMet(g, l, S)) return { id: first, exhausted: true };
+        var k = hintKey(S);
+        if (seen[k]) continue;
+        seen[k] = 1; queue.push({ S: S, first: first });
+      }
+    }
+    return { id: -1, exhausted: true };
+  }
+  // The same on several boards: twins leave together, hostages count down, envelopes post and sniper shots land.
+  function challengeHintRoom() {
+    var levels = coop.boards.map(function (B) { return B.level; }), g = current.goal, groups = coop.room.groups, n = coop.n, until = performance.now() + 2500, exhausted = true;
+    var met = function (sts) {
+      if (g === 'snipe') return levels.every(function (L, b) { return L.arrows.every(function (a) { return !a.hostage || (sts[b].removed[a.id] && !(sts[b].hostageLost && sts[b].hostageLost[a.id])); }); });
+      return sts.every(E.isWon) && !sts.some(function (S) { return S.hostageLost && Object.keys(S.hostageLost).length; });
+    };
+    var apply = function (sts, b, id) {
+      var L = levels[b], S = sts[b], a = L.arrows[id], res = E.tap(L, S, id);
+      if (res.opened !== undefined) return true;
+      if (!res.ok) return false;
+      if (a.coopGroup !== undefined && groups[a.coopGroup]) groups[a.coopGroup].members.forEach(function (m) { if (m[0] !== b && !sts[m[0]].removed[m[1]]) E.tap(levels[m[0]], sts[m[0]], m[1]); });
+      var lost = E.hostageTick(levels, sts, b);
+      if (lost && lost.length) return false;
+      E.roomMail(levels, sts);
+      for (var k = 0; k < res.results.length; k++) {
+        var r = res.results[k], m = L.arrows[r.id];
+        if (!m.sniper) continue;
+        var to = E.coopNeighbour(b, r.check.endDir, n);
+        if (to < 0) continue;
+        var corner = r.check.path && r.check.path.length ? r.check.path[r.check.path.length - 1] : E.headOf(m);
+        var T = levels[to], TS = sts[to], hit = coopWalk(T, TS, coopEntry(T, r.check.endDir, corner), r.check.endDir);
+        var target = T.arrows.some(function (x) { return x.hostage && !TS.removed[x.id]; });
+        if (g === 'snipe' && target && !(hit.kind === 'arrow' && T.arrows[hit.id].hostage)) return false;
+        if (hit.kind === 'arrow') { TS.removed[hit.id] = true; delete TS.frozen[hit.id]; }
+      }
+      return !sts.some(function (Q) { return Q.lives !== null && Q.lives < 99; });
+    };
+    var start = roomStates().map(function (S) { var c = hintClone(S); c.lives = 99; return c; }), dead = {};
+    var rkey = function (sts) { return sts.map(hintKey).join('/'); };
+    var dfs = function (sts, depth) {
+      if (met(sts)) return { b: -2 };
+      var key = rkey(sts);
+      if (dead[key]) return null;
+      if (depth > 80) { exhausted = false; return null; }
+      var moves = E.roomMoves(levels, sts, groups);
+      for (var i = 0; i < moves.length; i++) {
+        // In Counter-Snipe the hostage is tied up: tapping it does nothing.
+        if (g === 'snipe' && levels[moves[i][0]].arrows[moves[i][1]].hostage) continue;
+        if (performance.now() > until) { exhausted = false; return null; }
+        var copy = sts.map(hintClone);
+        if (!apply(copy, moves[i][0], moves[i][1])) continue;
+        if (dfs(copy, depth + 1)) return { b: moves[i][0], id: moves[i][1] };
+        if (!exhausted) return null;
+      }
+      dead[key] = true;
+      return null;
+    };
+    var found = dfs(start, 0);
+    return found && found.b >= 0 ? { b: found.b, id: found.id, exhausted: true } : { b: -1, id: -1, exhausted: exhausted };
+  }
+  function challengeHint() {
+    if (ended || busy()) return;
+    var pick = null, sure = true;
+    if (roomChallenge()) {
+      // A shot is still on its way to a board: it lands once that board is in view, so go and watch it first.
+      var waiting = -1;
+      coop.boards.forEach(function (B, b) { if (waiting < 0 && B.queue && B.queue.some(function (q) { return !q.pass; })) waiting = b; });
+      if (waiting >= 0) {
+        if (waiting !== coop.idx) coopSwitch(waiting);
+        setCaption('A shot is landing on this board. Watch it, then ask for a hint again.');
+        return;
+      }
+      var rh = challengeHintRoom();
+      sure = rh.exhausted;
+      if (rh.id >= 0) pick = rh;
+      if (pick && pick.b !== coop.idx) coopSwitch(pick.b);
+    } else {
+      var sh = challengeHintSingle();
+      sure = sh.exhausted && !!hintLevel(current.level);
+      if (sh.id >= 0) pick = { id: sh.id };
+    }
+    if (!pick) { setCaption(sure ? 'The goal can no longer be reached from here. Restart to try again.' : 'No sure way found from here. You can play on, or restart.'); refresh(); return; }
+    hintArrow = pick.id; hintStart = performance.now(); hintsLeft--; hintsUsed++;
+    track('hint_used', { challenge: current.goal });
+    pluck(M.hz(M.THEMES[wantedTheme()].pent[7]), 0, 0.12, 1);
+    focusArrow(hintArrow);
+    refresh();
+  }
   // The hint button shows a move straight away, like on any other level.
   function poemHint() {
     if (ended || busy()) return;
@@ -1638,12 +1825,12 @@
   /* ---------- Challenges: a goal other than clearing the board ---------- */
   var CHALLENGES = window.UNWIND_CHALLENGES || [];
   var CHALLENGE_GROUPS = [
-    { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
-    { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and no hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
-    { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and no hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
-    { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and no hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
+    { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and unlimited hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
+    { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and unlimited hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
+    { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and unlimited hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
+    { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and unlimited hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
     { goal: 'hostage', name: 'Hostage Rescue', note: 'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.', caption: 'Challenge: rescue every hostage, then clear every board.' },
-    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostage is your target. It is tied up and cannot be launched: take it out with a sniper shot from the other board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first, and remember every move on the shooter\u2019s board counts. Two lives and no hints.', caption: 'Challenge: take the hostage out with a sniper shot before its count runs out.' },
+    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostage is your target. It is tied up and cannot be launched: take it out with a sniper shot from the other board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first, and remember every move on the shooter\u2019s board counts. Two lives and unlimited hints.', caption: 'Challenge: take the hostage out with a sniper shot before its count runs out.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -1663,15 +1850,17 @@
           return room;
         }, BOARD_NAMES);
         current.mode = 'challenge'; current.chId = 'ch-' + (i + 1); current.index = i; current.goal = c.goal;
+        hintsLeft = UNLIMITED_HINTS;
         state.safe = true;
         // Counter-Snipe: no golden arrow, so a tied-up hostage can never turn into a free one.
         if (c.goal === 'snipe') coop.boards.forEach(function (B) { if (B.state) B.state.safe = false; });
         setCaption(g.caption);
+        refresh();
       });
       return;
     }
-    // Challenges use Hard lives: 2 lives, no hints. Levels 1 and 2 are 1x, level 3 is 2x.
-    var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'moon' ? 3 : 2, hints: 0, timeLimit: null, season: null, caption: g.caption })));
+    // Challenges use Hard lives (2 lives) with unlimited hints. Levels 1 and 2 are 1x, level 3 is 2x.
+    var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'moon' ? 3 : 2, hints: UNLIMITED_HINTS, timeLimit: null, season: null, caption: g.caption })));
     begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'moon' ? CHAPTERS[4] : CHAPTERS[timeChapter()], sunY: 40 });
     state.safe = c.goal === 'golden'; state.keepIce = c.goal === 'thaw';
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
@@ -2743,7 +2932,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.24-b23';
+  var BUILD = '2026.12.26-b24';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3357,12 +3546,13 @@
     $('bHint').disabled = (hintsLeft <= 0 && !(current.mode === 'poem' && current.line > 0)) || ended;
     var onlineGame = !!(current.coop && coop && coop.online);
     $('bHint').hidden = $('bRestart').hidden = $('bRewind').hidden = onlineGame;
-    // Boards that give no hints at all (Hard, Challenges, multi-board play) leave the button out.
-    if (current.level.hints === 0 || current.coop) $('bHint').hidden = true;
+    // Boards that give no hints at all (Hard, multi-board play) leave the button out; challenges always have them.
+    if (current.mode === 'challenge') hintsLeft = UNLIMITED_HINTS;
+    if ((current.level.hints === 0 && current.mode !== 'challenge') || (current.coop && !roomChallenge())) $('bHint').hidden = true;
     // Solo multi-board play has no one else to pause with.
     if (current.coop && coop && !coop.online && (coop.room.boarding !== undefined || coop.room.endless)) $('bRewind').hidden = true;
     if (noRewind()) $('bRewind').hidden = true;
-    $('hintLabel').textContent = 'Hint ' + hintsLeft;
+    $('hintLabel').textContent = hintsLeft >= 1e6 ? 'Hint' : 'Hint ' + hintsLeft;
     var stuck = !special() && E.isStuck(current.level, state);
     $('bRewind').classList.toggle('call', stuck);
     $('bRestart').classList.toggle('call', stuck && noRewind());
@@ -5375,6 +5565,7 @@
   function hintStillGood() {
     if (hintArrow < 0) return;
     if (state.removed[hintArrow] || !E.canLaunch(current.level, state, hintArrow)) { hintArrow = -1; return; }
+    if (current.mode === 'challenge') return;
     var probe = { picked: state.picked, removed: state.removed.slice(), launches: state.launches, lives: null, history: [], frozen: {}, burning: Object.assign({}, state.burning), ghostFlip: state.ghostFlip, arrowsRef: current.level.arrows };
     E.tap(current.level, probe, hintArrow);
     var sol = E.solve(current.level, probe, current.level.big ? 2000 : 30000);
@@ -7555,6 +7746,7 @@
   $('bHint').onclick = function () {
     audio();
     if (current && current.mode === 'poem') { poemHint(); return; }
+    if (current && current.mode === 'challenge') { challengeHint(); return; }
     var l = current.level, sol = E.solve(l, state, l.big ? 6000 : 80000);
     if (E.effectsOf(l).length && sol.solved && sol.sequence.length && !E.canLaunch(l, state, sol.sequence[0])) {
       // The best arrow is frozen or waiting: point at a move that helps right now.
@@ -7660,6 +7852,9 @@
     cam: function () { return cam && { ox: ox, oy: oy, settling: !!cam.settling, zooming: !!cam.zoom, cs: cs, cx: cam.cx, cy: cam.cy, fit: fitCs, w: current.level.w, h: current.level.h, n: current.level.arrows.length }; },
     snapshot: function () { return { id: current.id, launches: state.launches, lives: state.lives, won: E.isWon(state), stuck: E.isStuck(current.level, state), hint: hintArrow, timeLeft: timeLeft, sheet: !!$('sheetHost').firstChild }; },
     arrows: function () { return current.level.arrows; },
+    rawState: function () { return state; },
+    rawLevel: function () { return current.level; },
+    dbgHint: function () { return { mode: current.mode, coop: !!current.coop, rc: roomChallenge(), left: hintsLeft, ended: ended, busy: busy(), goal: current.goal, online: coop && coop.online, hidden: $('bHint').hidden }; },
     open: function (set, i) { openLevel(set, i); },
     challenge: function (i) { openChallenge(i); },
     perfectMove: function () {
