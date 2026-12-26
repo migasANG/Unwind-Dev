@@ -432,6 +432,10 @@
   /* ---------- Level state ---------- */
   // Challenges give unlimited hints: the count never runs out and the button shows no number.
   var UNLIMITED_HINTS = 1e9;
+  // The master switch for hints in every challenge, Matchday and Fowl Play included. All the hint logic is still here:
+  // set this to true to bring the button back (and put 'unlimited hints' back in the challenge notes).
+  var CHALLENGE_HINTS = false;
+  function hintsOff() { return !CHALLENGE_HINTS && !!current && (current.mode === 'challenge' || specialHints()); }
   var current = null, state = null, hintsLeft = 1, hintArrow = -1, stuckShown = false, blockerGlow = {};
   var flights = [], bounces = {}, ripples = [], angles = {}, introStart = 0, collisions = 0, ended = false;
   var lastHintAmt = 0, wakes = [], HINT_IN = 500, HINT_HOLD = 3000, HINT_OUT = 800, cards = [], embers = [], bee = null, beesLeaving = [], ambience = [], windAt = 0, hintStart = 0, tune = [], tuneBase = 3, hintsUsed = 0, rewinds = 0, activeMs = 0, lastFrame = 0, timeLeft = null, lastSecond = -1, nudges = {};
@@ -827,7 +831,7 @@
     ['hostage', 'Hostages', 'A hostage arrow counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is lost and costs a life.'],
     ['light3', 'Guiding Light', 'A fisherman lost in a storm, and a light on the shore. A fable for two roles, the lighthouse keeper and the boat\'s captain: play both yourself, pass the phone to a friend, or play with a friend online.']];
   // Matchday and Fowl Play are listed under Challenges.
-  var CHALLENGE_SETS = [['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Red cards that run out stay for good, and from level 4 tacklers slide from board to board: they take out a defender, or kick the ball on any board in their row. No lives to lose and unlimited hints.'], ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win. Unlimited hints.']];
+  var CHALLENGE_SETS = [['match', 'Matchday', 'A football and a row of boards. An arrow that hits the ball kicks it. Score in the goal on the right; the left one is your own. Red cards that run out stay for good, and from level 4 tacklers slide from board to board: they take out a defender, or kick the ball on any board in their row. No lives to lose.'], ['wood', 'Fowl Play', 'Push birds onto the slingshot with arrows, then throw them. A thrown bird breaks the first wooden wall or arrow it hits. Nests stop birds, but never let an arrow hit an empty one. Clear every arrow to win.']];
   function boardingSet(b) { return b.set || ''; }
   // The order the challenge sets are listed in (Matchday and Fowl Play sit among them).
   var CH_ORDER = ['golden', 'thaw', 'red', 'trigger', 'hostage', 'match', 'wood', 'snipe', 'moon'];
@@ -2005,12 +2009,12 @@
   /* ---------- Challenges: a goal other than clearing the board ---------- */
   var CHALLENGES = window.UNWIND_CHALLENGES || [];
   var CHALLENGE_GROUPS = [
-    { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives and unlimited hints. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
-    { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives and unlimited hints. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
-    { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives and unlimited hints.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
-    { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives and unlimited hints.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
+    { goal: 'golden', name: 'Golden ticket', note: 'Get the board truly stuck, with no arrow able to leave, so the safety net hands you a golden arrow. Two lives. Each level adds more arrow types.', caption: 'Challenge: make a golden arrow appear. Get the board stuck on purpose.' },
+    { goal: 'thaw', name: 'Break the Ice', note: 'Free every frozen arrow. Hit a frozen arrow with another arrow to thaw it. The ice never melts by itself here. Two lives. Each level adds more arrow types.', caption: 'Challenge: thaw every frozen arrow. Hit them with other arrows.' },
+    { goal: 'trigger', name: 'Trigger Happy', note: 'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives.', caption: 'Challenge: every arrow is trigger-happy. Mind their lines of sight.' },
+    { goal: 'moon', name: 'Moonlight\u2019s Shine', note: 'Night falls on the board. Only arrows the moonlight reaches can be seen: those touching open water joined to the sea, or one tile from it. Clear the board. Three lives.', caption: 'Challenge: only what the moonlight reaches can be seen. Clear the edges to light up further in.' },
     { goal: 'hostage', name: 'Hostage Rescue', note: 'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0. The moment the last one is free, you win. Lose one and the challenge is over.', caption: 'Challenge: rescue every hostage before its count runs out.' },
-    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostages are your targets. They are tied up and cannot be launched: take each one out with a sniper shot from another board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first: a shot that lands on a hostage\u2019s board and misses loses the challenge. From level 3 on there are four boards and several hostages. Two lives and unlimited hints.', caption: 'Challenge: take every hostage out with a sniper shot before its count runs out.' },
+    { goal: 'snipe', name: 'Counter-Snipe', note: 'Here the hostages are your targets. They are tied up and cannot be launched: take each one out with a sniper shot from another board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first: a shot that lands on a hostage\u2019s board and misses loses the challenge. From level 3 on there are four boards and several hostages. Two lives.', caption: 'Challenge: take every hostage out with a sniper shot before its count runs out.' },
     { goal: 'red', name: 'Red Card Rush', note: 'Send off all the red card arrows before they expire', caption: 'Send off all the red card arrows before they expire' }
   ];
   function challengeGroup(c) { return CHALLENGE_GROUPS.filter(function (g) { return g.goal === c.goal; })[0]; }
@@ -3216,7 +3220,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b35';
+  var BUILD = '2026.12.26-b36';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3832,7 +3836,7 @@
     $('bHint').hidden = $('bRestart').hidden = $('bRewind').hidden = onlineGame;
     // Boards that give no hints at all (Hard, multi-board play) leave the button out; challenges always have them.
     if (current.mode === 'challenge' || specialHints()) hintsLeft = UNLIMITED_HINTS;
-    if ((current.level.hints === 0 && current.mode !== 'challenge' && !specialHints()) || (current.coop && !roomChallenge() && !specialHints())) $('bHint').hidden = true;
+    if ((current.level.hints === 0 && current.mode !== 'challenge' && !specialHints()) || (current.coop && !roomChallenge() && !specialHints()) || hintsOff()) $('bHint').hidden = true;
     // Solo multi-board play has no one else to pause with.
     if (current.coop && coop && !coop.online && (coop.room.boarding !== undefined || coop.room.endless)) $('bRewind').hidden = true;
     if (noRewind()) $('bRewind').hidden = true;
@@ -4165,9 +4169,9 @@
     }
     goldTick(now);
     // Behind an open menu the board is covered and blurred, so it can draw less often.
-    // Behind a tutorial nothing moves, so all the power goes to the film.
+    // Behind a menu the board only ticks over, and behind a tutorial it rests, so all the power goes to what is on top.
     var over = $('sheetHost').firstChild;
-    if (over && now - lastDrawn < (over.classList.contains('tut') ? 1000 : 66)) return;
+    if (over && now - lastDrawn < (over.classList.contains('tut') ? 1000 : 250)) return;
     lastDrawn = now;
     if (current.coop) coopZoomTick();
     if (oldBoard && (flights.length || trips.length || Object.keys(bounces).length)) dropOldBoard();
@@ -6417,6 +6421,9 @@
   var STAR_PATH = '<path d="M12 2.500l2.900 6.100 6.600.900-4.800 4.600 1.200 6.600-5.900-3.200-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900Z"/>';
   var MOON_PATH = '<path d="M11.500 3.200a9 9 0 1 0 9.300 12.600A7.800 7.800 0 0 1 11.500 3.200Z"/><path d="M18 3l.9 2 2.100.300-1.500 1.500.4 2.100-1.900-1-1.900 1 .4-2.100L15 5.300l2.100-.300Z"/>';
   var STAR_MARK = '<svg class="mk s" viewBox="0 0 24 24" aria-hidden="true">' + STAR_PATH + '</svg>';
+  // Really hard levels carry a small skull: every Golden ticket, and Break the Ice from level 4.
+  var SKULL_MARK = '<svg class="mk k" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.500 2 2.500 5.900 2.500 11c0 3 1.400 5.300 3.500 6.700V20c0 1.100.9 2 2 2h8c1.100 0 2-.9 2-2v-2.300c2.100-1.400 3.500-3.700 3.500-6.700 0-5.100-4-9-9.500-9ZM8.300 9.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600Zm7.400 0a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600ZM12 14.200l-1.500 2.600h3Z"/></svg>';
+  function veryHard(goal, n) { return goal === 'golden' || (goal === 'thaw' && n >= 4); }
   var MOON_MARK = '<svg class="mk m" viewBox="0 0 24 24" aria-hidden="true">' + MOON_PATH + '</svg>';
   var CALM_SECTIONS = [['First steps', 0, 6], ['Twins', 6, 12], ['Compass', 12, 18], ['Sleepers', 18, 24], ['Mirrors', 24, 30], ['Patient', 30, 36], ['Ghost', 36, 42], ['Phase', 42, 48], ['Red card', 48, 54], ['Reverse', 54, 60], ['Trigger-happy', 60, 66], ['Everything together', 66, 72]];
   /* The start menu. Its first tap also unlocks sound, which browsers only allow after a tap. */
@@ -6533,7 +6540,7 @@
       }
       return out + '</div>';
     };
-    if (tab !== 'online' && tab !== 'endless' && tab !== 'demo-locked') html += '<div class="legend"><span>' + MOON_MARK.replace('class="mk m"', 'style="fill:var(--mark-moon,#2f86d6)"') + 'Completed</span><span>' + STAR_MARK.replace('class="mk s"', 'style="fill:var(--mark-star,#f0a000)"') + 'Perfect, no lives lost</span></div>';
+    if (tab !== 'online' && tab !== 'endless' && tab !== 'demo-locked') html += '<div class="legend"><span>' + MOON_MARK.replace('class="mk m"', 'style="fill:var(--mark-moon,#2f86d6)"') + 'Completed</span><span>' + STAR_MARK.replace('class="mk s"', 'style="fill:var(--mark-star,#f0a000)"') + 'Perfect, no lives lost</span>' + (tab === 'extra' ? '<span>' + SKULL_MARK.replace('class="mk k"', 'style="fill:#d4303a"') + 'Very hard</span>' : '') + '</div>';
     if (tab === 'extra' || tab === 'online' || tab === 'endless') {}
     else if (tab === 'boarding') {
       BOARDING_SETS.forEach(function (set, si) {
@@ -6568,7 +6575,7 @@
           if (c.goal !== g.goal) return;
           var id = 'ch-' + (i + 1), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === g.goal; }).length;
           if (DEMO && n > DEMO_CHALLENGES) return;
-          html += '<button data-ch="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + g.name + ' ' + n + '">' + n + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
+          html += '<button data-ch="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + g.name + ' ' + n + (veryHard(g.goal, n) ? ', very hard' : '') + '">' + n + (veryHard(g.goal, n) ? SKULL_MARK : '') + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
         });
         html += '</div>';
       });
@@ -8184,6 +8191,7 @@
   };
   $('bHint').onclick = function () {
     audio();
+    if (hintsOff()) return;
     if (current && current.mode === 'poem') { poemHint(); return; }
     if (current && current.mode === 'challenge') { challengeHint(); return; }
     if (specialHints()) { specialHint(); return; }
@@ -8294,6 +8302,7 @@
     arrows: function () { return current.level.arrows; },
     rawState: function () { return state; },
     rawLevel: function () { return current.level; },
+    hints: function (v) { CHALLENGE_HINTS = v; refresh(); },
     hintAim: function () { return aim ? aim.hint : undefined; },
     dbgHint: function () { return { mode: current.mode, coop: !!current.coop, rc: roomChallenge(), left: hintsLeft, ended: ended, busy: busy(), goal: current.goal, online: coop && coop.online, hidden: $('bHint').hidden }; },
     open: function (set, i) { openLevel(set, i); },
