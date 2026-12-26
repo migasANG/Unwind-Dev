@@ -326,7 +326,7 @@
   // each bar chosen to fit the melody, and an ending that comes home to G.
   function playTune() {
     // Started over while it still plays: a short breath of silence first.
-    var breath = tuneBus ? 0.2 : 0;
+    var breath = tuneBus ? 0.35 : 0;
     stopJingle();
     if (!tune.length || !audioPrefs.sound || !audio()) return;
     tuneBus = tuneOut = ac.createGain(); tuneBus.connect(sfxBus);
@@ -3168,7 +3168,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b29';
+  var BUILD = '2026.12.26-b30';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
