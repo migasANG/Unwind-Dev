@@ -6004,55 +6004,71 @@ window.UnwindI18n = (function () {
     // The background music goes fully silent for the victory piece, then returns when it ends.
     duckFor(M.victory(c, jingleBus, piece, perfect, c.currentTime + 0.05), 0);
   }
-  /* The notes you played, turned into a little song: a lilting rhythm in bars of four, a chord and a bass note under
-     each bar chosen to fit the melody, and an ending that comes home to G. What makes it this level, solved this way:
-     - the level sets where the melody starts;
-     - an arrow that left upwards lifts its note one step of the scale, downwards lowers it (two steps if it is long);
-     - each bar takes its rhythm from the pace of its moves: quick ones a busy bar, slow ones a calm one;
-     - a run without hits ends on the full arpeggio, one with hits on a shorter one.
-     Every note stays on the same scale. The same run always gives the same song: [frequency, when, volume, ring]. */
+  /* The run, set as a small lullaby. It is always a real song: a phrase, its answer, a middle and the phrase again, over
+     slow chords, moving in small steps and coming home. Inside that shape everything comes from the level and the solve:
+     - the level picks the chords, the first note and how the accompaniment rocks;
+     - the launches, in order, draw the line: up and right climb, down and left fall. A long run shares its launches
+       out over the notes, so every one of them counts;
+     - the pace of each part picks its rhythm, from two long notes to three; the whole pace sets the tempo a little;
+     - more launches make the full eight bars, a short level gets four;
+     - a run without hits has a second voice when the phrase returns, and a fuller last chord.
+     The same run always gives the same song: [frequency, when, volume, ring]. */
+  var TUNE_PENT = [0, 2, 4, 7, 9];
   function composeTune(moves, seed) {
-    var out = [], put = function (f, t, v, d) { out.push([f, t, v, d]); }, shift = seed % 5;
-    var gaps = moves.map(function (m, i) { return i ? Math.max(0, m.at - moves[i - 1].at) : null; }), sorted = gaps.slice(1).sort(function (x, y) { return x - y; }), mid = sorted.length ? sorted[sorted.length >> 1] : 1;
-    var notes = moves.map(function (m, i) {
-      var deg = ARROW_SCALE.indexOf(Math.round(12 * Math.log2(m.f / 196))) + shift, n = ARROW_SCALE.length;
-      deg = (deg % n + (m.dir === 0 ? 1 : m.dir === 2 ? -1 : 0) * (m.len >= 4 ? 2 : 1));
-      if (deg < 0) deg = -deg; if (deg >= n) deg = 2 * (n - 1) - deg;
-      return { f: 196 * Math.pow(2, ARROW_SCALE[deg] / 12), pace: gaps[i] === null ? 1 : gaps[i] / Math.max(1, mid) };
-    });
-    if (notes.length > 32) { var pick = []; for (var q = 0; q < 24; q++) pick.push(notes[4 + Math.floor(q * (notes.length - 8) / 24)]); notes = notes.slice(0, 4).concat(pick, notes.slice(-4)); }
-    var beat = 0.34, swing = 0.04;
-    // From calm to busy.
-    var RHYTHMS = [[1.5, 0.5, 1, 1], [1, 0.5, 0.5, 1, 1], [1, 1, 0.5, 0.5, 1], [0.5, 0.5, 0.5, 0.5, 2], [0.5, 0.5, 1, 0.5, 0.5, 1]];
-    // Chords on G: G, C, D and E minor, as pitch classes (semitones above G) and a low root.
-    var CHORDS = [{ pcs: [0, 4, 7], root: 98 }, { pcs: [5, 9, 0], root: 130.81 }, { pcs: [7, 11, 2], root: 73.42 }, { pcs: [9, 0, 4], root: 82.41 }];
-    var pc = function (f) { return ((Math.round(12 * Math.log2(f / 196)) % 12) + 12) % 12; };
-    // How many melody notes sit a semitone away from a note of the chord.
-    var rubs = function (ch, fs) { return fs.filter(function (f) { return ch.pcs.some(function (p) { var d = Math.abs(p - pc(f)); return d === 1 || d === 11; }); }).length; };
-    var t = 0.05, i = 0, bar = 0, last = -1;
-    while (i < notes.length) {
-      // Quicker than this run's own pace: a busier bar. An even pace moves through the patterns in the level's order.
-      var near = notes.slice(i, i + 5), pace = near.reduce(function (a, x) { return a + Math.min(3, x.pace); }, 0) / near.length;
-      var rh = RHYTHMS[pace > 1.35 ? 0 : pace < 0.8 ? 4 : 1 + (bar + seed) % 3], inBar = notes.slice(i, i + rh.length).map(function (x) { return x.f; });
-      // The chord that shares the most notes with this bar (a change is preferred over repeating the same one).
-      var best = 0, bestScore = -1e9;
-      CHORDS.forEach(function (ch, ci) { var sc = inBar.reduce(function (a, f) { return a + (ch.pcs.indexOf(pc(f)) >= 0 ? 2 : 0); }, 0) + (ci === last ? -1 : 0) + (bar === 0 && ci === 0 ? 3 : 0) - 2 * rubs(ch, inBar); if (sc > bestScore) { bestScore = sc; best = ci; } });
-      last = best;
-      var ch = CHORDS[best], barStart = t;
-      // The bass and the chord stop with their bar, and a chord note that would rub against the melody stays out.
-      put(ch.root, barStart, 0.22, 1.5); put(ch.root * 1.5, barStart + beat * 2, 0.12, 0.8);
-      ch.pcs.forEach(function (p2, j) { if (!rubs({ pcs: [p2] }, inBar)) put(196 * Math.pow(2, p2 / 12), barStart + 0.02 * j, 0.06, 1.5); });
-      inBar.forEach(function (f, k2) {
-        var off = rh.slice(0, k2).reduce(function (a, b) { return a + b; }, 0), sw = (off % 1 === 0.5) ? swing : 0;
-        put(f, barStart + off * beat + sw, k2 === 0 ? 0.4 : 0.32, Math.max(0.5, rh[k2] * beat * 2.6));
+    var out = [], put = function (f, t, v, d) { out.push([f, t, v, d]); }, N = moves.length, clean = !moves[N - 1].hits;
+    var pcOf = function (deg) { return TUNE_PENT[((deg % 5) + 5) % 5]; }, hz = function (deg) { return 196 * Math.pow(2, (Math.floor(deg / 5) * 12 + pcOf(deg)) / 12); };
+    // G, E minor, C and D: the bass, its fifth and tenth for the accompaniment, and the melody notes at rest on it.
+    var CH = { G: [98, 146.83, 246.94, [0, 4, 7]], e: [82.41, 123.47, 196, [9, 0, 4]], C: [130.81, 196, 329.63, [9, 0]], D: [73.42, 110, 220, [7, 2]] };
+    var FIRST = ['GeCD', 'GCGD', 'GDeC', 'GCeD'], MIDDLE = ['eCGD', 'CGeD', 'CDeC', 'eDCD'];
+    var one = FIRST[seed % 4], two = MIDDLE[(seed >>> 3) % 4], full = N > 7;
+    // Eight bars: phrase (2), answer (2), middle (2), phrase again and home (2). Four bars: phrase and home.
+    var chords = (full ? one + two.slice(0, 2) + one.charAt(0) + 'G' : one.slice(0, 2) + one.charAt(3) + 'G').split(''), bars = chords.length;
+    // Pace.
+    var gap = moves.map(function (m, i) { return i ? Math.max(0, m.at - moves[i - 1].at) : null; }), sorted = gap.slice(1).sort(function (x, y) { return x - y; }), mid = sorted.length ? Math.max(1, sorted[sorted.length >> 1]) : 1500;
+    var beat = Math.max(0.46, Math.min(0.56, 0.45 + mid / 40000)), bar = beat * 4;
+    var paceOf = function (from, to) { var g = gap.slice(Math.floor(from * N), Math.max(Math.floor(from * N) + 1, Math.ceil(to * N))).filter(function (x) { return x !== null; }); return g.length ? g.reduce(function (x, y) { return x + Math.min(y, mid * 3); }, 0) / g.length / mid : 1; };
+    var RH = { slow: [2, 2], calm: [3, 1], even: [2, 1, 1], quick: [1, 1, 2] };
+    var rhythm = function (from, to, k) { var p = paceOf(from, to); return RH[p > 1.4 ? 'slow' : p < 0.75 ? 'quick' : (seed >>> (5 + k)) & 1 ? 'even' : 'calm']; };
+    // The phrase and its answer share a rhythm, which is what makes them sound like a pair.
+    var r1 = rhythm(0, 0.25, 0), r2 = rhythm(0.25, 0.5, 1), r3 = rhythm(0.5, 0.75, 2), r4 = rhythm(0.75, 1, 3), LAST = [4];
+    var plan = full ? [r1, r2, r1, r2, r3, r4, r1, LAST] : [r1, r2, r1, LAST];
+    var fresh = 0, total = plan.reduce(function (n, r, i) { return n + (r === LAST || (full && i === 6) ? 0 : r.length); }, 0);
+    // The move of the line for one note: the launches that fall to it, added up and kept to a small step.
+    var stepFor = function (k) {
+      var from = Math.floor(k * N / total), to = Math.max(from + 1, Math.floor((k + 1) * N / total)), sum = 0;
+      for (var i = from; i < to; i++) sum += [2, 1, -2, -1][moves[i % N].dir] || 0;
+      return Math.max(-2, Math.min(2, sum));
+    };
+    // On a strong beat the line rests on the chord: the nearest such note, on the side it was heading for.
+    var LOW = 3, HIGH = 9, rest = function (deg, ch, way) {
+      for (var d = 0; d < 6; d++) { var tries = [deg + d * (way < 0 ? -1 : 1), deg - d * (way < 0 ? -1 : 1)]; for (var j = 0; j < 2; j++) if (tries[j] >= LOW && tries[j] <= HIGH && ch[3].indexOf(pcOf(tries[j])) >= 0) return tries[j]; }
+      return 5;
+    };
+    var deg = 4 + (seed >>> 9) % 3, line = [];
+    for (var b = 0; b < bars; b++) {
+      var ch = CH[chords[b]], t = 0.05 + b * bar, at = 0, notes = [];
+      if (plan[b] === LAST) notes.push([5, 0, 4]);
+      else if (full && b === 6) line[0].forEach(function (n) { notes.push(n); });
+      else plan[b].forEach(function (d, k) {
+        var way = stepFor(fresh++), to = deg + way;
+        if (to < LOW || to > HIGH) to = deg - way;
+        if (k === 0) to = b === 0 ? rest(deg, ch, way) : rest(to, ch, way);
+        deg = to; notes.push([deg, at, d]); at += d;
       });
-      i += inBar.length; bar++; t = barStart + 4 * beat;
+      line.push(notes);
+      // The accompaniment: a soft bass on one, and the chord rocking above it.
+      put(ch[0], t, 0.17, bar * 1.05);
+      if (b < bars - 1) ((seed >>> 11) & 1 ? [[1, 1], [2, 2], [1, 3]] : [[2, 1], [1, 2], [2, 3]]).forEach(function (p) { put(ch[p[0]], t + p[1] * beat, 0.07, beat * 2.4); });
+      notes.forEach(function (n, k) {
+        put(hz(n[0]), t + n[1] * beat, k ? 0.25 : 0.3, Math.max(1.2, n[2] * beat * 1.9));
+        // The second voice: the chord note below, very quiet.
+        if (clean && full && b === 6 && k === 0) { var low = n[0] - 1; while (low > 0 && ch[3].indexOf(pcOf(low)) < 0) low--; put(hz(low), t + n[1] * beat, 0.1, Math.max(1.2, n[2] * beat * 1.8)); }
+      });
     }
-    // Home: a G chord and a little rising arpeggio to finish.
-    t += 0.1;
-    put(98, t, 0.24, 2.4); put(196, t, 0.32, 1.6);
-    (moves[moves.length - 1].hits ? [246.94, 293.66] : [246.94, 293.66, 392, 493.88]).forEach(function (f, j) { put(f, t + 0.17 * (j + 1), 0.24 - j * 0.03, 1.5); });
-    return { notes: out, seconds: t + 2.8 };
+    // Home: the last note sits on a slow, soft roll of the G chord.
+    var end = 0.05 + (bars - 1) * bar;
+    (clean ? [146.83, 246.94, 293.66, 587.33, 783.99] : [146.83, 246.94]).forEach(function (f, j) { put(f, end + beat * (0.5 + j * 0.5), j > 2 ? 0.07 : 0.1, 2.6); });
+    return { notes: out, seconds: end + bar + 1.4, line: line };
   }
   function playTune() {
     // Started over while it still plays: a short breath of silence first.
@@ -8875,7 +8891,7 @@ window.UnwindI18n = (function () {
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b33';
+  var BUILD = '2026.12.26-b34';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
