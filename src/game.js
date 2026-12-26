@@ -352,27 +352,31 @@
     // Chords on G: G, C, D and E minor, as pitch classes (semitones above G) and a low root.
     var CHORDS = [{ pcs: [0, 4, 7], root: 98 }, { pcs: [5, 9, 0], root: 130.81 }, { pcs: [7, 11, 2], root: 73.42 }, { pcs: [9, 0, 4], root: 82.41 }];
     var pc = function (f) { return ((Math.round(12 * Math.log2(f / 196)) % 12) + 12) % 12; };
+    // How many melody notes sit a semitone away from a note of the chord.
+    var rubs = function (ch, fs) { return fs.filter(function (f) { return ch.pcs.some(function (p) { var d = Math.abs(p - pc(f)); return d === 1 || d === 11; }); }).length; };
     var t = 0.05, i = 0, bar = 0, last = -1;
     while (i < notes.length) {
       // Quicker than this run's own pace: a busier bar. An even pace moves through the patterns in the level's order.
       var near = notes.slice(i, i + 5), pace = near.reduce(function (a, x) { return a + Math.min(3, x.pace); }, 0) / near.length;
       var rh = RHYTHMS[pace > 1.35 ? 0 : pace < 0.8 ? 4 : 1 + (bar + seed) % 3], inBar = notes.slice(i, i + rh.length).map(function (x) { return x.f; });
       // The chord that shares the most notes with this bar (a change is preferred over repeating the same one).
-      var best = 0, bestScore = -1;
-      CHORDS.forEach(function (ch, ci) { var sc = inBar.reduce(function (a, f) { return a + (ch.pcs.indexOf(pc(f)) >= 0 ? 2 : 0); }, 0) + (ci === last ? -1 : 0) + (bar === 0 && ci === 0 ? 3 : 0); if (sc > bestScore) { bestScore = sc; best = ci; } });
+      var best = 0, bestScore = -1e9;
+      CHORDS.forEach(function (ch, ci) { var sc = inBar.reduce(function (a, f) { return a + (ch.pcs.indexOf(pc(f)) >= 0 ? 2 : 0); }, 0) + (ci === last ? -1 : 0) + (bar === 0 && ci === 0 ? 3 : 0) - 2 * rubs(ch, inBar); if (sc > bestScore) { bestScore = sc; best = ci; } });
       last = best;
       var ch = CHORDS[best], barStart = t;
-      put(ch.root, barStart, 0.22, 2.2); put(ch.root * 1.5, barStart + beat * 2, 0.12, 1.4);
-      ch.pcs.forEach(function (p2, j) { put(196 * Math.pow(2, p2 / 12), barStart + 0.02 * j, 0.06, 2.8); });
+      // The bass and the chord stop with their bar, and a chord note that would rub against the melody stays out.
+      put(ch.root, barStart, 0.22, 1.5); put(ch.root * 1.5, barStart + beat * 2, 0.12, 0.8);
+      ch.pcs.forEach(function (p2, j) { if (!rubs({ pcs: [p2] }, inBar)) put(196 * Math.pow(2, p2 / 12), barStart + 0.02 * j, 0.06, 1.5); });
       inBar.forEach(function (f, k2) {
         var off = rh.slice(0, k2).reduce(function (a, b) { return a + b; }, 0), sw = (off % 1 === 0.5) ? swing : 0;
-        put(f, barStart + off * beat + sw, k2 === 0 ? 0.4 : 0.32, rh[k2] > 1 ? 2 : 1.4);
+        put(f, barStart + off * beat + sw, k2 === 0 ? 0.4 : 0.32, Math.max(0.5, rh[k2] * beat * 2.6));
       });
       i += inBar.length; bar++; t = barStart + 4 * beat;
     }
     // Home: a G chord and a little rising arpeggio to finish.
-    put(98, t, 0.24, 3); put(196, t, 0.32, 3);
-    (moves[moves.length - 1].hits ? [246.94, 293.66] : [246.94, 293.66, 392, 493.88]).forEach(function (f, j) { put(f, t + 0.12 + j * 0.1, 0.24 - j * 0.03, 2.6); });
+    t += 0.1;
+    put(98, t, 0.24, 2.4); put(196, t, 0.32, 1.6);
+    (moves[moves.length - 1].hits ? [246.94, 293.66] : [246.94, 293.66, 392, 493.88]).forEach(function (f, j) { put(f, t + 0.17 * (j + 1), 0.24 - j * 0.03, 1.5); });
     return { notes: out, seconds: t + 2.8 };
   }
   function playTune() {
@@ -380,7 +384,9 @@
     var lead = tuneBus ? 0.35 : 0;
     stopJingle();
     if (!tune.length || !audioPrefs.sound || !audio()) return;
-    tuneBus = tuneOut = ac.createGain(); tuneBus.connect(sfxBus);
+    tuneBus = tuneOut = ac.createGain();
+    // Mostly without the echo, which would repeat every note on top of the next ones.
+    var hall = ac.createGain(); hall.gain.value = 0.15; tuneBus.connect(sfxDry); tuneBus.connect(hall); hall.connect(sfxBus);
     var song = composeTune(tune, tuneSeed(current));
     song.notes.forEach(function (n) { pluck(n[0], lead + n[1], n[2], n[3]); });
     tuneOut = null;
@@ -3194,7 +3200,7 @@
   /* ---------- Online: the room server (Cloudflare Worker + Durable Objects) ---------- */
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
-  var BUILD = '2026.12.26-b32';
+  var BUILD = '2026.12.26-b33';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5761,7 +5767,7 @@
       if (!a || state.removed[a.id]) return false;
       var home = pointAlong(a.cells, lengthOf(a) / 2), big = Math.max(84, cs * 2.2);
       var over = { x: Math.min(vw - big * 0.45, Math.max(big * 0.45, home.x)), y: Math.max(viewTop + big * 0.55, home.y - cs * 0.9) };
-      var rise = Math.min(1, t / 0.14), back = 1.7, pop = 1 + (back + 1) * Math.pow(rise - 1, 3) + back * Math.pow(rise - 1, 2);
+      var rise = Math.min(1, t / 0.14), back = 1.7, pop = Math.max(0, 1 + (back + 1) * Math.pow(rise - 1, 3) + back * Math.pow(rise - 1, 2));
       var leave = t > 0.72 ? ease((t - 0.72) / 0.28) : 0;
       var size = (big * pop) * (1 - leave) + cs * 0.34 * leave;
       var x = over.x + (home.x - over.x) * leave, y = over.y + (home.y - over.y) * leave;
