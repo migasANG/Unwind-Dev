@@ -503,16 +503,16 @@
       if (fleet && b.last.events.some(function (e) { return e.e === 'home'; })) lines.push([own ? 'You are home!' : g3Name(i) + ' is home!', false]);
       b.last.events.forEach(function (e) {
         // The attack plays out on every screen, on the losing turn too, and only then comes the news of it.
-        var swim = e.path && e.path.length > 1 ? (e.path.length - 1) * 260 : 0;
+        var swim = e.e === 'bite' ? 520 : 0;
         if (e.e === 'bite') { g3.strikes.push({ e: e, t0: t0 + sail, at: i }); busy = Math.max(busy, sail + swim + 1900); }
         if (b.lost && (e.e === 'bite' || e.e === 'rock')) { g3.sinks = g3.sinks || []; g3.sinks[i] = t0 + sail + swim + 1500; }
         if (e.e === 'bite' || e.e === 'rock') {
           losses--;
           var kind = e.e === 'rock' ? 'rock' : e.fly ? 'flyer' : 'serpent', spot = G3.coord(e.x, e.y);
-          // A captain reads only about their own crew; the keeper hears about every boat, by its captain's name.
+          // A captain reads only about their own crew; the keeper hears about every boat, by its captain's name, but not where it is.
           if (own || g3.role === 'keeper' || !fleet) {
             var hitWhat = own ? (kind === 'rock' ? 'You hit a rock at ' + spot + '!' : kind === 'flyer' ? 'A flying serpent attacked you at ' + spot + '!' : 'A serpent attacked you at ' + spot + '!')
-              : (kind === 'rock' ? 'hit a rock at ' + spot + '!' : kind === 'flyer' ? 'was attacked by a flying serpent at ' + spot + '!' : 'was attacked by a serpent at ' + spot + '!');
+              : (kind === 'rock' ? 'hit a rock!' : kind === 'flyer' ? 'was attacked by a flying serpent!' : 'was attacked by a serpent!');
             hitWhat = own ? tr3(hitWhat) : (fleet ? g3Name(i) : tr3('The boat')) + ' ' + tr3(hitWhat);
             busy = Math.max(busy, g3News(hitWhat, g3Fate(i, Math.max(0, b.lives) + losses, kind), kind, sail + swim + (e.e === 'bite' ? 700 : 100)) - 900);
           }
@@ -1062,7 +1062,7 @@
     }
     // The key to the symbols.
     if (d.key) {
-      var k = d.key, rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap'], ['crash', 'Crash']];
+      var k = d.key, rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap']];
       if (k.compact) {
         // Snug: one column, as wide as its longest word.
         var fsz = Math.round(cs * 0.36), hsz = Math.round(cs * 0.4), ic = cs * 0.56, pad = cs * 0.24, rh = cs * 0.58, longest = 0;
@@ -1126,7 +1126,7 @@
     // The key card.
     c.font = 'italic 600 ' + Math.round(29 * sy) + serif; c.fillText(tr('Key to the chart'), px + 1451 * sx, py + 120 * sy, 214 * sx);
     c.strokeStyle = 'rgba(61,35,20,.55)'; c.lineWidth = Math.max(1, 1.2 * sy); c.beginPath(); c.moveTo(px + 1350 * sx, py + 145 * sy); c.lineTo(px + 1552 * sx, py + 145 * sy); c.stroke();
-    var rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap'], ['crash', 'Crash']];
+    var rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap']];
     c.font = 'italic ' + Math.round(26 * sy) + serif; c.textAlign = 'left';
     rows.forEach(function (r, i) { var cy = py + (174 + i * 40.5) * sy; g3Put(c, g3Pic('chart', r[0]), px + 1372 * sx, cy, 39 * sy); c.fillStyle = P.ink; c.fillText(tr(r[1]), px + 1414 * sx, cy + 1, 132 * sx); });
     g3PaperTop(c, cam, now, '#d6aa68');
@@ -1224,9 +1224,10 @@
       g3Sprite(c, G.marks[kk], px + cs / 2, py + cs / 2, cs, group);
     });
   }
-  // Where the boat crashed last turn, for both players: a red burst (a red X is treasure on the chart).
+  // Where the boat crashed last turn: a red burst on the captains' radar, never on the keeper's chart.
   function g3Crashes(c, cam) {
     var G = g3.G, cs = cam.cs;
+    if (g3 && g3.G === G && g3.role === 'keeper' && !G.ended) return;   // it would give the boat's square away
     if (!G.boats && (!G.last || !G.last.events)) return;
     (G.boats || [G]).forEach(function (b) { if (b.last && b.last.events) b.last.events.forEach(function (e) {
       if (e.e !== 'rock') return;
@@ -1266,13 +1267,21 @@
     c.restore();
   }
   // A bite, shown on every screen: the serpent comes along the way it swam, a red splash on the square, and it is gone.
+  // Every attack looks the same, whatever made it: two squares of rushing in, then the hit. If the boat ran into the beast
+  // itself there is no way it came, so it comes from the side with room.
+  function g3StrikePath(e) {
+    var p = (e.path || []).slice(-3), n = g3.G.n; if (!p.length) p = [[e.x, e.y]];
+    while (p.length < 3) { var q = p[0]; p = [[q[0] + (e.x < n / 2 ? 1 : -1), q[1]]].concat(p); }
+    return p;
+  }
   function g3Strikes(c, cam, now, style) {
     var cs = cam.cs;
+    if (style === 'paper') return;   // the keeper is only told in words: the chart never gives a boat away
     (g3.strikes || []).forEach(function (k) {
-      var u = now - k.t0; if (u < 0 || u > 3400) return;
-      var p = k.e.path && k.e.path.length > 1 ? k.e.path : [[k.e.x, k.e.y]], f = Math.min(p.length - 1, u / 260), i = Math.min(p.length - 2, Math.floor(f)), v = f - i, hit = u - (p.length - 1) * 260;
+      var u = now - k.t0; if (u < 0 || u > 2600) return;
+      var p = g3StrikePath(k.e), f = Math.min(p.length - 1, u / 260), i = Math.min(p.length - 2, Math.floor(f)), v = f - i, hit = u - (p.length - 1) * 260;
       var x = p.length > 1 ? p[i][0] + (p[i + 1][0] - p[i][0]) * v : k.e.x, y = p.length > 1 ? p[i][1] + (p[i + 1][1] - p[i][1]) * v : k.e.y;
-      var cx = cam.ox + (x + 0.5) * cs, cy = cam.oy + (y + 0.5) * cs, a = Math.min(1, u / 150) * Math.max(0, Math.min(1, (3400 - u) / 700));
+      var cx = cam.ox + (x + 0.5) * cs, cy = cam.oy + (y + 0.5) * cs, a = Math.min(1, u / 150) * Math.max(0, Math.min(1, (2600 - u) / 700));
       if (hit > 0) for (var q = 0; q < 2; q++) { var w = Math.max(0, Math.min(1, (hit - q * 260) / 900)); if (!w || w === 1) continue; c.strokeStyle = 'rgba(' + (style === 'paper' ? '190,30,20' : '255,96,84') + ',' + (1 - w) + ')'; c.lineWidth = Math.max(2, cs * 0.09); c.beginPath(); c.arc(cx, cy, cs * (0.35 + w * 0.9), 0, 7); c.stroke(); }
       c.save(); c.globalAlpha = a;
       if (style !== 'sea') { c.fillStyle = style === 'paper' ? 'rgba(243,220,174,.85)' : 'rgba(3,23,12,.8)'; c.beginPath(); c.arc(cx, cy, cs * 0.62, 0, 7); c.fill(); }

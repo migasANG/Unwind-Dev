@@ -234,8 +234,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide .g-btns button[aria-pressed="false"],#guide2 .g-btns button[aria-pressed="false"],#guide3 .g-btns button[aria-pressed="false"]{background:rgba(238,240,255,.05);border:1.5px solid rgba(238,240,255,.3)}
 #guide.hard .g-msg{min-height:1.3em}
 /* Bad news: who was hit, and the lost sailor's story. It sits low, clear of the small notices at the top. */
-#guide3 .g3-news{position:absolute;left:50%;bottom:max(16px,4%);z-index:3;width:min(92%,430px);box-sizing:border-box;transform:translate(-50%,14px);display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;padding:12px 16px 13px 13px;border-radius:18px;background:linear-gradient(#f6e2b8,#e9ca92);color:#3a2213;border:2px solid #7a3b26;box-shadow:0 0 0 3px rgba(243,220,174,.3),0 14px 34px rgba(0,0,0,.45);opacity:0;pointer-events:none}
-#guide3 .g3-news svg{width:46px;height:46px}#guide3 .g3-news b{display:block;font-size:1rem;line-height:1.25;color:#a02c1c}#guide3 .g3-news p{margin:3px 0 0;font-size:.95rem;line-height:1.35;font-style:italic}
+#guide3 .g3-news{position:absolute;left:50%;bottom:max(16px,4%);z-index:3;width:min(88%,370px);box-sizing:border-box;transform:translate(-50%,14px);display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;padding:8px 13px 9px 10px;border-radius:18px;background:linear-gradient(#f6e2b8,#e9ca92);color:#3a2213;border:2px solid #7a3b26;box-shadow:0 0 0 3px rgba(243,220,174,.3),0 14px 34px rgba(0,0,0,.45);opacity:0;pointer-events:none}
+#guide3 .g3-news svg{width:32px;height:32px}#guide3 .g3-news b{display:block;font-size:.9rem;line-height:1.25;color:#a02c1c}#guide3 .g3-news p{margin:2px 0 0;font-size:.85rem;line-height:1.35;font-style:italic}
 #guide3 .g3-news.on{animation:g3news 4.5s ease both}
 @keyframes g3news{0%{opacity:0;transform:translate(-50%,18px) scale(.94)}6%{opacity:1;transform:translate(-50%,-3px) scale(1.02)}10%,92%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
 #guide3 .g-toast.bad{background:rgba(255,128,128,.95);color:#2a1020}
@@ -363,8 +363,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .xbob{animation:xbob 2.8s ease-in-out infinite alternate}@keyframes xbob{from{transform:translateY(calc(-8*var(--s,1)*1px))}to{transform:translateY(calc(5*var(--s,1)*1px))}}
 .xband{animation:xband 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes xband{from{transform:scaleY(.975)}to{transform:scaleY(1.03) skewX(1.5deg)}}
 /* The big wheel's cabins ride round and stay upright. */
-.xwheel{animation-duration:40s}
-.xcab{animation:xcab 40s linear infinite;transform-box:fill-box;transform-origin:50% 5px}@keyframes xcab{from{transform:rotate(0) translateX(calc(var(--r)*var(--s,1)*1px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--r)*var(--s,1)*1px)) rotate(-360deg)}}
+.xwheel{animation-duration:14s}
+.xcab{animation:xcab 14s linear infinite;transform-box:fill-box;transform-origin:50% 5px}@keyframes xcab{from{transform:rotate(0) translateX(calc(var(--r)*var(--s,1)*1px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--r)*var(--s,1)*1px)) rotate(-360deg)}}
 /* Fireworks, all on one 11 s clock: rocket, flash, rings, falling glitter. */
 .xrocket,.xflash,.xboom,.xglit{animation:xrocket 11s linear infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}@keyframes xrocket{0%{opacity:0;transform:translateY(calc(330*var(--s,1)*1px))}1%{opacity:1}7%{opacity:1;transform:translateY(calc(40*var(--s,1)*1px));animation-timing-function:ease-out}9%{opacity:.8;transform:none}9.6%,100%{opacity:0;transform:none}}
 .xflash{animation-name:xflash}@keyframes xflash{0%,8.6%{opacity:0;transform:scale(.2)}9.6%{opacity:1;transform:scale(1)}16%,100%{opacity:0;transform:scale(1.2)}}
@@ -399,6 +399,12 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .xsweep{animation:xsweep 13s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes xsweep{0%,6%{transform:rotate(9deg)}94%,100%{transform:rotate(-26deg)}}
 .xdoze{animation:xdoze 5s ease-in-out infinite;transform-box:fill-box;transform-origin:60% 100%}@keyframes xdoze{0%,100%{transform:none}62%{transform:rotate(-9deg) translateY(3px)}70%{transform:rotate(1deg)}}
 .xguard .gwake,.xguard.awake .gsleep{opacity:0}.xguard.awake .gwake{opacity:1}.guardup .gz{visibility:hidden}.glance{animation:glance 1.5s ease-in-out infinite}@keyframes glance{0%,18%{transform:translateX(-2.4px)}42%,68%{transform:translateX(2.4px)}100%{transform:translateX(-2.4px)}}
+/* Nodding off: the arms sink, the lids droop, start open and close, the head tips over, and only then the poses fade across. */
+.glid,.gbang{opacity:0}.ghead{transform-box:fill-box;transform-origin:50% 62%}
+.drowsy .garm{animation:garm 1.3s ease-in-out both}@keyframes garm{to{transform:translateY(44px)}}
+.drowsy .glid{animation:glid 1.9s ease-in-out both}@keyframes glid{0%{opacity:0}22%,30%{opacity:1}40%,50%{opacity:0}66%,100%{opacity:1}}
+.drowsy .ghead{animation:ghead 2.3s ease-in-out both}@keyframes ghead{0%{transform:none}28%{transform:translate(-3px,4px) rotate(-9deg)}42%{transform:translate(0,0) rotate(-1deg)}100%{transform:translate(-8px,8px) rotate(-20deg)}}
+.xguard.drowsy .gwake{transition:opacity .7s ease-in-out}
 .xguard.awake .gbang{animation:gbang 1s ease-out both;transform-box:fill-box;transform-origin:50% 100%}@keyframes gbang{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1.25)}40%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
 /* The weathercock swings about its pole; now and then a gust spins it right round. */
 .xvane{animation:xvane 15s linear infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes xvane{0.0%{transform:scaleX(1.000)}1.7%{transform:scaleX(0.993)}3.3%{transform:scaleX(0.975)}5.0%{transform:scaleX(0.952)}6.7%{transform:scaleX(0.934)}8.3%{transform:scaleX(0.927)}10.0%{transform:scaleX(0.934)}11.7%{transform:scaleX(0.952)}13.3%{transform:scaleX(0.975)}15.0%{transform:scaleX(0.993)}16.7%{transform:scaleX(1.000)}18.3%{transform:scaleX(0.993)}20.0%{transform:scaleX(0.975)}21.7%{transform:scaleX(0.952)}23.3%{transform:scaleX(0.934)}25.0%{transform:scaleX(0.927)}26.7%{transform:scaleX(0.934)}28.3%{transform:scaleX(0.952)}30.0%{transform:scaleX(0.975)}31.7%{transform:scaleX(0.993)}33.3%{transform:scaleX(1.000)}35.0%{transform:scaleX(0.993)}36.7%{transform:scaleX(0.975)}38.3%{transform:scaleX(0.952)}40.0%{transform:scaleX(0.934)}41.7%{transform:scaleX(0.927)}43.3%{transform:scaleX(0.934)}45.0%{transform:scaleX(0.952)}46.7%{transform:scaleX(0.975)}48.3%{transform:scaleX(0.993)}50.0%{transform:scaleX(1.000)}51.7%{transform:scaleX(0.993)}53.3%{transform:scaleX(0.975)}55.0%{transform:scaleX(1.000)}56.7%{transform:scaleX(-0.040)}58.3%{transform:scaleX(-0.999)}60.0%{transform:scaleX(-0.256)}61.7%{transform:scaleX(0.830)}63.3%{transform:scaleX(0.864)}65.0%{transform:scaleX(0.036)}66.7%{transform:scaleX(-0.757)}68.3%{transform:scaleX(-0.997)}70.0%{transform:scaleX(-0.724)}71.7%{transform:scaleX(-0.222)}73.3%{transform:scaleX(0.265)}75.0%{transform:scaleX(0.622)}76.7%{transform:scaleX(0.836)}78.3%{transform:scaleX(0.943)}80.0%{transform:scaleX(0.986)}81.7%{transform:scaleX(0.998)}83.3%{transform:scaleX(1.000)}85.0%{transform:scaleX(1.000)}86.7%{transform:scaleX(0.955)}88.3%{transform:scaleX(0.974)}90.0%{transform:scaleX(1.000)}91.7%{transform:scaleX(0.991)}93.3%{transform:scaleX(0.995)}95.0%{transform:scaleX(1.000)}96.7%{transform:scaleX(0.998)}98.3%{transform:scaleX(0.999)}100.0%{transform:scaleX(1.000)}}
@@ -5974,7 +5980,7 @@ window.UnwindI18n = (function () {
     [/^A serpent swam into the trap at ([A-Z]\d+) and sank, stunned!$/, 'Uma serpente nadou para a armadilha em $1 e afundou-se, atordoada!'], [/^Sailors: (\d+) of (\d+)$/, 'Marinheiros: $1 de $2'],
     [/^Guiding Light · (Lighthouse keeper|Boat captain)( · one device)?$/, function (m, r, o) { return 'Luz Guia · ' + (r === 'Boat captain' ? 'Capitão do barco' : 'Faroleiro') + (o ? ' · um dispositivo' : ''); }], [/^(\d+) sailors$/, '$1 marinheiros'], [/^Crash on a tall rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha alta em $1. Perdeu-se um marinheiro!'], [/^Crash on a rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha em $1. Perdeu-se um marinheiro!'], [/^Ran into a serpent at ([A-Z]\d+): a sailor is lost!$/, 'Choque com uma serpente em $1: menos um marinheiro!'], [/^Serpent bite at ([A-Z]\d+): a sailor is lost!$/, 'Uma serpente mordeu em $1: menos um marinheiro!'], [/^A serpent struck at ([A-Z]\d+)\. A sailor is lost!$/, 'Uma serpente atacou em $1. Perdeu-se um marinheiro!'], [/^A gust at ([A-Z]\d+) blew the boat on!$/, 'Uma rajada em $1 empurrou o barco!'],
     [/^You hit a rock at ([A-Z]\d+)!$/, 'Bateste numa rocha em $1!'], [/^A flying serpent attacked you at ([A-Z]\d+)!$/, 'Uma serpente voadora atacou-te em $1!'], [/^A serpent attacked you at ([A-Z]\d+)!$/, 'Uma serpente atacou-te em $1!'],
-    [/^hit a rock at ([A-Z]\d+)!$/, 'bateu numa rocha em $1!'], [/^was attacked by a flying serpent at ([A-Z]\d+)!$/, 'sofreu um ataque de uma serpente voadora em $1!'], [/^was attacked by a serpent at ([A-Z]\d+)!$/, 'sofreu um ataque de uma serpente em $1!'],
+[/^hit a rock!$/, 'bateu numa rocha!'], [/^was attacked by a flying serpent!$/, 'sofreu um ataque de uma serpente voadora!'], [/^was attacked by a serpent!$/, 'sofreu um ataque de uma serpente!'],
     [/^Plan up to (\d) moves with the arrows\.$/, 'Planeia até $1 movimentos com as setas.'], [/^Crash! A tall rock at ([A-Z]\d+)$/, 'Bum! Uma rocha alta em $1'], [/^Crash! A rock at ([A-Z]\d+)$/, 'Bum! Uma rocha em $1'], [/^A whirlpool at ([A-Z]\d+) spun the boat away!$/, 'Um remoinho em $1 atirou o barco para longe!'], [/^Treasure found at ([A-Z]\d+)!$/, 'Tesouro encontrado em $1!'], [/^A serpent bit the boat at ([A-Z]\d+)!$/, 'Uma serpente mordeu o barco em $1!'], [/^(.+) left the game, so this sea is closed\.$/, '$1 saiu do jogo, por isso este mar fechou.'], [/^(\d+) \/ (\d+)$/, '$1 / $2'],
     [/^Sealed: its envelope on board (\d) is still closed\.$/, 'Selada: o envelope no tabuleiro $1 ainda está fechado.'], [/^Its way across board (\d) is blocked\.$/, 'O caminho pelo tabuleiro $1 está bloqueado.'], [/^Its envelope reached board (\d): an arrow there is unsealed\.$/, 'O envelope chegou ao tabuleiro $1: uma seta lá ficou livre do selo.'], [/^The portal arrow slid on across board (\d)\.$/, 'A seta portal atravessou o tabuleiro $1.'],
     [/^Locked: code (\d+) is on board (\d)\.$/, 'Trancada: o código $1 está no tabuleiro $2.'], [/^Lock (\d+) is open on board (\d)\.$/, 'O cadeado $1 abriu no tabuleiro $2.'], [/^Lock (\d+) is open\.$/, 'O cadeado $1 abriu.'], [/^Its portal opens on board (\d+), but this is in its way\.$/, 'O portal dela abre no tabuleiro $1, mas isto está no caminho.'], [/^Its portal opens on board (\d+), and the way is clear\.$/, 'O portal dela abre no tabuleiro $1, e o caminho está livre.'], [/^Its portal opens on board (\d+), and it carries on to the next board\.$/, 'O portal dela abre no tabuleiro $1, e ela segue para o tabuleiro seguinte.'], [/^Code (\d+) opens this lock on board (\d+)\.$/, 'O código $1 abre este cadeado no tabuleiro $2.'], [/^Its code arrow is this one, on board (\d+)\.$/, 'A seta código dela é esta, no tabuleiro $1.'], [/^Its envelope will land here, on board (\d+)\.$/, 'O envelope dela vai aterrar aqui, no tabuleiro $1.'], [/^(\d+) locks are open on this board\.$/, '$1 cadeados abriram neste tabuleiro.'],
@@ -9370,7 +9376,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.52', BUILD = '2026.12.27-b57';
+  var VERSION = '0.9.0.53', BUILD = '2026.12.27-b58';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11000,17 +11006,17 @@ window.UnwindI18n = (function () {
   var guardUntil = 0;
   function guardWake() {
     var el = guardEl(), bg = $('seasonBg'), now = performance.now(); if (!el || now < guardUntil) return;
-    guardUntil = now + 4000; track('prison_guard', {});
+    guardUntil = now + 5900; track('prison_guard', {});
     el.classList.add('awake'); bg.classList.add('guardup');
     [392, 587.33, 493.88].forEach(function (f, i) { pluck(f, i * 0.05, 0.08, 0.2); });
     if (!reduced) el.animate([{ transform: 'none' }, { transform: 'translateY(-17%) rotate(3deg)', offset: 0.18 }, { transform: 'translateY(2%) rotate(-2deg)', offset: 0.4 }, { transform: 'translateY(-4%) rotate(1deg)', offset: 0.6 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
     // Heavy lids again: he sinks, and is gone.
     setTimeout(function () {
       if (!el.isConnected) { bg.classList.remove('guardup'); return; }
-      var rest = function () { el.classList.remove('awake'); bg.classList.remove('guardup'); };
-      [220, 164.81].forEach(function (f, i) { pluck(f, i * 0.16, 0.05, 0.5); });
-      if (reduced) { rest(); return; }
-      el.animate([{ transform: 'none' }, { transform: 'translateY(4%) rotate(-3deg)' }], { duration: 480, easing: 'ease-in' }).onfinish = function () { rest(); el.animate([{ transform: 'translateY(4%)' }, { transform: 'none' }], { duration: 500, easing: 'ease-out' }); };
+      [220, 164.81].forEach(function (f, i) { pluck(f, 0.5 + i * 0.5, 0.04, 0.6); });
+      if (reduced) { el.classList.remove('awake'); bg.classList.remove('guardup'); return; }
+      el.classList.add('drowsy');
+      setTimeout(function () { el.classList.remove('awake'); bg.classList.remove('guardup'); setTimeout(function () { el.classList.remove('drowsy'); }, 750); }, 2300);
     }, 2700);
   }
   // A picture on top of the scene, drawn in the scene's own units and moving with it. ref is any baked layer.
@@ -11140,7 +11146,7 @@ window.UnwindI18n = (function () {
     if (reduced || !bg.getAnimations) return;
     var parts = []; bg.querySelectorAll('.xwheel,.xcab').forEach(function (e) { e.getAnimations().forEach(function (a) { parts.push(a); }); });
     var t0 = now, step = function (t) {
-      var u = Math.min(1, Math.max(0, (t - t0) / 5000)), k = 1 + 8 * (u < 0.15 ? u / 0.15 : Math.pow(1 - (u - 0.15) / 0.85, 1.6));
+      var u = Math.min(1, Math.max(0, (t - t0) / 5000)), k = 1 + 4 * (u < 0.15 ? u / 0.15 : Math.pow(1 - (u - 0.15) / 0.85, 1.6));
       parts.forEach(function (a) { a.playbackRate = u < 1 ? k : 1; });
       if (u < 1 && bg.querySelector('.mover.xwheel')) requestAnimationFrame(step);
     };
@@ -11615,7 +11621,7 @@ window.UnwindI18n = (function () {
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-4', 'cock', 'cloud'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -11633,7 +11639,7 @@ window.UnwindI18n = (function () {
   function ropeArt(x0, y0, cx, cy, x1, y1, w) {
     var f = function (v) { return Math.round(v * 10) / 10; }, d = 'M' + f(x0) + ' ' + f(y0) + 'Q' + f(cx) + ' ' + f(cy) + ' ' + f(x1) + ' ' + f(y1), pts = [], len = 0, ax = x0, ay = y0, i;
     for (i = 0; i <= 40; i++) { var u = i / 40, v = 1 - u, x = v * v * x0 + 2 * v * u * cx + u * u * x1, y = v * v * y0 + 2 * v * u * cy + u * u * y1; len += Math.sqrt((x - ax) * (x - ax) + (y - ay) * (y - ay)); pts.push([len, x, y]); ax = x; ay = y; }
-    var n = Math.max(2, Math.round(len / (w * 0.560))), lay = '', shine = '', at = 1;
+    var n = Math.max(2, Math.round(len / (w * 0.800))), lay = '', shine = '', at = 1;
     for (i = 0; i < n; i++) {
       var want = len * (i + 0.5) / n; while (at < 40 && pts[at][0] < want) at++;
       var a = pts[at - 1], b = pts[at], k = (want - a[0]) / (b[0] - a[0] || 1), qx = a[1] + (b[1] - a[1]) * k, qy = a[2] + (b[2] - a[2]) * k, l = Math.sqrt(Math.pow(b[1] - a[1], 2) + Math.pow(b[2] - a[2], 2)) || 1, tx = (b[1] - a[1]) / l, ty = (b[2] - a[2]) / l, g = w * 0.270, h = w * 0.240;
@@ -11641,7 +11647,7 @@ window.UnwindI18n = (function () {
       shine += 'M' + f(qx + ty * g * 0.2) + ' ' + f(qy - tx * g * 0.2) + 'L' + f(qx + ty * g + tx * h) + ' ' + f(qy - tx * g + ty * h);
     }
     var s = function (dd, c, q) { return '<path d="' + dd + '" fill="none" stroke="' + c + '" stroke-width="' + f(q) + '" stroke-linecap="round"/>'; };
-    return s(d, '#5f3a1a', w + 2.600) + s(d, '#a97538', w) + s(lay, '#e3ba7a', w * 0.420) + s(shine, '#fbe3b0', w * 0.180);
+    return s(d, '#9c6a38', w + 1.300) + s(d, '#dcae6c', w) + s(shine, '#f0cf98', w * 0.220) + s(lay, '#c48f52', w * 0.120);
   }
   function slingBand(px, py) {
     var f = function (v) { return Math.round(v * 10) / 10; }, o = '', slack = Math.max(0, 1 - Math.sqrt(Math.pow(px - 452, 2) + Math.pow(py - 344, 2)) / 40), ang = Math.atan2(298 - py, 452 - px) * 180 / Math.PI + 90;
@@ -11707,7 +11713,7 @@ window.UnwindI18n = (function () {
       o += C(sx, sy, 330, 'url(#fmL)') + '<g class="glowpulse" style="animation-duration:7s">' + C(sx, sy, 100, 'url(#fmL)') + '</g>' + C(sx, sy, 48, '#fffbe2');
       o += drift(560, -330, 0.95, 0, 184, 72) + drift(330, -170, 0.7, 1, 184, 72) + drift(1330, -300, 1.15, 2, 184, 72) + drift(800, -110, 0.8, 3, 184, 72) + drift(1080, 24, 1, 4, 184, 72);
       if (port) o += drift(100, -520, 1.2, 5, 184, 72) + drift(900, -500, 1.05, 6, 184, 72) + drift(1450, -480, 0.8, 7, 184, 72);
-      o += P('M0 260Q400 190 840 246T1672 220V464H0Z', 'url(#fmH)') + pic('scene-4', 0, -176, 1672, 750);
+      o += P('M0 260Q400 190 840 246T1672 220V464H0Z', 'url(#fmH)') + pic('scene-5', 0, -176, 1672, 750);
       // The mill's sails.
       var sail = '';
       for (i = 0; i < 4; i++) sail += '<g transform="rotate(' + (i * 90 + 28) + ' 853 121)">' + P('M856 14H882V99H856Z', '#fff7e8') + P('M869 14H882V99H869Z', '#fbe9d2') + line('M857 35H881M857 56.500H881M857 78H881M869 15V98', '#dd9a5f', 2.4) + P('M850 9Q854 5 857 9V101L855.500 118H850.500L850 101Z', 'url(#fmA)') + P('M850 9Q851 7 852.500 7V112H850.500Z', '#54301a', 'opacity=".55"') + '</g>';
@@ -11716,8 +11722,6 @@ window.UnwindI18n = (function () {
       // The sling's rope: tied neatly round both prongs, with a leather pouch hanging between them.
       var tie = function (x, y, t, side) {
         var q2 = ''; for (var n = 0; n < 4; n++) q2 += ropeArt(-13.500 + n * 0.3, n * 5.200 - 8, 0, n * 5.200 - 3, 13.500 - n * 0.3, n * 5.200 - 8, 4.400);
-        // The knot, and the two ends left hanging with their strands loose.
-        q2 += ropeArt(side * 7, 4, side * 13, 13, side * 10, 22, 3.600) + line('M' + side * 10 + ' 23l-2 5M' + side * 10 + ' 23l.3 5.600M' + side * 10 + ' 23l2.600 4.600', '#e3ba7a', 1.200) + ropeArt(side * 9, 3, side * 18, 9, side * 18, 15, 3.600) + line('M' + side * 18 + ' 16l-1.600 4.400M' + side * 18 + ' 16l1 4.800M' + side * 18 + ' 16l3 3.400', '#e3ba7a', 1.200) + ropeArt(side * 4, -3, side * 9, -4, side * 12, 5, 4.800);
         return '<g transform="translate(' + x + ' ' + y + ') rotate(' + t + ')">' + q2 + '</g>';
       };
       o += '<g class="xband">' + slingBand(452, 344) + '</g>' + tie(414.500, 291, -15, -1) + tie(490, 291, 15, 1);
@@ -11745,16 +11749,16 @@ window.UnwindI18n = (function () {
       // Two plump hens, like the painting's own, now with a proper tail. They never turn: they bob, look about and flutter.
       var hen = function (x, y, k, c, lag) {
         var tm = 'animation-delay:-' + lag + 's', feet = '';
-        [22, 37].forEach(function (q) { feet += line('M' + q + '-8V-2', '#e8952a', 4) + line('M' + (q - 5) + ' 0L' + q + '-3L' + (q + 7) + ' 0M' + q + '-3L' + (q + 2) + ' 1', '#e8952a', 3); });
+        [22, 37].forEach(function (q) { feet += line('M' + q + '-11V-2', '#e8952a', 4) + line('M' + (q - 5) + ' 0L' + q + '-3L' + (q + 7) + ' 0M' + q + '-3L' + (q + 2) + ' 1', '#e8952a', 3); });
         // Round as a pudding: a big low belly, a full breast and fluffy breeches over short legs.
-        var tail = '<g transform="translate(-9 -12)">' + P('M9-20C-6-22-17-32-20-44C-9-46 4-40 13-29Z', c[2]) + P('M8-28C-5-36-14-48-13-60C-2-57 10-46 16-33Z', c[1]) + P('M12-33C3-45 0-57 5-68C14-62 20-49 21-35Z', c[2]) + line('M5-28Q-7-33-14-41M10-36Q0-45-6-55M14-41Q9-51 7-61', c[3], 1.300, 'opacity=".6"') + '</g>';
-        var body = P('M12-13Q9-2 17-3Q23-1 26-9ZM31-9Q33-1 40-3Q47-2 45-13Z', c[1]) + P('M-3-36C-1-53 13-60 28-57C38-55 45-57 50-62L68-56C77-46 79-31 72-19C64-6 48-3 32-3C10-3-6-15-3-36Z', c[0]) + P('M-3-33C1-18 14-11 32-11C52-11 68-18 74-36C78-24 72-14 66-10C56-4 44-3 32-3C10-3-5-14-3-33Z', c[1], 'opacity=".6"') + line('M56-26q3 4 7 1M62-34q3 4 7 1M50-19q3 4 7 1M60-19q3 3 6 .5', c[3], 1.300, 'opacity=".4"');
-        var wing = '<g class="xflut" style="' + tm + '">' + P('M6-40C16-29 32-29 49-38C51-21 40-13 27-13C14-13 4-23 6-40Z', c[2]) + line('M13-29Q26-22 42-29M18-21Q27-17 37-21', c[3], 1.400, 'opacity=".55"') + '</g>';
-        var head = '<g transform="translate(4 -13)"><g class="xbobh" style="' + tm + '">' + P('M38-28C42-43 43-55 51-59C59-62 67-57 67-49C67-42 66-35 66-27C58-18 44-19 38-28Z', c[0]) + P('M46-57C42-62 45-68 50-65C50-71 57-72 58-66C63-69 67-63 63-57C58-61 51-61 46-57Z', '#e23a33') + P('M66-52L76-47L66-43Z', '#f5a524') + P('M66-47.500L76-47L66-43Z', '#d9861a') + P('M64-42C69-41 69-34 65-33C61-34 61-40 64-42Z', '#e23a33') + C(56, -43, 3.200, '#f0785f', 'opacity=".4"') + '<ellipse cx="58.500" cy="-50" rx="2.900" ry="3.600" fill="#2a1a16"/>' + C(59.600, -51.400, 1.100, '#fff') + '</g></g>';
-        return shade(x + 32 * k, y + 1, 40 * k, 5 * k, '#2f6a24', 0.45) + '<g class="xhop" style="animation-duration:6.500s;' + tm + '">' + at(x, y, k, tail + feet + body + wing + head) + '</g>';
+        var tail = '<g transform="translate(-3 -5)">' + P('M9-20C-6-22-17-32-20-44C-9-46 4-40 13-29Z', c[2]) + P('M8-28C-5-36-14-48-13-60C-2-57 10-46 16-33Z', c[1]) + P('M12-33C3-45 0-57 5-68C14-62 20-49 21-35Z', c[2]) + line('M5-28Q-7-33-14-41M10-36Q0-45-6-55M14-41Q9-51 7-61', c[3], 1.300, 'opacity=".6"') + '</g>';
+        var body = P('M4-35C7-45 19-48 30-45C38-44 43-49 46-58L65-49C70-38 69-27 63-19C56-11 46-8.500 33-8.500C15-8.500 1-18 4-35Z', c[0]) + P('M4-30C9-18 19-13 33-13C49-13 60-21 67-37C69-28 66-22 62-18C55-11 45-8.500 33-8.500C15-8.500 3-17 4-30Z', c[1], 'opacity=".6"') + line('M53-25q3 3.500 6 .8M57-32q3 3.500 6 .8', c[3], 1.300, 'opacity=".4"');
+        var wing = '<g class="xflut" style="' + tm + '">' + P('M11-35C19-26 32-26 45-33C45-19 36-13 27-13C16-13 9-22 11-35Z', c[2]) + line('M17-26Q28-20 40-26M22-20Q28-16 35-19', c[3], 1.300, 'opacity=".55"') + '</g>';
+        var head = '<g transform="translate(2 -6)"><g class="xbobh" style="' + tm + '">' + P('M38-28C42-43 43-55 51-59C59-62 67-57 67-49C67-42 66-35 66-27C58-18 44-19 38-28Z', c[0]) + P('M46-57C42-62 45-68 50-65C50-71 57-72 58-66C63-69 67-63 63-57C58-61 51-61 46-57Z', '#e23a33') + P('M66-52L76-47L66-43Z', '#f5a524') + P('M66-47.500L76-47L66-43Z', '#d9861a') + P('M64-42C69-41 69-34 65-33C61-34 61-40 64-42Z', '#e23a33') + C(56, -43, 3.200, '#f0785f', 'opacity=".4"') + '<ellipse cx="58.500" cy="-50" rx="2.900" ry="3.600" fill="#2a1a16"/>' + C(59.600, -51.400, 1.100, '#fff') + '</g></g>';
+        return shade(x + 32 * k, y + 1, 33 * k, 4.700 * k, '#2f6a24', 0.45) + '<g class="xhop" style="animation-duration:6.500s;' + tm + '">' + at(x, y, k, tail + feet + body + wing + head) + '</g>';
       };
       var chick = function (x, y, d) { return shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g class="xhop" style="animation-duration:' + d + 's;animation-delay:-' + d / 3 + 's">' + at(x, y, 0.82, line('M-3-6V0M4-6V0', '#e08a1e', 2) + P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M-6-14Q0-17 5-12Q0-6-6-9Z', '#f2bd2c')) + '</g>'; };
-      o += hen(1430, 424, 0.92, ['#fffaf0', '#ecdcc4', '#f3e2cb', '#c9ac86'], 2.500) + hen(1330, 447, 1.02, ['#dd6f2c', '#b34f1c', '#a3481c', '#6f2e10'], 0) + chick(1416, 462, 3.600) + chick(1442, 456, 4.700) + chick(1464, 466, 4.100);
+      o += hen(1427, 426, 0.95, ['#fffaf0', '#ecdcc4', '#f3e2cb', '#c9ac86'], 2.500) + hen(1335, 447, 1.06, ['#dd6f2c', '#b34f1c', '#a3481c', '#6f2e10'], 0) + chick(1416, 462, 3.600) + chick(1442, 456, 4.700) + chick(1464, 466, 4.100);
       // The game's own birds on their way across, and feathers that come down after them.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {
         o += '<g class="pbird" style="--fx:2160;animation-duration:' + q[1] + 's;animation-delay:' + (-q[3]) + 's"><g transform="translate(-240 ' + q[2] + ') scale(.6)"><svg width="120" height="110" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + photoBirdStrip(q[0]) + '" width="1440" height="110"/></svg></g></g>';
@@ -11797,7 +11801,7 @@ window.UnwindI18n = (function () {
       o += box(921, 164, 10, 218, '#2a1c40', 3) + box(921, 164, 3, 218, '#5d4486', 2) + box(918, 160, 16, 7, '#3d2a5c', 3) + box(719, 158, 16, 7, '#3d2a5c', 3) + lamps;
       bulbs.forEach(function (b, n) { o += '<g class="' + kinds[n] + '">' + b.join('') + '</g>'; });
       // The big wheel, between the ticket booth and the carousel. Its frame turns; the cabins ride round and stay upright.
-      var WHEEL = 40, wx2 = 1112, wy2 = 146, wr = 146, wheel = C(wx2, wy2, wr + 14, '#000', 'opacity="0"'), rad = function (a, q) { return f(wx2 + Math.cos(a) * q) + ' ' + f(wy2 + Math.sin(a) * q); }, st6 = Math.PI / 6;
+      var WHEEL = 14, wx2 = 1112, wy2 = 146, wr = 146, wheel = C(wx2, wy2, wr + 14, '#000', 'opacity="0"'), rad = function (a, q) { return f(wx2 + Math.cos(a) * q) + ' ' + f(wy2 + Math.sin(a) * q); }, st6 = Math.PI / 6;
       o += shade(1112, 384, 130, 10, '#2a1436', 0.45);
       var frame = function (dx, col, hi, w) { return line('M' + (wx2 - 5 + dx) + ' ' + wy2 + 'L' + (wx2 - 86 + dx) + ' 382M' + (wx2 + 5 + dx) + ' ' + wy2 + 'L' + (wx2 + 86 + dx) + ' 382', col, w) + line('M' + (wx2 - 7 + dx) + ' ' + wy2 + 'L' + (wx2 - 88 + dx) + ' 380M' + (wx2 + 3 + dx) + ' ' + wy2 + 'L' + (wx2 + 84 + dx) + ' 380', hi, w * 0.250); };
       o += frame(9, '#3b2a5e', '#5b4690', 9);
@@ -11976,7 +11980,7 @@ window.UnwindI18n = (function () {
       o += box(1474, -132, 64, 46, '#5c3f33', 8);
       o += '<g class="xguard">' + C(1506, -120, 50, '#000', 'opacity="0"') + '<g transform="translate(0 -12)">' +
         '<g class="gsleep"><g class="xbreathe">' + at(1506, -116, 1, bust) + '</g><g class="xdoze">' + at(1496, -121, 1, face + line('M-13 0Q-9 3.500-5 0M4 0Q8 3.500 12 0', '#4a2f22', 2.200) + '<ellipse cx="0" cy="13" rx="3" ry="2.200" fill="#8a4a38"/>' + cap2, -16) + '</g>' + line('M1480-84Q1494-94 1508-88', '#33549c', 11) + C(1511, -88, 6, '#f0bd95') + '</g>' +
-        '<g class="gwake">' + at(1506, -114, 1, bust) + at(1504, -129, 1, face + '<ellipse cx="-8" cy="-2" rx="5" ry="5.500" fill="#fff"/><ellipse cx="7" cy="-2" rx="5" ry="5.500" fill="#fff"/><g class="glance">' + C(-8, -1, 2.400, '#2a1a22') + C(7, -1, 2.400, '#2a1a22') + '</g>' + P('M-14-9H-2V-2.500Q-8-4-14-2.500Z', '#dca27a') + P('M1-9H13V-4Q7-5.500 1-4Z', '#dca27a') + line('M-13-10Q-8-13-3-11M2-12Q8-14 13-9', '#6b4230', 2.400) + '<ellipse cx="0" cy="13.500" rx="3.500" ry="4" fill="#6b2f2a"/>' + cap2, 4) + line('M1478-86L1470-106M1534-86L1544-104', '#33549c', 11) + C(1469, -112, 6, '#f0bd95') + C(1545, -110, 6, '#f0bd95') + '<g transform="translate(-11 0)"><g class="gbang">' + P('M1543-150L1547-134H1551L1555-150Z', '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + C(1549, -128, 3.600, '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + '</g></g></g></g></g>';
+        '<g class="gwake">' + at(1506, -114, 1, bust) + '<g class="ghead">' + at(1504, -129, 1, face + '<ellipse cx="-8" cy="-2" rx="5" ry="5.500" fill="#fff"/><ellipse cx="7" cy="-2" rx="5" ry="5.500" fill="#fff"/><g class="glance">' + C(-8, -1, 2.400, '#2a1a22') + C(7, -1, 2.400, '#2a1a22') + '</g>' + '<g class="glid">' + P('M-14.500-9H-1.500V-2Q-2 4-8 4T-14.500-2ZM.5-9H13.500V-2Q13 4 7 4T.5-2Z', '#e8b48c') + line('M-13-.5Q-8 5-3-.5M2-.5Q7 5 12-.5', '#4a2f22', 2.200) + '</g>' + P('M-14-9H-2V-2.500Q-8-4-14-2.500Z', '#dca27a') + P('M1-9H13V-4Q7-5.500 1-4Z', '#dca27a') + line('M-13-10Q-8-13-3-11M2-12Q8-14 13-9', '#6b4230', 2.400) + '<ellipse cx="0" cy="13.500" rx="3.500" ry="4" fill="#6b2f2a"/>' + cap2, 4) + '</g><g class="garm">' + line('M1478-86L1470-106M1534-86L1544-104', '#33549c', 11) + C(1469, -112, 6, '#f0bd95') + C(1545, -110, 6, '#f0bd95') + '</g>' + '<g transform="translate(-11 0)"><g class="gbang">' + P('M1543-150L1547-134H1551L1555-150Z', '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + C(1549, -128, 3.600, '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + '</g></g></g></g></g>';
       // The wall below the window, the window's frame and the roof are in front of him.
       o += box(1408, -92, 152, 32, 'url(#prT)') + line('M1408-76H1560M1433-92V-76M1471-92V-76M1509-92V-76M1547-92V-76M1452-76V-60M1490-76V-60M1528-76V-60', '#36456e', 1.800, 'opacity=".5"') + box(1404, -97, 160, 8, '#b7c6da', 2) + box(1404, -97, 160, 3, '#e0e9f2', 1);
       o += box(1408, -172, 11, 76, '#5f7196') + box(1408, -172, 4, 76, '#93a5c0') + box(1549, -172, 11, 76, '#43547c') + box(1455, -166, 4, 70, '#5f7196');
@@ -12007,11 +12011,13 @@ window.UnwindI18n = (function () {
       var sprig = function (x, y, a, k6) { return at(x, y, k6, line('M0 0Q-1-9 1-19', '#5d5334', 1.800) + P('M1-19Q-4-24 0-30Q6-25 1-19ZM0-12Q-8-13-10-20Q-1-20 0-12ZM0-8Q7-10 10-17Q1-17 0-8Z', '#88a85a') + P('M1-19Q-1-24 0-30Q6-25 1-19ZM0-12Q-6-16-10-20Q-1-20 0-12Z', '#6d9150'), a); };
       o += '<g class="xsniper">' + C(1330, 96, 70, '#000', 'opacity="0"') +
         '<g class="xbreathe" style="animation-duration:3.400s">' + P('M1312 134Q1308 104 1340 92Q1384 88 1398 122L1402 134Z', '#2f4530') + shag(1356, 126, 40, 34, 6, 13, -3.200, 0.060) + '</g>' +
-        '<g class="shead">' + sprig(1352, 60, 14, 0.9) + sprig(1362, 66, 44, 0.75) + sprig(1338, 61, -12, 0.7) + C(1343, 84, 23, '#2f4530') + shag(1346, 86, 26, 27, 5, 12, -3.500, 1.300) +
-        // His face, painted in stripes of green and brown.
-        P('M1319 100Q1313 86 1319 76Q1330 70 1342 76Q1347 90 1340 101Q1329 107 1319 100Z', '#d9a57c') + P('M1316 88Q1328 84 1344 90L1343 95Q1328 90 1316 93ZM1319 100Q1330 97 1341 99Q1330 107 1319 100ZM1333 74L1342 76L1344 82Z', '#4a6540') + P('M1318 79Q1324 76 1331 77L1330 80Q1323 79 1317 82Z', '#6b5638') +
+        '<g transform="translate(0 -5)"><g class="shead">' + sprig(1352, 60, 14, 0.9) + sprig(1362, 66, 44, 0.75) + sprig(1338, 61, -12, 0.7) + C(1343, 84, 23, '#2f4530') + shag(1346, 86, 26, 27, 5, 12, -3.500, 1.300) +
+        // His face, turned to the sight, tattooed all over in green camouflage.
+        '<clipPath id="prF"><path d="M1317 75Q1330 67 1344 74Q1350 90 1343 102Q1336 110 1326 109Q1318 106 1317 101L1318 98L1315.500 96L1312 93.500Q1312 91 1315 87Z"/></clipPath><g clip-path="url(#prF)">' + box(1308, 64, 46, 50, '#d3a478') +
+        P('M1312 70H1331Q1334 77 1327 79Q1324 85 1317 82L1310 84ZM1337 70H1352V88Q1345 90 1343 84Q1336 81 1337 70ZM1310 97Q1320 94 1323 99Q1331 99 1329 106L1322 114H1310ZM1339 94Q1346 91 1352 95V112H1336Q1333 101 1339 94Z', '#5c8a45') + P('M1322 70H1330Q1330 75 1324 76ZM1343 76Q1349 78 1350 84L1346 85Q1342 82 1343 76ZM1314 102Q1321 100 1324 104L1318 110ZM1342 98Q1348 97 1350 102L1343 108Q1338 104 1342 98Z', '#33572f') + P('M1327 91Q1335 89 1336 94Q1332 99 1327 96ZM1329 80Q1334 78 1335 82Q1332 85 1329 83Z', '#7fa94f') + '</g>' +
+        line('M1317 104Q1322 102.500 1327 104.500', '#4a2622', 1.700) + line('M1317 78.500L1326 82.500M1343 78L1331.500 82.800', '#2c2014', 2.800) +
         '<g class="sshut">' + line('M1331 86q3.500 2.500 7 0', '#3a2420', 2) + '</g><g class="sopen">' + '<ellipse cx="1335" cy="85.500" rx="3.600" ry="4" fill="#fff"/><ellipse cx="1324" cy="85.500" rx="2.800" ry="4" fill="#fff"/>' + C(1333.500, 86, 1.900, '#1a1418') + C(1323, 86, 1.700, '#1a1418') + '</g>' +
-        shag(1332, 76, 18, 7, 1, 9, -3.100, 0.100) + shag(1334, 72, 16, 7, 1, 9, -3.100, 0.100) + '</g>' +
+        shag(1333, 73, 18, 7, 1, 7, -3.100, 0.100) + shag(1335, 69, 16, 7, 1, 7, -3.100, 0.100) + '</g></g>' +
         '<g transform="translate(' + gx3 + ' ' + gy3 + ') rotate(' + f(-aim) + ')"><g class="srifle">' + P('M10-5L46-3Q54 4 50 16L38 15L30 5L10 6Z', '#6b452b') + P('M12-4L44-2L46 1L12 1Z', '#94633e') + box(-30, -5, 44, 10, '#2a3040', 2) + box(-30, -5, 44, 3, '#56607a', 1) + box(-96, -3, 68, 5, '#2a3040', 1.500) + box(-96, -3, 68, 1.600, '#6a7590', 1) + box(-106, -5, 12, 9, '#1d2230', 2) + [-84, -72, -60, -48].map(function (x, n) { return P('M' + x + '-4h7l1 7l-3 6l-2-5l-2 7l-2-8Z', gg[1 + n % 2][n % 4]); }).join('') + box(-22, -17, 34, 8, '#1d2230', 3) + box(-28, -19, 9, 12, '#2f374a', 2) + box(9, -18, 7, 10, '#2f374a', 2) + box(-14, -10, 4, 6, '#1d2230') + box(2, -10, 4, 6, '#1d2230') + P('M-6 4H2L4 15H-3Z', '#1d2230') + '<g class="xglance2">' + P('M-28-25L-26.500-14.500L-16-13L-26.500-11.500L-28-1L-29.500-11.500L-40-13L-29.500-14.500Z', '#ffffff') + '</g><g class="sflash">' + P('M-106 0L-122-12L-119-4L-140-6L-126 0L-140 6L-119 4L-122 12Z', '#ffd84d') + P('M-106 0L-116-6L-124 0L-116 6Z', '#fffbe0') + '</g></g></g>' +
         line('M1364 110Q1350 122 1337 114', '#3b5636', 10) + shag(1352, 113, 13, 4, 1, 9, -3.100, 0.050) + C(1335, 113, 5, '#4a3f33') + line('M1330 124Q1316 122 1305 114', '#3b5636', 9) + shag(1318, 117, 11, 4, 1, 8, -3.100, 0.050) + C(1303, 113, 5, '#4a3f33') + '<g class="shuh">' + line('M1374 48Q1374 38 1383 38T1391 47Q1390 53 1383 56V61', '#ffdf4d', 5) + C(1383, 69, 3.200, '#ffdf4d') + '</g></g>';
       [[1290, 134], [1318, 137], [1346, 136], [1374, 134], [1304, 124], [1382, 122]].forEach(function (q, n) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="17" ry="8.500" fill="' + (n % 2 ? '#a98d66' : '#c0a47a') + '" stroke="#6f5a40" stroke-width="1.800"/>' + line('M' + (q[0] - 9) + ' ' + (q[1] - 2) + 'q8-3 17 0', '#dcc59c', 1.600); });
@@ -12022,7 +12028,7 @@ window.UnwindI18n = (function () {
       o += '<g class="psmoke" style="--dx:-24;--dy:-66;animation-duration:4.800s">' + line('M738 326h8l-8 10h8', '#e8f1ff', 2.800) + '</g>';
       // The tunnel: a heap of earth, a spade, and somebody checking whether it is safe.
       o += '<ellipse cx="505" cy="452" rx="150" ry="24" fill="#1a2b42" opacity=".45"/>' + P('M368 452Q390 408 440 412Q470 392 520 398Q590 392 612 420Q646 432 650 452Q506 482 368 452Z', 'url(#prD)') + '<ellipse cx="505" cy="436" rx="86" ry="22" fill="#241a22"/>' + P('M419 436A86 22 0 0 1 591 436Q560 422 505 422T419 436Z', '#3b2a2c');
-      // He means business: a red headband and a clean, determined face.
+      // He means business: a red headband, a scowl and an old scar.
       var man = '<g class="xtail">' + P('M24-66Q46-72 58-58Q50-58 46-54Q58-50 60-38Q44-42 26-56Z', '#c92f2f') + P('M24-62Q40-56 46-42Q38-46 30-44Q32-52 24-56Z', '#971f26') + '</g>' +
         P('M-30-74Q-40-40-37-14Q-30-20-27-16Q-22-22-18-18H20Q24-22 28-15Q32-20 38-13Q42-42 30-76Q16-94 0-93Q-20-93-30-74Z', '#2a1d22') +
         P('M-15-24H15L20 2H-20Z', '#c98a62') + P('M-15-22Q0-10 15-22L17-10Q0 0-17-10Z', '#9a6243', 'opacity=".6"') +
@@ -12031,9 +12037,13 @@ window.UnwindI18n = (function () {
         P('M-27-66Q-29-40-20-27Q-10-17 0-17Q10-17 20-27Q29-40 27-66Q0-80-27-66Z', '#d69a70') + P('M12-20Q25-30 27-52V-66L22-68Q24-40 6-18Z', '#bd7f59', 'opacity=".5"') + C(-16, -39, 5, '#e8987a', 'opacity=".45"') + C(16, -39, 5, '#e8987a', 'opacity=".45"') +
         P('M-29-72Q-26-92 0-93Q26-92 29-72Q14-84 0-83Q-14-84-29-72Z', '#2a1d22') + P('M-10-90Q-24-86-28-70L-20-74Q-14-82-10-90ZM4-91Q0-82-8-77L2-79Q8-84 4-91ZM14-88Q14-80 8-77L20-75Q20-84 14-88Z', '#46323a') +
         P('M-30-75Q0-88 30-75L29-63Q0-75-29-63Z', '#d83434') + P('M-30-75Q0-88 30-75L29.600-71.500Q0-84-29.600-71.500Z', '#ff6b5c') + P('M-29-66Q0-78 29-66L29-63Q0-75-29-63Z', '#971f26') +
-        '<ellipse cx="-12" cy="-49" rx="7" ry="6.400" fill="#fff"/><ellipse cx="12" cy="-49" rx="7" ry="6.400" fill="#fff"/><g class="xlook">' + C(-11.500, -48.500, 3.900, '#5b3a22') + C(12.500, -48.500, 3.900, '#5b3a22') + C(-11.500, -48.500, 2.100, '#1a1418') + C(12.500, -48.500, 2.100, '#1a1418') + C(-13, -50, 1.200, '#fff') + C(11, -50, 1.200, '#fff') + '</g>' +
-        P('M-20-54Q-12-57.500-4-52L-4-57H-20ZM20-54Q12-57.500 4-52L4-57H20Z', '#d69a70') + line('M-19.500-51.500Q-13-57-5-51M19.500-51.500Q13-57 5-51', '#4a2a1e', 1.700) + line('M-21-58Q-13-62-5-57M21-58Q13-62 5-57', '#2a1d22', 4.200) +
-        P('M-2-46Q-6-39-4-37Q0-34.500 4-37Q5-39 2-46Z', '#e6ae86') + line('M-4.500-37.500Q0-34.300 4.500-37.500', '#a4633f', 1.700) + line('M-9-28Q1-24 11-30.500', '#7a3a2c', 2.600) + line('M11-30.500Q12.500-31.500 12.500-33', '#7a3a2c', 1.800) + line('M-3-21.500Q0-20.500 3-21.500', '#bd7f59', 1.600);
+        '<ellipse cx="-12" cy="-47.500" rx="7" ry="5" fill="#fff"/><ellipse cx="12" cy="-47.500" rx="7" ry="5" fill="#fff"/><g class="xlook">' + C(-11, -47, 3.200, '#5b3a22') + C(11.500, -47, 3.200, '#5b3a22') + C(-11, -47, 1.700, '#1a1418') + C(11.500, -47, 1.700, '#1a1418') + C(-12.200, -48, 0.900, '#fff') + C(10.300, -48, 0.900, '#fff') + '</g>' +
+        // Lids and brows come down hard towards the nose.
+        P('M-22-57L-3-51V-45.500Q-11-50.500-21-50.500ZM22-57L3-51V-45.500Q11-50.500 21-50.500Z', '#d69a70') + line('M-20-50.500Q-11-50.500-4.500-46M20-50.500Q11-50.500 4.500-46', '#4a2a1e', 1.700) + P('M-24-60Q-13-59-3-51.500L-4-46.500Q-13-53-24-54.500ZM24-60Q13-59 3-51.500L4-46.500Q13-53 24-54.500Z', '#2a1d22') + line('M-1.800-53.500L-1.300-49M1.800-53.500L1.300-49M-17-41.500Q-12-40-7.500-42M17-41.500Q12-40 7.500-42', '#a4633f', 1.400) +
+        P('M-2-46Q-6-39-4-37Q0-34.500 4-37Q5-39 2-46Z', '#e6ae86') + line('M-5-38Q-3-35 0-35.500Q3-35 5-38', '#a4633f', 1.800) + line('M-7.500-36Q-11-33-12.500-28M7.500-36Q11-33 12.500-28', '#b57550', 1.500) +
+        P('M-10.500-24Q-7-31.500 1-30.500Q8-31.500 11.500-25.500Q6-27 1-26.300Q-5-26.500-10.500-24Z', '#fffaf0', 'stroke="#5a2a22" stroke-width="1.900" stroke-linejoin="round"') + line('M-5-30V-26M-.5-30.500V-26.500M4-30.600V-26.700M8-29.500V-26.500', '#5a2a22', 1) + line('M-4-20.500Q0-22 4-20.500', '#a4633f', 1.600) +
+        // The scar runs from his brow down over the cheek.
+        line('M19-62L16-53M15.500-42L11-30', '#f6cdb0', 3.400) + line('M19-62L16-53M15.500-42L11-30', '#b4583f', 1.300) + line('M15-58.500L20.500-56.500M11.500-39.500L17-37.500M10-34.500L15.500-32.500', '#b4583f', 1.300);
       var fist = function (x) { return at(x, 440, 1.100, P('M-13 7Q-17-8-8-11H9Q17-8 13 7Q0 12-13 7Z', '#d69a70') + line('M-5-9V2M1-10V2M7-9V2', '#a86c4a', 2) + box(-13, 4, 26, 6, '#8d8f9f', 3)); };
       o += '<g clip-path="url(#prH)"><g class="xpeek">' + at(505, 430, 1.16, man) + '</g></g>';
       o += P('M392 446Q420 452 452 455Q505 462 560 455Q596 451 622 444Q640 448 650 452Q506 482 368 452Z', '#7a5b45') + P('M392 446Q505 466 622 444Q600 454 505 459Q420 456 392 446Z', '#a88464', 'opacity=".7"');
@@ -17018,16 +17028,16 @@ window.UnwindI18n = (function () {
       if (fleet && b.last.events.some(function (e) { return e.e === 'home'; })) lines.push([own ? 'You are home!' : g3Name(i) + ' is home!', false]);
       b.last.events.forEach(function (e) {
         // The attack plays out on every screen, on the losing turn too, and only then comes the news of it.
-        var swim = e.path && e.path.length > 1 ? (e.path.length - 1) * 260 : 0;
+        var swim = e.e === 'bite' ? 520 : 0;
         if (e.e === 'bite') { g3.strikes.push({ e: e, t0: t0 + sail, at: i }); busy = Math.max(busy, sail + swim + 1900); }
         if (b.lost && (e.e === 'bite' || e.e === 'rock')) { g3.sinks = g3.sinks || []; g3.sinks[i] = t0 + sail + swim + 1500; }
         if (e.e === 'bite' || e.e === 'rock') {
           losses--;
           var kind = e.e === 'rock' ? 'rock' : e.fly ? 'flyer' : 'serpent', spot = G3.coord(e.x, e.y);
-          // A captain reads only about their own crew; the keeper hears about every boat, by its captain's name.
+          // A captain reads only about their own crew; the keeper hears about every boat, by its captain's name, but not where it is.
           if (own || g3.role === 'keeper' || !fleet) {
             var hitWhat = own ? (kind === 'rock' ? 'You hit a rock at ' + spot + '!' : kind === 'flyer' ? 'A flying serpent attacked you at ' + spot + '!' : 'A serpent attacked you at ' + spot + '!')
-              : (kind === 'rock' ? 'hit a rock at ' + spot + '!' : kind === 'flyer' ? 'was attacked by a flying serpent at ' + spot + '!' : 'was attacked by a serpent at ' + spot + '!');
+              : (kind === 'rock' ? 'hit a rock!' : kind === 'flyer' ? 'was attacked by a flying serpent!' : 'was attacked by a serpent!');
             hitWhat = own ? tr3(hitWhat) : (fleet ? g3Name(i) : tr3('The boat')) + ' ' + tr3(hitWhat);
             busy = Math.max(busy, g3News(hitWhat, g3Fate(i, Math.max(0, b.lives) + losses, kind), kind, sail + swim + (e.e === 'bite' ? 700 : 100)) - 900);
           }
@@ -17577,7 +17587,7 @@ window.UnwindI18n = (function () {
     }
     // The key to the symbols.
     if (d.key) {
-      var k = d.key, rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap'], ['crash', 'Crash']];
+      var k = d.key, rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap']];
       if (k.compact) {
         // Snug: one column, as wide as its longest word.
         var fsz = Math.round(cs * 0.36), hsz = Math.round(cs * 0.4), ic = cs * 0.56, pad = cs * 0.24, rh = cs * 0.58, longest = 0;
@@ -17641,7 +17651,7 @@ window.UnwindI18n = (function () {
     // The key card.
     c.font = 'italic 600 ' + Math.round(29 * sy) + serif; c.fillText(tr('Key to the chart'), px + 1451 * sx, py + 120 * sy, 214 * sx);
     c.strokeStyle = 'rgba(61,35,20,.55)'; c.lineWidth = Math.max(1, 1.2 * sy); c.beginPath(); c.moveTo(px + 1350 * sx, py + 145 * sy); c.lineTo(px + 1552 * sx, py + 145 * sy); c.stroke();
-    var rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap'], ['crash', 'Crash']];
+    var rows = [['light', 'Lighthouse'], ['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap']];
     c.font = 'italic ' + Math.round(26 * sy) + serif; c.textAlign = 'left';
     rows.forEach(function (r, i) { var cy = py + (174 + i * 40.5) * sy; g3Put(c, g3Pic('chart', r[0]), px + 1372 * sx, cy, 39 * sy); c.fillStyle = P.ink; c.fillText(tr(r[1]), px + 1414 * sx, cy + 1, 132 * sx); });
     g3PaperTop(c, cam, now, '#d6aa68');
@@ -17739,9 +17749,10 @@ window.UnwindI18n = (function () {
       g3Sprite(c, G.marks[kk], px + cs / 2, py + cs / 2, cs, group);
     });
   }
-  // Where the boat crashed last turn, for both players: a red burst (a red X is treasure on the chart).
+  // Where the boat crashed last turn: a red burst on the captains' radar, never on the keeper's chart.
   function g3Crashes(c, cam) {
     var G = g3.G, cs = cam.cs;
+    if (g3 && g3.G === G && g3.role === 'keeper' && !G.ended) return;   // it would give the boat's square away
     if (!G.boats && (!G.last || !G.last.events)) return;
     (G.boats || [G]).forEach(function (b) { if (b.last && b.last.events) b.last.events.forEach(function (e) {
       if (e.e !== 'rock') return;
@@ -17781,13 +17792,21 @@ window.UnwindI18n = (function () {
     c.restore();
   }
   // A bite, shown on every screen: the serpent comes along the way it swam, a red splash on the square, and it is gone.
+  // Every attack looks the same, whatever made it: two squares of rushing in, then the hit. If the boat ran into the beast
+  // itself there is no way it came, so it comes from the side with room.
+  function g3StrikePath(e) {
+    var p = (e.path || []).slice(-3), n = g3.G.n; if (!p.length) p = [[e.x, e.y]];
+    while (p.length < 3) { var q = p[0]; p = [[q[0] + (e.x < n / 2 ? 1 : -1), q[1]]].concat(p); }
+    return p;
+  }
   function g3Strikes(c, cam, now, style) {
     var cs = cam.cs;
+    if (style === 'paper') return;   // the keeper is only told in words: the chart never gives a boat away
     (g3.strikes || []).forEach(function (k) {
-      var u = now - k.t0; if (u < 0 || u > 3400) return;
-      var p = k.e.path && k.e.path.length > 1 ? k.e.path : [[k.e.x, k.e.y]], f = Math.min(p.length - 1, u / 260), i = Math.min(p.length - 2, Math.floor(f)), v = f - i, hit = u - (p.length - 1) * 260;
+      var u = now - k.t0; if (u < 0 || u > 2600) return;
+      var p = g3StrikePath(k.e), f = Math.min(p.length - 1, u / 260), i = Math.min(p.length - 2, Math.floor(f)), v = f - i, hit = u - (p.length - 1) * 260;
       var x = p.length > 1 ? p[i][0] + (p[i + 1][0] - p[i][0]) * v : k.e.x, y = p.length > 1 ? p[i][1] + (p[i + 1][1] - p[i][1]) * v : k.e.y;
-      var cx = cam.ox + (x + 0.5) * cs, cy = cam.oy + (y + 0.5) * cs, a = Math.min(1, u / 150) * Math.max(0, Math.min(1, (3400 - u) / 700));
+      var cx = cam.ox + (x + 0.5) * cs, cy = cam.oy + (y + 0.5) * cs, a = Math.min(1, u / 150) * Math.max(0, Math.min(1, (2600 - u) / 700));
       if (hit > 0) for (var q = 0; q < 2; q++) { var w = Math.max(0, Math.min(1, (hit - q * 260) / 900)); if (!w || w === 1) continue; c.strokeStyle = 'rgba(' + (style === 'paper' ? '190,30,20' : '255,96,84') + ',' + (1 - w) + ')'; c.lineWidth = Math.max(2, cs * 0.09); c.beginPath(); c.arc(cx, cy, cs * (0.35 + w * 0.9), 0, 7); c.stroke(); }
       c.save(); c.globalAlpha = a;
       if (style !== 'sea') { c.fillStyle = style === 'paper' ? 'rgba(243,220,174,.85)' : 'rgba(3,23,12,.8)'; c.beginPath(); c.arc(cx, cy, cs * 0.62, 0, 7); c.fill(); }

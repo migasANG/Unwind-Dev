@@ -3284,7 +3284,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.52', BUILD = '2026.12.27-b57';
+  var VERSION = '0.9.0.53', BUILD = '2026.12.27-b58';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4914,17 +4914,17 @@
   var guardUntil = 0;
   function guardWake() {
     var el = guardEl(), bg = $('seasonBg'), now = performance.now(); if (!el || now < guardUntil) return;
-    guardUntil = now + 4000; track('prison_guard', {});
+    guardUntil = now + 5900; track('prison_guard', {});
     el.classList.add('awake'); bg.classList.add('guardup');
     [392, 587.33, 493.88].forEach(function (f, i) { pluck(f, i * 0.05, 0.08, 0.2); });
     if (!reduced) el.animate([{ transform: 'none' }, { transform: 'translateY(-17%) rotate(3deg)', offset: 0.18 }, { transform: 'translateY(2%) rotate(-2deg)', offset: 0.4 }, { transform: 'translateY(-4%) rotate(1deg)', offset: 0.6 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
     // Heavy lids again: he sinks, and is gone.
     setTimeout(function () {
       if (!el.isConnected) { bg.classList.remove('guardup'); return; }
-      var rest = function () { el.classList.remove('awake'); bg.classList.remove('guardup'); };
-      [220, 164.81].forEach(function (f, i) { pluck(f, i * 0.16, 0.05, 0.5); });
-      if (reduced) { rest(); return; }
-      el.animate([{ transform: 'none' }, { transform: 'translateY(4%) rotate(-3deg)' }], { duration: 480, easing: 'ease-in' }).onfinish = function () { rest(); el.animate([{ transform: 'translateY(4%)' }, { transform: 'none' }], { duration: 500, easing: 'ease-out' }); };
+      [220, 164.81].forEach(function (f, i) { pluck(f, 0.5 + i * 0.5, 0.04, 0.6); });
+      if (reduced) { el.classList.remove('awake'); bg.classList.remove('guardup'); return; }
+      el.classList.add('drowsy');
+      setTimeout(function () { el.classList.remove('awake'); bg.classList.remove('guardup'); setTimeout(function () { el.classList.remove('drowsy'); }, 750); }, 2300);
     }, 2700);
   }
   // A picture on top of the scene, drawn in the scene's own units and moving with it. ref is any baked layer.
@@ -5054,7 +5054,7 @@
     if (reduced || !bg.getAnimations) return;
     var parts = []; bg.querySelectorAll('.xwheel,.xcab').forEach(function (e) { e.getAnimations().forEach(function (a) { parts.push(a); }); });
     var t0 = now, step = function (t) {
-      var u = Math.min(1, Math.max(0, (t - t0) / 5000)), k = 1 + 8 * (u < 0.15 ? u / 0.15 : Math.pow(1 - (u - 0.15) / 0.85, 1.6));
+      var u = Math.min(1, Math.max(0, (t - t0) / 5000)), k = 1 + 4 * (u < 0.15 ? u / 0.15 : Math.pow(1 - (u - 0.15) / 0.85, 1.6));
       parts.forEach(function (a) { a.playbackRate = u < 1 ? k : 1; });
       if (u < 1 && bg.querySelector('.mover.xwheel')) requestAnimationFrame(step);
     };

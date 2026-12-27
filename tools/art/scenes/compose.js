@@ -50,28 +50,30 @@ const nest=C(280,168,24,'#3d9738')+C(306,176,18,'#37903a')+clump(284,158,17,'#6f
  `<path d="M206 232Q236 214 262 214Q296 217 322 211Q340 204 350 186" fill="none" stroke="#5f341d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M206 232Q236 214 262 214Q296 217 322 211Q340 204 350 186" fill="none" stroke="#8a5030" stroke-width="9.500" stroke-linecap="round"/><path d="M212 226Q238 211 262 211Q296 214 320 208Q337 201 347 186" fill="none" stroke="#b0693f" stroke-width="2.600" stroke-linecap="round"/><path d="M262 214Q246 204 242 188" fill="none" stroke="#5f341d" stroke-width="8" stroke-linecap="round"/><path d="M262 214Q246 204 242 188" fill="none" stroke="#8a5030" stroke-width="5" stroke-linecap="round"/><path d="M322 211Q344 216 358 210" fill="none" stroke="#5f341d" stroke-width="7" stroke-linecap="round"/><path d="M322 211Q344 216 358 210" fill="none" stroke="#8a5030" stroke-width="4" stroke-linecap="round"/>`+
  clump(238,184,13,'#58aa3c',.4)+clump(352,182,15,'#6fbb3c',1.4)+clump(362,207,12,'#58aa3c',2.200)+
  fluffyNest();
-// ---- the nest: a deep, shaggy bowl of straw wrapped round the bough, lined with down, the eggs well down inside it
+// ---- the nest: a deep, shaggy bowl of straw wrapped round the bough, lined with fine straw, the eggs well down inside it
 function fluffyNest(){
  let sd=11;const Q=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647},cx=295,cy=184,T=['#8a5526','#a86c33','#c98d4a','#e3b06c','#f2cd8e'],out=[];
  const straw=(x,y,a,l,w,c,bend)=>{const ux=Math.cos(a),uy=Math.sin(a);out.push(`<path d="M${F(x-ux*l/2)} ${F(y-uy*l/2)}Q${F(x-uy*bend)} ${F(y+ux*bend)} ${F(x+ux*l/2)} ${F(y+uy*l/2)}" stroke="${c}" stroke-width="${F(w)}" fill="none" stroke-linecap="round"/>`)};
- const down=(x,y,k,c,d)=>{let p='';for(let i=0;i<7;i++){const a=i*.898;p+=`<circle cx="${F(x+Math.cos(a)*k*.62)}" cy="${F(y+Math.sin(a)*k*.5)}" r="${F(k*.48)}" fill="${i<4?d:c}"/>`}out.push(p+`<circle cx="${F(x-k*.1)}" cy="${F(y-k*.14)}" r="${F(k*.62)}" fill="${c}"/>`)};
+
  out.push(`<path d="M250 206Q294 232 340 205Q330 221 294 223Q258 222 250 206Z" fill="#3f220f" opacity=".45"/>`);
  // the far rim
  for(let i=0;i<46;i++){const a=Math.PI+Math.PI*(i+Q(-.4,.4))/45,x=cx+Math.cos(a)*42,y=cy-1+Math.sin(a)*12;straw(x,y+Q(-3,3),Math.atan2(Math.cos(a)*12,-Math.sin(a)*42)+Q(-.5,.5),Q(12,22),Q(1.5,2.6),T[Math.floor(Q(0,4))],Q(-3,3))}
  out.push(`<ellipse cx="${cx}" cy="${cy}" rx="40" ry="11.500" fill="#4a2a13"/><ellipse cx="${cx}" cy="${cy+2}" rx="36" ry="9" fill="#6f4420"/>`);
- for(let i=0;i<11;i++){const u=i/10;down(cx-33+u*66,cy-2-Math.sin(u*Math.PI)*5+Q(-1,1),Q(5,7),'#fffaf0','#eadcc6')}
+ // a hollow lined with finer straw
+ for(let i=0;i<70;i++){const a=Q(0,6.283),d=Math.sqrt(Q(.1,1));straw(cx+Math.cos(a)*34*d,cy+1+Math.sin(a)*8.500*d,Math.cos(a)*.5+Q(-.5,.5),Q(9,16),Q(1.200,2),['#5f3a1a','#7a4c22','#94622e','#a9763b'][Math.floor(Q(0,4))],Q(-3,3))}
  // the eggs lean on one another; each has its own shade, and the lining closes over their feet
  const egg=(x,y,t,c,d,k)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${k})"><path d="M0-14.500C6.500-14.500 10.500-4.500 10.500 2.500A10.500 10 0 0 1-10.500 2.500C-10.500-4.500-6.500-14.500 0-14.500Z" fill="${c}"/><path d="M4.500-12C8.500-8 10.500-2.500 10.500 2.500A10.500 10 0 0 1-9 7.500C1 9.500 8 1 4.500-12Z" fill="${d}"/><ellipse cx="-3.500" cy="-6.500" rx="2.200" ry="3.800" transform="rotate(18 -3.500 -6.500)" fill="#fff" opacity=".9"/></g>`;
- out.push(`<ellipse cx="${cx}" cy="${cy+3}" rx="31" ry="7" fill="#4a2a13" opacity=".45"/>`,egg(cx,cy-5,2,'#ffffff','#dfe5ef',1),egg(cx-17.500,cy-1.500,-15,'#e4f1fb','#bcd3e6',.95),egg(cx+17.500,cy-1.500,15,'#ffe8cb','#eac49a',.95));
- for(let i=0;i<13;i++){const u=i/12;down(cx-35+u*70,cy+8+Math.sin(u*Math.PI)*2.500+Q(-1,1),Q(4.500,6.500),'#fffdf6','#efe2cd')}
+ const sh=(x,y,w,h,o)=>out.push(`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#3a1f0c" opacity="${o}"/>`);
+ sh(cx,cy+3,34,8,.5);out.push(egg(cx,cy-1,3,'#ffffff','#d9e0ea',.98));
+ out.push(egg(cx-16.500,cy+3,-16,'#e4f1fb','#b5cce0',.95),egg(cx+16.500,cy+3,16,'#ffe8cb','#e2b98c',.95));
+ // straw closes over their feet, in shadow first and then in the light
+ sh(cx,cy+13.500,34,5,.4);for(let i=0;i<46;i++){const u=(i+Q(-.4,.4))/45,x=cx-36+u*72;straw(x,cy+8+Math.sin(u*Math.PI)*4+Q(-2,2.500),Math.cos(u*Math.PI)*.5+Q(-.35,.35),Q(10,18),Q(1.400,2.300),T[Math.floor(Q(0,4.500))],Q(-3,3))}
  // the bowl in front
  out.push(`<path d="M253 187Q262 198 295 199.500T337 187Q340 203 325 214Q312 223 295 223T265 214Q250 203 253 187Z" fill="#8a5526"/><path d="M262 211Q295 224 328 211Q316 223.500 295 224T262 211Z" fill="#4f2c13" opacity=".6"/>`);
  for(let row=0;row<9;row++){const w=45*Math.sqrt(1-Math.pow(row/9.6,2)*.86),n=Math.round(w*.62);for(let i=0;i<n;i++){const u=(i+Q(-.4,.4))/(n-1),x=cx-w+u*w*2,y=cy+4+Math.sin(u*Math.PI)*(11-row*.5)+row*3.300;straw(x,y+Q(-1.500,1.500),Math.cos(u*Math.PI)*(.35+row*.05)+Q(-.4,.4),Q(11,19),Q(1.500,2.700),T[Math.max(0,Math.min(4,Math.floor(Q(0,3.200)+(row<3?1.300:row>6?-.7:0)+(u>.55?.5:0))))],Q(-4,4))}}
- // loose ends stick out all round, and bits of down peep through
+ // loose ends stick out all round,
  for(let i=0;i<34;i++){const a=Q(-.25,Math.PI+.25),x=cx+Math.cos(a)*44,y=cy+4+Math.sin(a)*17;straw(x+Math.cos(a)*3,y,a+Q(-.9,.9),Q(9,17),Q(1.300,2),T[2+Math.floor(Q(0,3))],Q(-3,3))}
- [[262,191,4.200],[281,199,3.600],[312,197,4.400],[331,189,3.800],[297,209,3]].forEach(q=>down(q[0],q[1],q[2],'#fffdf6','#e6d6bd'));
  for(let i=0;i<9;i++)straw(Q(258,332),cy+Q(12,20),Q(-.5,.5),Q(14,22),1.800,T[3+Math.floor(Q(0,2))],Q(-4,4));
- out.push(`<path d="M340 178q10-10 17-8q-2 8-14 11zM346 176q5-3 9-5" fill="#fff" stroke="#d8cdbb" stroke-width=".9"/>`);
  return `<g>${out.join('')}</g>`}
 const apples=[[172,56,1.050,-6],[297,125,.95,8],[70,116,.95,6],[134,128,.8,-8],[222,96,.9,5],[28,176,.8,0],[196,170,.78,8],[98,186,.7,-5]].map(q=>apple(...q)).join('');
 // a daisy seen a little from above, on its own stem
