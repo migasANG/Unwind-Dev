@@ -84,10 +84,10 @@
   SEASON_ORDER.forEach(function (k) { SEASONS[k + '-alt'] = Object.assign({}, SEASONS[k], { name: SEASONS[k].name + ' - Alternative' }); });
   // Matchday is played on its own painted pitch.
   SEASONS.pitch = Object.assign({}, SEASONS.spring, { name: 'Matchday', a: '#5fc0ff', b: '#9ad94a', ink: '#0f3320', card: '#f6fdf0' });
-  // Fowl Play's farm, Counter-Snipe's canyon and Golden ticket's fair (event-scenes.js).
+  // Fowl Play's farm, Counter-Snipe's prison and Golden ticket's fair (event-scenes.js).
   SEASONS.farm = Object.assign({}, SEASONS.spring, { name: 'Fowl Play', a: '#8fd2fb', b: '#a5d153', ink: '#1f3a17', card: '#fffbef' });
-  SEASONS.canyon = Object.assign({}, SEASONS.autumn, { name: 'Counter-Snipe', a: '#d793a8', b: '#d98a55', ink: '#3a1716', card: '#fff3e2' });
-  SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#3a1d63', b: '#8a3a72', ink: '#fff1d9', card: '#2f1a52' });
+  SEASONS.prison = Object.assign({}, CHAPTERS[4], { name: 'Counter-Snipe', a: '#143463', b: '#34647f', ink: '#eaf3ff', card: '#172a4c', music: 9 });
+  SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#23237f', b: '#7a4690', ink: '#fff1d9', card: '#2a1c5a' });
   function chapterFor(i, total) { return CHAPTERS[Math.min(4, Math.floor(i / total * 5))]; }
 
   // Storage can throw in private windows, so every access is guarded.
@@ -478,8 +478,8 @@
   // Open water keeps the usual sky unless the player picks another background.
   var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn']];
   // Listed under their own heading: the other paintings of each season, and the challenges' own scenes (not in the demo).
-  var SECRET_BACKGROUNDS = [['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']].concat(DEMO ? [] : [['pitch', 'Matchday'], ['farm', 'Fowl Play'], ['canyon', 'Counter-Snipe'], ['fair', 'Golden ticket']]);
-  function backgroundChoice() { return endlessOpts().background || 'default'; }
+  var SECRET_BACKGROUNDS = [['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']].concat(DEMO ? [] : [['pitch', 'Matchday'], ['farm', 'Fowl Play'], ['prison', 'Counter-Snipe'], ['fair', 'Golden ticket']]);
+  function backgroundChoice() { var b = endlessOpts().background; return b === 'canyon' ? 'prison' : b || 'default'; }
   function backgroundPalette() {
     var b = shownBackground();
     return SEASONS[b] || CHAPTERS[+b];
@@ -496,6 +496,7 @@
     if ((old.getAttribute('data-season') || null) === next && !old.hidden === !!next) { commitBackground(ask, null, next); return; }
     // A painted season fades in only once its picture has loaded.
     if (next && photoSeason(next) && !photoReady(next)) { photoLoad(next, function () { if (ask === bgRequest) applyBackgroundNow(); }); return; }
+    if (EVENT_SCENES[next] && !eventReady(next)) { eventLoad(next, function () { if (ask === bgRequest) applyBackgroundNow(); }); return; }
     var fresh = document.createElement('div');
     fresh.className = 'scenebg pending';
     old.parentNode.insertBefore(fresh, old.nextSibling);
@@ -2061,7 +2062,7 @@
       withLoading(function () {
         openCoopRoom(function () {
           var room = E.coopRoom(c.room.seed, Object.assign({}, c.room.spec));
-          room.solution = c.room.solution; room.chId = 'ch-' + (i + 1); if (c.goal === 'snipe') room.scene = 'canyon'; if (c.goal === 'golden') room.scene = 'fair';
+          room.solution = c.room.solution; room.chId = 'ch-' + (i + 1); if (c.goal === 'snipe') room.scene = 'prison'; if (c.goal === 'golden') room.scene = 'fair';
           if (firstOfGoal(i)) room.film = CHALLENGE_FILMS[c.goal];
           // Placed hostages: [board, arrow, count].
           (c.room.hostages || []).forEach(function (h) { room.boards[h[0]].arrows[h[1]].hostage = h[2]; });
@@ -3255,7 +3256,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.48', BUILD = '2026.12.27-b53';
+  var VERSION = '0.9.0.49', BUILD = '2026.12.27-b54';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4824,7 +4825,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xpeck,.xglint,.xroll,.xbob,.xboom';
+  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xpeck,.xhop,.xflag,.xrope,.xalarm,.xsweep,.xbreathe,.xbob,.xboom';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -6673,6 +6674,8 @@
   var levelsScroll = {};
   var LEVEL_TABS = ['calm', 'trials', 'seasons', 'boarding', 'extra', 'poems', 'endless', 'online'];
   function levelsSheet(tab, inPlace, scrollTo) {
+    // The challenges' painted scenes load while the player is choosing.
+    eventLoad('farm'); eventLoad('fair');
     // A broken saved value must never lock the player out of the menu: retry once on the first tab.
     try { return levelsSheetBuild(tab, inPlace, scrollTo); }
     catch (e) {

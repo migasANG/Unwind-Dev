@@ -21,7 +21,7 @@ body{background:var(--sky-a);color:var(--ink);font-family:var(--body);-webkit-ta
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree,.xspin,.xpeck,.xglint,.xroll,.xbob,.xboom{animation:none}.pitchfx{display:none}}
+@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree,.xspin,.xpeck,.xhop,.xflag,.xrope,.xalarm,.xsweep,.xpeek,.xlook,.xbreathe,.xbob,.xboom{animation:none}.pitchfx{display:none}}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -351,12 +351,18 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .ptree{animation:ptree 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ptree{from{transform:skewX(.7deg)}to{transform:skewX(-1deg)}}
 .ptree.b{animation-name:ptreeb}@keyframes ptreeb{from{transform:skewX(1.6deg)}to{transform:skewX(-2.4deg) scaleY(1.015)}}
-/* The challenges' own scenes: turning sails and wheels, pecking hens, lens glints, a tumbleweed, carousel ponies, fireworks. */
+/* The challenges' own scenes: turning sails and wheels, pecking hens, lens glints, a searchlight, somebody in a tunnel, carousel ponies, fireworks. */
 .xspin{animation:xspin 30s linear infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes xspin{to{transform:rotate(360deg)}}
 .xpeck{animation:xpeck 6s ease-in-out infinite;transform-box:fill-box;transform-origin:52% 96%}@keyframes xpeck{0%,58%,100%{transform:none}64%{transform:rotate(34deg)}68%{transform:rotate(24deg)}72%{transform:rotate(36deg)}76%{transform:rotate(24deg)}80%{transform:rotate(35deg)}88%{transform:none}}
-.xglint{animation:xglint 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}@keyframes xglint{0%,78%,100%{opacity:0;transform:scale(.2) rotate(0)}86%{opacity:1;transform:scale(1.15) rotate(35deg)}94%{opacity:0;transform:scale(.3) rotate(70deg)}}
-.xroll{animation:xroll 24s linear infinite}@keyframes xroll{0%{transform:translate(0,0)}10%{transform:translate(calc(var(--fx)*.1*var(--s,1)*1px),calc(-34*var(--s,1)*1px))}20%{transform:translate(calc(var(--fx)*.2*var(--s,1)*1px),0)}28%{transform:translate(calc(var(--fx)*.28*var(--s,1)*1px),calc(-22*var(--s,1)*1px))}36%{transform:translate(calc(var(--fx)*.36*var(--s,1)*1px),0)}46%{transform:translate(calc(var(--fx)*.46*var(--s,1)*1px),calc(-38*var(--s,1)*1px))}56%{transform:translate(calc(var(--fx)*.56*var(--s,1)*1px),0)}66%{transform:translate(calc(var(--fx)*.66*var(--s,1)*1px),calc(-20*var(--s,1)*1px))}75%,100%{transform:translate(calc(var(--fx)*var(--s,1)*1px),0)}}
 .xbob{animation:xbob 2.8s ease-in-out infinite alternate}@keyframes xbob{from{transform:translateY(calc(-9*var(--s,1)*1px))}to{transform:translateY(calc(13*var(--s,1)*1px))}}
+.xhop{animation:xhop 5s ease-in-out infinite}@keyframes xhop{0%,56%,66%,76%,100%{transform:none}61%{transform:translateY(calc(-9*var(--s,1)*1px))}71%{transform:translateY(calc(-6*var(--s,1)*1px))}}
+.xflag{animation:xflag 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:3% 50%}@keyframes xflag{from{transform:skewY(-5deg) scaleX(1)}to{transform:skewY(6deg) scaleX(.95)}}
+.xrope{animation:xrope 4.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes xrope{from{transform:rotate(-2.2deg)}to{transform:rotate(2.6deg)}}
+.xalarm{animation:xalarm 1.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes xalarm{from{opacity:.15;transform:scale(.7)}to{opacity:1;transform:scale(1.1)}}
+.xsweep{animation:xsweep 13s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes xsweep{0%,6%{transform:rotate(7deg)}94%,100%{transform:rotate(-30deg)}}
+.xpeek{animation:xpeek 11s ease-in-out infinite;transform-box:fill-box}@keyframes xpeek{0%,8%{transform:translateY(100%)}14%,22%{transform:translateY(48%)}28%,34%{transform:translateY(62%)}40%,78%{transform:translateY(16%)}84%,100%{transform:translateY(100%)}}
+.xlook{animation:xlook 5.5s ease-in-out infinite}@keyframes xlook{0%,30%{transform:translateX(-3px)}45%,75%{transform:translateX(4px)}100%{transform:translateX(-3px)}}
+.xbreathe{animation:xbreathe 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes xbreathe{from{transform:scaleY(1)}to{transform:scaleY(1.09)}}
 .xboom{animation:xboom 9s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}@keyframes xboom{0%{opacity:0;transform:scale(.05)}3%{opacity:1}12%{opacity:.9;transform:scale(1)}22%,100%{opacity:0;transform:scale(1.18) translateY(8%)}}
 .ppass,.phop,.pspin,.pshade{animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
 .ppass{animation-name:ppass}.phop{animation-name:phop}.pspin{animation-name:pspin}.pshade{animation-name:pshade;transform-box:fill-box;transform-origin:50% 50%}

@@ -47,7 +47,7 @@
     try { for (var i = 0; i < 12; i++) drawBird(52 + i * 120, 58, 60, color, 1, true, i * 250 / 12); } finally { ctx = keep; }
     return (birdStrips[color] = cv.toDataURL());
   }
-  function photoPreloadAll() { SEASON_ORDER.forEach(function (s) { photoLoad(s); }); }
+  function photoPreloadAll() { SEASON_ORDER.forEach(function (s) { photoLoad(s); }); Object.keys(EVENT_ART).forEach(function (s) { eventLoad(s); }); }
   function photoScene(season) {
     // On phones a wide picture is kept whole, wider than the screen, and the view pans slowly across it.
     var G = PHOTO_GEO[season], port = photoPortrait(), W = port ? (G.panW || 1440) : 2560, H = port ? 3120 : 1440, pw = W / 1440;
