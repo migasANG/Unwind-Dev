@@ -66,7 +66,7 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .sheet.tut .card{will-change:transform}
 .card.tutorial.next{animation:cardnext .44s cubic-bezier(.3,.7,.25,1) both}.card.tutorial.gone{animation:cardgone .44s cubic-bezier(.3,.7,.25,1) both;pointer-events:none}
 @keyframes cardnext{from{transform:translateX(calc(50vw + 60%))}to{transform:none}}@keyframes cardgone{from{transform:none}to{transform:translateX(calc(-50vw - 60%))}}
-.tutbox{border-radius:16px;background:color-mix(in srgb,var(--sky-a) 45%,var(--card));overflow:hidden;display:flex;justify-content:center}
+.tutbox{flex:none;border-radius:16px;background:color-mix(in srgb,var(--sky-a) 45%,var(--card));overflow:hidden;display:flex;justify-content:center}
 .tutbox canvas{display:block;max-width:100%}
 .tutsay{min-height:1.4em;text-align:center;font:600 1rem/1.3 var(--display)!important}
 .tutcount{font-size:.8125rem;font-weight:600;opacity:.8}
@@ -222,7 +222,7 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide .g-btns button[aria-pressed="false"],#guide2 .g-btns button[aria-pressed="false"],#guide3 .g-btns button[aria-pressed="false"]{background:rgba(238,240,255,.05);border:1.5px solid rgba(238,240,255,.3)}
 #guide.hard .g-msg{min-height:1.3em}
 #guide3 .g-toast.bad{background:rgba(255,128,128,.95);color:#2a1020}
-#guide3 .g3-picker{position:absolute;z-index:2;display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-radius:16px;background:rgba(18,28,64,.97);border:1px solid rgba(255,233,168,.35);box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px)}
+#guide3 .g3-picker{position:absolute;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;border-radius:16px;background:rgba(18,28,64,.97);border:1px solid rgba(255,233,168,.35);box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px)}
 #guide3 .g3-picker button{width:48px;height:52px;border-radius:12px;background:rgba(238,240,255,.08);color:#eef0ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.68rem;font-weight:600}
 #guide3 .g3-picker svg{width:24px;height:24px}
 #guide3 .g3-crew{gap:6px;padding-left:5px}
@@ -243,12 +243,11 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide3.g3-boat .g3-phase .g3-bar i{background:#9dffc4}
 #guide3 .g3-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
 #guide3 .g3-head .place p{color:#cfd6ff}
-#guide3 .g3-opts{width:40px;height:40px;display:grid;place-items:center;margin-right:-8px;color:#eef0ff}
-#guide3 .g3-opts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-#guide3 .g3-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,84px);justify-content:center;gap:4px;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
-#guide3 .g3-nav button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.75rem;font-weight:500;border-radius:14px}
-#guide3 .g3-nav button:hover{background:rgba(238,240,255,.08)}
-#guide3 .g3-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#guide3 .g3-opts{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-6px;color:#eef0ff;background:rgba(238,240,255,.14)}
+#guide3 .g3-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,118px);justify-content:center;gap:8px;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
+#guide3 .g3-nav button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.875rem;font-weight:700;border-radius:18px;color:#eef0ff;background:rgba(238,240,255,.13);box-shadow:inset 0 0 0 1.5px rgba(238,240,255,.22)}
+#guide3 .g3-nav button:hover{background:rgba(238,240,255,.2)}
+#guide3 .g3-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #guide3 .g-bottom{min-height:84px;padding-bottom:4px}
 @media (pointer:coarse){#guide3 .g3-zoom{display:none!important}}
 #guide3 .g3-zoom{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:1}
@@ -386,18 +385,22 @@ header.ui{top:0;padding-top:calc(14px + env(safe-area-inset-top,0px));display:fl
 @keyframes breathe{50%{opacity:.5}}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
-#mute{width:40px;height:40px;display:grid;place-items:center;margin-right:-8px}
-#mute svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-#caption{bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--card) 90%,transparent);text-align:center;font:600 1rem/1.3 var(--display);text-wrap:balance;opacity:0;transition:opacity .8s ease}
+#mute,.sheetgear{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.25)}
+#mute{margin-right:-6px}
+#mute svg,.sheetgear svg,#guide3 .g3-opts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card .sheetgear{display:none}
+.cardbox>.sheetgear{position:absolute;top:-50px;right:56px;z-index:4;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 28%,transparent)}
+#caption{bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--card) 90%,transparent);text-align:center;font:600 1rem/1.3 var(--display);text-wrap:balance;opacity:0;transition:opacity .8s ease}
 #caption.on{opacity:1}
 #caption.watchable{cursor:pointer;pointer-events:auto}
 #caption.watchable::before{content:'▶';font-size:.75em;margin-right:.45em;vertical-align:.08em}
-nav.ui{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,84px);justify-content:center;gap:4px}
-nav button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.75rem;font-weight:500;border-radius:14px;transition:opacity .3s ease,background .3s ease}
-nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-nav button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
-nav button:disabled{opacity:.32;cursor:default;background:none}
-nav button.call{background:color-mix(in srgb,currentColor 15%,transparent)}
+nav.ui{bottom:0;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,96px);justify-content:center;gap:6px}
+nav button{height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(.64rem,2.95vw,.875rem);font-weight:700;border-radius:18px;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 3px 10px color-mix(in srgb,#000 20%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent);transition:opacity .3s ease,background .3s ease,transform .12s ease}
+nav button:active{transform:scale(.95)}
+nav button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+nav button:disabled{cursor:default;box-shadow:none;color:color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--card) 60%,transparent)}
+nav button.call{background:var(--gold);color:#2b1c00}
 .sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--sky-a) 80%,transparent);animation:fade .6s ease both;z-index:5}
 .card{width:100%;max-width:400px;max-height:100%;overflow:auto;background:var(--card);border-radius:24px;padding:26px 24px;display:flex;flex-direction:column;gap:16px;user-select:text;-webkit-user-select:text}
 .card h2{margin:0;font:600 1.875rem/1.1 var(--display);text-wrap:balance}
@@ -447,7 +450,7 @@ nav button.call{background:color-mix(in srgb,currentColor 15%,transparent)}
 .sizes button{height:32px;border-radius:9px;font-weight:600;font-size:.8125rem}
 .sizes.seasons{grid-template-columns:repeat(3,1fr)}
 .sizes button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
-#zoomctl{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;z-index:2}
+#zoomctl{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;z-index:2}
 #zoomctl button{width:40px;height:40px;border-radius:50%;background:var(--card);font-size:1.3rem;font-weight:500;line-height:1;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 #zoomctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 body.bigmap header.ui{background:var(--sky-a);padding-bottom:8px}
@@ -586,7 +589,7 @@ body.sheetopen #capTip{display:none}
 .lcode button{height:36px;padding:0 16px;border-radius:18px;background:var(--ink);color:var(--card);font-weight:600}
 .lcode p{grid-column:1/-1;font-size:.8125rem;opacity:.85;margin:4px 0 0}
 .lname{display:flex;gap:8px}
-.lname input{flex:1;min-width:0;height:42px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0 12px}
+.lname input{flex:1;min-width:0;height:42px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600;padding:0 12px}
 .lname button{width:42px;height:42px;border-radius:12px;border:1.5px solid currentColor;font-size:1.1rem}
 .lplayers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lplayers li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,currentColor 7%,transparent);min-height:46px}
@@ -679,7 +682,7 @@ body.sheetopen #capTip{display:none}
 .report{display:flex;flex-direction:column;gap:8px}
 .report .rlab{font-weight:700;font-size:14px;margin-top:4px}
 .report .ropt{font-weight:400;opacity:.65;font-size:12.5px}
-.report select,.report textarea,.report input{font:inherit;font-size:15px;color:inherit;background:rgba(127,127,127,.12);border:1.5px solid rgba(127,127,127,.35);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.report select,.report textarea,.report input{font:inherit;font-size:16px;color:inherit;background:rgba(127,127,127,.12);border:1.5px solid rgba(127,127,127,.35);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
 .report textarea{resize:vertical;min-height:110px}
 .report select:focus,.report textarea:focus,.report input:focus{outline:none;border-color:currentColor}
 .report .rhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -783,6 +786,9 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 #debug td,#debug th{text-align:right;padding:2px 6px;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.capfx,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.rodbend,.floatdip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card{transition:none;animation:none}.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke{display:none}}
+/* Short screens (small phones, or with the keyboard open): everything around the board gets smaller, so the board does not. */
+@media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px;border-radius:15px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{width:50px;height:46px}}
+.card.tutorial>*{flex-shrink:0}
 </style>
 
 <div id="sky"></div><div id="sky2"></div><div id="sun"></div><div id="seasonBg" class="scenebg" hidden></div>
@@ -793,7 +799,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   <div id="timer" role="timer" hidden></div>
   <div class="right">
     <div id="lives" role="img"><div id="hearts"></div><div id="livesLabel"></div></div>
-    <button id="mute" aria-label="Music and sound settings"></button>
+    <button id="mute" aria-label="Settings"></button>
   </div>
 </header>
 <div id="timebar" hidden></div>
@@ -823,23 +829,23 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   <div class="g-bottom"><p class="g-msg" role="status"></p><div class="g-btns"></div></div>
 </div>
 <div id="guide3" hidden>
-  <header class="g3-head"><div class="place"><h1>Unwind</h1><p class="g3-where" aria-live="polite"></p></div><div class="right"><button class="g3-opts" type="button" aria-label="Music and sound settings"></button></div></header>
+  <header class="g3-head"><div class="place"><h1>Unwind</h1><p class="g3-where" aria-live="polite"></p></div><div class="right"><button class="g3-opts" type="button" aria-label="Settings"></button></div></header>
   <div class="g-stats"><span class="g-pill g3-crew" role="img"><span class="g3-sailor"></span><b class="notr">3/3</b></span><span class="g-pill g3-turn"><span>Turn</span> <b class="notr">1</b></span><span class="g-pill g3-gold"><span>Treasure</span> <b class="notr">0/4</b></span></div>
   <div class="g3-phrow"><div class="g3-phase" role="status"><i class="g3-phicon"></i><b></b><span class="notr"></span><em class="g3-bar"><i></i></em></div></div>
   <div class="g-stage"><canvas></canvas><div class="g-toast" role="status"></div><div class="g3-zoom"><button class="g3-zin" type="button" aria-label="Zoom in">+</button><button class="g3-zout" type="button" aria-label="Zoom out">−</button><button class="g3-zfit" type="button" aria-label="Show the whole chart"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="g-cover" hidden><div class="g-pass"><div class="g-passicon"></div><h2></h2><p></p><button class="primary" type="button"></button></div></div><div class="g3-picker" role="group" hidden></div></div>
   <div class="g-bottom"><p class="g-msg" role="status"></p><div class="g-btns"></div></div>
-  <nav class="g3-nav"><button type="button" data-g3nav="menu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Main Menu</button><button type="button" data-g3nav="help"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/></svg>Help</button><button type="button" data-g3nav="levels"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>Levels</button></nav>
+  <nav class="g3-nav"><button type="button" data-g3nav="menu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Menu</button><button type="button" data-g3nav="help"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/></svg>Help</button><button type="button" data-g3nav="levels"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>Levels</button></nav>
 </div>
 <div id="boardMap" class="notr" role="img" hidden></div>
 <div id="zoomctl" hidden><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Show the whole board"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="caption" class="ui"></div>
 <nav class="ui">
-  <button id="bMenu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Main Menu</button>
+  <button id="bMenu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Menu</button>
   <button id="bRewind"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Rewind</button>
   <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 3Z"/></svg><span id="hintLabel">Hint</span></button>
   <button id="bRestart"><svg viewBox="0 0 24 24"><path d="M5 12h14M5 12l4-4M5 12l4 4M19 6v12"/></svg>Restart</button>
   <button id="bGuide"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/></svg>Guide</button>
-  <button id="bNextTheme" hidden><svg viewBox="0 0 24 24"><path d="M5 5v14l9-7ZM14 5v14l5.500-7Z"/></svg>Next Theme</button>
+  <button id="bNextTheme" hidden><svg viewBox="0 0 24 24"><path d="M5 5v14l9-7ZM14 5v14l5.500-7Z"/></svg>Theme</button>
   <button id="bLevels"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>Levels</button>
 </nav>
 <div id="sheetHost"></div>

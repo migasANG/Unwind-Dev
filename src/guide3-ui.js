@@ -309,7 +309,7 @@
     var el = g3El();
     el.hidden = false; g3RoleClass();
     el.querySelector('.g-cover').hidden = true;
-    el.querySelector('.g3-opts').innerHTML = $('mute').innerHTML;
+    el.querySelector('.g3-opts').innerHTML = GEAR;
     document.body.classList.add('guideon');
     guideMusic(true);
     g3PicsLoad(); g3Paint(); g3Layout(); g3Hud();
@@ -1136,7 +1136,7 @@
         else { c.beginPath(); c.moveTo(17, 7); c.lineTo(10, 14); c.lineTo(17, 21); c.stroke(); }
       } else {
         var paint = function () { c.clearRect(0, 0, 28, 28); c.fillStyle = '#e2bf82'; c.beginPath(); c.arc(14, 14, 13.5, 0, 7); c.fill(); g3Sprite(c, icon === 'wind' ? 'wind-e' : icon, 14, 14, 25); };
-        paint();
+        try { paint(); } catch (e) {}
         var im = g3Pic('chart', icon.indexOf('wind') === 0 ? 'wind' : icon); if (!im.complete) im.addEventListener('load', paint, { once: true });
       }
       if (icon === 'trap' && g3TrapHere()) b.querySelector('span').textContent = 'Take back';
@@ -1163,6 +1163,7 @@
   function g3PlacePicker() {
     var pk = g3El().querySelector('.g3-picker'), cam = g3Cam();
     pk.hidden = false;
+    pk.style.left = '0px'; pk.style.width = Math.min(g3w - 16, 9 * 56 + 8) + 'px';
     var w = pk.offsetWidth || 300, h = pk.offsetHeight || 64;
     var left = Math.max(6, Math.min(g3w - w - 6, cam.ox + (g3.picker[0] + 0.5) * cam.cs - w / 2)), top = cam.oy + (g3.picker[1] + 1) * cam.cs + 6;
     if (top + h > g3h - 4) top = Math.max(4, cam.oy + g3.picker[1] * cam.cs - h - 6);
@@ -1240,7 +1241,7 @@
     el.querySelector('[data-g3nav="menu"]').onclick = function () { audio(); g3Leave(startMenu); };
     el.querySelector('[data-g3nav="help"]').onclick = function () { audio(); g3HelpRequest(); };
     el.querySelector('[data-g3nav="levels"]').onclick = function () { audio(); var local = g3 && g3.local; g3Leave(function () { levelsSheet(local ? 'poems' : 'online', false, local ? 'light3' : ''); }); };
-    el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(); };
+    el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(null); };
   })();
 
   /* ---------- The end ---------- */

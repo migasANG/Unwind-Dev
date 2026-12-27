@@ -641,7 +641,7 @@ window.UnwindI18n = (function () {
     'Go back to an earlier line': 'Voltar a um verso anterior',
     'The lines you have written stay written. Once you finish it, you come back here.': 'Os versos que já escreveste ficam escritos. Quando o acabares, voltas aqui.',
     'No winning moves are left on this line.': 'Já não há jogadas vencedoras neste verso.',
-    'Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.': 'Escreve um poema um verso de cada vez. As setas bússola empurram as letras para o lado, e as letras sem nada por baixo caem. Se um verso já não puder ser acabado, perdes, e tentas esse verso outra vez. O botão de dica pode levar-te a um verso anterior.',
+    'Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. Rewind as much as you like: there is no wrong move that ends a line. Tap the message to go back to an earlier line.': 'Escreve um poema um verso de cada vez. As setas bússola empurram as letras para o lado, e as letras sem nada por baixo caem. Volta atrás as vezes que quiseres: nenhuma jogada errada acaba com o verso. Toca na mensagem para voltares a um verso anterior.',
     'The Poem': 'O Poema',
     'Own goal! The ball goes back to where it was kicked from.': 'Autogolo! A bola volta ao sítio de onde foi chutada.',
     'Out! The ball goes back to where it was kicked from.': 'Fora! A bola volta ao sítio de onde foi chutada.',
@@ -719,6 +719,15 @@ window.UnwindI18n = (function () {
     'FOUL!': 'FALTA!',
     'General': 'Geral',
     'Play your way': 'Joga à tua maneira',
+    'Colourful arrows (visual crowding)': 'Setas coloridas (amontoamento visual)',
+    'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.': 'As setas normais ficam com cores diferentes, para ser mais fácil distinguir e seguir as que estão juntas.',
+    'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.': 'As setas normais têm todas a mesma cor. Liga isto se as setas que estão juntas se confundem, ou se é difícil ver para onde apontam.',
+    'Solo levels on several boards at once. You play every board, and each one only has arrows that stay on their own board.': 'Níveis a solo em vários tabuleiros ao mesmo tempo. Jogas em todos, e cada um só tem setas que ficam no seu próprio tabuleiro.',
+    'Two boards at once! Clear them both. The arrow button at the edge takes you to the other one.': 'Dois tabuleiros ao mesmo tempo! Limpa os dois. O botão com a seta, na margem, leva-te ao outro.',
+    'Two boards again, now with a mirror in the way.': 'Dois tabuleiros outra vez, agora com um espelho no caminho.',
+    'Bigger boards, with twins that leave together.': 'Tabuleiros maiores, com gémeas que saem juntas.',
+    'Four boards now, in two rows.': 'Agora quatro tabuleiros, em duas filas.',
+    'This line cannot be finished from here. Rewind a few moves.': 'Este verso já não pode ser acabado a partir daqui. Volta atrás algumas jogadas.',
     'Follow snipers': 'Seguir os snipers',
     'The view goes with a sniper arrow to the next board and shows the hit.': 'A vista vai com a seta sniper até ao tabuleiro seguinte e mostra o impacto.',
     'The view stays where it is. The shot waits until you go to its board.': 'A vista fica onde está. O tiro espera até ires ao tabuleiro dele.',
@@ -803,7 +812,7 @@ window.UnwindI18n = (function () {
     'Change it any time. Your board stays as it is.': 'Muda quando quiseres. O teu tabuleiro fica como está.',
     'Harder': 'Mais difícil', 'Open Water': 'Águas Abertas', 'Growing the map': 'A criar o mapa', 'Planting arrows': 'A plantar setas', 'Choosing the best layout': 'A escolher o melhor tabuleiro', 'Painting the board': 'A pintar o tabuleiro', 'Almost ready': 'Quase pronto',
     "Today's puzzle": 'Puzzle de hoje', 'No lives to lose out here.': 'Aqui não há vidas a perder.', 'Hard boards: two lives, no hints, and combo arrows that mix up to 3 effects.': 'Tabuleiros difíceis: duas vidas, sem dicas e setas combo que juntam até 3 efeitos.', 'Clear the board before the time runs out.': 'Limpa o tabuleiro antes de o tempo acabar.',
-    '1 life left': '1 vida restante', 'No lives': 'Sem vidas', 'Free play': 'Jogo livre', 'Free play, no lives to lose': 'Jogo livre, sem vidas a perder', 'Hint': 'Dica', 'Rewind': 'Voltar', 'Restart': 'Reiniciar', 'Guide': 'Guia', 'Levels': 'Níveis',
+    'Menu': 'Menu', 'Theme': 'Tema', '1 life left': '1 vida restante', 'No lives': 'Sem vidas', 'Free play': 'Jogo livre', 'Free play, no lives to lose': 'Jogo livre, sem vidas a perder', 'Hint': 'Dica', 'Rewind': 'Voltar', 'Restart': 'Reiniciar', 'Guide': 'Guia', 'Levels': 'Níveis',
     'Red cards are blocking the board. Rewind and play them in time.': 'Os cartões vermelhos estão a bloquear o tabuleiro. Volta atrás e joga-os a tempo.', 'Nothing can move. Rewind one step.': 'Nada se pode mexer. Volta uma jogada atrás.', 'This board cannot clear from here. Rewind a step or two.': 'Daqui já não dá para limpar o tabuleiro. Volta uma ou duas jogadas atrás.',
     'Spectacular!': 'Espetacular!', 'Amazing!': 'Incrível!', 'Great job!': 'Muito bem!', 'Wonderful!': 'Maravilha!', 'Lovely!': 'Que bonito!', 'Beautiful!': 'Lindo!', 'Brilliant!': 'Brilhante!', 'Nice one!': 'Boa!', 'Well done!': 'Bem feito!', 'Superb!': 'Fantástico!',
     '20% chance per launch that arrows freeze': '20% de hipótese por lançamento de as setas congelarem', '25% chance per launch that tiles burn': '25% de hipótese por lançamento de as casas arderem', '50% chance per launch of wind': '50% de hipótese de vento por lançamento',
@@ -903,6 +912,8 @@ window.UnwindI18n = (function () {
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
     var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Hostages|Twin-Linked|Snipers) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Hostages: 'Reféns ', 'Twin-Linked': 'Ligadas ', Snipers: 'Snipers ' })[hm[1]] + hm[2];
+    var lm = s.match(/^Line (\d+) of (\d+)$/); if (lm) return 'Verso ' + lm[1] + ' de ' + lm[2];
+    var gm = s.match(/^(Golden ticket|Break the Ice|Red Card Rush|Hostage Rescue|Counter-Snipe|Moonlight's Shine|Double Trouble) (\d+)$/); if (gm && PT[gm[1]]) return PT[gm[1]] + ' ' + gm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];

@@ -68,7 +68,7 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .sheet.tut .card{will-change:transform}
 .card.tutorial.next{animation:cardnext .44s cubic-bezier(.3,.7,.25,1) both}.card.tutorial.gone{animation:cardgone .44s cubic-bezier(.3,.7,.25,1) both;pointer-events:none}
 @keyframes cardnext{from{transform:translateX(calc(50vw + 60%))}to{transform:none}}@keyframes cardgone{from{transform:none}to{transform:translateX(calc(-50vw - 60%))}}
-.tutbox{border-radius:16px;background:color-mix(in srgb,var(--sky-a) 45%,var(--card));overflow:hidden;display:flex;justify-content:center}
+.tutbox{flex:none;border-radius:16px;background:color-mix(in srgb,var(--sky-a) 45%,var(--card));overflow:hidden;display:flex;justify-content:center}
 .tutbox canvas{display:block;max-width:100%}
 .tutsay{min-height:1.4em;text-align:center;font:600 1rem/1.3 var(--display)!important}
 .tutcount{font-size:.8125rem;font-weight:600;opacity:.8}
@@ -224,7 +224,7 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide .g-btns button[aria-pressed="false"],#guide2 .g-btns button[aria-pressed="false"],#guide3 .g-btns button[aria-pressed="false"]{background:rgba(238,240,255,.05);border:1.5px solid rgba(238,240,255,.3)}
 #guide.hard .g-msg{min-height:1.3em}
 #guide3 .g-toast.bad{background:rgba(255,128,128,.95);color:#2a1020}
-#guide3 .g3-picker{position:absolute;z-index:2;display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-radius:16px;background:rgba(18,28,64,.97);border:1px solid rgba(255,233,168,.35);box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px)}
+#guide3 .g3-picker{position:absolute;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;border-radius:16px;background:rgba(18,28,64,.97);border:1px solid rgba(255,233,168,.35);box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px)}
 #guide3 .g3-picker button{width:48px;height:52px;border-radius:12px;background:rgba(238,240,255,.08);color:#eef0ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.68rem;font-weight:600}
 #guide3 .g3-picker svg{width:24px;height:24px}
 #guide3 .g3-crew{gap:6px;padding-left:5px}
@@ -245,12 +245,11 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide3.g3-boat .g3-phase .g3-bar i{background:#9dffc4}
 #guide3 .g3-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
 #guide3 .g3-head .place p{color:#cfd6ff}
-#guide3 .g3-opts{width:40px;height:40px;display:grid;place-items:center;margin-right:-8px;color:#eef0ff}
-#guide3 .g3-opts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-#guide3 .g3-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,84px);justify-content:center;gap:4px;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
-#guide3 .g3-nav button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.75rem;font-weight:500;border-radius:14px}
-#guide3 .g3-nav button:hover{background:rgba(238,240,255,.08)}
-#guide3 .g3-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#guide3 .g3-opts{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-6px;color:#eef0ff;background:rgba(238,240,255,.14)}
+#guide3 .g3-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,118px);justify-content:center;gap:8px;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
+#guide3 .g3-nav button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.875rem;font-weight:700;border-radius:18px;color:#eef0ff;background:rgba(238,240,255,.13);box-shadow:inset 0 0 0 1.5px rgba(238,240,255,.22)}
+#guide3 .g3-nav button:hover{background:rgba(238,240,255,.2)}
+#guide3 .g3-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #guide3 .g-bottom{min-height:84px;padding-bottom:4px}
 @media (pointer:coarse){#guide3 .g3-zoom{display:none!important}}
 #guide3 .g3-zoom{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:1}
@@ -388,18 +387,22 @@ header.ui{top:0;padding-top:calc(14px + env(safe-area-inset-top,0px));display:fl
 @keyframes breathe{50%{opacity:.5}}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
-#mute{width:40px;height:40px;display:grid;place-items:center;margin-right:-8px}
-#mute svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-#caption{bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--card) 90%,transparent);text-align:center;font:600 1rem/1.3 var(--display);text-wrap:balance;opacity:0;transition:opacity .8s ease}
+#mute,.sheetgear{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.25)}
+#mute{margin-right:-6px}
+#mute svg,.sheetgear svg,#guide3 .g3-opts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card .sheetgear{display:none}
+.cardbox>.sheetgear{position:absolute;top:-50px;right:56px;z-index:4;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 28%,transparent)}
+#caption{bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--card) 90%,transparent);text-align:center;font:600 1rem/1.3 var(--display);text-wrap:balance;opacity:0;transition:opacity .8s ease}
 #caption.on{opacity:1}
 #caption.watchable{cursor:pointer;pointer-events:auto}
 #caption.watchable::before{content:'▶';font-size:.75em;margin-right:.45em;vertical-align:.08em}
-nav.ui{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,84px);justify-content:center;gap:4px}
-nav button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.75rem;font-weight:500;border-radius:14px;transition:opacity .3s ease,background .3s ease}
-nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-nav button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
-nav button:disabled{opacity:.32;cursor:default;background:none}
-nav button.call{background:color-mix(in srgb,currentColor 15%,transparent)}
+nav.ui{bottom:0;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,96px);justify-content:center;gap:6px}
+nav button{height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(.64rem,2.95vw,.875rem);font-weight:700;border-radius:18px;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 3px 10px color-mix(in srgb,#000 20%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent);transition:opacity .3s ease,background .3s ease,transform .12s ease}
+nav button:active{transform:scale(.95)}
+nav button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+nav button:disabled{cursor:default;box-shadow:none;color:color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--card) 60%,transparent)}
+nav button.call{background:var(--gold);color:#2b1c00}
 .sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--sky-a) 80%,transparent);animation:fade .6s ease both;z-index:5}
 .card{width:100%;max-width:400px;max-height:100%;overflow:auto;background:var(--card);border-radius:24px;padding:26px 24px;display:flex;flex-direction:column;gap:16px;user-select:text;-webkit-user-select:text}
 .card h2{margin:0;font:600 1.875rem/1.1 var(--display);text-wrap:balance}
@@ -449,7 +452,7 @@ nav button.call{background:color-mix(in srgb,currentColor 15%,transparent)}
 .sizes button{height:32px;border-radius:9px;font-weight:600;font-size:.8125rem}
 .sizes.seasons{grid-template-columns:repeat(3,1fr)}
 .sizes button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
-#zoomctl{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;z-index:2}
+#zoomctl{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;z-index:2}
 #zoomctl button{width:40px;height:40px;border-radius:50%;background:var(--card);font-size:1.3rem;font-weight:500;line-height:1;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 #zoomctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 body.bigmap header.ui{background:var(--sky-a);padding-bottom:8px}
@@ -588,7 +591,7 @@ body.sheetopen #capTip{display:none}
 .lcode button{height:36px;padding:0 16px;border-radius:18px;background:var(--ink);color:var(--card);font-weight:600}
 .lcode p{grid-column:1/-1;font-size:.8125rem;opacity:.85;margin:4px 0 0}
 .lname{display:flex;gap:8px}
-.lname input{flex:1;min-width:0;height:42px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0 12px}
+.lname input{flex:1;min-width:0;height:42px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600;padding:0 12px}
 .lname button{width:42px;height:42px;border-radius:12px;border:1.5px solid currentColor;font-size:1.1rem}
 .lplayers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lplayers li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,currentColor 7%,transparent);min-height:46px}
@@ -681,7 +684,7 @@ body.sheetopen #capTip{display:none}
 .report{display:flex;flex-direction:column;gap:8px}
 .report .rlab{font-weight:700;font-size:14px;margin-top:4px}
 .report .ropt{font-weight:400;opacity:.65;font-size:12.5px}
-.report select,.report textarea,.report input{font:inherit;font-size:15px;color:inherit;background:rgba(127,127,127,.12);border:1.5px solid rgba(127,127,127,.35);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.report select,.report textarea,.report input{font:inherit;font-size:16px;color:inherit;background:rgba(127,127,127,.12);border:1.5px solid rgba(127,127,127,.35);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
 .report textarea{resize:vertical;min-height:110px}
 .report select:focus,.report textarea:focus,.report input:focus{outline:none;border-color:currentColor}
 .report .rhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -785,6 +788,9 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 #debug td,#debug th{text-align:right;padding:2px 6px;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.capfx,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.rodbend,.floatdip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card{transition:none;animation:none}.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke{display:none}}
+/* Short screens (small phones, or with the keyboard open): everything around the board gets smaller, so the board does not. */
+@media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px;border-radius:15px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{width:50px;height:46px}}
+.card.tutorial>*{flex-shrink:0}
 </style>
 
 <div id="sky"></div><div id="sky2"></div><div id="sun"></div><div id="seasonBg" class="scenebg" hidden></div>
@@ -795,7 +801,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   <div id="timer" role="timer" hidden></div>
   <div class="right">
     <div id="lives" role="img"><div id="hearts"></div><div id="livesLabel"></div></div>
-    <button id="mute" aria-label="Music and sound settings"></button>
+    <button id="mute" aria-label="Settings"></button>
   </div>
 </header>
 <div id="timebar" hidden></div>
@@ -825,23 +831,23 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   <div class="g-bottom"><p class="g-msg" role="status"></p><div class="g-btns"></div></div>
 </div>
 <div id="guide3" hidden>
-  <header class="g3-head"><div class="place"><h1>Unwind</h1><p class="g3-where" aria-live="polite"></p></div><div class="right"><button class="g3-opts" type="button" aria-label="Music and sound settings"></button></div></header>
+  <header class="g3-head"><div class="place"><h1>Unwind</h1><p class="g3-where" aria-live="polite"></p></div><div class="right"><button class="g3-opts" type="button" aria-label="Settings"></button></div></header>
   <div class="g-stats"><span class="g-pill g3-crew" role="img"><span class="g3-sailor"></span><b class="notr">3/3</b></span><span class="g-pill g3-turn"><span>Turn</span> <b class="notr">1</b></span><span class="g-pill g3-gold"><span>Treasure</span> <b class="notr">0/4</b></span></div>
   <div class="g3-phrow"><div class="g3-phase" role="status"><i class="g3-phicon"></i><b></b><span class="notr"></span><em class="g3-bar"><i></i></em></div></div>
   <div class="g-stage"><canvas></canvas><div class="g-toast" role="status"></div><div class="g3-zoom"><button class="g3-zin" type="button" aria-label="Zoom in">+</button><button class="g3-zout" type="button" aria-label="Zoom out">−</button><button class="g3-zfit" type="button" aria-label="Show the whole chart"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="g-cover" hidden><div class="g-pass"><div class="g-passicon"></div><h2></h2><p></p><button class="primary" type="button"></button></div></div><div class="g3-picker" role="group" hidden></div></div>
   <div class="g-bottom"><p class="g-msg" role="status"></p><div class="g-btns"></div></div>
-  <nav class="g3-nav"><button type="button" data-g3nav="menu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Main Menu</button><button type="button" data-g3nav="help"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/></svg>Help</button><button type="button" data-g3nav="levels"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>Levels</button></nav>
+  <nav class="g3-nav"><button type="button" data-g3nav="menu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Menu</button><button type="button" data-g3nav="help"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/></svg>Help</button><button type="button" data-g3nav="levels"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>Levels</button></nav>
 </div>
 <div id="boardMap" class="notr" role="img" hidden></div>
 <div id="zoomctl" hidden><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Show the whole board"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="caption" class="ui"></div>
 <nav class="ui">
-  <button id="bMenu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Main Menu</button>
+  <button id="bMenu"><svg viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 9.5V20H18V9.5M10 20V14H14V20"/></svg>Menu</button>
   <button id="bRewind"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Rewind</button>
   <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 3Z"/></svg><span id="hintLabel">Hint</span></button>
   <button id="bRestart"><svg viewBox="0 0 24 24"><path d="M5 12h14M5 12l4-4M5 12l4 4M19 6v12"/></svg>Restart</button>
   <button id="bGuide"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14"/></svg>Guide</button>
-  <button id="bNextTheme" hidden><svg viewBox="0 0 24 24"><path d="M5 5v14l9-7ZM14 5v14l5.500-7Z"/></svg>Next Theme</button>
+  <button id="bNextTheme" hidden><svg viewBox="0 0 24 24"><path d="M5 5v14l9-7ZM14 5v14l5.500-7Z"/></svg>Theme</button>
   <button id="bLevels"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>Levels</button>
 </nav>
 <div id="sheetHost"></div>
@@ -2158,6 +2164,8 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     var reserveCount = Math.round(w * h * ((spec.flowers || 0) + (spec.gaps || 0)));
     for (var ri = 0; ri < reserveCount; ri++) {
       var rx = Math.floor(r() * w), ry = Math.floor(r() * h), rk = ry * w + rx;
+      // Open Waters: open squares are spread out, never side by side, so they do not add up to one big hole.
+      if (spec.fill && ((rx > 0 && reserved[rk - 1]) || (rx < w - 1 && reserved[rk + 1]) || reserved[rk - w] || reserved[rk + w])) continue;
       if (!occ[rk]) { occ[rk] = true; reserved[rk] = 1; }
     }
     var placedMirrors = [];
@@ -2207,7 +2215,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     }
     if (twinsLeft > 0 || compassLeft > 0) return null;
     // Stretch arrow tails into leftover gaps. A tail may only enter a cell that no arrow leaving at the same time or sooner needs to pass through.
-    if (spec.big) {
+    var stretchTails = function (longest) {
       var rayMax = {};
       groups.forEach(function (g, i) {
         g.forEach(function (a) {
@@ -2221,19 +2229,67 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
         groups.forEach(function (g, i) {
           g.forEach(function (a) {
             if (a.kind === 'compass') return;
-            for (var extend = true; extend;) {
+            for (var extend = a.cells.length < longest; extend;) {
               extend = false;
               var tail = a.cells[0], dirs = shuffle([0, 1, 2, 3], r);
               for (var e = 0; e < 4; e++) {
                 var ex = tail[0] + DX[dirs[e]], ey = tail[1] + DY[dirs[e]], ek = ey * w + ex;
                 if (!free(ex, ey) || (rayMax[ek] !== undefined && rayMax[ek] >= i)) continue;
-                a.cells.unshift([ex, ey]); occ[ek] = true; extend = grew = true;
+                a.cells.unshift([ex, ey]); occ[ek] = true; grew = true; extend = a.cells.length < longest;
                 break;
               }
             }
           });
         });
       }
+    };
+    if (spec.big) stretchTails(Infinity);
+    // The last check (Open Waters): any gap left gets an arrow of its own, slipped into the solution at a moment when its
+    // way out is open and it is in nobody else's way. Every other arrow can still leave just as before.
+    if (spec.fill) {
+      for (var filled = true; filled;) {
+        filled = false;
+        // A later group leaves earlier. holder: whose body is on a square. crossed: the last to leave across it.
+        var holder = {}, crossed = {};
+        groups.forEach(function (g, i) {
+          g.forEach(function (a) {
+            a.cells.forEach(function (c) { holder[c[1] * w + c[0]] = i; });
+            var hd = a.cells[a.cells.length - 1];
+            rayCells(hd[0], hd[1], a.dir).forEach(function (k) { crossed[k] = i; });
+          });
+        });
+        var bestFill = null;
+        candidates().forEach(function (hc) {
+          var hk = hc[1] * w + hc[0];
+          if (reserved[hk] || (bestFill && bestFill.cells.length >= 5)) return;
+          for (var d = 0; d < 4; d++) {
+            var way = rayCells(hc[0], hc[1], d), onWay = {}, before = groups.length;
+            way.forEach(function (k) { onWay[k] = 1; if (holder[k] !== undefined) before = Math.min(before, holder[k]); });
+            var after = crossed[hk] === undefined ? -1 : crossed[hk];
+            if (onWay[hk] || after >= before) continue;
+            var cells = [hc], mine = {}, cur = hc, dirs = [(d + 2) % 4]; mine[hk] = 1;
+            while (cells.length < spec.maxLen) {
+              var step = null;
+              for (var q = 0; q < dirs.length && !step; q++) {
+                var sx = cur[0] + DX[dirs[q]], sy = cur[1] + DY[dirs[q]], sk = sy * w + sx;
+                if (!free(sx, sy) || onWay[sk] || mine[sk] || (crossed[sk] !== undefined && crossed[sk] >= before)) continue;
+                step = { c: [sx, sy], k: sk };
+              }
+              if (!step) break;
+              cells.push(step.c); mine[step.k] = 1; cur = step.c; if (crossed[step.k] !== undefined) after = Math.max(after, crossed[step.k]);
+              dirs = shuffle([0, 1, 2, 3], r);
+            }
+            if (cells.length >= 2 && (!bestFill || cells.length > bestFill.cells.length)) bestFill = { cells: cells, dir: d, at: after + 1 };
+          }
+        });
+        if (bestFill) {
+          bestFill.cells.forEach(function (c) { occ[c[1] * w + c[0]] = true; });
+          groups.splice(bestFill.at, 0, [{ kind: 'plain', cells: bestFill.cells.slice().reverse(), dir: bestFill.dir }]);
+          filled = true;
+        }
+      }
+      // Single squares are left: the arrows next to them grow into them.
+      stretchTails(spec.big ? Infinity : spec.maxLen + 2);
     }
     // Groups leave in reverse order, so group i leaves after (n - 1 - i) launches.
     var arrows = [], n = groups.length;
@@ -2972,7 +3028,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
       // Red cards can trap you, so big maps use few of them and give them more time.
       reds: special.reds ? Math.min(more(1), 1 + Math.floor(scale / 5)) : 0, redSlack: scale > 1 ? 0.12 : 0,
       triggers: special.triggers ? more(1 + extraOf + (hard ? 1 : 0)) : 0,
-      flowers: fx.indexOf('spring') >= 0 ? 0.24 : 0, gaps: Math.max(fx.indexOf('summer') >= 0 ? 0.14 : 0, fx.indexOf('autumn') >= 0 ? 0.24 : 0)
+      flowers: fx.indexOf('spring') >= 0 ? 0.24 : 0, fill: true, gaps: Math.max(fx.indexOf('summer') >= 0 ? 0.08 : 0, fx.indexOf('autumn') >= 0 ? 0.13 : 0)
     };
     if (bonus) spec[bonus] = Math.max(spec[bonus], more(1));
     return spec;
@@ -5346,7 +5402,7 @@ window.UnwindI18n = (function () {
     'Go back to an earlier line': 'Voltar a um verso anterior',
     'The lines you have written stay written. Once you finish it, you come back here.': 'Os versos que já escreveste ficam escritos. Quando o acabares, voltas aqui.',
     'No winning moves are left on this line.': 'Já não há jogadas vencedoras neste verso.',
-    'Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.': 'Escreve um poema um verso de cada vez. As setas bússola empurram as letras para o lado, e as letras sem nada por baixo caem. Se um verso já não puder ser acabado, perdes, e tentas esse verso outra vez. O botão de dica pode levar-te a um verso anterior.',
+    'Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. Rewind as much as you like: there is no wrong move that ends a line. Tap the message to go back to an earlier line.': 'Escreve um poema um verso de cada vez. As setas bússola empurram as letras para o lado, e as letras sem nada por baixo caem. Volta atrás as vezes que quiseres: nenhuma jogada errada acaba com o verso. Toca na mensagem para voltares a um verso anterior.',
     'The Poem': 'O Poema',
     'Own goal! The ball goes back to where it was kicked from.': 'Autogolo! A bola volta ao sítio de onde foi chutada.',
     'Out! The ball goes back to where it was kicked from.': 'Fora! A bola volta ao sítio de onde foi chutada.',
@@ -5424,6 +5480,15 @@ window.UnwindI18n = (function () {
     'FOUL!': 'FALTA!',
     'General': 'Geral',
     'Play your way': 'Joga à tua maneira',
+    'Colourful arrows (visual crowding)': 'Setas coloridas (amontoamento visual)',
+    'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.': 'As setas normais ficam com cores diferentes, para ser mais fácil distinguir e seguir as que estão juntas.',
+    'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.': 'As setas normais têm todas a mesma cor. Liga isto se as setas que estão juntas se confundem, ou se é difícil ver para onde apontam.',
+    'Solo levels on several boards at once. You play every board, and each one only has arrows that stay on their own board.': 'Níveis a solo em vários tabuleiros ao mesmo tempo. Jogas em todos, e cada um só tem setas que ficam no seu próprio tabuleiro.',
+    'Two boards at once! Clear them both. The arrow button at the edge takes you to the other one.': 'Dois tabuleiros ao mesmo tempo! Limpa os dois. O botão com a seta, na margem, leva-te ao outro.',
+    'Two boards again, now with a mirror in the way.': 'Dois tabuleiros outra vez, agora com um espelho no caminho.',
+    'Bigger boards, with twins that leave together.': 'Tabuleiros maiores, com gémeas que saem juntas.',
+    'Four boards now, in two rows.': 'Agora quatro tabuleiros, em duas filas.',
+    'This line cannot be finished from here. Rewind a few moves.': 'Este verso já não pode ser acabado a partir daqui. Volta atrás algumas jogadas.',
     'Follow snipers': 'Seguir os snipers',
     'The view goes with a sniper arrow to the next board and shows the hit.': 'A vista vai com a seta sniper até ao tabuleiro seguinte e mostra o impacto.',
     'The view stays where it is. The shot waits until you go to its board.': 'A vista fica onde está. O tiro espera até ires ao tabuleiro dele.',
@@ -5508,7 +5573,7 @@ window.UnwindI18n = (function () {
     'Change it any time. Your board stays as it is.': 'Muda quando quiseres. O teu tabuleiro fica como está.',
     'Harder': 'Mais difícil', 'Open Water': 'Águas Abertas', 'Growing the map': 'A criar o mapa', 'Planting arrows': 'A plantar setas', 'Choosing the best layout': 'A escolher o melhor tabuleiro', 'Painting the board': 'A pintar o tabuleiro', 'Almost ready': 'Quase pronto',
     "Today's puzzle": 'Puzzle de hoje', 'No lives to lose out here.': 'Aqui não há vidas a perder.', 'Hard boards: two lives, no hints, and combo arrows that mix up to 3 effects.': 'Tabuleiros difíceis: duas vidas, sem dicas e setas combo que juntam até 3 efeitos.', 'Clear the board before the time runs out.': 'Limpa o tabuleiro antes de o tempo acabar.',
-    '1 life left': '1 vida restante', 'No lives': 'Sem vidas', 'Free play': 'Jogo livre', 'Free play, no lives to lose': 'Jogo livre, sem vidas a perder', 'Hint': 'Dica', 'Rewind': 'Voltar', 'Restart': 'Reiniciar', 'Guide': 'Guia', 'Levels': 'Níveis',
+    'Menu': 'Menu', 'Theme': 'Tema', '1 life left': '1 vida restante', 'No lives': 'Sem vidas', 'Free play': 'Jogo livre', 'Free play, no lives to lose': 'Jogo livre, sem vidas a perder', 'Hint': 'Dica', 'Rewind': 'Voltar', 'Restart': 'Reiniciar', 'Guide': 'Guia', 'Levels': 'Níveis',
     'Red cards are blocking the board. Rewind and play them in time.': 'Os cartões vermelhos estão a bloquear o tabuleiro. Volta atrás e joga-os a tempo.', 'Nothing can move. Rewind one step.': 'Nada se pode mexer. Volta uma jogada atrás.', 'This board cannot clear from here. Rewind a step or two.': 'Daqui já não dá para limpar o tabuleiro. Volta uma ou duas jogadas atrás.',
     'Spectacular!': 'Espetacular!', 'Amazing!': 'Incrível!', 'Great job!': 'Muito bem!', 'Wonderful!': 'Maravilha!', 'Lovely!': 'Que bonito!', 'Beautiful!': 'Lindo!', 'Brilliant!': 'Brilhante!', 'Nice one!': 'Boa!', 'Well done!': 'Bem feito!', 'Superb!': 'Fantástico!',
     '20% chance per launch that arrows freeze': '20% de hipótese por lançamento de as setas congelarem', '25% chance per launch that tiles burn': '25% de hipótese por lançamento de as casas arderem', '50% chance per launch of wind': '50% de hipótese de vento por lançamento',
@@ -5608,6 +5673,8 @@ window.UnwindI18n = (function () {
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
     var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Hostages|Twin-Linked|Snipers) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Hostages: 'Reféns ', 'Twin-Linked': 'Ligadas ', Snipers: 'Snipers ' })[hm[1]] + hm[2];
+    var lm = s.match(/^Line (\d+) of (\d+)$/); if (lm) return 'Verso ' + lm[1] + ' de ' + lm[2];
+    var gm = s.match(/^(Golden ticket|Break the Ice|Red Card Rush|Hostage Rescue|Counter-Snipe|Moonlight's Shine|Double Trouble) (\d+)$/); if (gm && PT[gm[1]]) return PT[gm[1]] + ' ' + gm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];
@@ -5720,7 +5787,27 @@ window.UnwindI18n = (function () {
   var HEART = '<path d="M12 20.500s-7.800-4.700-9.300-9.700C1.600 7.200 3.800 4.200 7 4.200c2 0 3.700 1 5 3 1.300-2 3-3 5-3 3.200 0 5.400 3 4.300 6.600-1.500 5-9.300 9.700-9.300 9.700Z"/>';
   function heartSvg(cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + HEART + '</svg>'; }
   var $ = function (id) { return document.getElementById(id); };
+  // The settings symbol: a gear with eight teeth.
+  var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 4.80L10.48 1.81L13.52 1.81L13.73 4.80L15.87 5.69L18.13 3.72L20.28 5.87L18.31 8.13L19.20 10.27L22.19 10.48L22.19 13.52L19.20 13.73L18.31 15.87L20.28 18.13L18.13 20.28L15.87 18.31L13.73 19.20L13.52 22.19L10.48 22.19L10.27 19.20L8.13 18.31L5.87 20.28L3.72 18.13L5.69 15.87L4.80 13.73L1.81 13.52L1.81 10.48L4.80 10.27L5.69 8.13L3.72 5.87L5.87 3.72L8.13 5.69Z"/><circle cx="12" cy="12" r="3.3"/></svg>';
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The size of the page itself. When an iPhone zooms in on a text box, window.innerWidth shrinks but the page does not,
+  // so the board would be drawn for one size and shown at another: cut off, with taps landing next to the arrows.
+  function scrW() { return document.documentElement.clientWidth || window.innerWidth; }
+  function scrH() { return document.documentElement.clientHeight || window.innerHeight; }
+  // iPhones zoom in on small text boxes and then stay zoomed. Pinching still works there with this set.
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (IOS) (function () { var m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1'; })();
+  // The on-screen keyboard pushes the page up and shrinks it. Once it is gone, everything goes back to its place.
+  function settlePage() {
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'range') return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+    window.dispatchEvent(new Event('resize'));
+  }
+  function settleSoon() { [60, 350, 900].forEach(function (t) { setTimeout(settlePage, t); }); }
+  document.addEventListener('focusout', function (ev) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && ev.target.type !== 'range') settleSoon(); });
+  window.addEventListener('orientationchange', settleSoon);
+  window.addEventListener('pageshow', settleSoon);
 
   // One day on the lake. Sun height (percent of screen) moves with progress.
   var CHAPTERS = [
@@ -5861,7 +5948,7 @@ window.UnwindI18n = (function () {
   // Matchday has its own pitch.
   function rotating() { return !!current && current.goal !== 'moon' && !current.scene && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
-  function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
+  function noRewind() { return !!current && (current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
   function shownBackground() { var b = backgroundChoice(); return b === 'default' ? CYCLE[bgCycle.i] : b; }
   function cycleSeconds() { return M.patternSeconds(colors.music); }
@@ -6123,6 +6210,9 @@ window.UnwindI18n = (function () {
     begin({ id: info.prefix + (index + 1), set: set, index: index, mode: 'levels', level: lvl, title: info.title + (index + 1 + (info.offset || 0)),
       chapter: info.season ? SEASONS[set] : chapterFor(index, list.length), sunY: 72 - Math.sin(Math.min(index / (list.length - 1), 1) * Math.PI) * 58 });
   }
+  // Where the sun (or moon) stands at each time of day, so it rises and sets when the background changes.
+  var SUN_AT = [64, 40, 17, 66, 28];
+  function sunFor(ch) { var i = CHAPTERS.indexOf(ch); return i < 0 ? 34 : SUN_AT[i]; }
   function timeChapter() { var h = new Date().getHours(); return h < 6 ? 4 : h < 10 ? 0 : h < 14 ? 1 : h < 18 ? 2 : h < 21 ? 3 : 4; }
   // Open water keeps the usual sky unless the player picks another background.
   var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'],
@@ -6198,7 +6288,7 @@ window.UnwindI18n = (function () {
       setTimeout(function () { old.remove(); }, BG_FADE + 60);
     }
     current.chapter = backgroundPalette();
-    applyChapter(current.chapter, 34);
+    applyChapter(current.chapter, sunFor(current.chapter));
     applySeason(next);
     // The sun stays until the new scene has covered it.
     if (next && sunWasOn && !reduced) {
@@ -6427,12 +6517,12 @@ window.UnwindI18n = (function () {
   /* Boarding Up: solo levels on several linked boards. Fixed seeds, so every player gets the same boards. */
   var BOARD_NAMES = ['Pier', 'Reeds', 'Isle', 'Cove'];
   var BOARDING = [
-    { caption: 'Two boards! Twin-Linked arrows leave together, so clear the way on both.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, lives: 5 } },
-    { caption: 'Sniper arrows fly to the other board and knock out the first arrow they hit.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noTwins: true, lives: 5 } },
-    { caption: 'Both kinds together. Plan which board to play next.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, lives: 5 } },
-    { caption: 'Four boards now, in two rows. Snipers can fly up and down too.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, lives: 6 } },
-    { caption: 'Special arrows join in: compass, patient and moon and star.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, compass: 1, patient: 1, sleepers: 1, lives: 6 } },
-    { caption: 'Ghost, phase and reverse arrows on every board.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 2, ghosts: 1, phases: 1, unos: 1, lives: 6 } },
+    { caption: 'Two boards at once! Clear them both. The arrow button at the edge takes you to the other one.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, lives: 5 } },
+    { caption: 'Two boards again, now with a mirror in the way.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, lives: 5 } },
+    { caption: 'Bigger boards, with twins that leave together.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, noSnipers: true, noTwins: true, lives: 5 } },
+    { caption: 'Four boards now, in two rows.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, lives: 6 } },
+    { caption: 'Special arrows join in: compass, patient and moon and star.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, compass: 1, patient: 1, sleepers: 1, noSnipers: true, noTwins: true, lives: 6 } },
+    { caption: 'Ghost, phase and reverse arrows on every board.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 2, ghosts: 1, phases: 1, unos: 1, noSnipers: true, noTwins: true, lives: 6 } },
     { hidden: true, caption: 'The big one: four full boards and every kind of arrow.', spec: { n: 4, w: 7, h: 9, minLen: 2, maxLen: 6, depth: 7, twins: 1, mirrors: 2, compass: 1, sleepers: 1, patient: 1, ghosts: 1, phases: 1, unos: 1, reds: 1, lives: 6 } },
     // Hand-made specials, each with its own rules. set groups them in the level list.
     { set: 'match', title: 'Matchday 1', special: 'fb1', caption: 'Kick the ball into the goal on the right. The goal on the left is your own.' },
@@ -6499,7 +6589,7 @@ window.UnwindI18n = (function () {
     { set: 'hostage', title: 'Hostages 6', caption: 'Three hostages on four big boards, with portals and envelopes in the way.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 1, noSnipers: true, portals: 2, envelopes: 2, couriers: 1, hostages: 3, hostageSlack: 2, lives: 7 } },
     { set: 'match', title: 'Matchday 6', special: 'fb6', caption: 'Long-range tacklers. The one you need can be several boards away from the defender, or from the ball.' }
   ];
-  var BOARDING_SETS = [['', 'Double Trouble', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
+  var BOARDING_SETS = [['', 'Double Trouble', 'Solo levels on several boards at once. You play every board, and each one only has arrows that stay on their own board.'],
     ['twin', 'Twin-Linked', 'Twin-Linked arrows leave together with their twins on the other boards, so every path must be clear. The +number shows how many other boards have its twins.'],
     ['sniper', 'Snipers', 'A sniper arrow flies on to the next board and knocks out the first arrow it hits there. The hit does not count as a move.'],
     ['portal', 'Portal Arrows', 'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, and on the next, for as long as boards lie in its way. Its way must be clear on all of them. Blocked anywhere, it comes all the way back.'],
@@ -7226,23 +7316,6 @@ window.UnwindI18n = (function () {
   function poemCheck() {
     if (ended || current.mode !== 'poem') return;
     if (E.slotsDone(current.level, state)) { poemLineDone(); return; }
-    // No winning play left on this line counts as a loss.
-    var sol = E.solveSpecial(current.level, state, 40000);
-    // Any order that can still spell the word is fine. Only when none is left does the line stop, and even then
-    // it is not lost: the player can step back to the last position that could still be finished, or start over.
-    if (!sol.solved && sol.exhausted) { setCaption('These letters can no longer all reach their slots.'); whenIdle(function () { setTimeout(poemStuckSheet, 500); }); }
-  }
-  function poemStuckSheet() {
-    if (ended || current.mode !== 'poem' || $('sheetHost').querySelector('#pbBack')) return;
-    var s = sheet('<h2>Not from here</h2><p>These letters can no longer all reach their slots. There is more than one way to write this line: go back to where it could still be finished and try another order.</p>' +
-      '<button class="primary" id="pbBack">Go back a few moves</button><button class="secondary" id="pbRestart">Start the line again</button>');
-    s.querySelector('#pbBack').onclick = function () {
-      closeSheet();
-      // step back until the line can be finished again
-      while (poemUndo.length) { poemRewind(); var t = E.solveSpecial(current.level, state, 40000); if (t.solved || !t.exhausted) break; }
-      setCaption('Back to where the line can still be written. Try another order.');
-    };
-    s.querySelector('#pbRestart').onclick = function () { closeSheet(); poemProgress(POEMS[current.poem].id).rewound = true; save('unwind.progress2', progress); openPoem(current.line, current.poem); };
   }
   function poemLineDone() {
     var c = current, P = POEMS[c.poem], pr = poemProgress(P.id), i = c.line;
@@ -7544,7 +7617,7 @@ window.UnwindI18n = (function () {
     if (sol.solved && sol.first >= 0) {
       hintArrow = sol.first; hintStart = performance.now(); hintsLeft--; hintsUsed++;
       pluck(M.hz(M.THEMES[wantedTheme()].pent[7]), 0, 0.12, 1); focusArrow(hintArrow); track('hint_used', { poem: true });
-    } else setCaption('No winning moves are left on this line.');
+    } else setCaption('This line cannot be finished from here. Rewind a few moves.');
     refresh();
   }
   // Tapping the line's message: watch how it works, or go back to a line already written.
@@ -7567,8 +7640,6 @@ window.UnwindI18n = (function () {
   function poemRewind() {
     var u = poemUndo.pop(); if (!u) return;
     tune.length = Math.min(tune.length, u.launches);
-    // Stepping back means the line (and so the fable) was not written perfectly.
-    if (current && current.mode === 'poem') { current.rewound = true; poemProgress(POEMS[current.poem].id).rewound = true; }
     state.removed = u.removed; state.launches = u.launches; state.history = u.history; state.snaps = u.snaps; state.props = u.props; state.ghostFlip = u.ghostFlip; state.falls = [];
     trips = []; bounces = {}; flights = [];
     current.level.arrows.forEach(function (a) { if (a.kind === 'compass') { angles[a.id] = E.dirOf(a, state) * 90; a.vis = angles[a.id]; } });
@@ -7649,7 +7720,7 @@ window.UnwindI18n = (function () {
     var stars = []; for (var s = 0; s < 70; s++) stars.push([Math.random(), Math.random() * 0.55, Math.random() * 1.4 + 0.4, Math.random() * 6]);
     var draw = function (now) {
       if (!alive) return;
-      var W = window.innerWidth, H = window.innerHeight;
+      var W = scrW(), H = scrH();
       if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       var sea = H * 0.62, sky = g.createLinearGradient(0, 0, 0, sea); sky.addColorStop(0, '#0b1230'); sky.addColorStop(1, '#2a3566');
@@ -8718,13 +8789,13 @@ window.UnwindI18n = (function () {
     el.hidden = false;
     placeBoardMap();
   }
-  // It sits just above the level's message, whatever its height; on wide screens, in the corner.
   function placeBoardMap() {
     var el = $('boardMap'), cap = $('caption');
     if (!el || el.hidden) return;
-    if (vw >= 760 || !cap.classList.contains('on')) { el.style.bottom = ''; return; }
-    var r = cap.getBoundingClientRect();
-    el.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px';
+    if (vw >= 760) { el.style.top = el.style.bottom = el.style.right = ''; return; }
+    // On phones it sits in the row under the title, beside the background button, so it never covers a board or its buttons.
+    var row = viewTop - 41; if (document.body.classList.contains('bgup')) row = viewTop - 35;
+    el.style.bottom = 'auto'; el.style.top = Math.round(row) + 'px'; el.style.right = document.body.classList.contains('bgup') ? '12px' : '56px';
   }
   /* Pausing in a room: when half or more of the players pause, the game and clock stop for everyone until all are back.
      The host can end it when only one player is still paused. The other players are simulated here. */
@@ -8898,7 +8969,7 @@ window.UnwindI18n = (function () {
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
-  var VERSION = '0.9.0.35', BUILD = '2026.12.26-b37';
+  var VERSION = '0.9.0.35', BUILD = '2026.12.27-b38';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -9385,7 +9456,7 @@ window.UnwindI18n = (function () {
     timeLeft = c.level.timeLimit ? c.level.timeLimit * 1000 : null; lastSecond = -1;
     $('timer').hidden = timeLeft === null; $('timebar').hidden = timeLeft === null;
     $('timer').classList.remove('low');
-    applyChapter(c.chapter, c.sunY);
+    applyChapter(c.chapter, c.mode === 'levels' ? c.sunY : sunFor(c.chapter));
     applySeason(c.scene || (c.background ? (SEASONS[shownBackground()] ? shownBackground() : null) : c.level.season));
     $('where').textContent = c.mode === 'endless' || c.mode === 'daily' || c.coop || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
     if (c.level.flowers && c.level.flowers.length) sendBee(0, performance.now() + 900);
@@ -9540,9 +9611,7 @@ window.UnwindI18n = (function () {
       if (!stuck && stuckShown) { stuckShown = false; setCaption(baseCaption()); }
       if (!stuck && current.level.big) setCaption(baseCaption());
     }
-    $('mute').innerHTML = (audioPrefs.music || audioPrefs.sound)
-      ? '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>'
-      : '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path d="m3 3 18 18"/></svg>';
+    $('mute').innerHTML = GEAR;
   }
 
   /* ---------- Board geometry ---------- */
@@ -9553,7 +9622,7 @@ window.UnwindI18n = (function () {
     // Big boards draw at a lower resolution, which keeps them smooth on phones.
     var bigBoard = current && current.level.big, area = current ? current.level.w * current.level.h : 0;
     var dpr = Math.min(window.devicePixelRatio || 1, area > 700 ? 1.5 : bigBoard ? 2 : 3);
-    vw = window.innerWidth; vh = window.innerHeight;
+    vw = scrW(); vh = scrH();
     boardDpr = dpr;
     // Setting a canvas size wipes it, so it is only touched when the size really changes.
     var cw = Math.round(vw * dpr), ch = Math.round(vh * dpr);
@@ -9563,10 +9632,13 @@ window.UnwindI18n = (function () {
     viewTop = document.querySelector('header.ui').getBoundingClientRect().bottom + 10;
     // The background button is always there; where the board has no row of effect chips, it gets a row of its own.
     $('bgButton').hidden = !!current.scene;
-    if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += E.effectsOf(current.level).length > 3 && vw < 340 ? 76 : 44; }
+    var chips = E.effectsOf(current.level).length, up = vh < 620 && !chips;
+    document.body.classList.toggle('bgup', up && !current.scene);
+    if (up) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = (viewTop - 10 - 42) + 'px'; if (current.coop && vw < 760) viewTop += 34; }   // short screens: up in the header, beside the settings
+    else if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += chips > 3 && vw < 340 ? 76 : 44; }
     else { $('bgButton').style.top = viewTop + 'px'; viewTop += 44; }
-    viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - 54;
-    var l = current.level, sideW = vw - 32 - (current.coop ? 92 : 0), padY = current.coop ? 84 : 0;
+    viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - (vh < 620 ? 46 : current.coop ? 72 : 58);
+    var l = current.level, sideW = vw - 32 - (current.coop ? 92 : 0), padY = current.coop ? (vh < 620 ? 64 : 84) : 0;
     fitCs = Math.min(sideW / l.w, (viewBottom - viewTop - padY) / l.h, 68);
     // Boards too big to tap at full view open zoomed in, and can be moved around.
     if (!cam && l.big && fitCs < MIN_TAP) {
@@ -9582,7 +9654,7 @@ window.UnwindI18n = (function () {
       if (current.coop) cs = fitCs * coopZoomK;
       ox = (vw - cs * l.w) / 2; oy = viewTop + (viewBottom - viewTop - cs * l.h) / 2;
     }
-    coopNav();
+    coopNav(); placeBoardMap();
   }
   function applyCam() {
     var l = current.level;
@@ -9708,6 +9780,9 @@ window.UnwindI18n = (function () {
     return grp.members.some(function (m) { var B = coop.boards[m[0]]; return B && B.level.arrows[m[1]] !== a && !(B.state && B.state.removed[m[1]]); });
   }
   var sealBoards = null;
+  // A padlock is drawn while it is locked, and until its opening has played.
+  var LOCK_OPEN = 700;
+  function lockShows(a, now) { return sealedNowA(a) || (a.unlockAt !== undefined && now < a.unlockAt + LOCK_OPEN); }
   function sealedNowA(a) {
     if (!a.sealFrom) return false;
     var bs = sealBoards || (coop && coop.boards); if (!bs) return false;
@@ -9727,8 +9802,33 @@ window.UnwindI18n = (function () {
     if (a.kind === 'twin' && stillLinked(a)) { var tw = litMode ? CHAPTERS[3].twins : colors.twins; return tw[(a.pair || 0) % tw.length]; }
     if (litMode) return a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length];
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
-    return a.kind === 'compass' ? colors.compass : colors.ink;
+    return a.kind === 'compass' ? colors.compass : visColor(a);
   }
+  /* Play your way, Colourful arrows: plain arrows get different colours, so arrows close together do not run into each
+     other for the eye (visual crowding). The colours keep away from every colour an arrow type uses. Arrows with a
+     symbol of their own keep the usual colour. */
+  var VIS = { Dawn: ['#bb1cb5', '#001e00', '#1c560b', '#705e90', '#1f00b7'], Morning: ['#9c6f97', '#1f00b7', '#320100', '#6d0057', '#e50a7a'], Noon: ['#946283', '#2b2fd3', '#320100', '#6d0057', '#0e4b00'], Dusk: ['#64ee40', '#41f9c7', '#fcc3e8', '#fbfc30', '#c6e3ab'], Night: ['#139948', '#c849e4', '#1a83db', '#aa705b', '#b8b91c'], Winter: ['#c930c2', '#800953', '#320100', '#856c7c', '#1c560b'], Spring: ['#180b96', '#297d0f', '#6d0057', '#70637b', '#210730'], Summer: ['#890185', '#826c80', '#6f1a11', '#1f00b7', '#1c560b'], Coast: ['#139948', '#c849e4', '#1a83db', '#ab6d6c', '#b8b91c'], Autumn: ['#121176', '#6d0057', '#23424c', '#3f03c2', '#8a0700'] };
+  function visPlain(a) { return a.kind === 'plain' && a.ghostPhase === undefined && !a.red && a.key === undefined && !a.isKey && !a.courier && !a.mail && !a.wait && !(a.sealFrom && lockShows(a, performance.now())) && a.coopGroup === undefined; }
+  function visIndex(level) {
+    if (level._vis) return level._vis;
+    var at = {}, idx = level._vis = {}, used = [0, 0, 0, 0, 0, 0];
+    level.arrows.forEach(function (a) { a.cells.forEach(function (c) { at[c[1] * level.w + c[0]] = a.id; }); });
+    level.arrows.forEach(function (a) {
+      // Neighbours never share a colour if it can be helped; arrows two squares away only if there is none left.
+      var cost = used.map(function (u) { return u * 0.35; });
+      a.cells.forEach(function (c) { for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var x = c[0] + dx, y = c[1] + dy; if (x < 0 || y < 0 || x >= level.w || y >= level.h) continue; var o = at[y * level.w + x]; if (o === undefined || o === a.id || idx[o] === undefined) continue; cost[idx[o]] += Math.max(Math.abs(dx), Math.abs(dy)) === 1 ? 40 : 6; } });
+      var best = 0; for (var i = 1; i < cost.length; i++) if (cost[i] < cost[best]) best = i;
+      idx[a.id] = best; used[best]++;
+    });
+    return idx;
+  }
+  function visColor(a) {
+    if (!playPrefs.colours || !visPlain(a)) return colors.ink;
+    var L = drawnLevel || (current && current.level), v = VIS[String(colors.name).split(' ')[0]];
+    if (!v || !L || L.arrows[a.id] !== a) return colors.ink;
+    var i = visIndex(L)[a.id]; return i ? v[i - 1] : colors.ink;
+  }
+  var drawnLevel = null;
   /* The effects an arrow shows, in the same order drawTraits draws their symbols, each with its own colour (effects
      without one of their own use the arrow's plain colour). Returns null unless at least two colours differ. */
   function sectionColors(a) {
@@ -9742,7 +9842,7 @@ window.UnwindI18n = (function () {
     if (a.portal) out.push(dark ? '#5fe0d0' : '#0f8a8a');
     if (a.trigger) out.push(dark ? '#ffe14a' : '#b08d00');
     if (a.courier) out.push(plain);
-    if (a.sealFrom) out.push(plain);
+    if (a.sealFrom && lockShows(a, performance.now())) out.push(plain);
     if (a.mail) out.push(plain);
     if (a.hostage && !state.removed[a.id]) out.push(dark ? '#e0a070' : '#8a4b1c');
     if (a.wait && left < a.wait) out.push(plain);
@@ -9923,7 +10023,7 @@ window.UnwindI18n = (function () {
         var c = px(a.cells[0]), r = cs * 0.37, target = angles[a.id];
         setStroke(color, Math.max(1.5, cs * (0.05 + amt * 0.03)), (0.6 + amt * 0.4) * f * alpha);
         ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
-        var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * (reduced ? 1 : 0.11));
+        var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * 0.11);
         var rad = show * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), off = shift * cs;
         var hx = c.x + ux * (r * 0.62 + off), hy = c.y + uy * (r * 0.62 + off);
         setStroke(color, width, f * alpha);
@@ -10459,7 +10559,7 @@ window.UnwindI18n = (function () {
         var w = box.querySelector('.pwhistle'); w.classList.remove('on'); void w.offsetWidth; w.classList.add('on');
       } else {
         var i; do i = Math.floor(Math.random() * SHOUTS.length); while (i === lastSay); lastSay = i;
-        var el = document.createElement('span'), narrow = window.innerWidth < 700;
+        var el = document.createElement('span'), narrow = scrW() < 700;
         el.className = 'pshout ' + (Math.random() < 0.5 ? 'l' : 'r');
         el.style.setProperty('--c', SHOUTS[i][1]);
         // On a phone the board fills the width, so the shouts come from the sky above it.
@@ -11310,8 +11410,8 @@ window.UnwindI18n = (function () {
     if (a.portal) items.push(function (c) { drawPortalIcon(c, cs * 0.28, color, now); });
     if (a.trigger) items.push(function (c) { drawBolt(c, cs * 0.29, color); });
     if (a.courier) items.push(function (c) { drawKeycard(c, cs * 0.3, color, String(a.pairNo || a.courier.b + 1)); });
-    // A locked arrow keeps its padlock once it opens, with the shackle up, so the pair can still be read.
-    if (a.sealFrom) items.push(function (c) { var op = sealedNowA(a) ? 0 : a.unlockAt ? Math.min(1, Math.max(0, (now - a.unlockAt) / 420)) : 1; drawPadlock(c, cs * 0.3, String(a.pairNo || a.sealFrom[0] + 1), op); });
+    // The padlock springs open, and then it is gone: from there on it is an arrow like any other.
+    if (a.sealFrom && lockShows(a, now)) items.push(function (c) { var op = sealedNowA(a) ? 0 : a.unlockAt ? Math.min(1, Math.max(0, (now - a.unlockAt) / 420)) : 1; drawPadlock(c, cs * 0.3, String(a.pairNo || a.sealFrom[0] + 1), op); });
     if (a.mail) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.mail.b + 1), false); });
     if (a.hostage) items.push(function (c) { drawHostage(c, cs * 0.3, state.hostage ? state.hostage[a.id] : a.hostage, now); });
     if (a.wait && left < a.wait) items.push(function (c) { badge(c, cs * 0.29, colors.card, colors.ink, String(a.wait - left), color); });
@@ -12024,7 +12124,7 @@ window.UnwindI18n = (function () {
     return true;
   }
   // Arrows whose hold shows something on another board.
-  function holdable(a) { return (a.coopGroup !== undefined && stillLinked(a)) || a.sniper || a.portal || a.courier || a.sealFrom || a.mail; }
+  function holdable(a) { return (a.coopGroup !== undefined && stillLinked(a)) || a.sniper || a.portal || a.courier || (a.sealFrom && sealedNowA(a)) || a.mail; }
   canvas.addEventListener('pointerdown', function (ev) {
     if (!current || $('sheetHost').firstChild) return;
     audio();
@@ -12190,8 +12290,9 @@ window.UnwindI18n = (function () {
     $('sheetHost').querySelectorAll('.cardbox').forEach(function (box) {
       var btn = box.querySelector('.card .close');
       if (!btn) return;
-      box.querySelectorAll(':scope > .close').forEach(function (old) { old.remove(); });
+      box.querySelectorAll(':scope > .close,:scope > .sheetgear').forEach(function (old) { old.remove(); });
       box.appendChild(btn);
+      var gear = box.querySelector('.card .sheetgear'); if (gear) { box.appendChild(gear); gear.onclick = function () { audio(); settingsSheet(function () { levelsSheet(); }); }; }
       box.classList.add('hasclose');
     });
   }
@@ -12423,7 +12524,7 @@ window.UnwindI18n = (function () {
       else if (what === 'guide') glStart();
       else if (what === 'extra') levelsSheet('extra');
       else if (what === 'daily') openDaily();
-      else if (what === 'settings') settingsSheet();
+      else if (what === 'settings') settingsSheet(null);
       else if (what === 'leave') { netSend({ t: 'leave' }); netClose(); coop.online = null; var lastL = progress.last || { set: 'calm', index: 0 }; openLevel(lastL.set || 'calm', lastL.index || 0); }
     };
     s.querySelector('#begin').onclick = function () { go('play'); };
@@ -12448,7 +12549,7 @@ window.UnwindI18n = (function () {
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
     if (LEVEL_TABS.indexOf(tab) < 0) tab = 'calm';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
-    var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
+    var html = '<div class="row"><h2>A day on the lake</h2><button class="sheetgear" id="lvGear" aria-label="Settings">' + GEAR + '</button><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
     html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     // Demo: locked tabs show only a note (the tab bar above still shows which one is selected).
@@ -12503,7 +12604,7 @@ window.UnwindI18n = (function () {
       if (DEMO) html += demoLockBox();
     }
     if (tab === 'poems') {
-      html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
+      html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. Rewind as much as you like: there is no wrong move that ends a line. Tap the message to go back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
         var pr = poemProgress(P.id), started = !pr.finished && (pr.at > 0 || pr.written.length);
         return '<button data-poem="' + i + '" class="' + (progress.done[P.id] ? 'done ' : '') + (progress.perfect[P.id] ? 'perfect' : '') + '" aria-label="' + P.title + '"><span>' + P.title + '</span>' + (started ? '<span>· Line ' + (pr.at + 1) + '</span>' : '') + (progress.done[P.id] ? MOON_MARK : '') + (progress.perfect[P.id] ? STAR_MARK : '') + '</button>';
       }).join('') + '</div>';
@@ -13403,6 +13504,7 @@ window.UnwindI18n = (function () {
     capTipTimer = setTimeout(function tryTip() {
       var cap = $('caption');
       if (!cap.classList.contains('watchable') || ended || !current) return;
+      if (scrH() < 740) return;   // it would cover the board
       if ($('sheetHost').firstChild || !$('intro').hidden || !$('loading').hidden) { capTipTimer = setTimeout(tryTip, 700); return; }
       showCaptionTip(poemBack ? { text: 'Tap this message to go back to an earlier line, or to watch how it works again.', key: 'poemBackTip' } : null);
     }, 1400);
@@ -13418,8 +13520,9 @@ window.UnwindI18n = (function () {
     tip.querySelector('button').onclick = function (ev) { ev.stopPropagation(); dismissCaptionTip(); };
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
     var r = $('caption').getBoundingClientRect();
-    tip.style.bottom = (window.innerHeight - r.top + 12) + 'px';
+    tip.style.bottom = (scrH() - r.top + 12) + 'px';
     tip.hidden = false; $('caption').classList.add('tipglow');
+    clearTimeout(capTipTimer); capTipTimer = setTimeout(function () { if (!tip.hidden) dismissCaptionTip(); }, 9000);
   }
   function hideCaptionTip() { clearTimeout(capTipTimer); if ($('capTip')) $('capTip').hidden = true; $('caption').classList.remove('tipglow'); }
   function dismissCaptionTip() {
@@ -13992,7 +14095,7 @@ window.UnwindI18n = (function () {
       var body = {
         category: s.querySelector('#rCat').value, message: msg,
         contact: s.querySelector('#rContact').value.trim(), website: s.querySelector('#rWebsite').value,
-        meta: { build: VERSION + ' (' + BUILD + ')', lang: window.UnwindI18n.lang(), where: where, screen: innerWidth + 'x' + innerHeight + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
+        meta: { build: VERSION + ' (' + BUILD + ')', lang: window.UnwindI18n.lang(), where: where, screen: scrW() + 'x' + scrH() + (Math.abs(innerWidth - scrW()) > 2 ? ' (seen ' + innerWidth + 'x' + innerHeight + ')' : '') + (reduced ? ' reduced motion' : '') + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
       };
       var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
       fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
@@ -14011,8 +14114,12 @@ window.UnwindI18n = (function () {
   }
   var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
   var FOLLOW_ROWS = [['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
-    ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.']];
-  function settingsSheet() {
+    ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.'],
+    ['colours', 'Colourful arrows (visual crowding)', 'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.', 'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.']];
+  // back: where the close button leads (the level list, when it was opened from there). Left out: as before.
+  var settingsBack = null;
+  function settingsSheet(back) {
+    if (back !== undefined) settingsBack = back;
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
     var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div><div class="tabs two" role="tablist">' + SETTINGS_TABS.map(function (k) { return '<button role="tab" data-stab="' + k[0] + '" aria-selected="' + (k[0] === tab0) + '">' + k[1] + '</button>'; }).join('') + '</div><div class="pane" data-pane="general">' + languageRow() +
@@ -14033,7 +14140,7 @@ window.UnwindI18n = (function () {
     var s = sheet(html);
     var followSay = function () { FOLLOW_ROWS.forEach(function (f) { s.querySelector('[data-say="' + f[0] + '"]').textContent = f[playPrefs[f[0]] ? 2 : 3]; }); };
     followSay();
-    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); }; });
+    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'colours') { boardLayer = null; lastDrawn = 0; refresh(); } }; });
     s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
       s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
       s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
@@ -14044,7 +14151,7 @@ window.UnwindI18n = (function () {
     s.querySelector('#toMenu').onclick = function () { if (g3) g3Leave(startMenu); else startMenu(); };
     var showNow = function () { s.querySelector('#nowPlaying').textContent = audioPrefs.music ? 'Now playing: ' + M.THEMES[wantedTheme()].name : 'Music is off'; };
     showNow();
-    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#x').onclick = function () { var b = settingsBack; settingsBack = null; if (b) b(); else closeSheet(); };
     s.querySelector('#sMusic').onclick = function () {
       audioPrefs.music = !audioPrefs.music; save('unwind.audio', audioPrefs);
       audio();
@@ -14141,7 +14248,7 @@ window.UnwindI18n = (function () {
   $('bGuide').onclick = function () { audio(); guideSheet(); };
   $('bLevels').onclick = function () { audio(); levelsSheet(); };
   $('bMenu').onclick = function () { audio(); startMenu(); };
-  $('mute').onclick = function () { audio(); settingsSheet(); };
+  $('mute').onclick = function () { audio(); settingsSheet(null); };
 
   /* ---------- Hidden analytics view: add #debug or ?debug=1 to the address ---------- */
   function debugSheet() {
@@ -15625,7 +15732,7 @@ window.UnwindI18n = (function () {
     var el = g3El();
     el.hidden = false; g3RoleClass();
     el.querySelector('.g-cover').hidden = true;
-    el.querySelector('.g3-opts').innerHTML = $('mute').innerHTML;
+    el.querySelector('.g3-opts').innerHTML = GEAR;
     document.body.classList.add('guideon');
     guideMusic(true);
     g3PicsLoad(); g3Paint(); g3Layout(); g3Hud();
@@ -16452,7 +16559,7 @@ window.UnwindI18n = (function () {
         else { c.beginPath(); c.moveTo(17, 7); c.lineTo(10, 14); c.lineTo(17, 21); c.stroke(); }
       } else {
         var paint = function () { c.clearRect(0, 0, 28, 28); c.fillStyle = '#e2bf82'; c.beginPath(); c.arc(14, 14, 13.5, 0, 7); c.fill(); g3Sprite(c, icon === 'wind' ? 'wind-e' : icon, 14, 14, 25); };
-        paint();
+        try { paint(); } catch (e) {}
         var im = g3Pic('chart', icon.indexOf('wind') === 0 ? 'wind' : icon); if (!im.complete) im.addEventListener('load', paint, { once: true });
       }
       if (icon === 'trap' && g3TrapHere()) b.querySelector('span').textContent = 'Take back';
@@ -16479,6 +16586,7 @@ window.UnwindI18n = (function () {
   function g3PlacePicker() {
     var pk = g3El().querySelector('.g3-picker'), cam = g3Cam();
     pk.hidden = false;
+    pk.style.left = '0px'; pk.style.width = Math.min(g3w - 16, 9 * 56 + 8) + 'px';
     var w = pk.offsetWidth || 300, h = pk.offsetHeight || 64;
     var left = Math.max(6, Math.min(g3w - w - 6, cam.ox + (g3.picker[0] + 0.5) * cam.cs - w / 2)), top = cam.oy + (g3.picker[1] + 1) * cam.cs + 6;
     if (top + h > g3h - 4) top = Math.max(4, cam.oy + g3.picker[1] * cam.cs - h - 6);
@@ -16556,7 +16664,7 @@ window.UnwindI18n = (function () {
     el.querySelector('[data-g3nav="menu"]').onclick = function () { audio(); g3Leave(startMenu); };
     el.querySelector('[data-g3nav="help"]').onclick = function () { audio(); g3HelpRequest(); };
     el.querySelector('[data-g3nav="levels"]').onclick = function () { audio(); var local = g3 && g3.local; g3Leave(function () { levelsSheet(local ? 'poems' : 'online', false, local ? 'light3' : ''); }); };
-    el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(); };
+    el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(null); };
   })();
 
   /* ---------- The end ---------- */
@@ -16815,7 +16923,7 @@ window.UnwindI18n = (function () {
     }
     function frame(now) {
       if (!alive) return;
-      var t = now - t0, W = window.innerWidth, H = window.innerHeight;
+      var t = now - t0, W = scrW(), H = scrH();
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       var s = Math.max(0.95, Math.min(1.7, Math.min(W / 760, H / 560))), hz = H * (W < H ? 0.6 : 0.56);
@@ -16937,7 +17045,7 @@ window.UnwindI18n = (function () {
     el.querySelector('.glf-skip').onclick = finish; el.querySelector('.glm-go').onclick = finish;
     function frame(now) {
       if (!alive && !el.isConnected) return;
-      var t = now - t0, W = window.innerWidth, H = window.innerHeight;
+      var t = now - t0, W = scrW(), H = scrH();
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       var hz = H * 0.74, s = Math.max(0.8, Math.min(1.4, Math.min(W / 900, H / 640)));

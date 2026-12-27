@@ -43,7 +43,27 @@
   var HEART = '<path d="M12 20.500s-7.800-4.700-9.300-9.700C1.600 7.200 3.800 4.200 7 4.200c2 0 3.700 1 5 3 1.300-2 3-3 5-3 3.200 0 5.400 3 4.300 6.600-1.500 5-9.300 9.700-9.300 9.700Z"/>';
   function heartSvg(cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + HEART + '</svg>'; }
   var $ = function (id) { return document.getElementById(id); };
+  // The settings symbol: a gear with eight teeth.
+  var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 4.80L10.48 1.81L13.52 1.81L13.73 4.80L15.87 5.69L18.13 3.72L20.28 5.87L18.31 8.13L19.20 10.27L22.19 10.48L22.19 13.52L19.20 13.73L18.31 15.87L20.28 18.13L18.13 20.28L15.87 18.31L13.73 19.20L13.52 22.19L10.48 22.19L10.27 19.20L8.13 18.31L5.87 20.28L3.72 18.13L5.69 15.87L4.80 13.73L1.81 13.52L1.81 10.48L4.80 10.27L5.69 8.13L3.72 5.87L5.87 3.72L8.13 5.69Z"/><circle cx="12" cy="12" r="3.3"/></svg>';
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The size of the page itself. When an iPhone zooms in on a text box, window.innerWidth shrinks but the page does not,
+  // so the board would be drawn for one size and shown at another: cut off, with taps landing next to the arrows.
+  function scrW() { return document.documentElement.clientWidth || window.innerWidth; }
+  function scrH() { return document.documentElement.clientHeight || window.innerHeight; }
+  // iPhones zoom in on small text boxes and then stay zoomed. Pinching still works there with this set.
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (IOS) (function () { var m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1'; })();
+  // The on-screen keyboard pushes the page up and shrinks it. Once it is gone, everything goes back to its place.
+  function settlePage() {
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'range') return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+    window.dispatchEvent(new Event('resize'));
+  }
+  function settleSoon() { [60, 350, 900].forEach(function (t) { setTimeout(settlePage, t); }); }
+  document.addEventListener('focusout', function (ev) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && ev.target.type !== 'range') settleSoon(); });
+  window.addEventListener('orientationchange', settleSoon);
+  window.addEventListener('pageshow', settleSoon);
 
   // One day on the lake. Sun height (percent of screen) moves with progress.
   var CHAPTERS = [
@@ -184,7 +204,7 @@
   // Matchday has its own pitch.
   function rotating() { return !!current && current.goal !== 'moon' && !current.scene && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
-  function noRewind() { return !!current && (current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily'); }
+  function noRewind() { return !!current && (current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
   function shownBackground() { var b = backgroundChoice(); return b === 'default' ? CYCLE[bgCycle.i] : b; }
   function cycleSeconds() { return M.patternSeconds(colors.music); }
@@ -446,6 +466,9 @@
     begin({ id: info.prefix + (index + 1), set: set, index: index, mode: 'levels', level: lvl, title: info.title + (index + 1 + (info.offset || 0)),
       chapter: info.season ? SEASONS[set] : chapterFor(index, list.length), sunY: 72 - Math.sin(Math.min(index / (list.length - 1), 1) * Math.PI) * 58 });
   }
+  // Where the sun (or moon) stands at each time of day, so it rises and sets when the background changes.
+  var SUN_AT = [64, 40, 17, 66, 28];
+  function sunFor(ch) { var i = CHAPTERS.indexOf(ch); return i < 0 ? 34 : SUN_AT[i]; }
   function timeChapter() { var h = new Date().getHours(); return h < 6 ? 4 : h < 10 ? 0 : h < 14 ? 1 : h < 18 ? 2 : h < 21 ? 3 : 4; }
   // Open water keeps the usual sky unless the player picks another background.
   var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'],
@@ -521,7 +544,7 @@
       setTimeout(function () { old.remove(); }, BG_FADE + 60);
     }
     current.chapter = backgroundPalette();
-    applyChapter(current.chapter, 34);
+    applyChapter(current.chapter, sunFor(current.chapter));
     applySeason(next);
     // The sun stays until the new scene has covered it.
     if (next && sunWasOn && !reduced) {
@@ -750,12 +773,12 @@
   /* Boarding Up: solo levels on several linked boards. Fixed seeds, so every player gets the same boards. */
   var BOARD_NAMES = ['Pier', 'Reeds', 'Isle', 'Cove'];
   var BOARDING = [
-    { caption: 'Two boards! Twin-Linked arrows leave together, so clear the way on both.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, lives: 5 } },
-    { caption: 'Sniper arrows fly to the other board and knock out the first arrow they hit.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noTwins: true, lives: 5 } },
-    { caption: 'Both kinds together. Plan which board to play next.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, lives: 5 } },
-    { caption: 'Four boards now, in two rows. Snipers can fly up and down too.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, lives: 6 } },
-    { caption: 'Special arrows join in: compass, patient and moon and star.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, compass: 1, patient: 1, sleepers: 1, lives: 6 } },
-    { caption: 'Ghost, phase and reverse arrows on every board.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 2, ghosts: 1, phases: 1, unos: 1, lives: 6 } },
+    { caption: 'Two boards at once! Clear them both. The arrow button at the edge takes you to the other one.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 0, noSnipers: true, noTwins: true, lives: 5 } },
+    { caption: 'Two boards again, now with a mirror in the way.', spec: { n: 2, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, lives: 5 } },
+    { caption: 'Bigger boards, with twins that leave together.', spec: { n: 2, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, noSnipers: true, noTwins: true, lives: 5 } },
+    { caption: 'Four boards now, in two rows.', spec: { n: 4, w: 5, h: 6, minLen: 2, maxLen: 4, depth: 4, twins: 0, mirrors: 1, noSnipers: true, noTwins: true, lives: 6 } },
+    { caption: 'Special arrows join in: compass, patient and moon and star.', spec: { n: 4, w: 6, h: 7, minLen: 2, maxLen: 5, depth: 5, twins: 1, mirrors: 1, compass: 1, patient: 1, sleepers: 1, noSnipers: true, noTwins: true, lives: 6 } },
+    { caption: 'Ghost, phase and reverse arrows on every board.', spec: { n: 4, w: 6, h: 8, minLen: 2, maxLen: 5, depth: 6, twins: 1, mirrors: 2, ghosts: 1, phases: 1, unos: 1, noSnipers: true, noTwins: true, lives: 6 } },
     { hidden: true, caption: 'The big one: four full boards and every kind of arrow.', spec: { n: 4, w: 7, h: 9, minLen: 2, maxLen: 6, depth: 7, twins: 1, mirrors: 2, compass: 1, sleepers: 1, patient: 1, ghosts: 1, phases: 1, unos: 1, reds: 1, lives: 6 } },
     // Hand-made specials, each with its own rules. set groups them in the level list.
     { set: 'match', title: 'Matchday 1', special: 'fb1', caption: 'Kick the ball into the goal on the right. The goal on the left is your own.' },
@@ -822,7 +845,7 @@
     { set: 'hostage', title: 'Hostages 6', caption: 'Three hostages on four big boards, with portals and envelopes in the way.', spec: { n: 4, w: 7, h: 8, minLen: 2, maxLen: 6, depth: 6, twins: 1, mirrors: 1, noSnipers: true, portals: 2, envelopes: 2, couriers: 1, hostages: 3, hostageSlack: 2, lives: 7 } },
     { set: 'match', title: 'Matchday 6', special: 'fb6', caption: 'Long-range tacklers. The one you need can be several boards away from the defender, or from the ball.' }
   ];
-  var BOARDING_SETS = [['', 'Double Trouble', 'Solo levels on several boards at once. You play every board, and twin-linked and sniper arrows link them.'],
+  var BOARDING_SETS = [['', 'Double Trouble', 'Solo levels on several boards at once. You play every board, and each one only has arrows that stay on their own board.'],
     ['twin', 'Twin-Linked', 'Twin-Linked arrows leave together with their twins on the other boards, so every path must be clear. The +number shows how many other boards have its twins.'],
     ['sniper', 'Snipers', 'A sniper arrow flies on to the next board and knocks out the first arrow it hits there. The hit does not count as a move.'],
     ['portal', 'Portal Arrows', 'A portal arrow does not leave for good: a portal opens, and it comes out of another one on the next board, and on the next, for as long as boards lie in its way. Its way must be clear on all of them. Blocked anywhere, it comes all the way back.'],
@@ -1549,23 +1572,6 @@
   function poemCheck() {
     if (ended || current.mode !== 'poem') return;
     if (E.slotsDone(current.level, state)) { poemLineDone(); return; }
-    // No winning play left on this line counts as a loss.
-    var sol = E.solveSpecial(current.level, state, 40000);
-    // Any order that can still spell the word is fine. Only when none is left does the line stop, and even then
-    // it is not lost: the player can step back to the last position that could still be finished, or start over.
-    if (!sol.solved && sol.exhausted) { setCaption('These letters can no longer all reach their slots.'); whenIdle(function () { setTimeout(poemStuckSheet, 500); }); }
-  }
-  function poemStuckSheet() {
-    if (ended || current.mode !== 'poem' || $('sheetHost').querySelector('#pbBack')) return;
-    var s = sheet('<h2>Not from here</h2><p>These letters can no longer all reach their slots. There is more than one way to write this line: go back to where it could still be finished and try another order.</p>' +
-      '<button class="primary" id="pbBack">Go back a few moves</button><button class="secondary" id="pbRestart">Start the line again</button>');
-    s.querySelector('#pbBack').onclick = function () {
-      closeSheet();
-      // step back until the line can be finished again
-      while (poemUndo.length) { poemRewind(); var t = E.solveSpecial(current.level, state, 40000); if (t.solved || !t.exhausted) break; }
-      setCaption('Back to where the line can still be written. Try another order.');
-    };
-    s.querySelector('#pbRestart').onclick = function () { closeSheet(); poemProgress(POEMS[current.poem].id).rewound = true; save('unwind.progress2', progress); openPoem(current.line, current.poem); };
   }
   function poemLineDone() {
     var c = current, P = POEMS[c.poem], pr = poemProgress(P.id), i = c.line;
@@ -1867,7 +1873,7 @@
     if (sol.solved && sol.first >= 0) {
       hintArrow = sol.first; hintStart = performance.now(); hintsLeft--; hintsUsed++;
       pluck(M.hz(M.THEMES[wantedTheme()].pent[7]), 0, 0.12, 1); focusArrow(hintArrow); track('hint_used', { poem: true });
-    } else setCaption('No winning moves are left on this line.');
+    } else setCaption('This line cannot be finished from here. Rewind a few moves.');
     refresh();
   }
   // Tapping the line's message: watch how it works, or go back to a line already written.
@@ -1890,8 +1896,6 @@
   function poemRewind() {
     var u = poemUndo.pop(); if (!u) return;
     tune.length = Math.min(tune.length, u.launches);
-    // Stepping back means the line (and so the fable) was not written perfectly.
-    if (current && current.mode === 'poem') { current.rewound = true; poemProgress(POEMS[current.poem].id).rewound = true; }
     state.removed = u.removed; state.launches = u.launches; state.history = u.history; state.snaps = u.snaps; state.props = u.props; state.ghostFlip = u.ghostFlip; state.falls = [];
     trips = []; bounces = {}; flights = [];
     current.level.arrows.forEach(function (a) { if (a.kind === 'compass') { angles[a.id] = E.dirOf(a, state) * 90; a.vis = angles[a.id]; } });
@@ -1972,7 +1976,7 @@
     var stars = []; for (var s = 0; s < 70; s++) stars.push([Math.random(), Math.random() * 0.55, Math.random() * 1.4 + 0.4, Math.random() * 6]);
     var draw = function (now) {
       if (!alive) return;
-      var W = window.innerWidth, H = window.innerHeight;
+      var W = scrW(), H = scrH();
       if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       var sea = H * 0.62, sky = g.createLinearGradient(0, 0, 0, sea); sky.addColorStop(0, '#0b1230'); sky.addColorStop(1, '#2a3566');
@@ -3041,13 +3045,13 @@
     el.hidden = false;
     placeBoardMap();
   }
-  // It sits just above the level's message, whatever its height; on wide screens, in the corner.
   function placeBoardMap() {
     var el = $('boardMap'), cap = $('caption');
     if (!el || el.hidden) return;
-    if (vw >= 760 || !cap.classList.contains('on')) { el.style.bottom = ''; return; }
-    var r = cap.getBoundingClientRect();
-    el.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px';
+    if (vw >= 760) { el.style.top = el.style.bottom = el.style.right = ''; return; }
+    // On phones it sits in the row under the title, beside the background button, so it never covers a board or its buttons.
+    var row = viewTop - 41; if (document.body.classList.contains('bgup')) row = viewTop - 35;
+    el.style.bottom = 'auto'; el.style.top = Math.round(row) + 'px'; el.style.right = document.body.classList.contains('bgup') ? '12px' : '56px';
   }
   /* Pausing in a room: when half or more of the players pause, the game and clock stop for everyone until all are back.
      The host can end it when only one player is still paused. The other players are simulated here. */
@@ -3221,7 +3225,7 @@
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
-  var VERSION = '0.9.0.35', BUILD = '2026.12.26-b37';
+  var VERSION = '0.9.0.35', BUILD = '2026.12.27-b38';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3708,7 +3712,7 @@
     timeLeft = c.level.timeLimit ? c.level.timeLimit * 1000 : null; lastSecond = -1;
     $('timer').hidden = timeLeft === null; $('timebar').hidden = timeLeft === null;
     $('timer').classList.remove('low');
-    applyChapter(c.chapter, c.sunY);
+    applyChapter(c.chapter, c.mode === 'levels' ? c.sunY : sunFor(c.chapter));
     applySeason(c.scene || (c.background ? (SEASONS[shownBackground()] ? shownBackground() : null) : c.level.season));
     $('where').textContent = c.mode === 'endless' || c.mode === 'daily' || c.coop || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
     if (c.level.flowers && c.level.flowers.length) sendBee(0, performance.now() + 900);
@@ -3863,9 +3867,7 @@
       if (!stuck && stuckShown) { stuckShown = false; setCaption(baseCaption()); }
       if (!stuck && current.level.big) setCaption(baseCaption());
     }
-    $('mute').innerHTML = (audioPrefs.music || audioPrefs.sound)
-      ? '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>'
-      : '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path d="m3 3 18 18"/></svg>';
+    $('mute').innerHTML = GEAR;
   }
 
   /* ---------- Board geometry ---------- */
@@ -3876,7 +3878,7 @@
     // Big boards draw at a lower resolution, which keeps them smooth on phones.
     var bigBoard = current && current.level.big, area = current ? current.level.w * current.level.h : 0;
     var dpr = Math.min(window.devicePixelRatio || 1, area > 700 ? 1.5 : bigBoard ? 2 : 3);
-    vw = window.innerWidth; vh = window.innerHeight;
+    vw = scrW(); vh = scrH();
     boardDpr = dpr;
     // Setting a canvas size wipes it, so it is only touched when the size really changes.
     var cw = Math.round(vw * dpr), ch = Math.round(vh * dpr);
@@ -3886,10 +3888,13 @@
     viewTop = document.querySelector('header.ui').getBoundingClientRect().bottom + 10;
     // The background button is always there; where the board has no row of effect chips, it gets a row of its own.
     $('bgButton').hidden = !!current.scene;
-    if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += E.effectsOf(current.level).length > 3 && vw < 340 ? 76 : 44; }
+    var chips = E.effectsOf(current.level).length, up = vh < 620 && !chips;
+    document.body.classList.toggle('bgup', up && !current.scene);
+    if (up) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = (viewTop - 10 - 42) + 'px'; if (current.coop && vw < 760) viewTop += 34; }   // short screens: up in the header, beside the settings
+    else if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += chips > 3 && vw < 340 ? 76 : 44; }
     else { $('bgButton').style.top = viewTop + 'px'; viewTop += 44; }
-    viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - 54;
-    var l = current.level, sideW = vw - 32 - (current.coop ? 92 : 0), padY = current.coop ? 84 : 0;
+    viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - (vh < 620 ? 46 : current.coop ? 72 : 58);
+    var l = current.level, sideW = vw - 32 - (current.coop ? 92 : 0), padY = current.coop ? (vh < 620 ? 64 : 84) : 0;
     fitCs = Math.min(sideW / l.w, (viewBottom - viewTop - padY) / l.h, 68);
     // Boards too big to tap at full view open zoomed in, and can be moved around.
     if (!cam && l.big && fitCs < MIN_TAP) {
@@ -3905,7 +3910,7 @@
       if (current.coop) cs = fitCs * coopZoomK;
       ox = (vw - cs * l.w) / 2; oy = viewTop + (viewBottom - viewTop - cs * l.h) / 2;
     }
-    coopNav();
+    coopNav(); placeBoardMap();
   }
   function applyCam() {
     var l = current.level;
@@ -4031,6 +4036,9 @@
     return grp.members.some(function (m) { var B = coop.boards[m[0]]; return B && B.level.arrows[m[1]] !== a && !(B.state && B.state.removed[m[1]]); });
   }
   var sealBoards = null;
+  // A padlock is drawn while it is locked, and until its opening has played.
+  var LOCK_OPEN = 700;
+  function lockShows(a, now) { return sealedNowA(a) || (a.unlockAt !== undefined && now < a.unlockAt + LOCK_OPEN); }
   function sealedNowA(a) {
     if (!a.sealFrom) return false;
     var bs = sealBoards || (coop && coop.boards); if (!bs) return false;
@@ -4050,8 +4058,33 @@
     if (a.kind === 'twin' && stillLinked(a)) { var tw = litMode ? CHAPTERS[3].twins : colors.twins; return tw[(a.pair || 0) % tw.length]; }
     if (litMode) return a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length];
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
-    return a.kind === 'compass' ? colors.compass : colors.ink;
+    return a.kind === 'compass' ? colors.compass : visColor(a);
   }
+  /* Play your way, Colourful arrows: plain arrows get different colours, so arrows close together do not run into each
+     other for the eye (visual crowding). The colours keep away from every colour an arrow type uses. Arrows with a
+     symbol of their own keep the usual colour. */
+  var VIS = { Dawn: ['#bb1cb5', '#001e00', '#1c560b', '#705e90', '#1f00b7'], Morning: ['#9c6f97', '#1f00b7', '#320100', '#6d0057', '#e50a7a'], Noon: ['#946283', '#2b2fd3', '#320100', '#6d0057', '#0e4b00'], Dusk: ['#64ee40', '#41f9c7', '#fcc3e8', '#fbfc30', '#c6e3ab'], Night: ['#139948', '#c849e4', '#1a83db', '#aa705b', '#b8b91c'], Winter: ['#c930c2', '#800953', '#320100', '#856c7c', '#1c560b'], Spring: ['#180b96', '#297d0f', '#6d0057', '#70637b', '#210730'], Summer: ['#890185', '#826c80', '#6f1a11', '#1f00b7', '#1c560b'], Coast: ['#139948', '#c849e4', '#1a83db', '#ab6d6c', '#b8b91c'], Autumn: ['#121176', '#6d0057', '#23424c', '#3f03c2', '#8a0700'] };
+  function visPlain(a) { return a.kind === 'plain' && a.ghostPhase === undefined && !a.red && a.key === undefined && !a.isKey && !a.courier && !a.mail && !a.wait && !(a.sealFrom && lockShows(a, performance.now())) && a.coopGroup === undefined; }
+  function visIndex(level) {
+    if (level._vis) return level._vis;
+    var at = {}, idx = level._vis = {}, used = [0, 0, 0, 0, 0, 0];
+    level.arrows.forEach(function (a) { a.cells.forEach(function (c) { at[c[1] * level.w + c[0]] = a.id; }); });
+    level.arrows.forEach(function (a) {
+      // Neighbours never share a colour if it can be helped; arrows two squares away only if there is none left.
+      var cost = used.map(function (u) { return u * 0.35; });
+      a.cells.forEach(function (c) { for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var x = c[0] + dx, y = c[1] + dy; if (x < 0 || y < 0 || x >= level.w || y >= level.h) continue; var o = at[y * level.w + x]; if (o === undefined || o === a.id || idx[o] === undefined) continue; cost[idx[o]] += Math.max(Math.abs(dx), Math.abs(dy)) === 1 ? 40 : 6; } });
+      var best = 0; for (var i = 1; i < cost.length; i++) if (cost[i] < cost[best]) best = i;
+      idx[a.id] = best; used[best]++;
+    });
+    return idx;
+  }
+  function visColor(a) {
+    if (!playPrefs.colours || !visPlain(a)) return colors.ink;
+    var L = drawnLevel || (current && current.level), v = VIS[String(colors.name).split(' ')[0]];
+    if (!v || !L || L.arrows[a.id] !== a) return colors.ink;
+    var i = visIndex(L)[a.id]; return i ? v[i - 1] : colors.ink;
+  }
+  var drawnLevel = null;
   /* The effects an arrow shows, in the same order drawTraits draws their symbols, each with its own colour (effects
      without one of their own use the arrow's plain colour). Returns null unless at least two colours differ. */
   function sectionColors(a) {
@@ -4065,7 +4098,7 @@
     if (a.portal) out.push(dark ? '#5fe0d0' : '#0f8a8a');
     if (a.trigger) out.push(dark ? '#ffe14a' : '#b08d00');
     if (a.courier) out.push(plain);
-    if (a.sealFrom) out.push(plain);
+    if (a.sealFrom && lockShows(a, performance.now())) out.push(plain);
     if (a.mail) out.push(plain);
     if (a.hostage && !state.removed[a.id]) out.push(dark ? '#e0a070' : '#8a4b1c');
     if (a.wait && left < a.wait) out.push(plain);
@@ -4246,7 +4279,7 @@
         var c = px(a.cells[0]), r = cs * 0.37, target = angles[a.id];
         setStroke(color, Math.max(1.5, cs * (0.05 + amt * 0.03)), (0.6 + amt * 0.4) * f * alpha);
         ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
-        var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * (reduced ? 1 : 0.11));
+        var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * 0.11);
         var rad = show * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), off = shift * cs;
         var hx = c.x + ux * (r * 0.62 + off), hy = c.y + uy * (r * 0.62 + off);
         setStroke(color, width, f * alpha);
@@ -4782,7 +4815,7 @@
         var w = box.querySelector('.pwhistle'); w.classList.remove('on'); void w.offsetWidth; w.classList.add('on');
       } else {
         var i; do i = Math.floor(Math.random() * SHOUTS.length); while (i === lastSay); lastSay = i;
-        var el = document.createElement('span'), narrow = window.innerWidth < 700;
+        var el = document.createElement('span'), narrow = scrW() < 700;
         el.className = 'pshout ' + (Math.random() < 0.5 ? 'l' : 'r');
         el.style.setProperty('--c', SHOUTS[i][1]);
         // On a phone the board fills the width, so the shouts come from the sky above it.
@@ -5390,8 +5423,8 @@
     if (a.portal) items.push(function (c) { drawPortalIcon(c, cs * 0.28, color, now); });
     if (a.trigger) items.push(function (c) { drawBolt(c, cs * 0.29, color); });
     if (a.courier) items.push(function (c) { drawKeycard(c, cs * 0.3, color, String(a.pairNo || a.courier.b + 1)); });
-    // A locked arrow keeps its padlock once it opens, with the shackle up, so the pair can still be read.
-    if (a.sealFrom) items.push(function (c) { var op = sealedNowA(a) ? 0 : a.unlockAt ? Math.min(1, Math.max(0, (now - a.unlockAt) / 420)) : 1; drawPadlock(c, cs * 0.3, String(a.pairNo || a.sealFrom[0] + 1), op); });
+    // The padlock springs open, and then it is gone: from there on it is an arrow like any other.
+    if (a.sealFrom && lockShows(a, now)) items.push(function (c) { var op = sealedNowA(a) ? 0 : a.unlockAt ? Math.min(1, Math.max(0, (now - a.unlockAt) / 420)) : 1; drawPadlock(c, cs * 0.3, String(a.pairNo || a.sealFrom[0] + 1), op); });
     if (a.mail) items.push(function (c) { drawEnvelope(c, cs * 0.3, color, String(a.mail.b + 1), false); });
     if (a.hostage) items.push(function (c) { drawHostage(c, cs * 0.3, state.hostage ? state.hostage[a.id] : a.hostage, now); });
     if (a.wait && left < a.wait) items.push(function (c) { badge(c, cs * 0.29, colors.card, colors.ink, String(a.wait - left), color); });
@@ -6104,7 +6137,7 @@
     return true;
   }
   // Arrows whose hold shows something on another board.
-  function holdable(a) { return (a.coopGroup !== undefined && stillLinked(a)) || a.sniper || a.portal || a.courier || a.sealFrom || a.mail; }
+  function holdable(a) { return (a.coopGroup !== undefined && stillLinked(a)) || a.sniper || a.portal || a.courier || (a.sealFrom && sealedNowA(a)) || a.mail; }
   canvas.addEventListener('pointerdown', function (ev) {
     if (!current || $('sheetHost').firstChild) return;
     audio();
@@ -6270,8 +6303,9 @@
     $('sheetHost').querySelectorAll('.cardbox').forEach(function (box) {
       var btn = box.querySelector('.card .close');
       if (!btn) return;
-      box.querySelectorAll(':scope > .close').forEach(function (old) { old.remove(); });
+      box.querySelectorAll(':scope > .close,:scope > .sheetgear').forEach(function (old) { old.remove(); });
       box.appendChild(btn);
+      var gear = box.querySelector('.card .sheetgear'); if (gear) { box.appendChild(gear); gear.onclick = function () { audio(); settingsSheet(function () { levelsSheet(); }); }; }
       box.classList.add('hasclose');
     });
   }
@@ -6503,7 +6537,7 @@
       else if (what === 'guide') glStart();
       else if (what === 'extra') levelsSheet('extra');
       else if (what === 'daily') openDaily();
-      else if (what === 'settings') settingsSheet();
+      else if (what === 'settings') settingsSheet(null);
       else if (what === 'leave') { netSend({ t: 'leave' }); netClose(); coop.online = null; var lastL = progress.last || { set: 'calm', index: 0 }; openLevel(lastL.set || 'calm', lastL.index || 0); }
     };
     s.querySelector('#begin').onclick = function () { go('play'); };
@@ -6528,7 +6562,7 @@
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
     if (LEVEL_TABS.indexOf(tab) < 0) tab = 'calm';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
-    var html = '<div class="row"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
+    var html = '<div class="row"><h2>A day on the lake</h2><button class="sheetgear" id="lvGear" aria-label="Settings">' + GEAR + '</button><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
     html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     // Demo: locked tabs show only a note (the tab bar above still shows which one is selected).
@@ -6583,7 +6617,7 @@
       if (DEMO) html += demoLockBox();
     }
     if (tab === 'poems') {
-      html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. If a line can no longer be finished, it is lost, and you try that line again. The hint button can take you back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
+      html += '<p class="note">Write a poem one line at a time. Compass arrows push the letters sideways, and letters with nothing under them fall. Rewind as much as you like: there is no wrong move that ends a line. Tap the message to go back to an earlier line.</p><div class="lv wide">' + POEMS.map(function (P, i) {
         var pr = poemProgress(P.id), started = !pr.finished && (pr.at > 0 || pr.written.length);
         return '<button data-poem="' + i + '" class="' + (progress.done[P.id] ? 'done ' : '') + (progress.perfect[P.id] ? 'perfect' : '') + '" aria-label="' + P.title + '"><span>' + P.title + '</span>' + (started ? '<span>· Line ' + (pr.at + 1) + '</span>' : '') + (progress.done[P.id] ? MOON_MARK : '') + (progress.perfect[P.id] ? STAR_MARK : '') + '</button>';
       }).join('') + '</div>';
@@ -7483,6 +7517,7 @@
     capTipTimer = setTimeout(function tryTip() {
       var cap = $('caption');
       if (!cap.classList.contains('watchable') || ended || !current) return;
+      if (scrH() < 740) return;   // it would cover the board
       if ($('sheetHost').firstChild || !$('intro').hidden || !$('loading').hidden) { capTipTimer = setTimeout(tryTip, 700); return; }
       showCaptionTip(poemBack ? { text: 'Tap this message to go back to an earlier line, or to watch how it works again.', key: 'poemBackTip' } : null);
     }, 1400);
@@ -7498,8 +7533,9 @@
     tip.querySelector('button').onclick = function (ev) { ev.stopPropagation(); dismissCaptionTip(); };
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
     var r = $('caption').getBoundingClientRect();
-    tip.style.bottom = (window.innerHeight - r.top + 12) + 'px';
+    tip.style.bottom = (scrH() - r.top + 12) + 'px';
     tip.hidden = false; $('caption').classList.add('tipglow');
+    clearTimeout(capTipTimer); capTipTimer = setTimeout(function () { if (!tip.hidden) dismissCaptionTip(); }, 9000);
   }
   function hideCaptionTip() { clearTimeout(capTipTimer); if ($('capTip')) $('capTip').hidden = true; $('caption').classList.remove('tipglow'); }
   function dismissCaptionTip() {
@@ -8072,7 +8108,7 @@
       var body = {
         category: s.querySelector('#rCat').value, message: msg,
         contact: s.querySelector('#rContact').value.trim(), website: s.querySelector('#rWebsite').value,
-        meta: { build: VERSION + ' (' + BUILD + ')', lang: window.UnwindI18n.lang(), where: where, screen: innerWidth + 'x' + innerHeight + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
+        meta: { build: VERSION + ' (' + BUILD + ')', lang: window.UnwindI18n.lang(), where: where, screen: scrW() + 'x' + scrH() + (Math.abs(innerWidth - scrW()) > 2 ? ' (seen ' + innerWidth + 'x' + innerHeight + ')' : '') + (reduced ? ' reduced motion' : '') + ' @' + (window.devicePixelRatio || 1), ua: navigator.userAgent, host: location.hostname || 'file' }
       };
       var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
       fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
@@ -8091,8 +8127,12 @@
   }
   var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
   var FOLLOW_ROWS = [['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
-    ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.']];
-  function settingsSheet() {
+    ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.'],
+    ['colours', 'Colourful arrows (visual crowding)', 'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.', 'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.']];
+  // back: where the close button leads (the level list, when it was opened from there). Left out: as before.
+  var settingsBack = null;
+  function settingsSheet(back) {
+    if (back !== undefined) settingsBack = back;
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
     var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div><div class="tabs two" role="tablist">' + SETTINGS_TABS.map(function (k) { return '<button role="tab" data-stab="' + k[0] + '" aria-selected="' + (k[0] === tab0) + '">' + k[1] + '</button>'; }).join('') + '</div><div class="pane" data-pane="general">' + languageRow() +
@@ -8113,7 +8153,7 @@
     var s = sheet(html);
     var followSay = function () { FOLLOW_ROWS.forEach(function (f) { s.querySelector('[data-say="' + f[0] + '"]').textContent = f[playPrefs[f[0]] ? 2 : 3]; }); };
     followSay();
-    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); }; });
+    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'colours') { boardLayer = null; lastDrawn = 0; refresh(); } }; });
     s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
       s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
       s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
@@ -8124,7 +8164,7 @@
     s.querySelector('#toMenu').onclick = function () { if (g3) g3Leave(startMenu); else startMenu(); };
     var showNow = function () { s.querySelector('#nowPlaying').textContent = audioPrefs.music ? 'Now playing: ' + M.THEMES[wantedTheme()].name : 'Music is off'; };
     showNow();
-    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#x').onclick = function () { var b = settingsBack; settingsBack = null; if (b) b(); else closeSheet(); };
     s.querySelector('#sMusic').onclick = function () {
       audioPrefs.music = !audioPrefs.music; save('unwind.audio', audioPrefs);
       audio();
@@ -8221,7 +8261,7 @@
   $('bGuide').onclick = function () { audio(); guideSheet(); };
   $('bLevels').onclick = function () { audio(); levelsSheet(); };
   $('bMenu').onclick = function () { audio(); startMenu(); };
-  $('mute').onclick = function () { audio(); settingsSheet(); };
+  $('mute').onclick = function () { audio(); settingsSheet(null); };
 
   /* ---------- Hidden analytics view: add #debug or ?debug=1 to the address ---------- */
   function debugSheet() {

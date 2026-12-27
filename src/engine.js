@@ -1310,6 +1310,8 @@
     var reserveCount = Math.round(w * h * ((spec.flowers || 0) + (spec.gaps || 0)));
     for (var ri = 0; ri < reserveCount; ri++) {
       var rx = Math.floor(r() * w), ry = Math.floor(r() * h), rk = ry * w + rx;
+      // Open Waters: open squares are spread out, never side by side, so they do not add up to one big hole.
+      if (spec.fill && ((rx > 0 && reserved[rk - 1]) || (rx < w - 1 && reserved[rk + 1]) || reserved[rk - w] || reserved[rk + w])) continue;
       if (!occ[rk]) { occ[rk] = true; reserved[rk] = 1; }
     }
     var placedMirrors = [];
@@ -1359,7 +1361,7 @@
     }
     if (twinsLeft > 0 || compassLeft > 0) return null;
     // Stretch arrow tails into leftover gaps. A tail may only enter a cell that no arrow leaving at the same time or sooner needs to pass through.
-    if (spec.big) {
+    var stretchTails = function (longest) {
       var rayMax = {};
       groups.forEach(function (g, i) {
         g.forEach(function (a) {
@@ -1373,19 +1375,67 @@
         groups.forEach(function (g, i) {
           g.forEach(function (a) {
             if (a.kind === 'compass') return;
-            for (var extend = true; extend;) {
+            for (var extend = a.cells.length < longest; extend;) {
               extend = false;
               var tail = a.cells[0], dirs = shuffle([0, 1, 2, 3], r);
               for (var e = 0; e < 4; e++) {
                 var ex = tail[0] + DX[dirs[e]], ey = tail[1] + DY[dirs[e]], ek = ey * w + ex;
                 if (!free(ex, ey) || (rayMax[ek] !== undefined && rayMax[ek] >= i)) continue;
-                a.cells.unshift([ex, ey]); occ[ek] = true; extend = grew = true;
+                a.cells.unshift([ex, ey]); occ[ek] = true; grew = true; extend = a.cells.length < longest;
                 break;
               }
             }
           });
         });
       }
+    };
+    if (spec.big) stretchTails(Infinity);
+    // The last check (Open Waters): any gap left gets an arrow of its own, slipped into the solution at a moment when its
+    // way out is open and it is in nobody else's way. Every other arrow can still leave just as before.
+    if (spec.fill) {
+      for (var filled = true; filled;) {
+        filled = false;
+        // A later group leaves earlier. holder: whose body is on a square. crossed: the last to leave across it.
+        var holder = {}, crossed = {};
+        groups.forEach(function (g, i) {
+          g.forEach(function (a) {
+            a.cells.forEach(function (c) { holder[c[1] * w + c[0]] = i; });
+            var hd = a.cells[a.cells.length - 1];
+            rayCells(hd[0], hd[1], a.dir).forEach(function (k) { crossed[k] = i; });
+          });
+        });
+        var bestFill = null;
+        candidates().forEach(function (hc) {
+          var hk = hc[1] * w + hc[0];
+          if (reserved[hk] || (bestFill && bestFill.cells.length >= 5)) return;
+          for (var d = 0; d < 4; d++) {
+            var way = rayCells(hc[0], hc[1], d), onWay = {}, before = groups.length;
+            way.forEach(function (k) { onWay[k] = 1; if (holder[k] !== undefined) before = Math.min(before, holder[k]); });
+            var after = crossed[hk] === undefined ? -1 : crossed[hk];
+            if (onWay[hk] || after >= before) continue;
+            var cells = [hc], mine = {}, cur = hc, dirs = [(d + 2) % 4]; mine[hk] = 1;
+            while (cells.length < spec.maxLen) {
+              var step = null;
+              for (var q = 0; q < dirs.length && !step; q++) {
+                var sx = cur[0] + DX[dirs[q]], sy = cur[1] + DY[dirs[q]], sk = sy * w + sx;
+                if (!free(sx, sy) || onWay[sk] || mine[sk] || (crossed[sk] !== undefined && crossed[sk] >= before)) continue;
+                step = { c: [sx, sy], k: sk };
+              }
+              if (!step) break;
+              cells.push(step.c); mine[step.k] = 1; cur = step.c; if (crossed[step.k] !== undefined) after = Math.max(after, crossed[step.k]);
+              dirs = shuffle([0, 1, 2, 3], r);
+            }
+            if (cells.length >= 2 && (!bestFill || cells.length > bestFill.cells.length)) bestFill = { cells: cells, dir: d, at: after + 1 };
+          }
+        });
+        if (bestFill) {
+          bestFill.cells.forEach(function (c) { occ[c[1] * w + c[0]] = true; });
+          groups.splice(bestFill.at, 0, [{ kind: 'plain', cells: bestFill.cells.slice().reverse(), dir: bestFill.dir }]);
+          filled = true;
+        }
+      }
+      // Single squares are left: the arrows next to them grow into them.
+      stretchTails(spec.big ? Infinity : spec.maxLen + 2);
     }
     // Groups leave in reverse order, so group i leaves after (n - 1 - i) launches.
     var arrows = [], n = groups.length;
@@ -2124,7 +2174,7 @@
       // Red cards can trap you, so big maps use few of them and give them more time.
       reds: special.reds ? Math.min(more(1), 1 + Math.floor(scale / 5)) : 0, redSlack: scale > 1 ? 0.12 : 0,
       triggers: special.triggers ? more(1 + extraOf + (hard ? 1 : 0)) : 0,
-      flowers: fx.indexOf('spring') >= 0 ? 0.24 : 0, gaps: Math.max(fx.indexOf('summer') >= 0 ? 0.14 : 0, fx.indexOf('autumn') >= 0 ? 0.24 : 0)
+      flowers: fx.indexOf('spring') >= 0 ? 0.24 : 0, fill: true, gaps: Math.max(fx.indexOf('summer') >= 0 ? 0.08 : 0, fx.indexOf('autumn') >= 0 ? 0.13 : 0)
     };
     if (bonus) spec[bonus] = Math.max(spec[bonus], more(1));
     return spec;
