@@ -3250,7 +3250,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.46', BUILD = '2026.12.27-b51';
+  var VERSION = '0.9.0.47', BUILD = '2026.12.27-b52';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4859,8 +4859,7 @@
     next(5000 + Math.random() * 3000);
   }
   /* ---------- Matchday's corner flags: tap one ---------- */
-  // The flag springs on its pole and a corner is taken: the ball curls over the pitch and rattles the other flag. Every
-  // third one is a goal, with confetti from both corners. The flags sit behind the board, so arrows always come first.
+  // Every third hit is a goal, with a big burst of confetti. The flags sit behind the board, so arrows always come first.
   var flagTaps = 0, flagBusy = 0;
   function pitchFlags() { return activeScene === 'pitch' && !$('seasonBg').hidden ? Array.prototype.slice.call($('seasonBg').querySelectorAll('.mover.pflag')) : []; }
   function flagAt(x, y) {
@@ -4873,8 +4872,8 @@
   function flagBoing(el, dir, force) {
     var r = el.getBoundingClientRect(), p = el.querySelector('.ppole').getBoundingClientRect(), n = [];
     el.style.transformOrigin = (p.left + p.width / 2 - r.left) + 'px ' + (p.bottom - r.top) + 'px';
-    for (var i = 0; i <= 28; i++) { var u = i / 28, a = dir * force * Math.exp(-3.6 * u) * Math.sin(u * 30); n.push({ transform: 'rotate(' + a.toFixed(2) + 'deg) skewX(' + (-a * 0.55).toFixed(2) + 'deg)' }); }
-    el.animate(n, { duration: reduced ? 700 : 1500 });
+    for (var i = 0; i <= 48; i++) { var u = i / 48, a = dir * force * Math.exp(-3.6 * u) * Math.sin(u * 44); n.push({ transform: 'rotate(' + a.toFixed(2) + 'deg) skewX(' + (-a * 0.55).toFixed(2) + 'deg)' }); }
+    el.animate(n, { duration: reduced ? 700 : 1800 });
     // The cloth flaps hard for a moment, then calms down again.
     var flaps = el.querySelectorAll('animate');
     flaps.forEach(function (m) { if (!m.dataset.dur) m.dataset.dur = m.getAttribute('dur'); m.setAttribute('dur', '0.45s'); });
@@ -4897,40 +4896,39 @@
     el.className = 'pshout ' + (side < 0 ? 'l' : 'r'); el.style.setProperty('--c', col); el.style.top = (scrW() < 700 ? 15 : 24) + '%'; el.textContent = T0(text);
     box.appendChild(el); setTimeout(function () { el.remove(); }, 2700);
   }
+  // Tapped: a ball flies in, from the far side of the screen or from above, and smacks into that flag's pole.
   function flagPlay(i) {
-    var flags = pitchFlags(), el = flags[i], other = flags[1 - i], now = performance.now(); if (!el || now < flagBusy) return;
-    flagBusy = now + (reduced ? 700 : 2300);
-    var side = i ? 1 : -1, layer = flagLayer(), a = flagFoot(el, layer);
-    flagBoing(el, -side, 26);
-    [196, 293.66, 220, 329.63].forEach(function (f, q) { pluck(f, q * 0.05, 0.07, 0.28); });
+    var el = pitchFlags()[i], now = performance.now(); if (!el || now < flagBusy) return;
+    flagBusy = now + (reduced ? 700 : 1500);
+    var side = i ? 1 : -1, layer = flagLayer();
     track('pitch_flag', {});
-    if (reduced || !other) return;
-    flagTaps++;
-    // On a phone the pitch is wider than the screen. With the other flag out of sight, the ball loops back to this one.
-    var or = other.getBoundingClientRect(), solo = or.right < 20 || or.left > scrW() - 20; if (solo) other = el;
-    var goal = flagTaps % 3 === 0, b = flagFoot(other, layer), dx = b.x - a.x, size = Math.max(16, a.tall * 0.36), high = solo ? a.y * 0.6 : Math.min(a.y * 0.72, Math.abs(dx) * 0.42), out0 = solo ? -side * scrW() * 0.42 : 0, T = 1250;
-    flagConfetti(layer, a, 12, 1.6);
-    // The corner: the ball goes up and over, spinning, and comes down on the other flag.
-    var out = document.createElement('div'); out.className = 'pcorner'; out.style.cssText = 'left:' + a.x + 'px;top:' + (a.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;margin-left:' + (-size / 2) + 'px;margin-top:' + (-size / 2) + 'px';
+    var twang = function (loud) { [146.8, 220, 164.8, 246.94, 185].forEach(function (f, q) { pluck(f, q * 0.055, loud / (1 + q * 0.35), 0.28); }); };
+    if (reduced) { flagBoing(el, side, 12); twang(0.1); return; }
+    var top = flagTaps % 2 === 1, goal = flagTaps % 3 === 2, nth = flagTaps++, a = flagFoot(el, layer), l = layer.getBoundingClientRect(), size = Math.max(18, a.tall * 0.38), T = top ? 560 : 640;
+    // Where the ball's edge meets the pole, and where it comes in from (just off the screen).
+    var hx = a.x - side * (size / 2 + a.tall * 0.025), hy = a.y - a.tall * (top ? 0.72 : 0.58);
+    var sx = top ? hx - side * Math.min(scrW() * 0.4, a.tall * 3.4) : (i ? -size : scrW() + size) - l.left, sy = top ? -size - l.top : hy - a.tall * 0.3, high = top ? 0 : Math.min((hy + l.top) * 0.5, Math.abs(hx - sx) * 0.2);
+    var out = document.createElement('div'); out.className = 'pcorner'; out.style.cssText = 'left:' + (-size / 2) + 'px;top:' + (-size / 2) + 'px;width:' + size + 'px;height:' + size + 'px';
     out.innerHTML = '<svg viewBox="-20 -20 40 40"><circle r="18" fill="#fdfdf8" stroke="#23252f" stroke-width="1.8"/><path d="M0-7.4 7-2.3 4.4 6H-4.4L-7-2.3ZM-6-17.6 0-13.6 6-17.6 3-18.6H-3ZM17.9-5 12.8-4.4 14 3 17.4 5.6ZM-17.9-5-12.8-4.4-14 3-17.4 5.6ZM8.6 11 13.4 9.4 12 13.6 6.6 16.8ZM-8.6 11-13.4 9.4-12 13.6-6.6 16.8Z" fill="#23252f"/><path d="M0-7.4V-13.6M7-2.3 12.8-4.4M4.4 6 8.6 11M-4.4 6-8.6 11M-7-2.3-12.8-4.4" stroke="#6d7180" stroke-width="1.5"/></svg>';
     layer.appendChild(out);
-    var fr = [], kick = 260;
-    for (var q = 0; q <= 24; q++) { var u = q / 24; fr.push({ transform: 'translate(' + (dx * u + out0 * Math.sin(u * Math.PI)).toFixed(1) + 'px,' + ((b.y - a.y) * u - high * 4 * u * (1 - u) - b.tall * 0.55 * u).toFixed(1) + 'px) rotate(' + (-side * 1080 * u).toFixed(0) + 'deg) scale(' + (1 + 0.5 * Math.sin(u * Math.PI)).toFixed(3) + ')' }); }
-    out.animate(fr, { duration: T, delay: kick, fill: 'both' });
-    pluck(98, kick / 1000, 0.16, 0.2); pluck(65.4, kick / 1000, 0.14, 0.25);
-    setTimeout(function () {
-      if (!out.isConnected) return;
-      if (solo) { side = -side; }
-      flagBoing(other, -side, goal ? 32 : 22); pluck(146.8, 0, 0.12, 0.2); [246.94, 349.23, 261.63].forEach(function (f, n) { pluck(f, 0.04 + n * 0.05, 0.06, 0.25); });
-      // Off the flag it drops and rolls away.
-      var y0 = b.y - a.y, back = [];
-      for (var n = 0; n <= 20; n++) { var u = n / 20, bounce = u < 0.3 ? -b.tall * 0.55 * (1 - Math.pow(u / 0.3, 2)) : -Math.abs(Math.sin((u - 0.3) / 0.7 * Math.PI * 2)) * b.tall * 0.4 * (1 - u); back.push({ transform: 'translate(' + (dx + side * b.tall * 1.9 * u).toFixed(1) + 'px,' + (y0 + bounce).toFixed(1) + 'px) rotate(' + (side * 520 * u - side * 1080).toFixed(0) + 'deg)', opacity: u < 0.75 ? 1 : (1 - u) * 4 }); }
-      out.animate(back, { duration: 950, fill: 'both' }).onfinish = function () { out.remove(); };
+    var fr = [];
+    for (var q = 0; q <= 20; q++) { var u = q / 20; fr.push({ transform: 'translate(' + (sx + (hx - sx) * u).toFixed(1) + 'px,' + (sy + (hy - sy) * u - high * 4 * u * (1 - u)).toFixed(1) + 'px) rotate(' + (side * 720 * u).toFixed(0) + 'deg) scale(' + (1.7 - 0.7 * u).toFixed(3) + ')' }); }
+    pluck(98, 0, 0.13, 0.18); pluck(65.4, 0, 0.12, 0.22);
+    out.animate(fr, { duration: T, fill: 'both' }).onfinish = function () {
+      if (!out.isConnected || !el.isConnected) { out.remove(); return; }
+      flagBoing(el, side, goal ? 32 : 25); twang(goal ? 0.16 : 0.13);
+      // Off the pole it drops to the grass, bounces and rolls away.
+      var g = a.y - size / 2, back = [];
+      for (var n = 0; n <= 32; n++) {
+        var u = n / 32, y = u < 0.28 ? hy + (g - hy) * Math.pow(u / 0.28, 2) - a.tall * 0.35 * Math.sin(u / 0.28 * Math.PI) : u < 0.58 ? g - a.tall * 0.34 * Math.sin((u - 0.28) / 0.3 * Math.PI) : u < 0.76 ? g - a.tall * 0.11 * Math.sin((u - 0.58) / 0.18 * Math.PI) : g;
+        back.push({ transform: 'translate(' + (hx - side * a.tall * 2.5 * (1 - Math.pow(1 - u, 1.6))).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (side * 720 - side * 640 * u).toFixed(0) + 'deg)', opacity: u < 0.82 ? 1 : (1 - u) / 0.18 });
+      }
+      out.animate(back, { duration: 1500, fill: 'both' }).onfinish = function () { out.remove(); };
       if (goal) {
-        flagConfetti(layer, b, 34, 2.2); flagConfetti(layer, a, 34, 2.2); flagShout(layer, b, 'GOOOAL!', '#ffd23f', -side);
+        flagConfetti(layer, a, 46, 2.4); flagShout(layer, a, 'GOOOAL!', '#ffd23f', side);
         [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach(function (f, m) { pluck(f, 0.12 + m * 0.11, 0.07, 0.7); });
-      } else { flagConfetti(layer, b, 10, 1.6); flagShout(layer, b, flagTaps % 3 === 1 ? 'WHAT A PASS!' : 'OL\u00c9!', flagTaps % 3 === 1 ? '#9fe8ff' : '#ff8a5c', -side); }
-    }, kick + T);
+      } else { flagConfetti(layer, a, 9, 1.8); flagShout(layer, a, nth % 3 ? 'OL\u00c9!' : 'SHOOT!', nth % 3 ? '#ff8a5c' : '#ffffff', side); }
+    };
   }
   (function () {
     var down = null;
