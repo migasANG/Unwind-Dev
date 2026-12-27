@@ -3247,7 +3247,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.36', BUILD = '2026.12.27-b41';
+  var VERSION = '0.9.0.37', BUILD = '2026.12.27-b42';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3314,7 +3314,7 @@
     if (fresh) lobby = { online: true, timers: [], pick: -1, status: '', askName: !load('unwind.onlineName', '') };
     var L = lobby, mine = null;
     // Guiding Light's newer rules live on both sides, so the room has to speak the same version.
-    if (room.settings.mode === 'guide' && room.settings.gv !== 5) { netSend({ t: 'leave' }); netClose(); onlineError((room.version || 0) < 32 ? 'Guiding Light online needs the newest room server. It is being updated: try again a little later.' : 'That room was opened with an older version of the game. Ask the host to reload the page.'); return; }
+    if (room.settings.mode === 'guide' && room.settings.gv !== 6) { netSend({ t: 'leave' }); netClose(); onlineError((room.version || 0) < 33 ? 'Guiding Light online needs the newest room server. It is being updated: try again a little later.' : 'That room was opened with an older version of the game. Ask the host to reload the page.'); return; }
     L.code = room.code; L.settings = room.settings; L.started = room.started;
     L.players = room.players.map(function (p) { var o = { pid: p.pid, name: p.name, ready: p.ready, seat: p.seat, online: p.online, host: p.pid === room.host, you: p.pid === me }; if (o.you) mine = o; return o; });
     if (mine) { L.players.splice(L.players.indexOf(mine), 1); L.players.unshift(mine); }
@@ -3333,7 +3333,7 @@
     if ($('sheetHost').firstChild) closeSheet();
     var S = m.settings, me = netPid(), names = [], you = 0;
     m.seats.forEach(function (p) { names[p.seat] = p.name; if (p.pid === me) you = p.seat; });
-    if (S.mode === 'guide' && S.gv === 5) {
+    if (S.mode === 'guide' && S.gv === 6) {
       if (lobby) lobby.timers.forEach(clearTimeout);
       lobby = null; save('unwind.lastRoom', net.code);
       if (g3 && g3.seed === m.seed) return;
@@ -3581,7 +3581,7 @@
     var seg = function (key, opts) { return '<div class="sizes lseg" role="group">' + opts.map(function (o) { return '<button data-set="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (String(S[key]) === String(o[0])) + '"' + (host ? '' : ' disabled') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
     var gameSeg = function () { return '<div class="sizes lseg" role="group">' + [['coop', 'Co-op boards'], ['guide3', 'Guiding Light']].map(function (o) { return '<button data-set="mode" data-v="' + o[0] + '" aria-pressed="' + (gkind === o[0]) + '"' + (host ? '' : ' disabled') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
     var sw = function (key, label, small) { return '<div class="setting"><span>' + label + '<small>' + small + '</small></span><button class="switch" role="switch" data-sw="' + key + '" aria-checked="' + !!S[key] + '"' + (host ? '' : ' disabled') + '></button></div>'; };
-    var gm = S.mode === 'guide', g3 = gm && S.gv === 5, crew = S.players > 2, gkind = S.mode !== 'guide' ? 'coop' : g3 ? 'guide3' : 'guide';
+    var gm = S.mode === 'guide', g3 = gm && S.gv === 6, crew = S.players > 2, gkind = S.mode !== 'guide' ? 'coop' : g3 ? 'guide3' : 'guide';
     var html = '<div class="row"><h2>' + (gm ? 'Guiding Light room' : 'Co-op room') + '</h2><button class="close" id="x" aria-label="Leave room">' + '&times;' + '</button></div>';
     if (L.status) html += '<p class="lstatus">' + L.status + '</p>';
     if (!L.joined && !L.online) html += '<div class="lview" role="group" aria-label="Preview as"><span>Preview as</span><div class="sizes lseg"><button data-view="host" aria-pressed="' + host + '">Host</button><button data-view="guest" aria-pressed="' + !host + '">Player</button></div></div>';
@@ -3604,7 +3604,7 @@
       html += '<div class="setting"><span>Room type<small>' + (S.public ? 'Listed in Public rooms for anyone to join' : 'Only people with the code can join') + '</small></span></div>' + seg('public', [[false, 'Private'], [true, 'Public']]);
       html += '<div class="setting"><span>Players<small>' + G3_PLAYERS_SAY[S.players] + '</small></span></div>' + seg('players', G3_PLAYERS);
       html += '<div class="setting"><span>Map size<small>A new map is made every game</small></span></div>' + seg('gsize', [[0, 'Small'], [1, 'Medium'], [2, 'Large']]);
-      html += '<div class="setting"><span>Difficulty<small>' + (g3 ? (S.ghard ? 'Two moves a turn, more tall rocks, gusts and serpents, 2 sailors' : 'Three moves a turn, 3 sailors') : S.ghard ? 'Tall rocks, wind and sail, a faulty lamp and faster serpents' : 'Rocks, whirlpools, barrels and serpents') + '</small></span></div>' + seg('ghard', [[false, 'Normal'], [true, 'Hard']]);
+      html += '<div class="setting"><span>Difficulty<small>' + (g3 ? G3_HARD_SAY[+!!S.ghard] : S.ghard ? 'Tall rocks, wind and sail, a faulty lamp and faster serpents' : 'Rocks, whirlpools, barrels and serpents') + '</small></span></div>' + seg('ghard', [[false, 'Normal'], [true, 'Hard']]);
       html += '<div class="lsum"><span>' + (crew ? 'Lives per boat' : 'Lives') + '<b class="notr">' + (g3 && S.ghard ? 2 : 3) + '</b></span><span>Players<b class="notr">' + S.players + '</b></span><span>Win<b>' + (crew ? 'At least one boat reaches the lighthouse' : 'The boat reaches the lighthouse') + '</b></span></div>';
     } else {
     html += '<div class="chapter">Boards</div><div class="lboards n' + S.players + '">' + Array.apply(null, Array(S.players)).map(function (_, i) { var p = L.seats[i]; return '<button data-seat="' + i + '" class="' + (L.pick === i ? 'pick' : '') + '"' + (host ? '' : ' disabled') + '><b>' + (i + 1) + '</b><span>' + (p ? p.name : '—') + '</span></button>'; }).join('') + '</div><p class="note">' + (S.players === 2 ? 'Side by side.' : 'Two rows of two.') + (host ? ' Tap two boards, or drag one onto another, to swap their players.' : ' The host chooses who plays each board.') + '</p>';

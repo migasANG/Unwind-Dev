@@ -1,17 +1,24 @@
-/* Guiding Light 3.2: the rules, shared by the phones and the room server (there: guide4.js, the same file).
-   One keeper and one captain, or online one keeper and two to four captains. The keeper (seat 0) has an empty sea chart and the
-   lighthouse: each turn the beam shows the real sea for 7.5 seconds, then the keeper draws what they remember. The
-   captains (seats 1 to 4) never see the sea itself: only the chart the keeper drew, and a radar with their own boat's
-   coordinates and deep treasure (never serpents: only the keeper can warn about those), and where the other boats are.
+/* Guiding Light 3.3: the rules, shared by the phones and the room server (there: guide5.js, the same file).
+   One keeper and one captain, or online one keeper and two to four captains. The keeper (seat 0) has an empty sea chart
+   and the lighthouse: each turn the beam shows the real sea for 7.5 seconds, then the keeper draws what they remember.
+   The captains (seats 1 to 4) never see the sea itself: only the chart the keeper drew, and a radar with their own boat's
+   coordinates, flares to pick up (never serpents: only the keeper can warn about those), and where the other boats are.
    Rocks are there whether or not anyone drew them. Gusts of wind come and go: a boat sailing into one is blown one
    tile further. Only the keeper's light shows them. Lives are sailors, and every boat has its own: a crash or a bite
    costs one.
-   Treasure: half lies deep (only the radar sees it), half floats (only the light shows it). It is shared: any of it
+   Treasure floats: the light shows it, even behind a tall rock, if the beam points that way. It is shared: any of it
    counts if any boat sails over it. A boat is home when it sails into the lighthouse itself. The voyage ends when no
    boat is left at sea, and it is won if at least one of them made it home.
-   Traps: while drawing, the keeper can throw a trap, one every other turn (the room says how often: trapEvery). It goes off when the drawing is done, before the
-   boats sail: a serpent on it or next to it (diagonals too) sinks, stunned, and cannot bite for 3 turns. A trap that
-   caught something is used up. One that caught nothing waits, and tries again at the same moment, for 3 turns in all.
+   Flares: every captain starts with one, and finds more on the radar. Shot from where the boat is, a flare lights a
+   circle as big as the radar's for the next lights (3, or 2 on Hard), tall rocks or not, wherever the beam points. It
+   also wakes a flying serpent on one of the circle's farthest squares. It moves as far as the others do, over rocks and
+   all, cannot be trapped, never leaves the circle, and is gone when the flare burns out. It waits out the turn it woke.
+   Normal: fewer tall rocks, 3 moves, 3 sailors, serpents swim 2 squares. Hard: more tall rocks, 2 moves, 2 sailors,
+   serpents swim 3.
+   Traps: while drawing, the keeper can throw a trap, one every few turns (the room says how often: trapEvery). It goes
+   off when the drawing is done, before the boats sail: a serpent on it or next to it (diagonals too) sinks, stunned, and
+   cannot bite for 3 turns. A trap that caught something is used up. One that caught nothing waits, and tries again at
+   the same moment, for 3 turns in all.
    A turn: a captain presses Next turn -> light (7.5 s) -> the keeper writes (30 s, or Done) -> traps go off -> the
    captains plan up to 3 moves (2 on Hard) and sail (30 s, or once all are Ready) -> the boats sail, the serpents swim.
    Plain functions on a plain object: the server replays the same actions to check them. Timing is the server's job:
@@ -25,8 +32,11 @@
   var WATER = 0, ROCK = 1, TALL = 2, WHIRL = 3, LIGHT = 4;
   var SIZES = [11, 13, 15], SIZE_NAMES = ['Small', 'Medium', 'Large'];
   var PHASE_MS = { light: 7500, write: 30000, boat: 30000 };
-  var ICONS = ['rock', 'tall', 'whirl', 'wind-n', 'wind-e', 'wind-s', 'wind-w', 'treasure', 'serpent', 'clear', 'danger'];
+  var ICONS = ['rock', 'tall', 'whirl', 'wind-n', 'wind-e', 'wind-s', 'wind-w', 'treasure', 'serpent', 'flyer', 'clear', 'danger'];
   var WIND = { chance: [0.4, 0.55], max: [2, 3], turns: 3 };
+  var SERPENTS = [2, 3, 5], TREASURES = [4, 6, 9], PICKUPS = [2, 3, 4];   // by map size, on Normal and on Hard
+  var SWIM = [2, 3];                // squares a serpent moves a turn: Normal, Hard
+  var FLARE = { start: 1, turns: [3, 2] };   // lights a flare lasts: Normal, Hard
   var TRAP = { turns: 3, stun: 3, every: 3 };
   var CREW_WRITE_MS = 45000;   // with more than one boat to guide, the keeper gets longer to draw
   var DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
@@ -52,18 +62,21 @@
     return true;
   }
   // The tiles the beam lights when aimed at an angle (radians, 0 = north, clockwise).
-  function litCells(G, angle) {
+  // through: tall rocks do not matter (floating treasure glints past them).
+  function litCells(G, angle, through) {
     var ux = Math.sin(angle), uy = -Math.cos(angle), out = [];
     for (var y = 0; y < G.n; y++) for (var x = 0; x < G.n; x++) {
       var dx = x - G.c, dy = y - G.c, along = dx * ux + dy * uy, across = Math.abs(dx * uy - dy * ux);
       if (along <= 0.3) continue;
-      if ((Math.atan2(across, along) <= BEAM_HALF || across <= 0.8) && lineClear(G, G.c, G.c, x, y)) out.push(y * G.n + x);
+      if ((Math.atan2(across, along) <= BEAM_HALF || across <= 0.8) && (through || lineClear(G, G.c, G.c, x, y))) out.push(y * G.n + x);
     }
     return out;
   }
   function serpentAt(G, x, y) { for (var i = 0; i < G.serpents.length; i++) if (G.serpents[i].x === x && G.serpents[i].y === y) return G.serpents[i]; return null; }
   function trapNear(G, x, y) { for (var i = 0; i < G.traps.length; i++) if (cheb(G.traps[i].x, G.traps[i].y, x, y) <= 1) return G.traps[i]; return null; }
   function treasureAt(G, x, y) { for (var i = 0; i < G.treasure.length; i++) if (!G.treasure[i].got && G.treasure[i].x === x && G.treasure[i].y === y) return G.treasure[i]; return null; }
+  function pickupAt(G, x, y) { for (var i = 0; i < G.pickups.length; i++) if (!G.pickups[i].got && G.pickups[i].x === x && G.pickups[i].y === y) return G.pickups[i]; return null; }
+  function flyerAt(G, x, y) { for (var i = 0; i < G.flares.length; i++) if (G.flares[i].fx === x && G.flares[i].fy === y) return G.flares[i]; return null; }
   function windAt(G, x, y) { for (var i = 0; i < G.winds.length; i++) if (G.winds[i].x === x && G.winds[i].y === y) return G.winds[i]; return null; }
   // The first step of a shortest route over open water (whirlpools are avoided), or null.
   function firstStep(G, fx, fy, tx, ty, avoid) {
@@ -94,7 +107,7 @@
   }
 
   function tryMap(seed, size, hard, attempt, boats) {
-    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 4, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
+    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 6, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
     for (var i = 0; i < n * n; i++) G.grid.push(WATER);
     var area = n * n, put = function (t, count) {
       for (var k = 0, tries = 0; k < count && tries < 5000; tries++) {
@@ -128,29 +141,30 @@
     G.boats = spots.map(function (p, i) { return { id: i, x: p[0], y: p[1], plan: '', ready: false, home: false, lost: false, left: false, last: null }; });
     var fromBoat = reach(G, s[0], s[1]);
     var free = function (x, y, far) { return G.grid[y * n + x] === WATER && fromBoat[y * n + x] !== undefined && spots.every(function (o) { return cheb(x, y, o[0], o[1]) >= Math.min(far, boats > 1 ? 4 : far); }) && cheb(x, y, c, c) > 1; };
-    G.treasure = [];
-    // Half the treasure lies deep (the radar finds it), half floats on the surface (the light finds it).
-    var each = (size === 2 ? 3 : 2) + (boats > 1 ? 1 : 0);
-    for (var t = 0, tt = 0; t < each * 2 && tt < 3000; tt++) {
-      var tx = Math.floor(r() * n), ty = Math.floor(r() * n);
-      if (!free(tx, ty, 2) || G.treasure.some(function (q) { return cheb(q.x, q.y, tx, ty) < 3; })) continue;
-      G.treasure.push({ x: tx, y: ty, got: false, deep: t % 2 === 0 }); t++;
-    }
-    G.serpents = [];
-    for (var sp = 0, st = 0; sp < (hard ? [2, 3, 4] : [1, 2, 3])[size] + (boats > 1 ? 1 : 0) && st < 3000; st++) {
-      var sx = Math.floor(r() * n), sy = Math.floor(r() * n);
-      if (!free(sx, sy, 5) || serpentAt(G, sx, sy) || treasureAt(G, sx, sy)) continue;
-      G.serpents.push({ id: sp, x: sx, y: sy, goal: null }); sp++;
-    }
+    // Scatters things over the reachable sea, gap squares apart. The gaps close a little when the sea is crowded.
+    var scatter = function (count, far, gap, bad, add) {
+      for (var k = 0, tries = 0; k < count && tries < 6000; tries++) {
+        var x = Math.floor(r() * n), y = Math.floor(r() * n), ease = tries > 4000 ? 2 : tries > 2000 ? 1 : 0;
+        if (!free(x, y, Math.max(2, far - ease)) || bad(x, y, Math.max(1, gap - ease))) continue;
+        add(x, y, k); k++;
+      }
+      return k === count;
+    };
+    G.treasure = []; G.pickups = []; G.serpents = [];
+    var near = function (list, x, y, d) { return list.some(function (q) { return cheb(q.x, q.y, x, y) < d; }); };
+    if (!scatter(TREASURES[size], 2, 3, function (x, y, d) { return near(G.treasure, x, y, d); }, function (x, y) { G.treasure.push({ x: x, y: y, got: false }); })) return null;
+    if (!scatter(PICKUPS[size], 2, 4, function (x, y, d) { return near(G.pickups, x, y, d) || treasureAt(G, x, y); }, function (x, y) { G.pickups.push({ x: x, y: y, got: false }); })) return null;
+    if (!scatter(SERPENTS[size], 5, 1, function (x, y) { return serpentAt(G, x, y) || treasureAt(G, x, y); }, function (x, y, k) { G.serpents.push({ id: k, x: x, y: y, goal: null }); })) return null;
     return G;
   }
   function create(seed, opts) {
     opts = opts || {};
     var G = null, boats = Math.max(1, Math.min(4, opts.boats | 0));
     for (var a = 0; a < 200 && !G; a++) G = tryMap(seed >>> 0, opts.size | 0, !!opts.hard, a, boats);
-    G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 2 : 3; G.boats.forEach(function (b) { b.lives = G.maxLives; }); G.caught = [];
+    G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 2 : 3; G.boats.forEach(function (b) { b.lives = G.maxLives; b.flares = FLARE.start; }); G.caught = [];
     G.trapEvery = opts.trapEvery >= 1 && opts.trapEvery <= 3 ? opts.trapEvery | 0 : TRAP.every;   // rooms of version 4 never say: 3
-    G.winds = []; G.traps = []; G.trapTurn = 0; G.marks = {}; G.phase = 'start'; G.turn = 0; G.ended = null; G.got = 0; G.ping = null; G.pings = 0; G.nextSerpent = G.serpents.length;
+    G.flares = []; G.shot = 0;
+    G.winds = []; G.traps = []; G.trapTurn = 0; G.marks = {}; G.phase = 'start'; G.turn = 0; G.ended = null; G.got = 0; G.ping = null; G.pings = 0;
     look(G, 0);
     return G;
   }
@@ -236,6 +250,15 @@
       toBoats(G);
       return { ok: true };
     }
+    if (a === 'flare') {
+      // Any time but during the keeper's steps. It burns over the square the boat is on.
+      if (role !== 'boat' || !(G.phase === 'start' || G.phase === 'next' || (G.phase === 'boat' && !B.ready)) || !atSea(B)) return { ok: false, why: 'turn' };
+      if (!B.flares) return { ok: false, why: 'bad' };
+      B.flares--; G.shot++;
+      var f = { id: G.shot, by: at, x: B.x, y: B.y, born: G.turn, until: G.turn + FLARE.turns[G.hard ? 1 : 0], fx: 0, fy: 0 };
+      perch(G, f, rngFor(G.seed, 3000 + G.shot)); G.flares.push(f);
+      return { ok: true };
+    }
     if (a === 'route') {
       if (role !== 'boat' || G.phase !== 'boat' || B.ready || !atSea(B)) return { ok: false, why: 'turn' };
       var steps = String(act.steps || '').toUpperCase().replace(/[^NESW]/g, '').slice(0, G.steps);
@@ -277,7 +300,8 @@
       }
       b.plan = '';
     });
-    if (G.boats.some(atSea)) swim(G);
+    if (G.boats.some(atSea)) { swim(G); fly(G); }
+    G.flares = G.flares.filter(function (f) { return f.until > G.turn; });
     if (G.boats.some(atSea)) G.phase = 'next'; else finish(G);
   }
   function hurt(b) { b.lives--; if (b.lives <= 0) b.lost = true; }
@@ -320,10 +344,14 @@
     return true;
   }
   function collect(G, b, log) {
+    var p = pickupAt(G, b.x, b.y);
+    if (p) { p.got = true; b.flares++; log.events.push({ e: 'flare', x: p.x, y: p.y }); }
     var t = treasureAt(G, b.x, b.y);
     if (t) { t.got = true; G.got++; log.events.push({ e: 'treasure', x: t.x, y: t.y }); }
   }
   function bite(G, b, log) {
+    var f = flyerAt(G, b.x, b.y);
+    if (f) { hurt(b); log.events.push({ e: 'bite', x: b.x, y: b.y, fly: true }); perch(G, f, rngFor(G.seed, 4000 + G.turn * 17 + f.id)); return true; }
     var s = serpentAt(G, b.x, b.y);
     if (!s || s.stun) return false;
     hurt(b); log.events.push({ e: 'bite', x: s.x, y: s.y });
@@ -338,9 +366,44 @@
       s.x = x; s.y = y; s.goal = null; s.stun = 0; return;
     }
   }
-  // Serpents take one step a turn (two on Hard). Within three tiles of a boat they hunt it; otherwise they roam.
+  // The squares a flare lights: the same circle as the radar's, around where it was shot.
+  function inFlare(G, f, x, y) { var dx = x - f.x, dy = y - f.y; return inside(G, x, y) && dx * dx + dy * dy <= RADAR * RADAR; }
+  function flareLit(G, x, y) { return G.flares.some(function (f) { return inFlare(G, f, x, y); }); }
+  // The flying serpent's perch: one of the circle's farthest squares, away from the boats.
+  function perch(G, f, r) {
+    var best = -1, list = [];
+    for (var y = f.y - 3; y <= f.y + 3; y++) for (var x = f.x - 3; x <= f.x + 3; x++) {
+      if (!inFlare(G, f, x, y) || (x === G.c && y === G.c)) continue;
+      var d = (x - f.x) * (x - f.x) + (y - f.y) * (y - f.y);
+      if (G.boats.some(function (b) { return atSea(b) && cheb(x, y, b.x, b.y) < 2; })) continue;
+      if (d > best) { best = d; list = []; }
+      if (d === best) list.push([x, y]);
+    }
+    var p = list.length ? list[Math.floor(r() * list.length)] : [f.x, f.y];
+    f.fx = p[0]; f.fy = p[1];
+  }
+  // Flying serpents go straight for a boat inside their circle, over anything in the way, or else wander about in it.
+  function fly(G) {
+    var steps = SWIM[G.hard ? 1 : 0];
+    G.flares.forEach(function (f) {
+      if (f.born === G.turn) return;
+      var r = rngFor(G.seed, 5000 + G.turn * 31 + f.id);
+      for (var i = 0; i < steps; i++) {
+        var prey = null, near = 99;
+        G.boats.forEach(function (b) { if (!atSea(b) || !inFlare(G, f, b.x, b.y)) return; var d = Math.abs(b.x - f.fx) + Math.abs(b.y - f.fy); if (d < near) { near = d; prey = b; } });
+        var opts = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(function (d) { return [f.fx + d[0], f.fy + d[1]]; }).filter(function (p) { return inFlare(G, f, p[0], p[1]); });
+        if (!opts.length) break;
+        var p = opts[Math.floor(r() * opts.length)];
+        if (prey) opts.forEach(function (q) { var dq = Math.abs(prey.x - q[0]) + Math.abs(prey.y - q[1]), dp = Math.abs(prey.x - p[0]) + Math.abs(prey.y - p[1]); if (dq < dp) p = q; });
+        f.fx = p[0]; f.fy = p[1];
+        var met = null; G.boats.forEach(function (b) { if (!met && atSea(b) && b.x === f.fx && b.y === f.fy) met = b; });
+        if (met) { hurt(met); met.last.events.push({ e: 'bite', x: f.fx, y: f.fy, fly: true }); perch(G, f, r); break; }
+      }
+    });
+  }
+  // Serpents swim two squares a turn (three on Hard). Within three tiles of a boat they hunt it; otherwise they roam.
   function swim(G) {
-    var steps = G.hard ? 2 : 1, r = rngFor(G.seed, 900 + G.turn), logs = [];
+    var steps = SWIM[G.hard ? 1 : 0], r = rngFor(G.seed, 900 + G.turn), logs = [];
     G.serpents.forEach(function (s) {
       var path = [[s.x, s.y]];
       // A stunned serpent stays down, out of reach, for its turns.
@@ -370,9 +433,9 @@
   }
   // Is this square inside the radar's circle around the boat? (37 squares: the 7 x 7 block without its corners.)
   function inRadar(G, x, y) { var dx = x - G.boat.x, dy = y - G.boat.y; return dx * dx + dy * dy <= RADAR * RADAR; }
-  // What the captain's radar shows inside its circle: deep treasure not yet found. Serpents never show up on it.
+  // What the captain's radar shows inside its circle: flares to pick up. Serpents never show up on it.
   function radar(G) {
-    return G.treasure.filter(function (t) { return !t.got && t.deep && inRadar(G, t.x, t.y); }).map(function (t) { return { kind: 'treasure', x: t.x, y: t.y }; });
+    return G.pickups.filter(function (t) { return !t.got && inRadar(G, t.x, t.y); }).map(function (t) { return { kind: 'flare', x: t.x, y: t.y }; });
   }
   function replay(seed, opts, actions) {
     var G = create(seed, opts);
@@ -386,6 +449,6 @@
     return out;
   }
 
-  return { create: create, apply: apply, look: look, atSea: atSea, phaseMs: phaseMs, trapReady: trapReady, replay: replay, litCells: litCells, radar: radar, inRadar: inRadar, planPath: planPath, windAt: windAt, trapNear: trapNear, coord: coord, cell: cell, inside: inside, cheb: cheb,
-    WATER: WATER, ROCK: ROCK, TALL: TALL, WHIRL: WHIRL, LIGHT: LIGHT, SIZES: SIZES, SIZE_NAMES: SIZE_NAMES, PHASE_MS: PHASE_MS, ICONS: ICONS, RADAR: RADAR, DIRS: DIRS, TRAP: TRAP };
+  return { create: create, apply: apply, look: look, atSea: atSea, phaseMs: phaseMs, trapReady: trapReady, replay: replay, litCells: litCells, radar: radar, inRadar: inRadar, inFlare: inFlare, flareLit: flareLit, planPath: planPath, windAt: windAt, trapNear: trapNear, coord: coord, cell: cell, inside: inside, cheb: cheb,
+    WATER: WATER, ROCK: ROCK, TALL: TALL, WHIRL: WHIRL, LIGHT: LIGHT, SIZES: SIZES, SIZE_NAMES: SIZE_NAMES, PHASE_MS: PHASE_MS, ICONS: ICONS, RADAR: RADAR, DIRS: DIRS, TRAP: TRAP, FLARE: FLARE };
 });

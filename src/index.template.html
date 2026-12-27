@@ -230,13 +230,17 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide .g-btns button[aria-pressed="false"],#guide2 .g-btns button[aria-pressed="false"],#guide3 .g-btns button[aria-pressed="false"]{background:rgba(238,240,255,.05);border:1.5px solid rgba(238,240,255,.3)}
 #guide.hard .g-msg{min-height:1.3em}
 #guide3 .g-toast.bad{background:rgba(255,128,128,.95);color:#2a1020}
-/* The keeper's picker: a scrap of the same old paper. Six drawings on top; the trap, erasing and pinging below. */
-#guide3 .g3-picker{position:absolute;z-index:2;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:7px;border-radius:12px;background:linear-gradient(#f3dcae,#e6c48a);border:1.5px solid #6b4326;box-shadow:0 0 0 3px rgba(243,220,174,.35),0 10px 26px rgba(20,10,4,.55);max-width:calc(100% - 12px);color:#3d2314}
+/* The keeper's picker: a scrap of the same old paper. Two rows of five; the trap, erasing and pinging last. */
+#guide3 .g3-picker{position:absolute;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px;border-radius:12px;background:linear-gradient(#f3dcae,#e6c48a);border:1.5px solid #6b4326;box-shadow:0 0 0 3px rgba(243,220,174,.35),0 10px 26px rgba(20,10,4,.55);max-width:calc(100% - 12px);color:#3d2314}
 #guide3 .g3-picker button{grid-column:span 1;min-width:0;height:58px;padding:0 1px;border-radius:8px;background:rgba(255,248,228,.5);box-shadow:inset 0 0 0 1px rgba(107,67,38,.28);color:#3d2314;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.72rem;line-height:1;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
-#guide3 .g3-picker button:nth-child(n+7){grid-column:span 2;height:40px;flex-direction:row;gap:6px;font-size:.82rem;background:rgba(107,67,38,.13)}
-#guide3 .g3-picker.winds{grid-template-columns:repeat(5,1fr)}
+
+#guide3 .g3-picker button:nth-child(n+8){background:rgba(107,67,38,.13)}
 #guide3 .g3-picker button:active{background:rgba(163,41,28,.18)}
 @media (hover:hover){#guide3 .g3-picker button:not(:disabled):hover{background:#fff4d8;box-shadow:inset 0 0 0 1.5px #a3291c}}
+#guide3 .g-btns .g3-flarebtn{display:inline-flex;align-items:center;gap:4px;min-width:0;padding:0 14px 0 9px;background:rgba(255,170,80,.16);border:1.5px solid rgba(255,170,80,.6);color:#ffd9a0}
+#guide3 .g-btns:has(.g3-flarebtn) button.primary{min-width:118px}
+#guide3 .g-btns:has(.g3-flarebtn) button{padding-left:14px;padding-right:14px}
+#guide3 .g3-flarebtn span,#guide3 .g3-flarebtn svg{display:block;width:30px;height:30px}
 #guide3 .g3-crew{gap:6px;padding-left:5px}
 #guide3 .g3-sailor{display:block;width:26px;height:26px}
 #guide3 .g3-sailor svg{width:26px;height:26px;display:block}
@@ -268,7 +272,6 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide3.g3-boat .g3-zoom button{background:rgba(90,255,160,.14);color:#9dffc4}
 #guide3 .g3-picker button:disabled{opacity:.45}
 #guide3 .g3-picker canvas{position:static;inset:auto;flex:none;width:30px;height:30px}
-#guide3 .g3-picker button:nth-child(n+7) canvas{width:25px;height:25px}
 #guide3 .g-stats{flex-wrap:nowrap;gap:5px}
 #guide3 .g-pill{padding:5px 10px;font-size:.98rem;min-height:36px}
 #guide3 .g-pill b{font-size:1.1rem}
@@ -814,7 +817,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.capfx,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.rodbend,.floatdip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card{transition:none;animation:none}.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke{display:none}}
 /* Short screens (small phones, or with the keyboard open): everything around the board gets smaller, so the board does not. */
-@media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{height:50px}#guide3 .g3-picker button:nth-child(n+7){height:36px}}
+@media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{height:50px}}
 .card.tutorial>*{flex-shrink:0}
 </style>
 
