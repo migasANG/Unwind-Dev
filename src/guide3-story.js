@@ -1,9 +1,9 @@
   /* ---------- Guiding Light, the fable ----------
      The last Fable. It opens with a short film (a fisherman lost in a storm sees the lighthouse's light), asks how to
-     play (solo, a friend on this device, or a friend online), plays one Hard sea of Guiding Light, and a won game ends
+     play (solo, a friend on this device, or a friend online), plays one Medium sea, on Normal, of Guiding Light, and a won game ends
      with a second film: the boat reaches the lighthouse, and the keeper at the light was his wife all along.
      Both films are drawn on a canvas, in the game's night colours, and can be skipped. */
-  var GL_STORY = { size: 2, hard: true };
+  var GL_STORY = { size: 1, hard: false };
   function glIndex() { for (var i = 0; i < BOARDING.length; i++) if (BOARDING[i].set === 'light3' && !BOARDING[i].hidden) return i; return -1; }
   function glStart() {
     if (DEMO) { demoLocked(function () { levelsSheet('poems'); }); return; }
@@ -13,7 +13,7 @@
   }
   function glChoice() {
     var html = '<div class="row" id="glChoiceCard"><h2>Guiding Light</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
-      '<p class="note">This fable is played by two: the lighthouse keeper, who sees the sea only in flashes of the beam and draws the chart, and the boat\'s captain, who sails by that chart alone. One sea, on Hard.</p>' +
+      '<p class="note">This fable is played by two: the lighthouse keeper, who sees the sea only in flashes of the beam and draws the chart, and the boat\'s captain, who sails by that chart alone. One sea, Medium size, on Normal.</p>' +
       '<div class="modes"><button id="glSolo"><b>Solo</b><span>Play both the keeper and the captain on this device.</span></button>' +
       '<button id="glLocal"><b>With a friend, on this device</b><span>Pass the phone between the keeper and the captain.</span></button>' +
       '<button id="glOnline"><b>With friends, online</b><span>Two to five players, each on your own phone or computer, talking as you play.</span></button></div>' +

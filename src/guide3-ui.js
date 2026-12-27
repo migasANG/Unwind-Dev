@@ -41,7 +41,7 @@
   // How often the keeper can throw a trap, by number of players: every 3rd turn with one boat, every other turn with more. Online the room carries it (settings.trap).
   var G3_TRAP_EVERY = { 2: 3, 3: 2, 4: 2, 5: 2 };
   var G3_HARD_SAY = ['Three moves a turn, 3 sailors, fewer tall rocks. Serpents swim 2 squares, flares last 3 turns', 'Two moves a turn, 2 sailors, more tall rocks. Serpents swim 3 squares, flares last 2 turns'];
-  function g3Room(players) { return { mode: 'guide', gv: 7, players: players, trap: G3_TRAP_EVERY[players] }; }
+  function g3Room(players) { return { mode: 'guide', gv: 8, players: players, trap: G3_TRAP_EVERY[players] }; }
   function guide3Menu() {
     var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (!G3_PLAYERS_SAY[o.players]) o.players = 2;
     var seg = function (key, opts) { return '<div class="sizes lseg ' + (opts.length === 3 ? 'o3' : '') + '" role="group">' + opts.map(function (v) { return '<button data-g3="' + key + '" data-v="' + v[0] + '" aria-pressed="' + (String(o[key]) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>'; };
@@ -75,7 +75,7 @@
     trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 3 turns (every other turn when there is more than one boat): tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It goes off when you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. If it catches nothing it tries again next turn, for 3 turns in all: the number on it says how many turns it has left.'],
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: flares to pick up. Sail over one to take it. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 3 moves (2 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
-    flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 1 square a turn (2 on Hard), over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. It never leaves the light: when the flare burns out, it is gone.'],
+    flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 1 square a turn (2 on Hard), over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too.'],
     flare: ['The captain: flares', 'You start with one flare, and can find more on the radar. Once the first turn has begun, shoot one from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 2 squares a turn (3 on Hard). Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Treasure floats on the sea, where only the light shows it. Sail over it to find it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
@@ -270,13 +270,13 @@
         say(uf < 2000 ? 'The captain shoots a flare' : uf < 5000 ? 'The keeper sees the whole circle, wherever the beam points' : uf < 9000 ? 'The number counts the turns it has left' : 'It burned out: the circle is dark again');
       } else if (page === 'flyer') {
         // One flare, seen from the lighthouse: drawn to the light, over the rocks, a bite on the boat's own square, gone.
-        var ug = t % 13000, way = [[4, 1], [3, 1], [2, 1], [1, 1], [1, 2]], wi = ug < 3000 ? 0 : Math.min(way.length - 1, 1 + Math.floor((ug - 3000) / 1000)), bit = ug > 7000, gone = ug > 10000;
+        var ug = t % 13000, way = [[4, 1], [3, 1], [2, 1], [1, 1], [1, 2]], wi = ug < 3000 ? 0 : Math.min(way.length - 1, 1 + Math.floor((ug - 3000) / 1000)), bit = ug > 7000, gone = ug > 11000;
         view(K, 'sea', 0, W, H, now, true, function (G) {
           K.angle = 2.2; G.boat = { x: 1, y: 2 }; G.serpents = []; G.winds = []; G.phase = 'light'; G.turn = 1;
-          if (!gone) G.flares = [{ id: 1, x: 1, y: 2, born: 0, until: ug < 3000 ? 3 : ug < 7000 ? 2 : 1, fx: way[wi][0], fy: way[wi][1] }];
+          if (!gone) G.flares = [{ id: 1, x: 1, y: 2, born: 0, until: ug < 3000 ? 3 : ug < 7000 ? 2 : 1, fx: way[wi][0], fy: way[wi][1], gone: ug > 8600 }];
         });
         if (bit && ug < 8200) { var bq2 = at(K, 1, 2), v2 = (ug - 7000) / 1200; c.strokeStyle = 'rgba(255,90,80,' + (1 - v2) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(bq2.x, bq2.y, K.cam.cs * (0.4 + v2 * 0.7), 0, 7); c.stroke(); }
-        say(ug < 3000 ? 'The bright light draws a flying serpent' : ug < 7000 ? 'It flies over rocks, and no trap can catch it' : ug < 10000 ? 'It bites only on your own square, like any serpent' : 'When the flare burns out, the serpent leaves with it');
+        say(ug < 3000 ? 'The bright light draws a flying serpent' : ug < 7000 ? 'It flies over rocks, and no trap can catch it' : ug < 9500 ? 'It bites only on your own square, then flies away' : 'When a flare burns out, its serpent leaves too');
       } else if (page === 'danger') {
         var u8 = t % 10500, sc = Math.floor(u8 / 3500), s8 = u8 % 3500;
         view(K, 'sea', 0, W, H, now, false, function (G) {
@@ -498,11 +498,11 @@
       b.last.events.forEach(function (e) {
         if (!tell) return;
         var where = e.x !== undefined ? G3.coord(e.x, e.y) : '';
-        var text = e.e === 'flare' ? 'A flare found at ' + where + '!' : e.fly ? 'The flying serpent struck at ' + where + '. A sailor is lost!' : e.e === 'rock' ? (e.tall ? 'Crash on a tall rock at ' : 'Crash on a rock at ') + where + '. A sailor is lost!' : e.e === 'whirl' ? 'A whirlpool at ' + where + ' spun the boat away!' : e.e === 'wind' ? 'A gust at ' + where + ' blew the boat on!' : e.e === 'treasure' ? 'Treasure found at ' + where + '!' : e.e === 'bite' ? 'A serpent struck at ' + where + '. A sailor is lost!' : e.e === 'edge' ? 'That is the edge of the map.' : e.e === 'home' ? 'Home! The boat reached the lighthouse.' : e.e === 'stun' ? 'A serpent swam into the trap at ' + where + ' and sank, stunned!' : '';
+        var text = e.e === 'flare' ? 'A flare found at ' + where + '!' : e.fly ? 'The flying serpent struck at ' + where + ' and flew away. A sailor is lost!' : e.e === 'rock' ? (e.tall ? 'Crash on a tall rock at ' : 'Crash on a rock at ') + where + '. A sailor is lost!' : e.e === 'whirl' ? 'A whirlpool at ' + where + ' spun the boat away!' : e.e === 'wind' ? 'A gust at ' + where + ' blew the boat on!' : e.e === 'treasure' ? 'Treasure found at ' + where + '!' : e.e === 'bite' ? 'A serpent struck at ' + where + '. A sailor is lost!' : e.e === 'edge' ? 'That is the edge of the map.' : e.e === 'home' ? 'Home! The boat reached the lighthouse.' : e.e === 'stun' ? 'A serpent swam into the trap at ' + where + ' and sank, stunned!' : '';
         if (text) lines.push([who ? who + tr3(text) : text, e.e === 'rock' || e.e === 'bite']);
       });
       if (fleet && b.lost) lines.push([own ? 'Your boat is lost.' : g3Name(i) + ' is lost at sea.', true]); });
-      burning.forEach(function (f) { if (!G.ended && G.flares.indexOf(f) < 0) lines.push(['The flare over ' + G3.coord(f.x, f.y) + ' burned out. Its flying serpent is gone.', false]); });
+      burning.forEach(function (f) { if (!G.ended && G.flares.indexOf(f) < 0) lines.push(['The flare over ' + G3.coord(f.x, f.y) + (f.gone ? ' burned out.' : ' burned out. Its flying serpent is gone.'), false]); });
       lines.forEach(function (l, i) { setTimeout(function () { if (g3) g3Toast(l[0], l[1]); }, 400 + i * 1300); });
       if (G.lives < lives) { pluck(130.8, 0.3, 0.08, 0.6); pluck(110, 0.42, 0.08, 0.7); }
       if (G.got > got) { [783.99, 987.77, 1174.66].forEach(function (f, i) { pluck(f, 0.3 + i * 0.08, 0.05, 0.6); }); }
@@ -793,7 +793,7 @@
     G.serpents.forEach(function (s) {
       if (!lit[s.y * G.n + s.x]) return; if (s.stun) guideBubbles(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); else g3SeaSerpent(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); });
     g3Lighthouse(c, cam, lighting ? 0.9 : 0.45);
-    var flyers = function () { G.flares.forEach(function (f) { g3Flyer(c, f, X(f.fx) + cs / 2, Y(f.fy) + cs / 2, cs, now); }); };
+    var flyers = function () { G.flares.forEach(function (f) { if (!f.gone) g3Flyer(c, f, X(f.fx) + cs / 2, Y(f.fy) + cs / 2, cs, now); }); };
     (g3Fleet() ? G.boats : [null]).forEach(function (b, i) {
       if (b && (b.lost || b.left)) return;
       var bp = b ? g3BoatPos(now, i) : g3BoatPos(now); if (!lit[Math.round(bp.y) * G.n + Math.round(bp.x)]) return;
@@ -1241,7 +1241,7 @@
     var rot = { N: -Math.PI / 2, E: 0, S: Math.PI / 2, W: Math.PI }[dir] || 0, s = cs / 24, still = reducedMotion();
     c.save(); c.translate(cx, cy); c.rotate(rot); c.lineCap = 'round'; c.lineJoin = 'round';
     for (var i = 0; i < 3; i++) {
-      var u = still ? [0.22, 0.5, 0.78][i] : (now / 1500 + i / 3) % 1, run = 0.55 * u + 0.45 * u * u;
+      var u = still ? [0.22, 0.5, 0.78][i] : (now / 2600 + i / 3) % 1, run = 0.55 * u + 0.45 * u * u;
       var x = -11.5 + 18.5 * run, h = 5.2 + 3.4 * run, a = still ? 0.4 + 0.6 * u : Math.min(1, u / 0.3) * Math.min(1, (1 - u) / 0.22);
       var trace = function () { c.beginPath(); c.moveTo((x - 3) * s, -h * s); c.quadraticCurveTo((x + 5.4) * s, -h * 0.25 * s, (x + 5) * s, 0); c.quadraticCurveTo((x + 5.4) * s, h * 0.25 * s, (x - 3) * s, h * s); };
       trace(); c.globalAlpha = alpha * a * 0.6; c.strokeStyle = '#14285a'; c.lineWidth = 4 * s; c.stroke();
@@ -1255,8 +1255,8 @@
     c.save(); c.translate(cx, cy);
     c.fillStyle = 'rgba(4,8,26,.38)'; c.beginPath(); c.ellipse(0, cs * 0.44, cs * (0.34 - 0.05 * beat), cs * 0.08, 0, 0, 7); c.fill();
     c.translate(0, -cs * 0.12 + rise); if (f.fx > f.x) c.scale(-1, 1);   // it faces the middle of its circle
-    var wing = function (key, dx, rot, sx, sy) { var im = g3Pic('sea', key); if (!im.complete || !im.naturalWidth) return; c.save(); c.translate(z * (0.04 + dx), z * 0.08); c.rotate(rot); c.scale(sx, sy); c.drawImage(im, -z * 0.54, -z * 0.58, z, z); c.restore(); };
-    wing('flyerWingFar', 0.13, 0.31 + beat * 0.17, 0.84, 0.84 * (1 - beat * 0.35));
+    var wing = function (key, dx, rot, sx, sy) { var im = g3Pic('sea', key); if (!im.complete || !im.naturalWidth) return; c.save(); c.translate(z * (0.06 + dx), z * 0.22); c.rotate(rot); c.scale(sx, sy); c.drawImage(im, -z * 0.56, -z * 0.72, z, z); c.restore(); };
+    wing('flyerWingFar', 0.06, 0.56 + beat * 0.14, 0.84, 0.84 * (1 - beat * 0.35));
     g3Put(c, g3Pic('sea', 'flyerBody'), 0, 0, z);
     wing('flyerWing', 0, -beat * 0.24, 1, 1 - beat * 0.4);
     c.restore();
@@ -1276,7 +1276,7 @@
   }
 
   /* ---------- The keeper's picker: tap a square, then what is there ---------- */
-  var G3_PICKS = [['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flyer'], ['trap', 'Trap'], ['erase', 'Erase'], ['ping', 'Ping']];
+  var G3_PICKS = [['rock', 'Rock'], ['tall', 'Tall rock'], ['whirl', 'Whirlpool'], ['wind', 'Gust'], ['treasure', 'Treasure'], ['serpent', 'Serpent'], ['flyer', 'Flying serpent'], ['trap', 'Trap'], ['erase', 'Erase'], ['ping', 'Ping']];
   var G3_WINDS = [['wind-n', 'North'], ['wind-e', 'East'], ['wind-s', 'South'], ['wind-w', 'West'], ['back', 'Back']];
   function g3PickerFill() {
     var pk = g3El().querySelector('.g3-picker'), list = g3.pickWind ? G3_WINDS : G3_PICKS;
