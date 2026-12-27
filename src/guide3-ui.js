@@ -26,7 +26,7 @@
     if (!im) { var src = group ? G3ART[group][key] : G3ART[key]; im = g3Pics[id] = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); }
     return im;
   }
-  function g3PicsLoad() { ['chart', 'radar', 'radarMarks', 'sea', 'map'].forEach(function (g) { Object.keys(G3ART[g]).forEach(function (k) { g3Pic(g, k); }); }); g3Pic('', 'rose'); g3Pic('', 'boat'); g3ChartPic(); g3PaperPic(); g3PiecesPic(); }
+  function g3PicsLoad() { ['chart', 'radar', 'radarMarks', 'sea', 'map'].forEach(function (g) { Object.keys(G3ART[g]).forEach(function (k) { g3Pic(g, k); }); }); g3Pic('', 'rose'); g3Pic('', 'boat'); g3ChartPic(); g3PaperPic(); g3PiecesPic(); g3SecretPic(); }
   // Draws a square picture centred on cx, cy, size wide, turned by rot.
   function g3Put(c, im, cx, cy, size, rot, alpha) {
     if (!im.complete || !im.naturalWidth) return;
@@ -730,6 +730,7 @@
     var around = view === 'radar' ? G3_RADAR.bg : view === 'paper' ? (g3PicMode() && g3ChartPic().naturalWidth ? '#160e08' : G3_PAPER.table) : '#060a1c';
     if (!el.querySelector('.g-cover').hidden) around = 'linear-gradient(180deg,#0b1233 0 50%,#081128 50% 100%)';   // the pass-the-phone screens: their sky above, their sea below
     if (el.dataset.bg !== around) { el.dataset.bg = around; el.style.background = around; }
+    if (view !== 'paper') g3.toyBox = {};
     if (view === 'radar') g3DrawRadar(c, cam, now);
     else if (view === 'paper') g3DrawPaper(c, cam, now);
     else g3DrawSea(c, cam, now, view === 'light');
@@ -893,6 +894,7 @@
     return g3.sheet;
   }
   function g3DrawPaper(c, cam, now) {
+    g3.toyBox = {};
     var G = g3.G, cs = cam.cs, X = function (x) { return cam.ox + x * cs; }, Y = function (y) { return cam.oy + y * cs; }, n = G.n, P = G3_PAPER;
     var tr = window.UnwindI18n ? window.UnwindI18n.t : function (t) { return t; };
     if (g3PicMode()) { var cim = g3ChartPic(); if (cim.complete && cim.naturalWidth) { g3DrawChartPic(c, cam, now, cim, tr); return; } }
@@ -924,6 +926,7 @@
     // Wave strokes, the ships and monsters.
     var painted = g3PiecesOk();
     var put = function (key, x, y, w, ratio) {
+      if (painted && (key === 'ship' || key === 'serpent')) { g3ToyPiece(c, key, X(x), Y(y), w * cs * 1.08, now); return; }
       if (painted && KP[key]) { g3Piece(c, key, X(x), Y(y), w * cs * (key === 'ship' ? 1.08 : key === 'serpent' ? 1.08 : key === 'waves' ? 0.9 : 1)); return; }
       var im = g3Pic('map', key); if (im.complete && im.naturalWidth) c.drawImage(im, X(x) - w * cs / 2, Y(y) - w * cs * ratio / 2, w * cs, w * cs * ratio);
     };
@@ -968,7 +971,7 @@
       c.fillStyle = '#3d240c'; c.beginPath(); c.ellipse(xr, top, w * 0.06, ry * 0.12 + 0.6, 0, 0, Math.PI * 2); c.fill();
     });
     // The compass roses.
-    if (d.topShip) { if (painted) g3Piece(c, 'ship', X(d.topShip.x), Y(d.topShip.y), d.topShip.w * cs); else put('ship', d.topShip.x, d.topShip.y, d.topShip.w, 280 / 320); }
+    if (d.topShip) { if (painted) g3ToyPiece(c, 'ship', X(d.topShip.x), Y(d.topShip.y), d.topShip.w * cs, now); else put('ship', d.topShip.x, d.topShip.y, d.topShip.w, 280 / 320); }
     if (!rose) {}
     else if (rose.faint && painted) { c.save(); c.globalAlpha = 0.45; g3Piece(c, 'rose2', X(rose.x), Y(rose.y), cs * rose.r * 2.1); c.restore(); }
     else if (rose.faint) g3Put(c, g3Pic('', 'rose'), X(rose.x), Y(rose.y) - cs * 0.06, cs * rose.r * 2, 0, 0.3);
@@ -1048,6 +1051,8 @@
     var n = g3.G.n, cs = cam.cs, P = G3_PAPER, sx = n * cs / KC.gw, sy = n * cs / KC.gh, px = cam.ox - KC.gx * sx, py = cam.oy - KC.gy * sy;
     c.fillStyle = '#160e08'; c.fillRect(0, 0, g3w, g3h);
     c.drawImage(im, px, py, KC.w * sx, KC.h * sy);
+    ['serpent', 'ship'].forEach(function (k) { g3Toy(c, k, { x: px, y: py, sx: sx / 2, sy: sy / 2 }, now, true); });
+    g3Shots(c, now);
     var serif = 'px Georgia, \'Times New Roman\', serif';
     c.fillStyle = P.ink; c.textAlign = 'center'; c.textBaseline = 'middle';
     // The title ribbon.
@@ -1211,6 +1216,86 @@
       c.restore();
     });
   }
+  /* ---------- Secrets on the keeper's chart: tap the painted ship or the painted serpent ---------- */
+  // bg/keeper-secret.webp: for each of the two, a patch of clean paper and its ink alone (tools: lifted from the chart).
+  // Places are in the painted chart's own pixels (3406 wide). Below the waterline (w) the paint stays as it is, so the
+  // ship rocks and the serpent dives behind the waves.
+  var KT = { ship: { x: 236, y: 552, iw: 590, ih: 428, at: 0, w: 966, piece: [222, 551, 612, 504] }, serpent: { x: 262, y: 1440, iw: 520, ih: 220, at: 430, w: 1634, piece: [272, 1424, 520, 276] } }, g3SecretIm = null;
+  var G3_TOY_MS = { ship: 3600, serpent: 4600, duck: 1900 };
+  function g3SecretPic() { if (!g3SecretIm) { g3SecretIm = new Image(); g3SecretIm.src = 'bg/keeper-secret.webp'; } return g3SecretIm; }
+  function g3ToyRun(key, now) { var r = g3.toys && g3.toys[key]; return r && now - r.t0 < G3_TOY_MS[r.mode] ? r : null; }
+  // Up and out of the water with a little overshoot (0 to 1), and down into it.
+  function g3Rise(u) { u = Math.max(0, Math.min(1, u)); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); }
+  function g3Fall(u) { u = Math.max(0, Math.min(1, u)); return 1 - u * u; }
+  function g3Splash(c, x, y, s, u) {
+    if (u <= 0 || u >= 1) return;
+    c.save(); c.strokeStyle = c.fillStyle = 'rgba(61,35,20,' + (1 - u) + ')'; c.lineWidth = 3 * s;
+    for (var i = -2; i <= 2; i++) { var a = i * 0.42, d = (26 + 52 * u) * s; c.beginPath(); c.arc(x + Math.sin(a) * d, y - Math.cos(a) * d * (1.7 - u * 1.1) + 60 * u * u * s, (6 - Math.abs(i)) * s * (1 - u * 0.5), 0, 7); c.fill(); }
+    c.beginPath(); c.ellipse(x, y, (18 + 60 * u) * s, (4 + 9 * u) * s, 0, Math.PI, 0); c.stroke(); c.restore();
+  }
+  // T places the chart's pixels on the screen. baked: the drawing is part of the picture under it, so clean paper first.
+  function g3Toy(c, key, T, now, baked) {
+    var k = KT[key], im = g3SecretPic(), X = function (x) { return T.x + x * T.sx; }, Y = function (y) { return T.y + y * T.sy; }, s = T.sy;
+    g3.toyBox[key] = { x: X(k.x), y: Y(k.y), w: k.iw * T.sx, h: (k.ih + 40) * T.sy, T: T };
+    var run = g3ToyRun(key, now); if (!run || !im.complete || !im.naturalWidth) return false;
+    var t = now - run.t0;
+    if (baked) c.drawImage(im, 0, k.at, k.iw, k.ih, X(k.x), Y(k.y), k.iw * T.sx, k.ih * T.sy);
+    c.save(); c.beginPath(); c.rect(X(k.x) - 400 * T.sx, Y(k.y) - 400 * s, (k.iw + 800) * T.sx, (k.w - k.y + 400) * s); c.clip();
+    // A slice of the ink (x0 to x1, in the drawing), dropped by dy, maybe facing the other way.
+    var ink = function (x0, x1, dy, flipAt) { c.save(); if (flipAt !== undefined) { c.translate(X(flipAt) * 2, 0); c.scale(-1, 1); } c.drawImage(im, 592 + x0, k.at, x1 - x0, k.ih, X(k.x + x0), Y(k.y + dy), (x1 - x0) * T.sx, k.ih * T.sy); c.restore(); };
+    if (key === 'ship') {
+      // She rolls on the swell, and kicks back at every shot.
+      var calm = Math.min(1, t / 250) * Math.max(0, 1 - Math.max(0, t - 2200) / 1400), kick = 0;
+      [500, 760, 1020].forEach(function (q) { if (t > q) kick += Math.exp(-(t - q) / 160) * 0.03; });
+      var px = X(k.x + 270), py = Y(k.w);
+      c.translate(px, py); c.rotate(calm * (Math.sin(t / 290) * 0.06 - kick)); c.translate(-px, -py + (Math.sin(t / 210) * 7 + 5) * calm * s);
+      ink(0, k.iw, 0);
+      c.restore(); return true;
+    }
+    var parts = [[20, 164], [170, 303], [303, 520]], deep = 215, back = run.mode === 'duck' ? 1050 : 3500;
+    parts.forEach(function (p, i) {
+      var out = (2 - i) * 110, u = t < back ? g3Fall((t - out) / 420) : g3Rise((t - back - i * 130) / 560);
+      ink(p[0], p[1], (1 - u) * deep + (u > 0.98 ? Math.sin(t / 160 + i) * 2 : 0));
+    });
+    // Up it comes somewhere else, looking the other way, very pleased with itself.
+    if (run.mode === 'serpent' && t > 950 && t < 3150) { var v = t < 2700 ? g3Rise((t - 950) / 520) : g3Fall((t - 2700) / 400); ink(303, 520, (1 - v) * deep + Math.sin(t / 130) * 4 * v, k.x + 300); }
+    c.restore();
+    [[430, 340], [540, 236], [650, 92]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 520); });
+    [[back + 60, 92], [back + 190, 236], [back + 320, 340]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 520); });
+    if (run.mode === 'serpent') [[1000, 262], [3080, 262]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 560); });
+    return true;
+  }
+  // The same two where the chart is put together from pieces: the waves stay, the rest comes from the ink.
+  function g3ToyPiece(c, key, cx, cy, w, now) {
+    var k = KT[key], q = k.piece, h = w * KP[key][3] / KP[key][2], T = { sx: w / q[2], sy: h / q[3] }; T.x = cx - w / 2 - q[0] * T.sx; T.y = cy - h / 2 - q[1] * T.sy;
+    if (!g3ToyRun(key, now) || !g3SecretPic().naturalWidth) { g3Piece(c, key, cx, cy, w); g3Toy(c, key, T, now); return; }
+    c.save(); c.beginPath(); c.rect(cx - w / 2, T.y + k.w * T.sy, w, h); c.clip(); g3Piece(c, key, cx, cy, w); c.restore();
+    g3Toy(c, key, T, now); if (key === 'ship') g3Shots(c, now);
+  }
+  // The ship's three shots: smoke at the gun ports, and cannonballs that splash down by the serpent if it is about.
+  function g3Shots(c, now) {
+    var run = g3ToyRun('ship', now), b = g3.toyBox.ship; if (!run || !b) return;
+    var T = b.T, t = now - run.t0, s = T.sy, sea = g3.toyBox.serpent, X = function (x) { return T.x + x * T.sx; }, Y = function (y) { return T.y + y * T.sy; };
+    [[500, 354, 40], [760, 244, 0], [1020, 136, -60]].forEach(function (q, i) {
+      var u = t - q[0]; if (u < 0) return;
+      var x0 = X(236 + q[1]), y0 = Y(552 + 386), end = sea ? [sea.x + sea.w * (0.82 - i * 0.28), sea.y + (KT.serpent.w - KT.serpent.y) * sea.T.sy] : [X(790 + i * 26), Y(980)];
+      for (var p = 0; p < 4; p++) { var v = (u - p * 70) / 1100; if (v <= 0 || v >= 1) continue; c.fillStyle = 'rgba(246,226,184,' + 0.85 * (1 - v) + ')'; c.strokeStyle = 'rgba(61,35,20,' + 0.75 * (1 - v) + ')'; c.lineWidth = 2.6 * s; c.beginPath(); c.arc(x0 + (p - 1.2) * 16 * s + v * 34 * s, y0 + (8 - v * 62 - p * 7) * s, (9 + 26 * Math.sqrt(v)) * s, 0, 7); c.fill(); c.stroke(); }
+      var f = u / 760;
+      if (f < 1) { c.fillStyle = '#3d2314'; c.beginPath(); c.arc(x0 + (end[0] - x0) * f, y0 + (end[1] - y0) * f * f - Math.sin(f * Math.PI) * 60 * s, 8.5 * s, 0, 7); c.fill(); }
+      else g3Splash(c, end[0], end[1], s * 1.25, (u - 760) / 620);
+    });
+  }
+  function g3ToyTap(x, y) {
+    var now = performance.now(), hit = ['ship', 'serpent'].filter(function (k) { var b = g3.toyBox && g3.toyBox[k]; return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; })[0];
+    if (!hit || g3ToyRun(hit, now)) return;
+    g3.toys = g3.toys || {};
+    g3.toys[hit] = { t0: now, mode: hit };
+    if (hit === 'ship') {
+      [0.5, 0.76, 1.02].forEach(function (w) { pluck(73.4, w, 0.16, 0.45); pluck(49, w, 0.14, 0.6); pluck(880, w + 0.76, 0.02, 0.25); });
+      // The serpent knows what is coming.
+      if (g3.toyBox.serpent && !g3ToyRun('serpent', now + 700)) g3.toys.serpent = { t0: now + 700, mode: 'duck' };
+    } else [[659.25, 0], [523.25, 0.12], [392, 0.24], [392, 1], [523.25, 1.1], [659.25, 1.2], [987.77, 1.34], [440, 2.75], [392, 3.6], [523.25, 3.75], [783.99, 3.9]].forEach(function (n) { pluck(n[0], n[1], 0.05, 0.45); });
+  }
   // Traps the keeper threw: the trap itself, and the squares around it where serpents get caught.
   function g3Traps(c, cam, now, style) {
     var G = g3.G, cs = cam.cs;
@@ -1362,7 +1447,7 @@
     if (!g3 || g3.G.ended || g3.cover) return;
     var G = g3.G, p = g3Pos(ev), cam = g3Cam(), x = Math.floor((p.px - cam.ox) / cam.cs), y = Math.floor((p.py - cam.oy) / cam.cs);
     if (g3.role === 'keeper' && G.phase === 'light') return;
-    if (!G3.inside(G, x, y)) { if (g3.picker) { g3.picker = null; g3Hud(); } return; }
+    if (!G3.inside(G, x, y)) { if (g3.picker) { g3.picker = null; g3Hud(); } g3ToyTap(p.px, p.py); return; }
     if (g3.role === 'keeper' && G.phase === 'write') {
       if (x === G.c && y === G.c) return;
       g3.picker = [x, y]; g3.pickWind = false; g3PickerFill(); g3PlacePicker(); return;

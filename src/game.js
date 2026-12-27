@@ -3247,7 +3247,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.42', BUILD = '2026.12.27-b47';
+  var VERSION = '0.9.0.43', BUILD = '2026.12.27-b48';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -8343,6 +8343,7 @@
     g3Win: function () { if (!g3) return false; g3.G.ended = 'won'; g3End(); return true; },
     g3Info: function () { return g3 ? { n: g3.G.n, hard: !!g3.opts.hard, size: g3.opts.size, local: !!g3.local, bu: g3.bu } : null; },
     g3Cam: function () { if (!g3) return null; var c = g3Cam(), r = g3El().querySelector('canvas').getBoundingClientRect(); return { cs: c.cs, ox: c.ox + r.left, oy: c.oy + r.top }; },
+    g3Toys: function () { return g3.toyBox; },
     g3Raw: function () { return g3 ? g3.G : null; },
     g3Winds: function () { return g3 ? g3.G.winds : null; },
     g3Traps: function () { return g3 ? g3.G.traps : null; },
