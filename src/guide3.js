@@ -1,4 +1,4 @@
-/* Guiding Light 3.7: the rules, shared by the phones and the room server (there: guide5.js, the same file).
+/* Guiding Light 3.8: the rules, shared by the phones and the room server (there: guide5.js, the same file).
    One keeper and one captain, or online one keeper and two to four captains. The keeper (seat 0) has an empty sea chart
    and the lighthouse: each turn the beam shows the real sea for 7.5 seconds, then the keeper draws what they remember.
    The captains (seats 1 to 4) never see the sea itself: only the chart the keeper drew, and a radar with their own boat's
@@ -11,7 +11,7 @@
    boat is left at sea, and it is won if at least one of them made it home.
    Flares: every captain starts with one, and finds more on the radar. Shot from where the boat is, a flare lights a
    circle as big as the radar's for the next lights (3, or 2 on Hard), tall rocks or not, wherever the beam points. It
-   also draws a flying serpent to one of the circle's farthest squares. It moves 1 square a turn (2 on Hard), over rocks
+   also draws a flying serpent to one of the circle's farthest squares. It moves 2 squares a turn, over rocks
    and all, notices a boat from as near as the others do (3 squares) and bites only on the boat's own square. It cannot
    be trapped, never leaves the circle, and is gone when the flare burns out. It waits out the turn it came. After
    one bite it flies off for good: a flare never draws a second one, though circles can overlap, each with its own. No flares before the first turn starts.
@@ -41,7 +41,7 @@
   var WIND = { chance: [0.4, 0.55], max: [2, 3], turns: 3 };
   var SERPENTS = [2, 3, 5], TREASURES = [4, 6, 9], PICKUPS = [2, 3, 4];   // by map size, on Normal and on Hard
   var SWIM = [2, 3];                // squares a serpent moves a turn: Normal, Hard
-  var FLY = [1, 2];                 // squares a flying serpent moves a turn
+  var FLY = [2, 2];                 // squares a flying serpent moves a turn
   var NOTICE = 3;                   // from how far any serpent notices a boat
   var FLARE = { start: 1, turns: [3, 2] };   // lights a flare lasts: Normal, Hard
   var TRAP = { turns: 3, stun: 3, every: 3 };
@@ -114,7 +114,7 @@
   }
 
   function tryMap(seed, size, hard, attempt, boats) {
-    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 10, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
+    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 11, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
     for (var i = 0; i < n * n; i++) G.grid.push(WATER);
     var area = n * n, put = function (t, count) {
       for (var k = 0, tries = 0; k < count && tries < 5000; tries++) {
