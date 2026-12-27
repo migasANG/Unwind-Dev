@@ -1,4 +1,4 @@
-/* Guiding Light 3.3: the rules, shared by the phones and the room server (there: guide5.js, the same file).
+/* Guiding Light 3.4: the rules, shared by the phones and the room server (there: guide5.js, the same file).
    One keeper and one captain, or online one keeper and two to four captains. The keeper (seat 0) has an empty sea chart
    and the lighthouse: each turn the beam shows the real sea for 7.5 seconds, then the keeper draws what they remember.
    The captains (seats 1 to 4) never see the sea itself: only the chart the keeper drew, and a radar with their own boat's
@@ -11,8 +11,10 @@
    boat is left at sea, and it is won if at least one of them made it home.
    Flares: every captain starts with one, and finds more on the radar. Shot from where the boat is, a flare lights a
    circle as big as the radar's for the next lights (3, or 2 on Hard), tall rocks or not, wherever the beam points. It
-   also wakes a flying serpent on one of the circle's farthest squares. It moves as far as the others do, over rocks and
-   all, cannot be trapped, never leaves the circle, and is gone when the flare burns out. It waits out the turn it woke.
+   also draws a flying serpent to one of the circle's farthest squares. It moves 1 square a turn (2 on Hard), over rocks
+   and all, notices a boat from as near as the others do (3 squares) and bites only on the boat's own square. It cannot
+   be trapped, never leaves the circle, and is gone when the flare burns out. It waits out the turn it came, and rests
+   where it is for a turn after a bite. No flares before the first turn starts.
    Normal: fewer tall rocks, 3 moves, 3 sailors, serpents swim 2 squares. Hard: more tall rocks, 2 moves, 2 sailors,
    serpents swim 3.
    Traps: while drawing, the keeper can throw a trap, one every few turns (the room says how often: trapEvery). It goes
@@ -36,6 +38,8 @@
   var WIND = { chance: [0.4, 0.55], max: [2, 3], turns: 3 };
   var SERPENTS = [2, 3, 5], TREASURES = [4, 6, 9], PICKUPS = [2, 3, 4];   // by map size, on Normal and on Hard
   var SWIM = [2, 3];                // squares a serpent moves a turn: Normal, Hard
+  var FLY = [1, 2];                 // squares a flying serpent moves a turn
+  var NOTICE = 3;                   // from how far any serpent notices a boat
   var FLARE = { start: 1, turns: [3, 2] };   // lights a flare lasts: Normal, Hard
   var TRAP = { turns: 3, stun: 3, every: 3 };
   var CREW_WRITE_MS = 45000;   // with more than one boat to guide, the keeper gets longer to draw
@@ -107,7 +111,7 @@
   }
 
   function tryMap(seed, size, hard, attempt, boats) {
-    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 6, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
+    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 7, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
     for (var i = 0; i < n * n; i++) G.grid.push(WATER);
     var area = n * n, put = function (t, count) {
       for (var k = 0, tries = 0; k < count && tries < 5000; tries++) {
@@ -173,6 +177,9 @@
   function atSea(b) { return !b.home && !b.lost && !b.left; }
   function phaseMs(G, phase) { return phase === 'write' && G.boats.length > 1 ? CREW_WRITE_MS : PHASE_MS[phase] || 0; }
   function trapReady(G) { return !G.trapTurn || G.turn - G.trapTurn >= (G.trapEvery || TRAP.every); }
+  // How many turns a trap or a flare still has, counting the one in progress until it has done its work.
+  function trapLeft(G, t) { return t.until - G.turn + (G.phase === 'light' || G.phase === 'write' ? 1 : 0); }
+  function flareLeft(G, f) { return f.until - G.turn + (G.turn > f.born && (G.phase === 'light' || G.phase === 'write' || G.phase === 'boat') ? 1 : 0); }
   // The drawing is done: the traps go off, before any boat sails.
   function toBoats(G) {
     G.phase = 'boat'; G.caught = [];
@@ -182,7 +189,7 @@
       var t = trapNear(G, s.x, s.y); if (!t) return;
       s.stun = TRAP.stun; s.goal = null; used.push(t); G.caught.push({ x: s.x, y: s.y });
     });
-    G.traps = G.traps.filter(function (t) { return used.indexOf(t) < 0; });
+    G.traps = G.traps.filter(function (t) { return used.indexOf(t) < 0 && t.until > G.turn; });
   }
 
   // role: keeper, boat (which one: at, 0 to 3), or server (only to say that a captain left).
@@ -252,10 +259,10 @@
     }
     if (a === 'flare') {
       // Any time but during the keeper's steps. It burns over the square the boat is on.
-      if (role !== 'boat' || !(G.phase === 'start' || G.phase === 'next' || (G.phase === 'boat' && !B.ready)) || !atSea(B)) return { ok: false, why: 'turn' };
+      if (role !== 'boat' || !(G.phase === 'next' || (G.phase === 'boat' && !B.ready)) || !atSea(B)) return { ok: false, why: 'turn' };
       if (!B.flares) return { ok: false, why: 'bad' };
       B.flares--; G.shot++;
-      var f = { id: G.shot, by: at, x: B.x, y: B.y, born: G.turn, until: G.turn + FLARE.turns[G.hard ? 1 : 0], fx: 0, fy: 0 };
+      var f = { id: G.shot, by: at, x: B.x, y: B.y, born: G.turn, until: G.turn + FLARE.turns[G.hard ? 1 : 0], fx: 0, fy: 0, rest: G.turn };
       perch(G, f, rngFor(G.seed, 3000 + G.shot)); G.flares.push(f);
       return { ok: true };
     }
@@ -351,7 +358,7 @@
   }
   function bite(G, b, log) {
     var f = flyerAt(G, b.x, b.y);
-    if (f) { hurt(b); log.events.push({ e: 'bite', x: b.x, y: b.y, fly: true }); perch(G, f, rngFor(G.seed, 4000 + G.turn * 17 + f.id)); return true; }
+    if (f) { hurt(b); log.events.push({ e: 'bite', x: b.x, y: b.y, fly: true }); f.rest = G.turn + 1; return true; }
     var s = serpentAt(G, b.x, b.y);
     if (!s || s.stun) return false;
     hurt(b); log.events.push({ e: 'bite', x: s.x, y: s.y });
@@ -382,22 +389,23 @@
     var p = list.length ? list[Math.floor(r() * list.length)] : [f.x, f.y];
     f.fx = p[0]; f.fy = p[1];
   }
-  // Flying serpents go straight for a boat inside their circle, over anything in the way, or else wander about in it.
+  // Flying serpents hunt like the others, only over anything in the way and never out of their circle: a boat within
+  // three squares is chased, and bitten once the serpent is on its square. Otherwise they wander about.
   function fly(G) {
-    var steps = SWIM[G.hard ? 1 : 0];
+    var steps = FLY[G.hard ? 1 : 0];
     G.flares.forEach(function (f) {
-      if (f.born === G.turn) return;
+      if (f.rest >= G.turn) return;
       var r = rngFor(G.seed, 5000 + G.turn * 31 + f.id);
       for (var i = 0; i < steps; i++) {
         var prey = null, near = 99;
-        G.boats.forEach(function (b) { if (!atSea(b) || !inFlare(G, f, b.x, b.y)) return; var d = Math.abs(b.x - f.fx) + Math.abs(b.y - f.fy); if (d < near) { near = d; prey = b; } });
+        G.boats.forEach(function (b) { if (!atSea(b) || !inFlare(G, f, b.x, b.y) || cheb(b.x, b.y, f.fx, f.fy) > NOTICE) return; var d = Math.abs(b.x - f.fx) + Math.abs(b.y - f.fy); if (d < near) { near = d; prey = b; } });
         var opts = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(function (d) { return [f.fx + d[0], f.fy + d[1]]; }).filter(function (p) { return inFlare(G, f, p[0], p[1]); });
         if (!opts.length) break;
         var p = opts[Math.floor(r() * opts.length)];
         if (prey) opts.forEach(function (q) { var dq = Math.abs(prey.x - q[0]) + Math.abs(prey.y - q[1]), dp = Math.abs(prey.x - p[0]) + Math.abs(prey.y - p[1]); if (dq < dp) p = q; });
-        f.fx = p[0]; f.fy = p[1];
+        if (near) { f.fx = p[0]; f.fy = p[1]; }   // already over the boat: it stays and bites
         var met = null; G.boats.forEach(function (b) { if (!met && atSea(b) && b.x === f.fx && b.y === f.fy) met = b; });
-        if (met) { hurt(met); met.last.events.push({ e: 'bite', x: f.fx, y: f.fy, fly: true }); perch(G, f, r); break; }
+        if (met) { hurt(met); met.last.events.push({ e: 'bite', x: f.fx, y: f.fy, fly: true }); f.rest = G.turn + 1; break; }
       }
     });
   }
@@ -410,7 +418,7 @@
       if (s.stun) { s.stun--; logs.push({ id: s.id, path: path, stun: s.stun }); return; }
       for (var i = 0; i < steps; i++) {
         var prey = null, near = 99;
-        G.boats.forEach(function (b) { if (!atSea(b)) return; var d = cheb(s.x, s.y, b.x, b.y); if (d <= 3 && d < near) { near = d; prey = b; } });
+        G.boats.forEach(function (b) { if (!atSea(b)) return; var d = cheb(s.x, s.y, b.x, b.y); if (d <= NOTICE && d < near) { near = d; prey = b; } });
         var target = prey ? [prey.x, prey.y] : s.goal;
         if (!prey && (!target || (target[0] === s.x && target[1] === s.y))) {
           for (var t = 0; t < 40; t++) { var gx = Math.floor(r() * G.n), gy = Math.floor(r() * G.n); if (G.grid[gy * G.n + gx] === WATER && cheb(gx, gy, G.c, G.c) > 1) { target = s.goal = [gx, gy]; break; } }
@@ -450,5 +458,5 @@
   }
 
   return { create: create, apply: apply, look: look, atSea: atSea, phaseMs: phaseMs, trapReady: trapReady, replay: replay, litCells: litCells, radar: radar, inRadar: inRadar, inFlare: inFlare, flareLit: flareLit, planPath: planPath, windAt: windAt, trapNear: trapNear, coord: coord, cell: cell, inside: inside, cheb: cheb,
-    WATER: WATER, ROCK: ROCK, TALL: TALL, WHIRL: WHIRL, LIGHT: LIGHT, SIZES: SIZES, SIZE_NAMES: SIZE_NAMES, PHASE_MS: PHASE_MS, ICONS: ICONS, RADAR: RADAR, DIRS: DIRS, TRAP: TRAP, FLARE: FLARE };
+    WATER: WATER, ROCK: ROCK, TALL: TALL, WHIRL: WHIRL, LIGHT: LIGHT, SIZES: SIZES, SIZE_NAMES: SIZE_NAMES, PHASE_MS: PHASE_MS, ICONS: ICONS, RADAR: RADAR, DIRS: DIRS, TRAP: TRAP, trapLeft: trapLeft, flareLeft: flareLeft, FLARE: FLARE };
 });
