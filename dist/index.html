@@ -9232,7 +9232,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.44', BUILD = '2026.12.27-b49';
+  var VERSION = '0.9.0.45', BUILD = '2026.12.27-b50';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -16348,10 +16348,10 @@ window.UnwindI18n = (function () {
   // The Old Keeper's Chart: a painted parchment (scroll rolls, ship, serpent, roses, title ribbon, key card) for wide
   // screens, cleaned of its grid so the game draws the squares for any map size. KC is where the squares sit in it.
   var KC = { w: 1703, h: 924, gx: 460, gy: 84, gw: 793, gh: 774 }, g3ChartIm = null, g3PaperIm = null;
-  function g3ChartPic() { if (!g3ChartIm) { g3ChartIm = new Image(); g3ChartIm.src = 'bg/keeper-chart.webp'; } return g3ChartIm; }
+  function g3ChartPic() { if (!g3ChartIm) { g3ChartIm = new Image(); g3ChartIm.src = 'bg/keeper-chart-2.webp'; } return g3ChartIm; }
   // Painted pieces cut from the chart (scroll rolls, ribbon, roses, ship, serpent, anchor, key card) for the other layouts.
   var KP = {"rollL":[0,0,250,1848],"rollR":[254,0,262,1848],"card":[520,0,534,996],"rose2":[1058,0,488,464],"ship":[1550,0,510,420],"rose":[0,1852,388,376],"serpent":[392,1852,520,276],"rollB":[0,2232,1848,262],"rollT":[0,2498,1848,250],"ribbon":[0,2752,620,196],"anchor":[624,2752,508,180],"waves":[1136,2752,156,88]}, g3PiecesIm = null;
-  function g3PiecesPic() { if (!g3PiecesIm) { g3PiecesIm = new Image(); g3PiecesIm.src = 'bg/keeper-pieces.webp'; } return g3PiecesIm; }
+  function g3PiecesPic() { if (!g3PiecesIm) { g3PiecesIm = new Image(); g3PiecesIm.src = 'bg/keeper-pieces-2.webp'; } return g3PiecesIm; }
   function g3PiecesOk() { var im = g3PiecesPic(); return im.complete && im.naturalWidth > 0; }
   // Draws a piece into a box (w wide; h from its own shape when left out), centred on cx, cy.
   function g3Piece(c, name, cx, cy, w, h, rot) {
@@ -16915,12 +16915,12 @@ window.UnwindI18n = (function () {
     });
   }
   /* ---------- Secrets on the keeper's chart: tap the painted ship or the painted serpent ---------- */
-  // bg/keeper-secret.webp: for each of the two, a patch of clean paper and its ink alone (tools: lifted from the chart).
+  // bg/keeper-secret-2.webp: for each of the two, a patch of clean paper and its ink alone (tools: lifted from the chart).
   // Places are in the painted chart's own pixels (3406 wide). Below the waterline (w) the paint stays as it is, so the
   // ship rocks and the serpent dives behind the waves.
   var KT = { ship: { x: 236, y: 552, iw: 590, ih: 428, at: 0, w: 966, piece: [222, 551, 612, 504] }, serpent: { x: 262, y: 1440, iw: 520, ih: 220, at: 430, w: 1634, piece: [272, 1424, 520, 276] } }, g3SecretIm = null;
   var G3_TOY_MS = { ship: 3600, serpent: 4600, duck: 5000 };
-  function g3SecretPic() { if (!g3SecretIm) { g3SecretIm = new Image(); g3SecretIm.src = 'bg/keeper-secret.webp'; } return g3SecretIm; }
+  function g3SecretPic() { if (!g3SecretIm) { g3SecretIm = new Image(); g3SecretIm.src = 'bg/keeper-secret-2.webp'; } return g3SecretIm; }
   function g3ToyRun(key, now) { var r = g3.toys && g3.toys[key]; return r && now - r.t0 < G3_TOY_MS[r.mode] ? r : null; }
   // Up and out of the water with a little overshoot (0 to 1), and down into it.
   function g3Rise(u) { u = Math.max(0, Math.min(1, u)); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); }
@@ -16955,12 +16955,18 @@ window.UnwindI18n = (function () {
       var out = (2 - i) * 110, u = t < back ? g3Fall((t - out) / 420) : g3Rise((t - back - i * 130) / 560);
       if (i === 2 && cheek) {
         // Missed! It waggles its head at the ship with its tongue right out.
-        var nx = X(k.x + 325), ny = Y(k.w), ts = T.sx, tipX = X(k.x + 474), tipY = Y(k.y + 58), long = 62 * cheek;
-        c.save(); c.translate(nx, ny); c.rotate(cheek * (Math.sin(t / 95) * 0.11 - 0.09)); c.translate(-nx, -ny);
-        ink(p[0], p[1], -10 * cheek);
-        c.strokeStyle = '#b5332c'; c.lineWidth = 8 * s; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(tipX, tipY - 10 * cheek * s);
-        for (var q = 1; q <= 8; q++) c.lineTo(tipX + long * q / 8 * ts, tipY + (-10 * cheek + Math.sin(q * 1.1 - t / 38) * q * 1.6 * cheek) * s);
-        c.stroke();
+        var nx = X(k.x + 325), ny = Y(k.w), ts = T.sx, tipX = X(k.x + 500), tipY = Y(k.y + 58), long = 46 * cheek;
+        c.save(); c.translate(nx, ny); c.rotate(cheek * (Math.sin(t / 95) * 0.09 - 0.05)); c.translate(-nx, -ny);
+        // The painted tongue itself grows: its straight part is cut in slices and stretched, the fork rides on the end. At
+        // rest every slice sits where it was painted, so it starts and ends without a jump.
+        var lift = 0, sway = function (f) { return lift + Math.sin(f * 8.8 - t / 38) * f * 13 * cheek; };
+        c.save(); c.beginPath(); c.rect(X(k.x + p[0]), Y(k.y - 60), (p[1] - p[0]) * ts, (k.ih + 80) * s);
+        c.rect(X(k.x + 456), Y(k.y + 53 + lift), 24 * ts, 13 * s); c.rect(X(k.x + 480), Y(k.y + 42 + lift), 34 * ts, 34 * s); c.clip('evenodd');
+        ink(p[0], p[1], lift); c.restore();
+        var grow = 1 + long / 24;
+        for (var q = 0; q < 24; q++) c.drawImage(im, 592 + 456 + q, k.at + 53, 1, 13, X(k.x + 456 + q * grow), Y(k.y + 53 + sway(q / 24)), grow * ts + 0.6, 13 * s);
+        var fx = X(k.x + 480 + long), fy = Y(k.y + 59.5 + sway(1));
+        c.save(); c.translate(fx, fy); c.rotate(Math.cos(8.8 - t / 38) * 0.35 * cheek); c.drawImage(im, 592 + 480, k.at + 42, 34, 34, 0, -17.5 * s, 34 * ts, 34 * s); c.restore();
         c.fillStyle = 'rgba(61,35,20,.7)'; for (var d = 0; d < 4; d++) { var dv = ((t / 420 + d * 0.27) % 1); c.beginPath(); c.arc(tipX + (long + dv * 60) * ts, tipY + (-14 + (d - 1.5) * 26 * dv + 30 * dv * dv) * s, 3.4 * (1 - dv) * s, 0, 7); c.fill(); }
         c.restore(); return;
       }
@@ -16971,7 +16977,7 @@ window.UnwindI18n = (function () {
     c.restore();
     [[430, 340], [540, 236], [650, 92]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 520); });
     [[back + 60, 92], [back + 190, 236], [back + 320, 340]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 520); });
-    if (cheek) g3.balloon = [run, X(k.x + 330), Y(k.y + 8), X(k.x + 400), Y(k.y + 18), s, cheek];   // drawn last, over the squares
+    if (cheek) g3.balloon = [run, X(k.x + 330), Y(k.y - 10), X(k.x + 402), Y(k.y + 4), s, cheek];   // drawn last, over the squares
     if (run.mode === 'serpent') [[1000, 262], [3080, 262]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 560); });
     return true;
   }

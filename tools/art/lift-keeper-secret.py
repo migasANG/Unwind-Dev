@@ -1,6 +1,6 @@
 import cv2,numpy as np
 im=cv2.imread('/tmp/v/chart.png').astype(np.uint8)
-at=cv2.imread('/home/claude/unwind-dev/src/bg/keeper-pieces.webp',cv2.IMREAD_UNCHANGED)
+at=cv2.imread('/home/claude/unwind-dev/src/bg/keeper-pieces-2.webp',cv2.IMREAD_UNCHANGED)
 def lift(x0,y0,x1,y1,W,polys):
     r=im[y0:y1,x0:x1].copy(); g=cv2.cvtColor(r,cv2.COLOR_BGR2GRAY)
     base=cv2.medianBlur(g,61); ink=((base.astype(int)-g)>20).astype(np.uint8)
