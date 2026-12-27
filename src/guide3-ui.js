@@ -734,6 +734,7 @@
     if (view === 'radar') g3DrawRadar(c, cam, now);
     else if (view === 'paper') g3DrawPaper(c, cam, now);
     else g3DrawSea(c, cam, now, view === 'light');
+    if (view === 'paper' && g3.balloon) g3Sass.apply(null, [c].concat(g3.balloon));
     g3Strikes(c, cam, now, view === 'paper' || view === 'radar' ? view : 'sea');
     // Pings, on every view.
     var X = function (x) { return cam.ox + x * cam.cs; }, Y = function (y) { return cam.oy + y * cam.cs; }, cs = cam.cs;
@@ -894,7 +895,7 @@
     return g3.sheet;
   }
   function g3DrawPaper(c, cam, now) {
-    g3.toyBox = {};
+    g3.toyBox = {}; g3.balloon = null;
     var G = g3.G, cs = cam.cs, X = function (x) { return cam.ox + x * cs; }, Y = function (y) { return cam.oy + y * cs; }, n = G.n, P = G3_PAPER;
     var tr = window.UnwindI18n ? window.UnwindI18n.t : function (t) { return t; };
     if (g3PicMode()) { var cim = g3ChartPic(); if (cim.complete && cim.naturalWidth) { g3DrawChartPic(c, cam, now, cim, tr); return; } }
@@ -1221,7 +1222,7 @@
   // Places are in the painted chart's own pixels (3406 wide). Below the waterline (w) the paint stays as it is, so the
   // ship rocks and the serpent dives behind the waves.
   var KT = { ship: { x: 236, y: 552, iw: 590, ih: 428, at: 0, w: 966, piece: [222, 551, 612, 504] }, serpent: { x: 262, y: 1440, iw: 520, ih: 220, at: 430, w: 1634, piece: [272, 1424, 520, 276] } }, g3SecretIm = null;
-  var G3_TOY_MS = { ship: 3600, serpent: 4600, duck: 1900 };
+  var G3_TOY_MS = { ship: 3600, serpent: 4600, duck: 5000 };
   function g3SecretPic() { if (!g3SecretIm) { g3SecretIm = new Image(); g3SecretIm.src = 'bg/keeper-secret.webp'; } return g3SecretIm; }
   function g3ToyRun(key, now) { var r = g3.toys && g3.toys[key]; return r && now - r.t0 < G3_TOY_MS[r.mode] ? r : null; }
   // Up and out of the water with a little overshoot (0 to 1), and down into it.
@@ -1252,9 +1253,20 @@
       ink(0, k.iw, 0);
       c.restore(); return true;
     }
-    var parts = [[20, 164], [170, 303], [303, 520]], deep = 215, back = run.mode === 'duck' ? 1050 : 3500;
+    var parts = [[20, 164], [170, 303], [303, 520]], deep = 215, back = run.mode === 'duck' ? 1450 : 3500, sass = run.mode === 'duck' ? t - 2350 : -1, cheek = sass > 0 && sass < 2300 ? Math.min(1, sass / 200) * Math.min(1, (2300 - sass) / 250) : 0;
     parts.forEach(function (p, i) {
       var out = (2 - i) * 110, u = t < back ? g3Fall((t - out) / 420) : g3Rise((t - back - i * 130) / 560);
+      if (i === 2 && cheek) {
+        // Missed! It waggles its head at the ship with its tongue right out.
+        var nx = X(k.x + 325), ny = Y(k.w), ts = T.sx, tipX = X(k.x + 474), tipY = Y(k.y + 58), long = 62 * cheek;
+        c.save(); c.translate(nx, ny); c.rotate(cheek * (Math.sin(t / 95) * 0.11 - 0.09)); c.translate(-nx, -ny);
+        ink(p[0], p[1], -10 * cheek);
+        c.strokeStyle = '#b5332c'; c.lineWidth = 8 * s; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(tipX, tipY - 10 * cheek * s);
+        for (var q = 1; q <= 8; q++) c.lineTo(tipX + long * q / 8 * ts, tipY + (-10 * cheek + Math.sin(q * 1.1 - t / 38) * q * 1.6 * cheek) * s);
+        c.stroke();
+        c.fillStyle = 'rgba(61,35,20,.7)'; for (var d = 0; d < 4; d++) { var dv = ((t / 420 + d * 0.27) % 1); c.beginPath(); c.arc(tipX + (long + dv * 60) * ts, tipY + (-14 + (d - 1.5) * 26 * dv + 30 * dv * dv) * s, 3.4 * (1 - dv) * s, 0, 7); c.fill(); }
+        c.restore(); return;
+      }
       ink(p[0], p[1], (1 - u) * deep + (u > 0.98 ? Math.sin(t / 160 + i) * 2 : 0));
     });
     // Up it comes somewhere else, looking the other way, very pleased with itself.
@@ -1262,8 +1274,20 @@
     c.restore();
     [[430, 340], [540, 236], [650, 92]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 520); });
     [[back + 60, 92], [back + 190, 236], [back + 320, 340]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 520); });
+    if (cheek) g3.balloon = [run, X(k.x + 330), Y(k.y + 8), X(k.x + 400), Y(k.y + 18), s, cheek];   // drawn last, over the squares
     if (run.mode === 'serpent') [[1000, 262], [3080, 262]].forEach(function (q) { g3Splash(c, X(k.x + q[1]), Y(k.w), s, (t - q[0]) / 560); });
     return true;
+  }
+  // What it says to the ship, in a little ink balloon with its tail towards the head.
+  var G3_SASS = ['Missed me!', 'Is that all?', 'Nice splash!', 'Ha! Try again!', 'My turn soon…'];
+  function g3Sass(c, run, x, y, hx, hy, s, a) {
+    var tr = window.UnwindI18n ? window.UnwindI18n.t : function (t) { return t; }, text = tr(G3_SASS[run.say || 0]), size = Math.max(11, 45 * s);
+    c.save(); c.globalAlpha = a; c.font = 'italic 700 ' + Math.round(size) + 'px Georgia, \'Times New Roman\', serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    var w = c.measureText(text).width + size * 1.1, h = size * 1.75, x0 = Math.max(4, Math.min(g3w - w - 4, x - w / 2)), y0 = y - h - size * 0.35, tx = Math.max(x0 + size, Math.min(x0 + w - size, hx));
+    c.fillStyle = '#f6e2b8'; c.strokeStyle = '#3d2314'; c.lineWidth = Math.max(1.3, 3.4 * s); c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(tx - size * 0.35, y0 + h); c.lineTo(hx, hy); c.lineTo(tx + size * 0.35, y0 + h);
+    c.lineTo(x0 + w - h / 2, y0 + h); c.arc(x0 + w - h / 2, y0 + h / 2, h / 2, Math.PI / 2, -Math.PI / 2, true); c.lineTo(x0 + h / 2, y0); c.arc(x0 + h / 2, y0 + h / 2, h / 2, -Math.PI / 2, Math.PI / 2, true); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#3d2314'; c.fillText(text, x0 + w / 2, y0 + h / 2 + 1); c.restore();
   }
   // The same two where the chart is put together from pieces: the waves stay, the rest comes from the ink.
   function g3ToyPiece(c, key, cx, cy, w, now) {
@@ -1293,7 +1317,13 @@
     if (hit === 'ship') {
       [0.5, 0.76, 1.02].forEach(function (w) { pluck(73.4, w, 0.16, 0.45); pluck(49, w, 0.14, 0.6); pluck(880, w + 0.76, 0.02, 0.25); });
       // The serpent knows what is coming.
-      if (g3.toyBox.serpent && !g3ToyRun('serpent', now + 700)) g3.toys.serpent = { t0: now + 700, mode: 'duck' };
+      if (g3.toyBox.serpent && !g3ToyRun('serpent', now + 700)) {
+        g3.sassed = (g3.sassed === undefined ? Math.floor(Math.random() * G3_SASS.length) : g3.sassed + 1) % G3_SASS.length;
+        g3.toys.serpent = { t0: now + 700, mode: 'duck', say: g3.sassed };
+        // Up again, and a long wet raspberry.
+        [[392, 2.2], [523.25, 2.33], [783.99, 2.46]].forEach(function (n) { pluck(n[0], n[1], 0.05, 0.4); });
+        for (var z = 0; z < 16; z++) pluck(z % 2 ? 138.6 : 123.5, 3.15 + z * 0.055, 0.05, 0.09);
+      }
     } else [[659.25, 0], [523.25, 0.12], [392, 0.24], [392, 1], [523.25, 1.1], [659.25, 1.2], [987.77, 1.34], [440, 2.75], [392, 3.6], [523.25, 3.75], [783.99, 3.9]].forEach(function (n) { pluck(n[0], n[1], 0.05, 0.45); });
   }
   // Traps the keeper threw: the trap itself, and the squares around it where serpents get caught.

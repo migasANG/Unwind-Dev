@@ -796,6 +796,7 @@ window.UnwindI18n = (function () {
     'It flies over rocks, and no trap can catch it': 'Voa por cima das rochas, e nenhuma armadilha a apanha',
     'It bites only on your own square, then flies away': 'Só morde no teu próprio quadrado, e depois vai-se embora',
     'When a flare burns out, its serpent leaves too': 'Quando um foguete se apaga, a sua serpente também se vai',
+    'Missed me!': 'Falhaste!', 'Is that all?': 'Só isso?', 'Nice splash!': 'Belo splash!', 'Ha! Try again!': 'Ah! Tenta outra vez!', 'My turn soon…': 'Já vai ser a minha vez…',
     'Follow snipers': 'Seguir os snipers',
     'The view goes with a sniper arrow to the next board and shows the hit.': 'A vista vai com a seta sniper até ao tabuleiro seguinte e mostra o impacto.',
     'The view stays where it is. The shot waits until you go to its board.': 'A vista fica onde está. O tiro espera até ires ao tabuleiro dele.',
