@@ -597,7 +597,7 @@
     setTimeout(function () { hint.classList.add('gone'); }, 2600);
     var back = function (e) {
       if (e && e.type === 'keydown' && e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
-      if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // a corner flag or the guard plays instead
+      if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // something in the scene plays instead
       if (e) { e.preventDefault(); e.stopPropagation(); }
       document.body.classList.remove('bgfocus'); hint.remove();
       ['pointerdown', 'keydown'].forEach(function (t) { document.removeEventListener(t, back, true); });
@@ -3256,7 +3256,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.50', BUILD = '2026.12.27-b55';
+  var VERSION = '0.9.0.51', BUILD = '2026.12.27-b56';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4825,7 +4825,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xwalk,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xsell,.xnod,.xguard,.xhop,.xflag,.xrope,.xgrip,.xalarm,.xsweep,.xbreathe,.xbob,.xboom';
+  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -4869,13 +4869,18 @@
   var flagTaps = 0, flagBusy = 0;
   function pitchFlags() { return activeScene === 'pitch' && !$('seasonBg').hidden ? Array.prototype.slice.call($('seasonBg').querySelectorAll('.mover.pflag')) : []; }
   function flagAt(x, y) {
-    var hit = -1, g = guardEl();
-    if (g) { var b = g.getBoundingClientRect(), pad = Math.max(6, (52 - b.width) / 2); return x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad ? 100 : -1; }
+    var hit = -1;
+    // Things to tap in the other scenes: the guard (100), the sniper (101), the slingshot (102).
+    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16]].forEach(function (q) {
+      if (!q[0]) return; var b = q[0].getBoundingClientRect(), pw = Math.max(q[2], (52 - b.width) / 2), ph = Math.max(q[2], (52 - b.height) / 2); if (x >= b.left - pw && x <= b.right + pw && y >= b.top - ph && y <= b.bottom + ph) hit = q[1];
+    });
+    if (hit >= 0) return hit;
     pitchFlags().forEach(function (el, i) { var r = el.getBoundingClientRect(), px2 = Math.max(10, (48 - r.width) / 2), py2 = Math.max(8, (48 - r.height) / 2); if (x >= r.left - px2 && x <= r.right + px2 && y >= r.top - py2 && y <= r.bottom + py2) hit = i; });
     return hit;
   }
   // Counter-Snipe's guard: a tap makes him jump, half awake. He looks round, sees nothing, and dozes off again.
-  function guardEl() { return activeScene === 'prison' && !$('seasonBg').hidden ? $('seasonBg').querySelector('.mover.xguard') : null; }
+  function sceneEl(scene, sel) { return activeScene === scene && !$('seasonBg').hidden ? $('seasonBg').querySelector(sel) : null; }
+  function guardEl() { return sceneEl('prison', '.mover.xguard'); }
   var guardUntil = 0;
   function guardWake() {
     var el = guardEl(), bg = $('seasonBg'), now = performance.now(); if (!el || now < guardUntil) return;
@@ -4891,6 +4896,94 @@
       if (reduced) { rest(); return; }
       el.animate([{ transform: 'none' }, { transform: 'translateY(4%) rotate(-3deg)' }], { duration: 480, easing: 'ease-in' }).onfinish = function () { rest(); el.animate([{ transform: 'translateY(4%)' }, { transform: 'none' }], { duration: 500, easing: 'ease-out' }); };
     }, 2700);
+  }
+  // A picture on top of the scene, drawn in the scene's own units and moving with it. ref is any baked layer.
+  function sceneOver(ref, x, y, w, h, html) {
+    var layer = flagLayer(), l = layer.getBoundingClientRect(), m = ref.getScreenCTM(), box = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var tr = ref.style.transform; box.setAttribute('viewBox', [x, y, w, h].join(' ')); box.setAttribute('class', 'pshot');
+    box.style.cssText = 'left:' + (m.a * x + m.e - l.left) + 'px;top:' + (m.d * y + m.f - l.top) + 'px;width:' + m.a * w + 'px;height:' + m.d * h + 'px;--s:1';
+    box.innerHTML = html; layer.appendChild(box); return box;
+  }
+  // The sniper fires at the escapee: a flash and a kick, dirt flies, the escapee ducks, and the guard nearly falls off
+  // his chair. The sniper looks up, sees nobody, and settles down again.
+  var sniperUntil = 0;
+  function sniperShot() {
+    var el = sceneEl('prison', '.mover.xsniper'), bg = $('seasonBg'), now = performance.now(); if (!el || now < sniperUntil) return;
+    sniperUntil = now + 4300; track('prison_sniper', {});
+    bg.classList.add('fired');
+    [92.5, 138.6, 73.4].forEach(function (f, i) { pluck(f, i * 0.012, 0.24, 0.16); }); pluck(1760, 0, 0.05, 0.05); pluck(1244.5, 0.2, 0.05, 0.35);
+    var q = function (c) { return el.querySelector(c); }, peek = bg.querySelector('.xpeek'), grip = bg.querySelector('.xgrip'), held = [];
+    if (!reduced) {
+      q('.sflash').animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 170 });
+      q('.srifle').animate([{ transform: 'none' }, { transform: 'translate(13px,0) rotate(5deg)', offset: 0.12 }, { transform: 'translate(3px,0) rotate(1deg)', offset: 0.5 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
+      var tr = sceneOver(el, 500, 90, 740, 300, '<path d="M1226 136L508 386" stroke="#fff3b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="150 900" fill="none"/>');
+      tr.firstChild.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -760 }], { duration: 130, fill: 'both' }).onfinish = function () { tr.remove(); };
+      // Clods of earth from the rim of the tunnel.
+      var bits = ''; for (var i = 0; i < 15; i++) bits += '<circle cx="508" cy="414" r="' + (2.5 + Math.random() * 5).toFixed(1) + '" fill="' + ['#9b7a5c', '#6f5140', '#c4a07c'][i % 3] + '"/>';
+      setTimeout(function () {
+        if (!el.isConnected) return;
+        var d = sceneOver(el, 380, 280, 260, 190, bits), n = 0;
+        [].forEach.call(d.children, function (c) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 2, v = 45 + Math.random() * 75, k = []; for (var z = 0; z <= 8; z++) { var u = z / 8; k.push({ transform: 'translate(' + (Math.cos(a) * v * u * 1.2).toFixed(1) + 'px,' + (Math.sin(a) * v * u * 1.9 + 125 * u * u).toFixed(1) + 'px)', opacity: u < 0.7 ? 1 : (1 - u) / 0.3 }); } c.animate(k, { duration: 620 + Math.random() * 300, fill: 'both' }).onfinish = function () { if (++n === d.children.length) d.remove(); }; });
+      }, 110);
+    }
+    // The escapee is down in a blink, and comes back up later in his own time.
+    [[peek, 'translateY(100%)'], [grip, 'scaleY(0)']].forEach(function (g) { if (!g[0]) return; var own = g[0].getAnimations()[0], from = getComputedStyle(g[0]).transform; held.push([own, g[0].animate([{ transform: from }, { transform: g[1] }], { duration: 120, delay: 70, fill: 'both' })]); });
+    setTimeout(guardWake, 160);
+    var head = q('.shead'), huh = q('.shuh');
+    if (!reduced) head.animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.2 }, { transform: 'translate(4px,-12px)', offset: 0.32 }, { transform: 'translate(-2px,-12px)', offset: 0.5 }, { transform: 'translate(5px,-12px)', offset: 0.68 }, { transform: 'translate(4px,-12px)', offset: 0.82 }, { transform: 'none', offset: 1 }], { duration: 3000, easing: 'ease-in-out' });
+    huh.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: 0.15 }, { opacity: 1, transform: 'none', offset: 0.8 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 1700, delay: 900, fill: 'both' });
+    setTimeout(function () { bg.classList.remove('fired'); held.forEach(function (h) { if (h[0]) h[0].currentTime = 0; h[1].cancel(); }); }, 3100);
+  }
+  // The slingshot: the pouch goes back with a bird in it, lets go, and the bird flies into the tower of crates.
+  var slingUntil = 0;
+  function slingPlay() {
+    var el = sceneEl('farm', '.mover.xband'), now = performance.now(); if (!el || now < slingUntil) return;
+    slingUntil = now + 3900; track('farm_sling', {});
+    var g = el.firstElementChild, rest = g.innerHTML, bg = $('seasonBg'), t0 = 0, loose = false, PX = 398, PY = 398, PULL = 620, HOLD = 170;
+    el.style.animation = 'none';
+    [164.8, 196, 233.1, 277.2].forEach(function (f, i) { pluck(f, i * 0.13, 0.045, 0.12); });
+    var bird = null, strip = photoBirdStrip('#e8743b');
+    if (!reduced) bird = sceneOver(el, 0, 0, 100, 100, '<g><svg x="-34" y="-34" width="72" height="66" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + strip + '" width="1440" height="110"/></svg></g>');
+    var put = function (x, y, a) { if (bird) bird.firstChild.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')'); };
+    put(452, 338, 0);
+    var step = function (t) {
+      if (!el.isConnected) { if (bird) bird.remove(); return; }
+      if (!t0) t0 = t; var u = t - t0, x, y;
+      if (u < PULL + HOLD) { var e = Math.min(1, u / PULL); e = 1 - Math.pow(1 - e, 2.2); var shake = e > 0.8 ? Math.sin(u / 17) * 1.1 : 0; x = 452 + (PX - 452) * e + shake; y = 344 + (PY - 344) * e - shake; put(x + 5, y - 7, -38 * e); }
+      else {
+        // Let go: past the prongs and back again, ringing out.
+        var v = (u - PULL - HOLD) / 1000, r = Math.exp(-6.5 * v) * Math.cos(v * 46); x = 452 + (PX - 452) * r; y = 344 + (PY - 344) * r;
+        if (!loose) { loose = true; [98, 146.8, 220].forEach(function (f, i) { pluck(f, i * 0.02, 0.15, 0.3); }); if (bird) slingFly(el, bird, put, bg); }
+        if (v > 1) { g.innerHTML = rest; el.style.animation = ''; return; }
+      }
+      g.innerHTML = slingBand(x, y); requestAnimationFrame(step);
+    };
+    if (reduced) { [146.8, 220].forEach(function (f, i) { pluck(f, 0.1 + i * 0.03, 0.12, 0.3); }); setTimeout(function () { el.style.animation = ''; }, 300); return; }
+    requestAnimationFrame(step);
+  }
+  function slingFly(el, bird, put, bg) {
+    var t0 = 0, hit = false, T = 780, HX = 1168, HY = 132, look = bg.querySelector('.mover.xhop');
+    var step = function (t) {
+      if (!el.isConnected) { bird.remove(); return; }
+      if (!t0) t0 = t; var u = (t - t0) / T;
+      if (u < 1) { put(398 + (HX - 398) * u, 392 + (HY - 392) * u - 190 * 4 * u * (1 - u) * 0.62, -38 + 76 * u); }
+      else {
+        if (!hit) {
+          hit = true; pluck(110, 0, 0.17, 0.14); pluck(82.4, 0.01, 0.14, 0.18); pluck(1318.5, 0.1, 0.04, 0.12); pluck(1568, 0.19, 0.04, 0.12);
+          // The bird on top gets a fright: up it goes, and down again on its feet.
+          if (look) look.animate([{ transform: 'none' }, { transform: 'translateY(-105%) rotate(-10deg)', offset: 0.28, easing: 'ease-in-out' }, { transform: 'translateY(-118%) rotate(8deg)', offset: 0.5, easing: 'ease-in' }, { transform: 'none', offset: 0.84 }, { transform: 'translateY(-9%)', offset: 0.92 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.4,1)' });
+          var fe = ''; for (var i = 0; i < 9; i++) fe += '<path d="M0-13Q7-4 3 9L0 15L-3 9Q-7-4 0-13Z" fill="' + ['#e8743b', '#ffd2b4', '#fff'][i % 3] + '"/>';
+          var box = sceneOver(el, HX, HY, 100, 100, '<g transform="translate(' + HX + ' ' + HY + ')">' + fe + '</g>'), fly = box.firstChild.children, n = 0;
+          [].forEach.call(fly, function (c) { var a = Math.random() * 6.28, v = 26 + Math.random() * 48, sp = (Math.random() - 0.5) * 500, k = []; for (var z = 0; z <= 10; z++) { var w = z / 10, o = 1 - Math.pow(1 - w, 3); k.push({ transform: 'translate(' + (Math.cos(a) * v * o + Math.sin(w * 9) * 6).toFixed(1) + 'px,' + (Math.sin(a) * v * o + 95 * w * w).toFixed(1) + 'px) rotate(' + (sp * w).toFixed(0) + 'deg)', opacity: w < 0.65 ? 1 : (1 - w) / 0.35 }); } c.animate(k, { duration: 1100 + Math.random() * 600, fill: 'both' }).onfinish = function () { if (++n === fly.length) box.remove(); }; });
+        }
+        // It bounces off, shakes itself and flies away, none the worse.
+        var w = (t - t0 - T) / 1000;
+        if (w < 0.42) { var b = w / 0.42; put(HX - 62 * b, HY - 70 * b + 78 * b * b, 38 - 398 * b); }
+        else { var c = w - 0.42; put(HX - 62 + 70 * c + 210 * c * c, HY + 8 - 40 * c - 105 * c * c + Math.sin(c * 9) * 5, -Math.min(16, c * 40)); if (c > 1.9) { bird.remove(); return; } }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   // Where a flag's pole meets the grass, inside the layer the scene is drawn in (it may be panning).
   function flagFoot(el, layer) { var p = el.querySelector('.ppole').getBoundingClientRect(), l = layer.getBoundingClientRect(); return { x: p.left + p.width / 2 - l.left, y: p.bottom - l.top, tall: p.height }; }
@@ -4923,7 +5016,7 @@
   }
   // Tapped: a ball flies in, from the far side of the screen or from above, and smacks into that flag's pole.
   function flagPlay(i) {
-    if (i === 100) { guardWake(); return; }
+    if (i >= 100) { (i === 100 ? guardWake : i === 101 ? sniperShot : slingPlay)(); return; }
     var el = pitchFlags()[i], now = performance.now(); if (!el || now < flagBusy) return;
     flagBusy = now + (reduced ? 700 : 1500);
     var side = i ? 1 : -1, layer = flagLayer();
@@ -4960,7 +5053,7 @@
     var down = null;
     document.addEventListener('pointerdown', function (ev) { down = [ev.clientX, ev.clientY]; }, true);
     document.addEventListener('click', function (ev) {
-      if ((activeScene !== 'pitch' && activeScene !== 'prison') || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
+      if ((activeScene !== 'pitch' && activeScene !== 'prison' && activeScene !== 'farm') || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
       if (ev.target.closest && ev.target.closest('button,a,input,select,label,.chip,#sheetHost')) return;
       var i = flagAt(ev.clientX, ev.clientY); if (i < 0) return;
       // An arrow under the finger is a move, not a flag.

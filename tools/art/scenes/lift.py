@@ -101,6 +101,17 @@ cr=B.copy(); cr[255*K:377*K,99*K:141*K]=np.median(B[255*K:377*K,104*K:122*K],1)[
 B=dab(B,[(201,424,13,10),(236,437,18,17),(1287,436,19,16),(178,428,8,12)])
 Lm=sm(np.median(A[:176*K,684*K:712*K],1)); Rm=sm(np.median(A[:176*K,1040*K:1064*K],1)); Lm[138*K:]=Rm[138*K:]+(Lm[137*K]-Rm[137*K]); u=np.clip((np.arange(S[1])/K-700)/350,0,1)[None,:,None]; sk=B.copy(); sk[:176*K]=Lm[:,None]*(1-u)+Rm[:,None]*u
 mm=P(S,circ=[(833,77,124)]); mm[176*K:]=0; mm[:, 899*K:]=np.minimum(mm[:,899*K:],np.where(np.arange(S[0])[:,None]<120*K,255,0).astype(np.uint8)); B=mix(B,sk,mm,3)
+# the old wires and bulbs go; new ones are drawn in the game
+bl=[(232,83),(216,97),(199,109),(300,119),(168,128),(140,142),(339,142),(108,156),(379,159),(74,167),(419,173),(695,176),(458,183),(658,185),(758,183),(499,189),(620,190),(539,193),(580,193),(781,194),(1117,202),(812,205),(1078,214),(849,216),(1040,222),(887,224),(925,228),(1002,227),(964,229),(3,176),(1100,208)]
+def poly(p,off=7): return [(x,y-off) for x,y in p]
+wm=np.zeros(S[:2],np.uint8)
+for x,y in bl: cv2.circle(wm,(x*K,y*K),33*K,255,-1)
+q=lambda p:np.round(np.array(p,float)*K).astype(np.int32)
+bs=sorted(set(bl)); la=[(0,164)]+poly([b for b in bs if b[0]<240 and b[0]>5])+[(245,74)]; lb=[(245,74)]+poly([b for b in bs if 240<b[0]<727])+[(727,160)]; lc=[(727,160)]+poly([b for b in bs if 727<b[0]<1140 and b[0]!=1100])+[(1165,172)]
+for l in(la,lb,lc): cv2.polylines(wm,[q(l)],False,255,40*K)
+keep=P(S,polys=[[(245,86),(440,240),(440,300),(50,300),(50,244)],[(16,262),(16,176),(22,176),(36,160),(52,176),(52,262)]],rect=[(718,160,737,400),(238,20,251,100),(456,208,640,300)]); wm=np.where(keep>0,0,wm).astype(np.uint8)
+wm=np.maximum(wm,P(S,rect=[(1128,140,1172,236)])); wm[252*K:]=0; un=np.maximum(cv2.dilate(wm,np.ones((5,5),np.uint8)),cv2.dilate(keep,np.ones((25,25),np.uint8))); un[:,:int(56*K)]=np.maximum(un[:,:int(56*K)],P(S,rect=[(16,150,56,260)])[:,:int(56*K)])
+f2=harmonic(B,un,(0,40,1176,248)); B=mix(B,f2,np.where(keep>0,0,cv2.GaussianBlur(wm,(0,0),3*K)*np.clip((249-np.arange(S[0])/K)/10,0,1)[:,None]).astype(np.uint8))
 a0,a1=1141,1165; L=B[172*K:394*K,(a0-1)*K:a0*K].mean(1,keepdims=True); Q=B[172*K:394*K,a1*K:(a1+1)*K].mean(1,keepdims=True); u=np.linspace(0,1,(a1-a0)*K)[None,:,None]; L=cv2.GaussianBlur(L,(1,0),sigmaX=.1,sigmaY=1.5*K).reshape(L.shape) if 0 else L; B[172*K:394*K,a0*K:a1*K]=L*(1-u)+Q*u  # pole gone
 B=ground(B,lambda x,t:np.clip(x,372,1090)); cv2.imwrite('fairB.png',B)
 # bulbs
