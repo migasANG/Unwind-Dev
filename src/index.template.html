@@ -117,8 +117,8 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .pb.new{background:color-mix(in srgb,#ffc21f 30%,transparent)}
 .records{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8125rem;font-variant-numeric:tabular-nums}
 .records b{font-weight:600}
-.sizes.maps{grid-template-columns:repeat(6,minmax(0,1fr))}
-.sizes.maps button{height:36px;font-size:.875rem}
+.sizes.maps{grid-template-columns:repeat(7,minmax(0,1fr))}
+.sizes.maps button{height:36px;font-size:.8125rem;padding:0}
 .sizes.bgs{grid-template-columns:repeat(3,1fr)}
 .sizes.bgs button:first-child{grid-column:1/-1}
 .sizes.bgs.inlevel button,.sizes.seasons.fx button{height:36px}
@@ -245,8 +245,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide3 .g3-head .place p{color:#cfd6ff}
 #guide3 .g3-opts{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-6px;color:#eef0ff;background:rgba(238,240,255,.14)}
 #guide3 .g3-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,118px);justify-content:center;gap:8px;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color:#eef0ff}
-#guide3 .g3-nav button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.875rem;font-weight:700;border-radius:18px;color:#eef0ff;background:rgba(238,240,255,.13);box-shadow:inset 0 0 0 1.5px rgba(238,240,255,.22)}
-#guide3 .g3-nav button:hover{background:rgba(238,240,255,.2)}
+#guide3 .g3-nav button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.85rem;font-weight:600;border-radius:14px;color:#eef0ff}
+#guide3 .g3-nav button:hover{background:rgba(238,240,255,.08)}
 #guide3 .g3-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #guide3 .g-bottom{min-height:84px;padding-bottom:4px}
 @media (pointer:coarse){#guide3 .g3-zoom{display:none!important}}
@@ -385,22 +385,24 @@ header.ui{top:0;padding-top:calc(14px + env(safe-area-inset-top,0px));display:fl
 @keyframes breathe{50%{opacity:.5}}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
-#mute,.sheetgear{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.25)}
+#mute{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.25)}
 #mute{margin-right:-6px}
-#mute svg,.sheetgear svg,#guide3 .g3-opts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.card .sheetgear{display:none}
-.cardbox>.sheetgear{position:absolute;top:-50px;right:56px;z-index:4;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 28%,transparent)}
+#mute svg,#guide3 .g3-opts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* The level list is open: the settings button stays bright and live above it, the rest of the header dims with the page. */
+body.lvopen header.ui,body.lvopen.season header.ui,body.lvopen.bigmap header.ui{z-index:6;background:none;pointer-events:none}
+body.lvopen header.ui .right{pointer-events:none}body.lvopen #mute{pointer-events:auto}
+body.lvopen header.ui .place,body.lvopen #timer,body.lvopen #lives{opacity:.22;pointer-events:none}
+@media (max-width:560px){body.lvopen .cardbox>.close{right:52px}body.lvopen.bgup .cardbox>.close{right:94px}}
 #caption{bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--card) 90%,transparent);text-align:center;font:600 1rem/1.3 var(--display);text-wrap:balance;opacity:0;transition:opacity .8s ease}
 #caption.on{opacity:1}
 #caption.watchable{cursor:pointer;pointer-events:auto}
 #caption.watchable::before{content:'▶';font-size:.75em;margin-right:.45em;vertical-align:.08em}
 nav.ui{bottom:0;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,96px);justify-content:center;gap:6px}
-nav button{height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(.64rem,2.95vw,.875rem);font-weight:700;border-radius:18px;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 3px 10px color-mix(in srgb,#000 20%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent);transition:opacity .3s ease,background .3s ease,transform .12s ease}
-nav button:active{transform:scale(.95)}
-nav button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button:hover{background:color-mix(in srgb,var(--ink) 10%,var(--card))}
-nav button:disabled{cursor:default;box-shadow:none;color:color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--card) 60%,transparent)}
-nav button.call{background:var(--gold);color:#2b1c00}
+nav button{height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(.66rem,3vw,.85rem);font-weight:600;border-radius:14px;white-space:nowrap;transition:opacity .3s ease,background .3s ease}
+nav button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+nav button:disabled{opacity:.32;cursor:default;background:none}
+nav button.call{background:color-mix(in srgb,currentColor 15%,transparent)}
 .sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--sky-a) 80%,transparent);animation:fade .6s ease both;z-index:5}
 .card{width:100%;max-width:400px;max-height:100%;overflow:auto;background:var(--card);border-radius:24px;padding:26px 24px;display:flex;flex-direction:column;gap:16px;user-select:text;-webkit-user-select:text}
 .card h2{margin:0;font:600 1.875rem/1.1 var(--display);text-wrap:balance}
@@ -436,7 +438,8 @@ nav button.call{background:var(--gold);color:#2b1c00}
 @keyframes peIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pe-text p,.pe-text button,.poemcard p.new{animation-duration:.01s}}
 .lv .mk{position:absolute;width:16px;height:16px;top:-4px;stroke:var(--card);stroke-width:1.4;stroke-linejoin:round;paint-order:stroke}
-.lv .mk.k{top:auto;bottom:-6px;left:50%;margin-left:-9px;width:18px;height:18px;fill:#d4303a}
+.lv .mk.k{top:auto;bottom:-9px;left:50%;margin-left:-12px;width:24px;height:24px;stroke-width:1.6}
+.legend svg.lgk{width:24px;height:24px}
 .lv .mk.s{right:-3px;fill:var(--mark-star,#f0a000)}
 .lv .mk.m{left:-3px;fill:var(--mark-moon,#2f86d6)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;align-items:center;margin-top:-6px}
@@ -787,7 +790,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.capfx,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.rodbend,.floatdip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card{transition:none;animation:none}.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke{display:none}}
 /* Short screens (small phones, or with the keyboard open): everything around the board gets smaller, so the board does not. */
-@media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px;border-radius:15px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{width:50px;height:46px}}
+@media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{width:50px;height:46px}}
 .card.tutorial>*{flex-shrink:0}
 </style>
 

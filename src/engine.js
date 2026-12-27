@@ -1,7 +1,7 @@
 // Unwind game rules. No DOM access, so the same file runs in the browser and in Node tests.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.UnwindEngine = factory();
+  else { root.UnwindEngine = factory(); root.UnwindEngine.source = factory; }   // source: lets the game run the rules in a background worker
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   // Directions run clockwise: 0 up, 1 right, 2 down, 3 left.
@@ -2146,6 +2146,8 @@
       // by), but assignTriggers has already found a perfect clear, which is the proof that counts.
       var trig = lvl.arrows.some(function (x) { return x.trigger; });
       if (score > bestScore && (spec.big ? replays(lvl) || (trig && perfectRun(lvl, 3)) : solve(lvl, start, 50000).solved)) { bestScore = score; best = lvl; best.seed = useSeed; }
+      // The very largest maps take the first good layout: comparing several would take too long.
+      if (spec.quick && best) break;
     }
     return best;
   }
@@ -2156,6 +2158,8 @@
     var size = Math.min(4, Math.floor(n / 4)), hard = !!opts.hard, extra = hard ? 2 : 0;
     // Map size multiplies the board's area, so each side grows by its square root.
     var scale = opts.scale || 1, root = Math.sqrt(scale), fx = opts.effects || [];
+    // 50x is already as big as a map gets: it does not keep growing with every board, or with Harder.
+    var wide = scale >= 50 ? Math.min(size, 1) : size + extra;
     var more = function (count) { return Math.min(count * scale, 14); };
     // Every board carries new arrows. One type at first and more as you drift further, all four on big maps.
     // A salt (new for every game) shuffles which arrow types a board brings, so the same stretch of water never repeats.
@@ -2164,8 +2168,8 @@
     var extraOf = hard && n % 2 ? 1 : 0;
     var bonus = salt ? ['twins', 'compass', 'sleepers', 'patient'][Math.floor(salt / 4) % 4] : '';
     var spec = {
-      big: scale > 1, scale: scale,
-      w: Math.round(Math.min(9, 6 + size + extra) * root), h: Math.round(Math.min(12, 7 + size + (size > 2 ? 1 : 0) + extra) * root), minLen: 2,
+      big: scale > 1, scale: scale, quick: scale >= 50,
+      w: Math.round(Math.min(9, 6 + wide) * root), h: Math.round(Math.min(12, 7 + wide + (size > 2 && scale < 50 ? 1 : 0)) * root), minLen: 2,
       maxLen: 5 + size + extra + Math.round(root * 1.5), depth: 5 + size + extra * 2,
       twins: more(Math.min(2, Math.floor(n / 3)) + (hard ? 1 : 0)), compass: more(Math.min(2, Math.floor((n + 1) / 4)) + (hard ? 1 : 0)),
       sleepers: more((n % 5 === 2 ? 1 : 0) + (hard ? 1 : 0)), mirrors: more(1 + (n % 3 === 0 ? 1 : 0) + (hard && n % 2 ? 2 : 0)), combos: hard ? more(1) : 0, patient: more((n % 5 === 4 ? 1 : 0) + (hard && n % 2 === 0 ? 1 : 0)),

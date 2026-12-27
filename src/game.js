@@ -667,11 +667,23 @@
       }, BOARD_NAMES);
     });
   }
+  // Big maps are made in a background worker, so the loading screen never freezes. Without one, they are made right here.
+  var grower = null;
+  function growBoard(n, o, seed, cb) {
+    var here = function () { grower = false; cb(E.endlessBoard(n, o, seed)); };
+    if (grower === false || !window.Worker || !E.source) { here(); return; }
+    try {
+      if (!grower) grower = new Worker(URL.createObjectURL(new Blob(['var E=(' + E.source.toString() + ')();onmessage=function(m){postMessage(E.endlessBoard(m.data[0],m.data[1],m.data[2]))};'], { type: 'text/javascript' })));
+      grower.onmessage = function (m) { grower.onmessage = grower.onerror = null; cb(m.data); };
+      grower.onerror = function (ev) { if (ev.preventDefault) ev.preventDefault(); here(); };
+      grower.postMessage([n, JSON.parse(JSON.stringify(o)), seed]);
+    } catch (e) { here(); }
+  }
   function openEndless(ready) {
     var plan = endlessPlan();
     if ((plan.o.boards || 1) > 1) { openEndlessBoards(plan); return; }
     if (ready === true || plan.scale < 5) { if (plan.scale >= 3 && ready !== true) withLoading(function () { startEndless(plan, E.endlessBoard(plan.n, plan.o, plan.seed)); }, 'Loading board…'); else startEndless(plan, E.endlessBoard(plan.n, plan.o, plan.seed)); return; }
-    var tries = 2, done = 0, best = null, bestScore = -Infinity, started = performance.now(), STEPS = tries + 2;
+    var tries = plan.scale >= 50 ? 1 : 2, done = 0, best = null, bestScore = -Infinity, started = performance.now(), STEPS = tries + 2;
     var s = sheet('<h2>Growing the map</h2><p id="loadLine">Planting arrows</p><div class="lantern-bar"><i id="loadBar" style="width:6%;transition:width .25s ease"></i></div>');
     var mark = function (text, stepsDone) {
       var line = s.querySelector('#loadLine'), bar = s.querySelector('#loadBar');
@@ -679,7 +691,11 @@
       if (bar) bar.style.width = Math.round(stepsDone / STEPS * 100) + '%';
     };
     var step = function () {
-      var lvl = E.endlessBoard(plan.n, plan.o, plan.seed + done * 911), q = boardQuality(lvl);
+      growBoard(plan.n, plan.o, plan.seed + done * 911, grown);
+    };
+    var grown = function (lvl) {
+      if ($('sheetHost').firstChild !== s) return;   // the player left while the map was growing
+      var q = boardQuality(lvl);
       if (q > bestScore) { bestScore = q; best = lvl; }
       done++;
       mark(done < tries ? 'Choosing the best layout' : 'Painting the board', done);
@@ -3225,7 +3241,7 @@
   var NET_DEFAULT = 'https://unwind-rooms.miguelima.workers.dev';
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
-  var VERSION = '0.9.0.35', BUILD = '2026.12.27-b38';
+  var VERSION = '0.9.0.35', BUILD = '2026.12.27-b39';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4171,6 +4187,7 @@
     }
   }
   var flowersInLayer = false;
+  var turnStep = 0.11, lastTurn = 0;
   function settledCs(c, size) { return !!c && size < 26; }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function frame(now) {
@@ -4178,6 +4195,8 @@
     if (!current) return;
     if (trips.length) tickTrips(now);
     var dt = lastFrame ? Math.min(100, now - lastFrame) : 0; lastFrame = now;
+    // Compass arrows turn by time, not by frame, so they are just as quick on a fast screen as on a slow one.
+    turnStep = 1 - Math.pow(0.89, Math.max(1, now - lastTurn) / 16.7); if (now - lastTurn > 200) turnStep = 0.11; lastTurn = now;
     var paused = ended || document.hidden || !!$('sheetHost').firstChild;
     // Online, the clock is shared: it only stops when the whole room is paused, never for one player's menu.
     var online = current.coop && coop && coop.online;
@@ -4279,7 +4298,7 @@
         var c = px(a.cells[0]), r = cs * 0.37, target = angles[a.id];
         setStroke(color, Math.max(1.5, cs * (0.05 + amt * 0.03)), (0.6 + amt * 0.4) * f * alpha);
         ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
-        var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * 0.11);
+        var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * turnStep);
         var rad = show * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), off = shift * cs;
         var hx = c.x + ux * (r * 0.62 + off), hy = c.y + uy * (r * 0.62 + off);
         setStroke(color, width, f * alpha);
@@ -6303,13 +6322,18 @@
     $('sheetHost').querySelectorAll('.cardbox').forEach(function (box) {
       var btn = box.querySelector('.card .close');
       if (!btn) return;
-      box.querySelectorAll(':scope > .close,:scope > .sheetgear').forEach(function (old) { old.remove(); });
+      box.querySelectorAll(':scope > .close').forEach(function (old) { old.remove(); });
       box.appendChild(btn);
-      var gear = box.querySelector('.card .sheetgear'); if (gear) { box.appendChild(gear); gear.onclick = function () { audio(); settingsSheet(function () { levelsSheet(); }); }; }
       box.classList.add('hasclose');
     });
   }
-  new MutationObserver(function () { liftClose(); document.body.classList.toggle('sheetopen', !!$('sheetHost').firstChild); }).observe($('sheetHost'), { childList: true, subtree: true });
+  new MutationObserver(function () { liftClose(); document.body.classList.toggle('sheetopen', !!$('sheetHost').firstChild); document.body.classList.toggle('lvopen', !!$('sheetHost').querySelector('.lvrow')); }).observe($('sheetHost'), { childList: true, subtree: true });
+  // The level list closes when the player presses anywhere outside it. The settings button stays live above it: pressing
+  // it closes the list and opens the settings.
+  $('sheetHost').addEventListener('click', function (ev) {
+    if (!document.body.classList.contains('lvopen')) return;
+    if (ev.target.classList && (ev.target.classList.contains('sheet') || ev.target.classList.contains('cardbox'))) { audio(); closeSheet(); }
+  });
   // A small lakeside scene in the colours of the current time of day. Perfect clears release a sky of lanterns.
   function sceneSvg(perfect) {
     var ch = colors, night = ch === CHAPTERS[3] || ch === CHAPTERS[4], lanterns = '', flies = '', i;
@@ -6457,7 +6481,8 @@
   var MOON_PATH = '<path d="M11.500 3.200a9 9 0 1 0 9.300 12.600A7.800 7.800 0 0 1 11.500 3.200Z"/><path d="M18 3l.9 2 2.100.300-1.500 1.500.4 2.100-1.900-1-1.900 1 .4-2.100L15 5.300l2.100-.300Z"/>';
   var STAR_MARK = '<svg class="mk s" viewBox="0 0 24 24" aria-hidden="true">' + STAR_PATH + '</svg>';
   // Really hard levels carry a small skull: every Golden ticket, and Break the Ice from level 4.
-  var SKULL_MARK = '<svg class="mk k" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.500 2 2.500 5.900 2.500 11c0 3 1.400 5.300 3.500 6.700V20c0 1.100.9 2 2 2h8c1.100 0 2-.9 2-2v-2.300c2.100-1.400 3.500-3.700 3.500-6.700 0-5.100-4-9-9.500-9ZM8.300 9.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600Zm7.400 0a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600ZM12 14.200l-1.500 2.600h3Z"/></svg>';
+  // Very hard levels: a grumpy little storm cloud over the lake.
+  var STORM_MARK = '<svg class="mk k" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc53d" d="M12.6 14.2 8.4 19.300h3l-1.200 4.200 5.200-6h-3.100l1.700-3.300Z"/><path fill="#5d6f9c" d="M6.600 16.400a4.700 4.700 0 0 1-.7-9.350A6.300 6.300 0 0 1 17.900 6.300a5.100 5.100 0 0 1-.5 10.100Z"/><g stroke="none" fill="#fff"><circle cx="9.200" cy="10.800" r="1.250"/><circle cx="14.800" cy="10.800" r="1.250"/></g><path fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round" d="m7.400 8.300 2.500 1M16.600 8.300l-2.500 1M10.700 14.100q1.300-1.200 2.600 0"/></svg>';
   function veryHard(goal, n) { return goal === 'golden' || (goal === 'thaw' && n >= 4); }
   var MOON_MARK = '<svg class="mk m" viewBox="0 0 24 24" aria-hidden="true">' + MOON_PATH + '</svg>';
   var CALM_SECTIONS = [['First steps', 0, 6], ['Twins', 6, 12], ['Compass', 12, 18], ['Sleepers', 18, 24], ['Mirrors', 24, 30], ['Patient', 30, 36], ['Ghost', 36, 42], ['Phase', 42, 48], ['Red card', 48, 54], ['Reverse', 54, 60], ['Trigger-happy', 60, 66], ['Everything together', 66, 72]];
@@ -6537,7 +6562,7 @@
       else if (what === 'guide') glStart();
       else if (what === 'extra') levelsSheet('extra');
       else if (what === 'daily') openDaily();
-      else if (what === 'settings') settingsSheet(null);
+      else if (what === 'settings') settingsSheet();
       else if (what === 'leave') { netSend({ t: 'leave' }); netClose(); coop.online = null; var lastL = progress.last || { set: 'calm', index: 0 }; openLevel(lastL.set || 'calm', lastL.index || 0); }
     };
     s.querySelector('#begin').onclick = function () { go('play'); };
@@ -6562,7 +6587,7 @@
     if (tab === 'hard' || tab === 'timed') tab = 'trials';
     if (LEVEL_TABS.indexOf(tab) < 0) tab = 'calm';
     if (progress.lastTab !== tab) { progress.lastTab = tab; save('unwind.progress2', progress); }
-    var html = '<div class="row"><h2>A day on the lake</h2><button class="sheetgear" id="lvGear" aria-label="Settings">' + GEAR + '</button><button class="close" id="x" aria-label="Close">×</button></div>';
+    var html = '<div class="row lvrow"><h2>A day on the lake</h2><button class="close" id="x" aria-label="Close">×</button></div>';
     var tabNew = {};
     html += '<div class="tabs" role="tablist">' + [['calm', 'Calm'], ['trials', 'Trials'], ['seasons', 'Seasons'], ['boarding', 'Boarding Up'], ['extra', 'Challenges'], ['poems', 'Fables'], ['endless', 'Endless'], ['online', 'Online']].map(function (k) { return '<button role="tab" aria-selected="' + (k[0] === tab) + '" data-tab="' + k[0] + '">' + k[1] + (tabNew[k[0]] ? '<i class="mdot" aria-label="New tutorial"></i>' : '') + '</button>'; }).join('') + '</div>';
     // Demo: locked tabs show only a note (the tab bar above still shows which one is selected).
@@ -6575,7 +6600,7 @@
       }
       return out + '</div>';
     };
-    if (tab !== 'online' && tab !== 'endless' && tab !== 'demo-locked') html += '<div class="legend"><span>' + MOON_MARK.replace('class="mk m"', 'style="fill:var(--mark-moon,#2f86d6)"') + 'Completed</span><span>' + STAR_MARK.replace('class="mk s"', 'style="fill:var(--mark-star,#f0a000)"') + 'Perfect, no lives lost</span>' + (tab === 'extra' ? '<span>' + SKULL_MARK.replace('class="mk k"', 'style="fill:#d4303a"') + 'Very hard</span>' : '') + '</div>';
+    if (tab !== 'online' && tab !== 'endless' && tab !== 'demo-locked') html += '<div class="legend"><span>' + MOON_MARK.replace('class="mk m"', 'style="fill:var(--mark-moon,#2f86d6)"') + 'Completed</span><span>' + STAR_MARK.replace('class="mk s"', 'style="fill:var(--mark-star,#f0a000)"') + 'Perfect, no lives lost</span>' + (tab === 'extra' ? '<span>' + STORM_MARK.replace('class="mk k"', 'class="lgk"') + 'Very hard</span>' : '') + '</div>';
     if (tab === 'extra' || tab === 'online' || tab === 'endless') {}
     else if (tab === 'boarding') {
       BOARDING_SETS.forEach(function (set, si) {
@@ -6610,7 +6635,7 @@
           if (c.goal !== g.goal) return;
           var id = 'ch-' + (i + 1), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === g.goal; }).length;
           if (DEMO && n > DEMO_CHALLENGES) return;
-          html += '<button data-ch="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + g.name + ' ' + n + (veryHard(g.goal, n) ? ', very hard' : '') + '">' + n + (veryHard(g.goal, n) ? SKULL_MARK : '') + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
+          html += '<button data-ch="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + g.name + ' ' + n + (veryHard(g.goal, n) ? ', very hard' : '') + '">' + n + (veryHard(g.goal, n) ? STORM_MARK : '') + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
         });
         html += '</div>';
       });
@@ -6638,7 +6663,7 @@
       '<div class="setting"><span>Moonlight\u2019s Shine<small>' + (DEMO ? 'Moonlight is in the full game' : endlessOpts().moon ? 'Night: only arrows the moonlight reaches can be seen' : 'Daylight: every arrow can be seen') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Moonlight\u2019s Shine"><button data-omoon="0" aria-pressed="' + !endlessOpts().moon + '">Daylight</button><button data-omoon="1" aria-pressed="' + !!endlessOpts().moon + '"' + (DEMO ? ' disabled title="Full game only"' : '') + '>Moonlight</button></div>' +
       '<div class="setting"><span>Boards<small>' + (DEMO ? 'Linked boards are in the full game' : (endlessOpts().boards || 1) > 1 ? 'You play every board, up to 5x each. The timer adds up every board and doubles it.' : 'One board, or several linked boards to play alone') + '</small></span></div><div class="sizes lseg o3" role="group" aria-label="Boards">' + [1, 2, 4].map(function (x) { return '<button data-oboards="' + x + '" aria-pressed="' + ((endlessOpts().boards || 1) === x) + '"' + (DEMO && x > 1 ? ' disabled title="Full game only"' : '') + '>' + (x === 1 ? '1 board' : x + ' boards') + '</button>'; }).join('') + '</div>' +
       '<button class="typesbtn" id="oTypes"><span>Arrow types<small id="oTypesLbl">' + typesLabel(endlessOpts().off, (endlessOpts().boards || 1) > 1) + '</small><small id="oSeasLbl">' + seasonsLabel(effectChoice().list) + '</small></span><b>›</b></button>' +
-      '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button></div></div>';
+      '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25, 50].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button></div></div>';
     }
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
     html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">Moonfable Games</span>. All rights reserved.</p>';
@@ -8129,10 +8154,7 @@
   var FOLLOW_ROWS = [['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
     ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.'],
     ['colours', 'Colourful arrows (visual crowding)', 'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.', 'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.']];
-  // back: where the close button leads (the level list, when it was opened from there). Left out: as before.
-  var settingsBack = null;
-  function settingsSheet(back) {
-    if (back !== undefined) settingsBack = back;
+  function settingsSheet() {
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
     var html = '<div class="row"><h2>Settings</h2><button class="close" id="x" aria-label="Close">×</button></div><div class="tabs two" role="tablist">' + SETTINGS_TABS.map(function (k) { return '<button role="tab" data-stab="' + k[0] + '" aria-selected="' + (k[0] === tab0) + '">' + k[1] + '</button>'; }).join('') + '</div><div class="pane" data-pane="general">' + languageRow() +
@@ -8164,7 +8186,7 @@
     s.querySelector('#toMenu').onclick = function () { if (g3) g3Leave(startMenu); else startMenu(); };
     var showNow = function () { s.querySelector('#nowPlaying').textContent = audioPrefs.music ? 'Now playing: ' + M.THEMES[wantedTheme()].name : 'Music is off'; };
     showNow();
-    s.querySelector('#x').onclick = function () { var b = settingsBack; settingsBack = null; if (b) b(); else closeSheet(); };
+    s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#sMusic').onclick = function () {
       audioPrefs.music = !audioPrefs.music; save('unwind.audio', audioPrefs);
       audio();
@@ -8261,7 +8283,7 @@
   $('bGuide').onclick = function () { audio(); guideSheet(); };
   $('bLevels').onclick = function () { audio(); levelsSheet(); };
   $('bMenu').onclick = function () { audio(); startMenu(); };
-  $('mute').onclick = function () { audio(); settingsSheet(null); };
+  $('mute').onclick = function () { audio(); settingsSheet(); };
 
   /* ---------- Hidden analytics view: add #debug or ?debug=1 to the address ---------- */
   function debugSheet() {

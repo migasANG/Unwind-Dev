@@ -1241,7 +1241,7 @@
     el.querySelector('[data-g3nav="menu"]').onclick = function () { audio(); g3Leave(startMenu); };
     el.querySelector('[data-g3nav="help"]').onclick = function () { audio(); g3HelpRequest(); };
     el.querySelector('[data-g3nav="levels"]').onclick = function () { audio(); var local = g3 && g3.local; g3Leave(function () { levelsSheet(local ? 'poems' : 'online', false, local ? 'light3' : ''); }); };
-    el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(null); };
+    el.querySelector('.g3-opts').onclick = function () { audio(); settingsSheet(); };
   })();
 
   /* ---------- The end ---------- */
