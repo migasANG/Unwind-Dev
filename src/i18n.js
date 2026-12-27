@@ -299,11 +299,11 @@ window.UnwindI18n = (function () {
     'A lightning bolt, with dots for its line of sight. The moment a moving arrow crosses those dots, it fires too, clear or not: blocked, it costs a life (never more than one a turn). It only sees up to the first thing in front of it. You can also tap it yourself.': 'Um raio, com pontos a marcar a linha de mira. No momento em que uma seta em movimento atravessa esses pontos, também dispara, livre ou não: bloqueada, custa uma vida (nunca mais do que uma por jogada). Só vê até à primeira coisa à sua frente. Também lhe podes tocar tu.',
     'A trigger-happy arrow fired into something. A life is lost.': 'Uma seta gatilho disparou contra algo. Perdeste uma vida.',
     'Trigger Happy': 'Dedo no Gatilho',
-    'Hostages': 'Reféns',
-    'A hostage arrow: every arrow you launch on the other board counts it down. Free it and launch it before it reaches 0.': 'Uma seta refém: cada seta que lanças no outro tabuleiro faz descer a contagem. Liberta-a e lança-a antes de chegar a 0.',
-    'Two hostages, one on each board. Moves on a hostage\u2019s own board are free.': 'Dois reféns, um em cada tabuleiro. As jogadas no tabuleiro do próprio refém não contam.',
-    'Four boards, with a codelock and an envelope in the way. Rescue them both.': 'Quatro tabuleiros, com um cadeado e um envelope pelo meio. Salva os dois.',
-    'A hostage arrow counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is lost and costs a life.': 'Uma seta refém faz a contagem descer sempre que lanças uma seta à mão noutro tabuleiro. Liberta-a e lança-a antes de chegar a 0, ou perde-se e custa uma vida.',
+    
+    
+    
+    
+    
     'One shared clock for every board': 'Um relógio partilhado por todos os tabuleiros', 'No clock: take your time': 'Sem relógio: com calma',
     'One board for each player: 2 or 4': 'Um tabuleiro por jogador: 2 ou 4', '2 boards': '2 tabuleiros', '4 boards': '4 tabuleiros',
     'The same for every board. Bigger maps can be zoomed and moved around.': 'Igual em todos os tabuleiros. Os mapas maiores podem ser ampliados e movidos.',
@@ -318,29 +318,29 @@ window.UnwindI18n = (function () {
     'Four boards: snipers fly sideways and up and down.': 'Quatro tabuleiros: os snipers voam para os lados e para cima e para baixo.',
     'Trigger-happy arrows fire the moment another arrow crosses their line of sight, clear or not.': 'As setas de gatilho disparam assim que outra seta lhes cruza a linha de vista, com caminho livre ou não.',
     'Fables': 'Fábulas', 'Back to fables': 'Voltar às fábulas', 'Counter-Snipe': 'Counter-Snipe',
-    'Hostages have been taken, and they are tied up: they cannot be launched. Free them with a sniper shot from the other board before their count reaches 0. Clear the arrows in the shot\u2019s way first, and every move on the shooter\u2019s board counts. Two lives.': 'Fizeram reféns e estão amarrados: não podem ser lançados. Liberta-os com um tiro de sniper do outro tabuleiro antes de a contagem chegar a 0. Tira primeiro as setas do caminho do tiro, e cada jogada no tabuleiro do atirador conta. Duas vidas.',
-    'Challenge: snipe the hostage free before its count runs out.': 'Desafio: liberta o refém com um tiro de sniper antes de a contagem acabar.',
-    'Tied up: only a sniper shot from the other board can free this hostage.': 'Amarrado: só um tiro de sniper do outro tabuleiro pode libertar este refém.',
-    'Its count reached 0 before a sniper shot freed it. Every move on the shooter\u2019s board counts it down, so clear the shot\u2019s way on the hostage\u2019s board first.': 'A contagem chegou a 0 antes de um tiro de sniper o libertar. Cada jogada no tabuleiro do atirador faz descer a contagem, por isso abre primeiro o caminho do tiro no tabuleiro do refém.',
-    'Here the hostage is your target. It is tied up and cannot be launched: take it out with a sniper shot from the other board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first, and remember every move on the shooter\u2019s board counts. Two lives.': 'Aqui o refém é o teu alvo. Está amarrado e não pode ser lançado: abate-o com um tiro de sniper do outro tabuleiro antes de a contagem chegar a 0 e ele fugir. Tira primeiro as setas do caminho do tiro, e lembra-te de que cada jogada no tabuleiro do atirador conta. Duas vidas.',
-    'Challenge: take the hostage out with a sniper shot before its count runs out.': 'Desafio: abate o refém com um tiro de sniper antes de a contagem acabar.',
-    'Tied up: only a sniper shot from the other board can take this hostage out.': 'Amarrado: só um tiro de sniper do outro tabuleiro pode abater este refém.',
-    'Its count reached 0 and it got away before your shot landed. Every move on the shooter\u2019s board counts it down, so clear the shot\u2019s way on the hostage\u2019s board first.': 'A contagem chegou a 0 e fugiu antes de o tiro chegar. Cada jogada no tabuleiro do atirador faz descer a contagem, por isso abre primeiro o caminho do tiro no tabuleiro do refém.',
-    'The hostage got away': 'O refém fugiu', 'Target down!': 'Alvo abatido!', 'TARGET DOWN': 'ALVO ABATIDO',
+    
+    
+    
+    
+    
+    
+    
+    
+    'Target down!': 'Alvo abatido!', 'TARGET DOWN': 'ALVO ABATIDO',
     'It got away: the count ran out before your shot landed.': 'Fugiu: a contagem acabou antes de o tiro chegar.',
     'Locked': 'Bloqueado', 'The Fables unlock once you have cleared every normal level: Calm, Trials, Seasons, Boarding Up and Challenges. Stars are not needed.': 'As Fábulas desbloqueiam quando completares todos os níveis normais: Calmo, Provas, Estações, Tabuleiros em Grupo e Desafios. Não precisas de estrelas.',
-    'Missed! The shot never reached the hostage.': 'Falhou! O tiro nunca chegou ao refém.', 'Missed': 'Falhou',
-    'The sniper shot hit something else before it reached the hostage. In Counter-Snipe you get one shot: clear its way on the hostage\u2019s board first.': 'O tiro de sniper acertou noutra coisa antes de chegar ao refém. No Counter-Snipe só tens um tiro: abre-lhe primeiro o caminho no tabuleiro do refém.',
+    'Missed': 'Falhou',
+    
     'Double Trouble': 'A Dobrar',
-    'Hostage Rescue': 'Resgate de Reféns', 'Hostage': 'Refém', 'Hostage arrow': 'Seta refém', 'Hostage arrows': 'Setas refém',
-    'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0, then clear every board. Lose one and the challenge is over.': 'Vários tabuleiros, com setas refém. Cada seta que lanças à mão num tabuleiro faz descer a contagem dos reféns nos outros (os tiros dos snipers e as reações das setas de gatilho não contam como jogadas). Lança cada refém antes de a contagem chegar a 0 e depois limpa todos os tabuleiros. Se perderes um, o desafio acaba.',
-    'Challenge: rescue every hostage, then clear every board.': 'Desafio: salva todos os reféns e depois limpa todos os tabuleiros.',
-    'Its number counts down every time you launch an arrow by hand on another board (sniper hits and trigger-happy reactions are not moves). Launch it before it reaches 0 to rescue it. At 0 it is lost: you lose a life, or the perfect run on boards without lives, and in a challenge the game.': 'O número desce sempre que lanças uma seta à mão noutro tabuleiro (os tiros dos snipers e as reações das setas de gatilho não contam como jogadas). Lança-a antes de chegar a 0 para a salvar. Em 0 perde-se: perdes uma vida, ou a jogada perfeita nos tabuleiros sem vidas, e num desafio perdes o jogo.',
-    'Multiple boards only. The number on a hostage counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to rescue it. If it reaches 0, the hostage is lost and you lose a life.': 'Só com vários tabuleiros. O número de um refém desce sempre que lanças uma seta à mão noutro tabuleiro. Abre-lhe caminho e lança-o antes de chegar a 0 para o salvar. Se chegar a 0, o refém perde-se e perdes uma vida.',
-    'A move on board 2: the hostage counts down': 'Uma jogada no tabuleiro 2: a contagem do refém desce', 'Moves on its own board are free': 'As jogadas no tabuleiro dele não contam', 'Launch it to rescue it': 'Lança-o para o salvar',
-    'Hostage rescued!': 'Refém salvo!', 'Two hostages were lost.': 'Perderam-se dois reféns.', 'HOSTAGE LOST': 'REFÉM PERDIDO', 'HOSTAGES LOST': 'REFÉNS PERDIDOS',
-    'A hostage was lost': 'Perdeu-se um refém',
-    'Its count reached 0 before it left the board. Every move by hand on another board counts it down, so free and launch the hostages first.': 'A contagem chegou a 0 antes de sair do tabuleiro. Cada jogada à mão noutro tabuleiro faz descer a contagem, por isso liberta e lança os reféns primeiro.',
+    
+    
+    
+    
+    
+    'Moves on its own board are free': 'As jogadas no tabuleiro dele não contam', 
+    
+    
+    
     'Every arrow is trigger-happy: the moment another arrow crosses its line of sight, it fires too, clear or not. Clear the board. Two lives.': 'Todas as setas são gatilho: no momento em que outra seta atravessa a sua linha de mira, também disparam, livres ou não. Limpa o tabuleiro. Duas vidas.',
     'Challenge: every arrow is trigger-happy. Mind their lines of sight.': 'Desafio: todas as setas são gatilho. Atenção às linhas de mira.',
     'The board is dark. Open water joined to the sea, and one tile around it, is in the light, and an arrow lights up once any part of it is. Clear the board. Three lives.': 'O tabuleiro está às escuras. A água livre ligada ao mar, e uma casa à volta dela, fica à luz, e uma seta acende-se assim que uma parte dela fica à luz. Limpa o tabuleiro. Três vidas.',
@@ -436,6 +436,44 @@ window.UnwindI18n = (function () {
     'Lighthouse': 'Farol',
     'The keeper\'s chart': 'A carta do faroleiro',
     'Key to the chart': 'Legenda da carta',
+    'Several boards, and escapee arrows on them. An escapee will try to run away while you are not looking: every arrow you launch by hand on one board counts down the escapees on the others (sniper hits and trigger-happy reactions are not moves). Catch each one by launching it before its count reaches 0. Catch them all and you win. If one gets away, the challenge is over.': 'Vários tabuleiros, com setas fugitivas. Uma fugitiva tenta escapar-se enquanto não estás a olhar: cada seta que lanças à mão num tabuleiro faz descer a contagem das fugitivas nos outros (tiros de sniper e reações de setas gatilho não contam). Apanha cada uma lançando-a antes de a contagem chegar a 0. Apanha-as todas e ganhas. Se uma fugir, o desafio acaba.',
+    'Challenge: catch every escapee before its count runs out.': 'Desafio: apanha todas as fugitivas antes de a contagem acabar.',
+    'Jailbreak': 'Fuga da Prisão',
+    'Here the escapees are your targets. They are too quick to launch by hand: stop each one with a sniper shot from another board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first: a shot that lands on an escapee\u2019s board and misses loses the challenge. From level 3 on there are four boards and several escapees. Two lives.': 'Aqui as fugitivas são os teus alvos. São rápidas demais para lançar à mão: trava cada uma com um tiro de sniper de outro tabuleiro antes de a contagem chegar a 0 e ela fugir. Tira primeiro as setas do caminho do tiro: um tiro que chega ao tabuleiro de uma fugitiva e falha perde o desafio. A partir do nível 3 há quatro tabuleiros e várias fugitivas. Duas vidas.',
+    'Challenge: stop every escapee with a sniper shot before its count runs out.': 'Desafio: trava todas as fugitivas com tiros de sniper antes de a contagem acabar.',
+    'Every escapee is caught!': 'Todas as fugitivas foram apanhadas!',
+    'THEY ESCAPED!': 'FUGIRAM!',
+    'IT ESCAPED!': 'FUGIU!',
+    'Two escapees got away. You blinked!': 'Fugiram duas. Pestanejaste!',
+    'Escapee caught!': 'Fugitiva apanhada!',
+    'Missed! The shot never reached the escapee.': 'Falhou! O tiro nunca chegou à fugitiva.',
+    'The sniper shot hit something else before it reached the escapee. In Counter-Snipe you get one shot: clear its way on the escapee\u2019s board first.': 'O tiro de sniper acertou noutra coisa antes de chegar à fugitiva. No Counter-Snipe só tens um tiro: abre-lhe primeiro o caminho no tabuleiro da fugitiva.',
+    'The escapee got away': 'A fugitiva escapou',
+    'An escapee got away': 'Uma fugitiva escapou',
+    'Its count reached 0 and it got away before your shot landed. Every move on the shooter\u2019s board counts it down, so clear the shot\u2019s way on the escapee\u2019s board first.': 'A contagem chegou a 0 e ela fugiu antes de o tiro chegar. Cada jogada no tabuleiro do atirador faz descer a contagem, por isso abre primeiro o caminho do tiro no tabuleiro da fugitiva.',
+    'It ran off while you were not looking. Every move by hand on another board counts it down, so free and launch the escapees first.': 'Fugiu enquanto não estavas a olhar. Cada jogada à mão noutro tabuleiro faz descer a contagem, por isso liberta e lança as fugitivas primeiro.',
+    'Escapee arrows': 'Setas fugitivas',
+    'Escapee arrow': 'Seta fugitiva',
+    'Multiple boards only. It will try to run away while you are not looking! Its number counts down every time you launch an arrow by hand on another board. Free its way and launch it before it reaches 0 to catch it. At 0 it is gone, and so is one of your lives.': 'Só com vários tabuleiros. Vai tentar fugir enquanto não estás a olhar! O número desce sempre que lanças uma seta à mão noutro tabuleiro. Abre-lhe caminho e lança-a antes de chegar a 0 para a apanhar. No 0 já fugiu, e leva uma das tuas vidas.',
+    'A move on board 2: the escapee counts down': 'Uma jogada no tabuleiro 2: a contagem da fugitiva desce',
+    'Launch it to catch it': 'Lança-a para a apanhar',
+    'Escapees run away while you are not looking: they count down every time you launch an arrow by hand on another board. Clear their way and launch each one before it reaches 0. Catch the last one and you win: the other arrows can stay. If one gets away, the challenge is over.': 'As fugitivas escapam-se enquanto não estás a olhar: a contagem desce sempre que lanças uma seta à mão noutro tabuleiro. Abre-lhes caminho e lança cada uma antes de chegar a 0. Apanha a última e ganhas: as outras setas podem ficar. Se uma fugir, o desafio acaba.',
+    'Launch the escapee to catch it': 'Lança a fugitiva para a apanhar',
+    'Every escapee is caught: you win': 'Todas apanhadas: ganhaste',
+    'The escapees are your targets. They are too quick to launch by hand, so only a sniper from another board can stop them. Clear the shot\u2019s way, then fire before the count reaches 0. Hold a sniper to see where it would hit: a shot that misses loses the challenge.': 'As fugitivas são os teus alvos. São rápidas demais para lançar à mão, por isso só um sniper de outro tabuleiro as pode travar. Abre caminho ao tiro e dispara antes de a contagem chegar a 0. Mantém o dedo num sniper para veres onde acertava: um tiro falhado perde o desafio.',
+    'Now fire the sniper at the escapee': 'Agora dispara o sniper contra a fugitiva',
+    'Target down! Stop every escapee to win': 'Alvo abatido! Trava todas as fugitivas para ganhar',
+    'Too quick for you: only a sniper shot from the other board can stop this escapee.': 'Rápida demais: só um tiro de sniper do outro tabuleiro pode travar esta fugitiva.',
+    'An escapee arrow: every arrow you launch on the other board counts it down. Free it and launch it before it reaches 0.': 'Uma seta fugitiva: cada seta que lanças no outro tabuleiro faz descer a contagem. Liberta-a e lança-a antes de chegar a 0.',
+    'Two escapees, one on each board. Moves on an escapee\u2019s own board are free.': 'Duas fugitivas, uma em cada tabuleiro. As jogadas no tabuleiro da própria fugitiva não contam.',
+    'Four boards, with a codelock and an envelope in the way. Catch them both.': 'Quatro tabuleiros, com um cadeado e um envelope no caminho. Apanha as duas.',
+    'Two escapees on bigger boards. Catch the one with less time first.': 'Duas fugitivas em tabuleiros maiores. Apanha primeiro a que tem menos tempo.',
+    'Escapees behind codelocks: the code has to come from another board first.': 'Fugitivas atrás de cadeados: o código tem de vir primeiro de outro tabuleiro.',
+    'Three escapees on four big boards, with portals and envelopes in the way.': 'Três fugitivas em quatro tabuleiros grandes, com portais e envelopes no caminho.',
+    'An escapee arrow will try to run away while you are not looking: it counts down every time you launch an arrow by hand on another board. Free it and launch it before it reaches 0, or it is gone and costs a life.': 'Uma seta fugitiva tenta escapar-se enquanto não estás a olhar: a contagem desce sempre que lanças uma seta à mão noutro tabuleiro. Liberta-a e lança-a antes de chegar a 0, ou foge e custa uma vida.',
+    'It will try to run away while you are not looking! Its number counts down every time you launch an arrow by hand on another board (sniper hits and trigger-happy reactions are not moves). Launch it before it reaches 0 to catch it. At 0 it is gone: you lose a life, or the perfect run on boards without lives, and in a challenge the game.': 'Vai tentar fugir enquanto não estás a olhar! O número desce sempre que lanças uma seta à mão noutro tabuleiro (tiros de sniper e reações de setas gatilho não contam). Lança-a antes de chegar a 0 para a apanhar. No 0 já fugiu: perdes uma vida, ou a prestação perfeita nos tabuleiros sem vidas, e num desafio o jogo.',
+    'Escapees': 'Fugitivas', 'Escapee': 'Fugitiva',
+    'The boat': 'O barco',
     'Secret Backgrounds': 'Fundos Secretos',
     'Winter - Alternative': 'Inverno - Alternativo',
     'Spring - Alternative': 'Primavera - Alternativa',
@@ -646,11 +684,11 @@ window.UnwindI18n = (function () {
     'The Poem': 'O Poema',
     'Own goal! The ball goes back to where it was kicked from.': 'Autogolo! A bola volta ao sítio de onde foi chutada.',
     'Out! The ball goes back to where it was kicked from.': 'Fora! A bola volta ao sítio de onde foi chutada.',
-    'Every hostage is safe!': 'Todos os reféns estão a salvo!',
-    'Several boards, and hostage arrows on them. Every arrow you launch by hand on one board counts down the hostages on the others (sniper hits and trigger-happy reactions are not moves). Launch each hostage before its count reaches 0. The moment the last one is free, you win. Lose one and the challenge is over.': 'Vários tabuleiros, com setas refém. Cada seta que lanças à mão num tabuleiro faz descer a contagem dos reféns nos outros (tiros de sniper e reações de setas gatilho não contam). Lança cada refém antes de a contagem chegar a 0. Assim que o último estiver livre, ganhas. Se perderes um, o desafio acaba.',
-    'Challenge: rescue every hostage before its count runs out.': 'Desafio: salva todos os reféns antes de a contagem acabar.',
-    'Here the hostages are your targets. They are tied up and cannot be launched: take each one out with a sniper shot from another board before its count reaches 0 and it gets away. Clear the arrows in the shot\u2019s way first: a shot that lands on a hostage\u2019s board and misses loses the challenge. From level 3 on there are four boards and several hostages. Two lives.': 'Aqui os reféns são os teus alvos. Estão amarrados e não podem ser lançados: abate cada um com um tiro de sniper de outro tabuleiro antes de a contagem chegar a 0 e ele fugir. Tira primeiro as setas do caminho do tiro: um tiro que chega ao tabuleiro de um refém e falha perde o desafio. A partir do nível 3 há quatro tabuleiros e vários reféns. Duas vidas.',
-    'Challenge: take every hostage out with a sniper shot before its count runs out.': 'Desafio: abate todos os reféns com tiros de sniper antes de a contagem acabar.',
+    
+    
+    
+    
+    
     'Throw the bird this way: tap the lit chevron.': 'Atira o pássaro para este lado: toca na seta iluminada.',
     'The tackler slid off the pitch.': 'O carrinho saiu do campo.',
     'Tackled! That defender is off the pitch.': 'Desarme! Aquele defesa saiu do campo.',
@@ -691,15 +729,15 @@ window.UnwindI18n = (function () {
     'An arrow leaves, and the light shows a hidden one': 'Uma seta sai, e a luz mostra uma escondida',
     'Work from the edges inwards': 'Trabalha das bordas para dentro',
     'Nothing left in the dark: you win': 'Não ficou nada no escuro: ganhaste',
-    'Hostages count down every time you launch an arrow by hand on another board. Clear their way and launch each one before it reaches 0. The moment the last hostage is out, you win: the other arrows can stay. Lose one, and the challenge is over.': 'A contagem dos reféns desce sempre que lanças uma seta à mão noutro tabuleiro. Abre-lhes caminho e lança cada um antes de chegar a 0. Assim que o último refém sair, ganhas: as outras setas podem ficar. Se perderes um, o desafio acaba.',
+    
     'A launch on another board: the count drops': 'Um lançamento noutro tabuleiro: a contagem desce',
     'Launches on its own board are free. Clear its way': 'No tabuleiro dele não conta. Abre-lhe caminho',
-    'Launch the hostage to rescue it': 'Lança o refém para o salvar',
-    'Every hostage is out: you win': 'Todos os reféns saíram: ganhaste',
-    'The hostages are your targets. They are tied up, so only a sniper from another board can take them out. Clear the shot\u2019s way, then fire before the count reaches 0. Hold a sniper to see where it would hit: a shot that misses loses the challenge.': 'Os reféns são os teus alvos. Estão amarrados, por isso só um sniper de outro tabuleiro os pode abater. Abre caminho ao tiro e dispara antes de a contagem chegar a 0. Mantém o dedo num sniper para veres onde acertava: um tiro falhado perde o desafio.',
+    
+    
+    
     'This arrow stands in the shot\u2019s way: clear it': 'Esta seta está no caminho do tiro: tira-a',
-    'Now fire the sniper at the hostage': 'Agora dispara o sniper contra o refém',
-    'Target down! Take out every hostage to win': 'Alvo abatido! Abate todos os reféns para ganhar',
+    
+    
     'A thrown bird breaks the first wall or arrow it hits. Birds can slide to other boards.': 'Um pássaro atirado parte a primeira parede ou seta em que bater. Os pássaros podem deslizar para outros tabuleiros.',
     'Walls stop arrows, and birds that are pushed too. Only a bird thrown from the slingshot breaks wood.': 'As paredes param as setas e também os pássaros empurrados. Só um pássaro atirado da fisga parte madeira.',
     'Five walls in the way. A thrown bird flies straight past an arrow that is see-through.': 'Cinco paredes no caminho. Um pássaro atirado passa por uma seta que esteja transparente.',
@@ -945,6 +983,8 @@ window.UnwindI18n = (function () {
     [/^The voyage is over: (\d) of (\d) boats made it home\.$/, 'A viagem acabou: $1 de $2 barcos chegaram ao farol.'], [/^(\d) of (\d) boats made it home\.$/, '$1 de $2 barcos chegaram ao farol.'], [/^Boat captain (\d)$/, 'Capitão $1'], [/^In (\d) turns$/, 'Em $1 turnos'], [/^In 1 turn$/, 'Em 1 turno'], [/^A flare found at ([A-Z]\d+)!$/, 'Foguete encontrado em $1!'], [/^The flying serpent struck at ([A-Z]\d+) and flew away\. A sailor is lost!$/, 'A serpente voadora atacou em $1 e foi-se embora. Perdeu-se um marinheiro!'], [/^The flare over ([A-Z]\d+) burned out\.$/, 'O foguete sobre $1 apagou-se.'], [/^A flare over ([A-Z]\d+)! It draws a flying serpent\.$/, 'Foguete sobre $1! Atraiu uma serpente voadora.'], [/^The flare over ([A-Z]\d+) burned out\. Its flying serpent is gone\.$/, 'O foguete sobre $1 apagou-se. A serpente voadora foi-se embora.'], [/^Light this circle for (\d) turns\? It will draw a flying serpent\.$/, 'Iluminar este círculo durante $1 turnos? Vai atrair uma serpente voadora.'], [/^Shoot a flare \((\d+) left\)$/, 'Disparar um foguete (restam $1)'], [/^The next trap is ready in (\d) turns$/, 'A próxima armadilha fica pronta daqui a $1 turnos'], [/^Boat (\d)$/, 'Barco $1'],
     [/^A serpent swam into the trap at ([A-Z]\d+) and sank, stunned!$/, 'Uma serpente nadou para a armadilha em $1 e afundou-se, atordoada!'], [/^Sailors: (\d+) of (\d+)$/, 'Marinheiros: $1 de $2'],
     [/^Guiding Light · (Lighthouse keeper|Boat captain)( · one device)?$/, function (m, r, o) { return 'Luz Guia · ' + (r === 'Boat captain' ? 'Capitão do barco' : 'Faroleiro') + (o ? ' · um dispositivo' : ''); }], [/^(\d+) sailors$/, '$1 marinheiros'], [/^Crash on a tall rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha alta em $1. Perdeu-se um marinheiro!'], [/^Crash on a rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha em $1. Perdeu-se um marinheiro!'], [/^Ran into a serpent at ([A-Z]\d+): a sailor is lost!$/, 'Choque com uma serpente em $1: menos um marinheiro!'], [/^Serpent bite at ([A-Z]\d+): a sailor is lost!$/, 'Uma serpente mordeu em $1: menos um marinheiro!'], [/^A serpent struck at ([A-Z]\d+)\. A sailor is lost!$/, 'Uma serpente atacou em $1. Perdeu-se um marinheiro!'], [/^A gust at ([A-Z]\d+) blew the boat on!$/, 'Uma rajada em $1 empurrou o barco!'],
+    [/^You hit a rock at ([A-Z]\d+)!$/, 'Bateste numa rocha em $1!'], [/^A flying serpent attacked you at ([A-Z]\d+)!$/, 'Uma serpente voadora atacou-te em $1!'], [/^A serpent attacked you at ([A-Z]\d+)!$/, 'Uma serpente atacou-te em $1!'],
+    [/^hit a rock at ([A-Z]\d+)!$/, 'bateu numa rocha em $1!'], [/^was attacked by a flying serpent at ([A-Z]\d+)!$/, 'sofreu um ataque de uma serpente voadora em $1!'], [/^was attacked by a serpent at ([A-Z]\d+)!$/, 'sofreu um ataque de uma serpente em $1!'],
     [/^Plan up to (\d) moves with the arrows\.$/, 'Planeia até $1 movimentos com as setas.'], [/^Crash! A tall rock at ([A-Z]\d+)$/, 'Bum! Uma rocha alta em $1'], [/^Crash! A rock at ([A-Z]\d+)$/, 'Bum! Uma rocha em $1'], [/^A whirlpool at ([A-Z]\d+) spun the boat away!$/, 'Um remoinho em $1 atirou o barco para longe!'], [/^Treasure found at ([A-Z]\d+)!$/, 'Tesouro encontrado em $1!'], [/^A serpent bit the boat at ([A-Z]\d+)!$/, 'Uma serpente mordeu o barco em $1!'], [/^(.+) left the game, so this sea is closed\.$/, '$1 saiu do jogo, por isso este mar fechou.'], [/^(\d+) \/ (\d+)$/, '$1 / $2'],
     [/^Sealed: its envelope on board (\d) is still closed\.$/, 'Selada: o envelope no tabuleiro $1 ainda está fechado.'], [/^Its way across board (\d) is blocked\.$/, 'O caminho pelo tabuleiro $1 está bloqueado.'], [/^Its envelope reached board (\d): an arrow there is unsealed\.$/, 'O envelope chegou ao tabuleiro $1: uma seta lá ficou livre do selo.'], [/^The portal arrow slid on across board (\d)\.$/, 'A seta portal atravessou o tabuleiro $1.'],
     [/^Locked: code (\d+) is on board (\d)\.$/, 'Trancada: o código $1 está no tabuleiro $2.'], [/^Lock (\d+) is open on board (\d)\.$/, 'O cadeado $1 abriu no tabuleiro $2.'], [/^Lock (\d+) is open\.$/, 'O cadeado $1 abriu.'], [/^Its portal opens on board (\d+), but this is in its way\.$/, 'O portal dela abre no tabuleiro $1, mas isto está no caminho.'], [/^Its portal opens on board (\d+), and the way is clear\.$/, 'O portal dela abre no tabuleiro $1, e o caminho está livre.'], [/^Its portal opens on board (\d+), and it carries on to the next board\.$/, 'O portal dela abre no tabuleiro $1, e ela segue para o tabuleiro seguinte.'], [/^Code (\d+) opens this lock on board (\d+)\.$/, 'O código $1 abre este cadeado no tabuleiro $2.'], [/^Its code arrow is this one, on board (\d+)\.$/, 'A seta código dela é esta, no tabuleiro $1.'], [/^Its envelope will land here, on board (\d+)\.$/, 'O envelope dela vai aterrar aqui, no tabuleiro $1.'], [/^(\d+) locks are open on this board\.$/, '$1 cadeados abriram neste tabuleiro.'],
@@ -960,7 +1000,7 @@ window.UnwindI18n = (function () {
 [/^Playing a game with (.+)$/, 'A jogar com $1'], [/^(.+) left the game\. Their board was cleared\.$/, '$1 saiu do jogo. O tabuleiro foi limpo.'],
 [/^Character (\d)$/, 'Carácter $1'],
 [/^(.+) lost connection\. Waiting for them to come back…$/, '$1 perdeu a ligação. À espera que volte…'], [/^(.+) is back\.$/, '$1 voltou.'], [/^Room ([A-Z0-9-]+) is still going\. Jump back onto your board\.$/, 'A sala $1 ainda está a decorrer. Volta para o teu tabuleiro.'],
-[/^Try again \((\d)\/(\d)\)$/, 'Tentar outra vez ($1/$2)'], [/^(Golden ticket|Break the Ice|Red Card Rush|Hostage Rescue|Counter-Snipe) (\d)$/, function (m, g, n) { return ({ 'Golden ticket': 'Bilhete dourado', 'Break the Ice': 'Quebrar o Gelo', 'Red Card Rush': 'Corrida aos Vermelhos', 'Hostage Rescue': 'Resgate de Reféns', 'Counter-Snipe': 'Counter-Snipe' })[g] + ' ' + n; }], [/^Hostage rescued! (\d+) to go\.$/, 'Refém salvo! Faltam $1.'], [/^A hostage on board (\d) was lost\.$/, 'Perdeu-se um refém no tabuleiro $1.'], [/^Board (\d)( & \d)*$/, function (m) { return m.replace('Board', 'Tabuleiro').replace(/ & /g, ' e '); }], [/^Boarding Up (\d)$/, 'Tabuleiros em Grupo $1'],
+[/^Try again \((\d)\/(\d)\)$/, 'Tentar outra vez ($1/$2)'], [/^(Golden ticket|Break the Ice|Red Card Rush|Jailbreak|Counter-Snipe) (\d)$/, function (m, g, n) { return ({ 'Golden ticket': 'Bilhete dourado', 'Break the Ice': 'Quebrar o Gelo', 'Red Card Rush': 'Corrida aos Vermelhos', Jailbreak: 'Fuga da Prisão', 'Counter-Snipe': 'Counter-Snipe' })[g] + ' ' + n; }], [/^Escapee caught! (\d+) to go\.$/, 'Fugitiva apanhada! Faltam $1.'], [/^The escapee on board (\d) ran off while you were not looking!$/, 'A fugitiva do tabuleiro $1 escapou-se enquanto não estavas a olhar!'], [/^Board (\d)( & \d)*$/, function (m) { return m.replace('Board', 'Tabuleiro').replace(/ & /g, ' e '); }], [/^Boarding Up (\d)$/, 'Tabuleiros em Grupo $1'],
 [/^Open Waters on (\d) boards\. You play every one of them\.$/, 'Águas Abertas em $1 tabuleiros. Jogas em todos.'],
     [/^Poems of the sea (\d+)$/, 'Poemas do mar $1'], [/^Line (\d+)$/, 'Verso $1'], [/^· Line (\d+)$/, '· Verso $1'], [/^Line (\d+) of (\d+)$/, 'Verso $1 de $2'], [/^Line (\d+) of (\d+): push the letters into their slots\.$/, 'Verso $1 de $2: empurra as letras para os seus espaços.'],
     [/^The ball rolled on to board (\d+)\.$/, 'A bola rolou para o tabuleiro $1.'], [/^The portal arrow came out on board (\d+)\.$/, 'A seta portal saiu no tabuleiro $1.'], [/^The bird slid on to board (\d+)\.$/, 'O pássaro deslizou para o tabuleiro $1.'], [/^The bird landed on board (\d+)\.$/, 'O pássaro aterrou no tabuleiro $1.'],
@@ -984,9 +1024,9 @@ window.UnwindI18n = (function () {
     var m = s.match(/^(Level|Hard|Timed|Winter|Spring|Summer|Autumn|Open Waters|Open Water) (\d+)$/);
     var bm = s.match(/^Board (\d+) of (\d)$/); if (bm) return 'Tabuleiro ' + bm[1] + ' de ' + bm[2];
     var sm = s.match(/^(Matchday|Fowl Play) (\d+)$/); if (sm) return (sm[1] === 'Matchday' ? 'Dia de Jogo ' : 'Penas Eriçadas ') + sm[2];
-    var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Hostages|Twin-Linked|Snipers) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Hostages: 'Reféns ', 'Twin-Linked': 'Ligadas ', Snipers: 'Snipers ' })[hm[1]] + hm[2];
+    var hm = s.match(/^(Portal Arrows|Codelocks|Envelopes|Escapees|Twin-Linked|Snipers) (\d+)$/); if (hm) return ({ 'Portal Arrows': 'Setas Portal ', Codelocks: 'Cadeados ', Envelopes: 'Envelopes ', Escapees: 'Fugitivas ', 'Twin-Linked': 'Ligadas ', Snipers: 'Snipers ' })[hm[1]] + hm[2];
     var lm = s.match(/^Line (\d+) of (\d+)$/); if (lm) return 'Verso ' + lm[1] + ' de ' + lm[2];
-    var gm = s.match(/^(Golden ticket|Break the Ice|Red Card Rush|Hostage Rescue|Counter-Snipe|Moonlight's Shine|Double Trouble) (\d+)$/); if (gm && PT[gm[1]]) return PT[gm[1]] + ' ' + gm[2];
+    var gm = s.match(/^(Golden ticket|Break the Ice|Red Card Rush|Jailbreak|Counter-Snipe|Moonlight's Shine|Double Trouble) (\d+)$/); if (gm && PT[gm[1]]) return PT[gm[1]] + ' ' + gm[2];
     if (m) return NAMED[m[1]] + ' ' + m[2];
     if ((m = s.match(/^(\d+) effects$/))) return m[1] + ' efeitos';
     if ((m = s.match(/^Best (.+)$/))) return 'Recorde ' + m[1];

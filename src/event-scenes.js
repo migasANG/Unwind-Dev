@@ -3,7 +3,7 @@
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-3', 'cock', 'cloud'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-4', 'cock', 'cloud'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -17,15 +17,29 @@
     setTimeout(end, 6000);
   }
   // The sling's two cords and its pouch, for a pouch held at (px, py). The scene draws it at rest; a tap pulls it back.
+  // A length of twisted rope along a curve: a dark edge, then the strands lying across it one after another.
+  function ropeArt(x0, y0, cx, cy, x1, y1, w) {
+    var f = function (v) { return Math.round(v * 10) / 10; }, d = 'M' + f(x0) + ' ' + f(y0) + 'Q' + f(cx) + ' ' + f(cy) + ' ' + f(x1) + ' ' + f(y1), pts = [], len = 0, ax = x0, ay = y0, i;
+    for (i = 0; i <= 40; i++) { var u = i / 40, v = 1 - u, x = v * v * x0 + 2 * v * u * cx + u * u * x1, y = v * v * y0 + 2 * v * u * cy + u * u * y1; len += Math.sqrt((x - ax) * (x - ax) + (y - ay) * (y - ay)); pts.push([len, x, y]); ax = x; ay = y; }
+    var n = Math.max(2, Math.round(len / (w * 0.560))), lay = '', shine = '', at = 1;
+    for (i = 0; i < n; i++) {
+      var want = len * (i + 0.5) / n; while (at < 40 && pts[at][0] < want) at++;
+      var a = pts[at - 1], b = pts[at], k = (want - a[0]) / (b[0] - a[0] || 1), qx = a[1] + (b[1] - a[1]) * k, qy = a[2] + (b[2] - a[2]) * k, l = Math.sqrt(Math.pow(b[1] - a[1], 2) + Math.pow(b[2] - a[2], 2)) || 1, tx = (b[1] - a[1]) / l, ty = (b[2] - a[2]) / l, g = w * 0.270, h = w * 0.240;
+      lay += 'M' + f(qx - ty * g - tx * h) + ' ' + f(qy + tx * g - ty * h) + 'L' + f(qx + ty * g + tx * h) + ' ' + f(qy - tx * g + ty * h);
+      shine += 'M' + f(qx + ty * g * 0.2) + ' ' + f(qy - tx * g * 0.2) + 'L' + f(qx + ty * g + tx * h) + ' ' + f(qy - tx * g + ty * h);
+    }
+    var s = function (dd, c, q) { return '<path d="' + dd + '" fill="none" stroke="' + c + '" stroke-width="' + f(q) + '" stroke-linecap="round"/>'; };
+    return s(d, '#5f3a1a', w + 2.600) + s(d, '#a97538', w) + s(lay, '#e3ba7a', w * 0.420) + s(shine, '#fbe3b0', w * 0.180);
+  }
   function slingBand(px, py) {
-    var f = function (v) { return Math.round(v * 10) / 10; }, o = '', slack = Math.max(0, 1 - Math.sqrt(Math.pow(px - 452, 2) + Math.pow(py - 344, 2)) / 40), ang = Math.atan2(292 - py, 452 - px) * 180 / Math.PI + 90;
-    [[411, 292, -1], [493, 290, 1]].forEach(function (t) {
-      // Each cord hangs in a curve, and pulls straight as the pouch goes back. It is laid from two strands.
-      var ex = px + t[2] * 13 * Math.cos(ang * Math.PI / 180), ey = py + t[2] * 13 * Math.sin(ang * Math.PI / 180), cx = (t[0] + ex) / 2 + t[2] * 13 * slack, cy = (t[1] + ey) / 2 + 13 * slack, d = 'M' + f(t[0]) + ' ' + f(t[1]) + 'Q' + f(cx) + ' ' + f(cy) + ' ' + f(ex) + ' ' + f(ey), hatch = '', n = Math.round(Math.sqrt(Math.pow(ex - t[0], 2) + Math.pow(ey - t[1], 2)) / 4.600);
-      for (var i = 1; i < n; i++) { var u = i / n, v = 1 - u, x = v * v * t[0] + 2 * v * u * cx + u * u * ex, y = v * v * t[1] + 2 * v * u * cy + u * u * ey, dx = 2 * v * (cx - t[0]) + 2 * u * (ex - cx), dy = 2 * v * (cy - t[1]) + 2 * u * (ey - cy), l = Math.sqrt(dx * dx + dy * dy) || 1; dx /= l; dy /= l; hatch += 'M' + f(x - dy * 2.300 - dx * 1.500) + ' ' + f(y + dx * 2.300 - dy * 1.500) + 'L' + f(x + dy * 2.300 + dx * 1.500) + ' ' + f(y - dx * 2.300 + dy * 1.500); }
-      o += '<path d="' + d + '" fill="none" stroke="#6f4a24" stroke-width="7.600" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#e2bd80" stroke-width="5.200" stroke-linecap="round"/><path d="' + hatch + '" fill="none" stroke="#a87840" stroke-width="1.500" stroke-linecap="round"/>';
+    var f = function (v) { return Math.round(v * 10) / 10; }, o = '', slack = Math.max(0, 1 - Math.sqrt(Math.pow(px - 452, 2) + Math.pow(py - 344, 2)) / 40), ang = Math.atan2(298 - py, 452 - px) * 180 / Math.PI + 90;
+    [[416, 299, -1], [489, 299, 1]].forEach(function (t) {
+      // Each cord hangs in a curve, and pulls straight as the pouch goes back.
+      var ex = px + t[2] * 14 * Math.cos(ang * Math.PI / 180), ey = py - 1 + t[2] * 14 * Math.sin(ang * Math.PI / 180);
+      o += ropeArt(t[0], t[1], (t[0] + ex) / 2 + t[2] * 11 * slack, (t[1] + ey) / 2 + 13 * slack, ex, ey, 6.400);
     });
-    return o + '<g transform="translate(' + f(px) + ' ' + f(py) + ') rotate(' + f(ang) + ')"><path d="M-17-5Q0 1 17-5Q21 3 13 9Q0 15-13 9Q-21 3-17-5Z" fill="#5a2f1a"/><path d="M-14.500-3Q0 3 14.500-3Q17 3 11 7Q0 12-11 7Q-17 3-14.500-3Z" fill="#94532f"/><path d="M-11.500-.500Q0 4.500 11.500-.500Q9 5 0 6Q-9 5-11.500-.500Z" fill="#bf7a4a"/><circle cx="-14" cy="-2.500" r="2" fill="#2f170c"/><circle cx="14" cy="-2.500" r="2" fill="#2f170c"/></g>';
+    // The leather pouch: stitched round its edge, with the cords through its two eyelets.
+    return o + '<g transform="translate(' + f(px) + ' ' + f(py) + ') rotate(' + f(ang) + ')"><path d="M-20-6.500Q-10-2 0-1.500Q10-2 20-6.500Q25 2 16 10.500Q0 18.500-16 10.500Q-25 2-20-6.500Z" fill="#4f2815"/><path d="M-18.500-4.500Q-9-.200 0 .200Q9-.200 18.500-4.500Q21.500 2 14.500 8.700Q0 15.700-14.500 8.700Q-21.500 2-18.500-4.500Z" fill="#94532f"/><path d="M-13.500 .500Q0 5.500 13.500 .500Q11 7 0 8.200Q-11 7-13.500 .500Z" fill="#bf7a4a"/><path d="M-17.500 1.500Q-15 7.500 0 11.800Q15 7.500 17.500 1.500" fill="none" stroke="#f0cf9a" stroke-width="1.200" stroke-dasharray="2.600 2.200" stroke-linecap="round"/><circle cx="-15.500" cy="-1.500" r="2.700" fill="#e0b13f"/><circle cx="15.500" cy="-1.500" r="2.700" fill="#e0b13f"/><circle cx="-15.500" cy="-1.500" r="1.300" fill="#2f170c"/><circle cx="15.500" cy="-1.500" r="1.300" fill="#2f170c"/></g>';
   }
   function eventScene(name) {
     var port = photoPortrait(), top = port ? -570 : -380, W = 1672, H = 560 - top, r = E.rng32({ farm: 41, prison: 87, fair: 129 }[name]);
@@ -81,15 +95,20 @@
       o += C(sx, sy, 330, 'url(#fmL)') + '<g class="glowpulse" style="animation-duration:7s">' + C(sx, sy, 100, 'url(#fmL)') + '</g>' + C(sx, sy, 48, '#fffbe2');
       o += drift(560, -330, 0.95, 0, 184, 72) + drift(330, -170, 0.7, 1, 184, 72) + drift(1330, -300, 1.15, 2, 184, 72) + drift(800, -110, 0.8, 3, 184, 72) + drift(1080, 24, 1, 4, 184, 72);
       if (port) o += drift(100, -520, 1.2, 5, 184, 72) + drift(900, -500, 1.05, 6, 184, 72) + drift(1450, -480, 0.8, 7, 184, 72);
-      o += P('M0 260Q400 190 840 246T1672 220V464H0Z', 'url(#fmH)') + pic('scene-3', 0, -176, 1672, 750);
+      o += P('M0 260Q400 190 840 246T1672 220V464H0Z', 'url(#fmH)') + pic('scene-4', 0, -176, 1672, 750);
       // The mill's sails.
       var sail = '';
       for (i = 0; i < 4; i++) sail += '<g transform="rotate(' + (i * 90 + 28) + ' 853 121)">' + P('M856 14H882V99H856Z', '#fff7e8') + P('M869 14H882V99H869Z', '#fbe9d2') + line('M857 35H881M857 56.500H881M857 78H881M869 15V98', '#dd9a5f', 2.4) + P('M850 9Q854 5 857 9V101L855.500 118H850.500L850 101Z', 'url(#fmA)') + P('M850 9Q851 7 852.500 7V112H850.500Z', '#54301a', 'opacity=".55"') + '</g>';
       o += '<g class="xspin" style="animation-duration:24s">' + C(853, 121, 118, '#000', 'opacity="0"') + sail + C(853, 121, 7.6, '#5b3a1e') + C(853, 121, 3.8, '#b8743c') + '</g>';
-      o += '<g class="sway" style="animation-duration:3.6s">' + pic('cock', 1392, 8, 74, 84) + '</g>';
+      o += '<g class="xvane">' + pic('cock', 1392, 8, 74, 84) + '</g>';
       // The sling's rope: tied neatly round both prongs, with a leather pouch hanging between them.
-      var tie = function (x, y, t) { var q2 = ''; for (var n = 0; n < 3; n++) q2 += line('M-11.500 ' + (n * 4.600 - 5) + 'Q0 ' + (n * 4.600 - 1.500) + ' 11.500 ' + (n * 4.600 - 5), '#6f4a24', 5.400) + line('M-11 ' + (n * 4.600 - 5) + 'Q0 ' + (n * 4.600 - 1.500) + ' 11 ' + (n * 4.600 - 5), '#e2bd80', 3.400) + line('M-6 ' + (n * 4.600 - 4.600) + 'l2.500 1.800M0 ' + (n * 4.600 - 4) + 'l2.500 1.500M6 ' + (n * 4.600 - 4.600) + 'l2 .8', '#a87840', 1.100); return '<g transform="translate(' + x + ' ' + y + ') rotate(' + t + ')">' + q2 + '</g>'; };
-      o += '<g class="xband">' + slingBand(452, 344) + '</g>' + tie(411, 293, -6) + tie(493, 291, 14);
+      var tie = function (x, y, t, side) {
+        var q2 = ''; for (var n = 0; n < 4; n++) q2 += ropeArt(-13.500 + n * 0.3, n * 5.200 - 8, 0, n * 5.200 - 3, 13.500 - n * 0.3, n * 5.200 - 8, 4.400);
+        // The knot, and the two ends left hanging with their strands loose.
+        q2 += ropeArt(side * 7, 4, side * 13, 13, side * 10, 22, 3.600) + line('M' + side * 10 + ' 23l-2 5M' + side * 10 + ' 23l.3 5.600M' + side * 10 + ' 23l2.600 4.600', '#e3ba7a', 1.200) + ropeArt(side * 9, 3, side * 18, 9, side * 18, 15, 3.600) + line('M' + side * 18 + ' 16l-1.600 4.400M' + side * 18 + ' 16l1 4.800M' + side * 18 + ' 16l3 3.400', '#e3ba7a', 1.200) + ropeArt(side * 4, -3, side * 9, -4, side * 12, 5, 4.800);
+        return '<g transform="translate(' + x + ' ' + y + ') rotate(' + t + ')">' + q2 + '</g>';
+      };
+      o += '<g class="xband">' + slingBand(452, 344) + '</g>' + tie(414.500, 291, -15, -1) + tie(490, 291, 15, 1);
       // The tower of crates, stacked four high, with a bird at the very top.
       var crate = function (x, y, w, h, flip) {
         var b = 8, d2 = flip ? 'M' + (x + w - b - 3) + ' ' + (y + b + 3) + 'L' + (x + b + 3) + ' ' + (y + h - b - 3) : 'M' + (x + b + 3) + ' ' + (y + b + 3) + 'L' + (x + w - b - 3) + ' ' + (y + h - b - 3), t = box(x, y, w, h, 'url(#fmC)', 3) + box(x + b, y + b, w - b * 2, h - b * 2, 'url(#fmD)');
@@ -114,15 +133,16 @@
       // Two plump hens, like the painting's own, now with a proper tail. They never turn: they bob, look about and flutter.
       var hen = function (x, y, k, c, lag) {
         var tm = 'animation-delay:-' + lag + 's', feet = '';
-        [22, 37].forEach(function (q) { feet += line('M' + q + '-12V-2', '#e8952a', 3.800) + line('M' + (q - 5) + ' 0L' + q + '-3L' + (q + 7) + ' 0M' + q + '-3L' + (q + 2) + ' 1', '#e8952a', 3); });
-        var tail = P('M9-24C-4-26-15-34-18-46C-9-46 2-40 10-31Z', c[2]) + P('M8-30C-4-37-12-48-11-60C-2-57 8-46 13-35Z', c[1]) + P('M11-34C3-45 0-57 5-68C13-62 18-49 18-37Z', c[2]) + line('M4-30Q-6-35-12-42M9-37Q0-46-5-55M13-42Q8-52 7-61', c[3], 1.300, 'opacity=".6"');
-        var body = P('M8-36C16-29 27-28 36-33C42-37 44-45 47-52L62-44C64-24 54-9 33-8C15-7 3-18 8-36Z', c[0]) + P('M7-27C9-15 20-8 33-8C50-9 60-20 62-36C54-22 44-17 32-17C20-17 11-20 7-27Z', c[1], 'opacity=".55"');
-        var wing = '<g class="xflut" style="' + tm + '">' + P('M15-31C21-22 32-22 42-28C41-17 34-13 27-13C19-14 14-21 15-31Z', c[2]) + line('M20-23Q28-18 38-23', c[3], 1.300, 'opacity=".55"') + '</g>';
-        var head = '<g class="xbobh" style="' + tm + '">' + P('M42-34C43-46 44-55 51-59C58-62 65-57 65-49C65-43 63-39 62-33C56-26 46-27 42-34Z', c[0]) + P('M46-57C42-62 45-68 50-65C50-71 57-72 58-66C63-69 67-63 63-57C58-61 51-61 46-57Z', '#e23a33') + P('M64-52L74-47L64-43Z', '#f5a524') + P('M64-47.500L74-47L64-43Z', '#d9861a') + P('M62-42C67-41 67-34 63-33C59-34 59-40 62-42Z', '#e23a33') + '<ellipse cx="57.500" cy="-50" rx="2.900" ry="3.600" fill="#2a1a16"/>' + C(58.600, -51.400, 1.100, '#fff') + '</g>';
-        return shade(x + 30 * k, y + 1, 30 * k, 4.500 * k, '#2f6a24', 0.45) + '<g class="xhop" style="animation-duration:6.500s;' + tm + '">' + at(x, y, k, tail + feet + body + wing + head) + '</g>';
+        [22, 37].forEach(function (q) { feet += line('M' + q + '-8V-2', '#e8952a', 4) + line('M' + (q - 5) + ' 0L' + q + '-3L' + (q + 7) + ' 0M' + q + '-3L' + (q + 2) + ' 1', '#e8952a', 3); });
+        // Round as a pudding: a big low belly, a full breast and fluffy breeches over short legs.
+        var tail = '<g transform="translate(-9 -12)">' + P('M9-20C-6-22-17-32-20-44C-9-46 4-40 13-29Z', c[2]) + P('M8-28C-5-36-14-48-13-60C-2-57 10-46 16-33Z', c[1]) + P('M12-33C3-45 0-57 5-68C14-62 20-49 21-35Z', c[2]) + line('M5-28Q-7-33-14-41M10-36Q0-45-6-55M14-41Q9-51 7-61', c[3], 1.300, 'opacity=".6"') + '</g>';
+        var body = P('M12-13Q9-2 17-3Q23-1 26-9ZM31-9Q33-1 40-3Q47-2 45-13Z', c[1]) + P('M-3-36C-1-53 13-60 28-57C38-55 45-57 50-62L68-56C77-46 79-31 72-19C64-6 48-3 32-3C10-3-6-15-3-36Z', c[0]) + P('M-3-33C1-18 14-11 32-11C52-11 68-18 74-36C78-24 72-14 66-10C56-4 44-3 32-3C10-3-5-14-3-33Z', c[1], 'opacity=".6"') + line('M56-26q3 4 7 1M62-34q3 4 7 1M50-19q3 4 7 1M60-19q3 3 6 .5', c[3], 1.300, 'opacity=".4"');
+        var wing = '<g class="xflut" style="' + tm + '">' + P('M6-40C16-29 32-29 49-38C51-21 40-13 27-13C14-13 4-23 6-40Z', c[2]) + line('M13-29Q26-22 42-29M18-21Q27-17 37-21', c[3], 1.400, 'opacity=".55"') + '</g>';
+        var head = '<g transform="translate(4 -13)"><g class="xbobh" style="' + tm + '">' + P('M38-28C42-43 43-55 51-59C59-62 67-57 67-49C67-42 66-35 66-27C58-18 44-19 38-28Z', c[0]) + P('M46-57C42-62 45-68 50-65C50-71 57-72 58-66C63-69 67-63 63-57C58-61 51-61 46-57Z', '#e23a33') + P('M66-52L76-47L66-43Z', '#f5a524') + P('M66-47.500L76-47L66-43Z', '#d9861a') + P('M64-42C69-41 69-34 65-33C61-34 61-40 64-42Z', '#e23a33') + C(56, -43, 3.200, '#f0785f', 'opacity=".4"') + '<ellipse cx="58.500" cy="-50" rx="2.900" ry="3.600" fill="#2a1a16"/>' + C(59.600, -51.400, 1.100, '#fff') + '</g></g>';
+        return shade(x + 32 * k, y + 1, 40 * k, 5 * k, '#2f6a24', 0.45) + '<g class="xhop" style="animation-duration:6.500s;' + tm + '">' + at(x, y, k, tail + feet + body + wing + head) + '</g>';
       };
       var chick = function (x, y, d) { return shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g class="xhop" style="animation-duration:' + d + 's;animation-delay:-' + d / 3 + 's">' + at(x, y, 0.82, line('M-3-6V0M4-6V0', '#e08a1e', 2) + P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M-6-14Q0-17 5-12Q0-6-6-9Z', '#f2bd2c')) + '</g>'; };
-      o += hen(1424, 428, 0.96, ['#fffaf0', '#ecdcc4', '#f3e2cb', '#c9ac86'], 2.500) + hen(1338, 447, 1.08, ['#dd6f2c', '#b34f1c', '#a3481c', '#6f2e10'], 0) + chick(1410, 462, 3.600) + chick(1436, 456, 4.700) + chick(1458, 466, 4.100);
+      o += hen(1430, 424, 0.92, ['#fffaf0', '#ecdcc4', '#f3e2cb', '#c9ac86'], 2.500) + hen(1330, 447, 1.02, ['#dd6f2c', '#b34f1c', '#a3481c', '#6f2e10'], 0) + chick(1416, 462, 3.600) + chick(1442, 456, 4.700) + chick(1464, 466, 4.100);
       // The game's own birds on their way across, and feathers that come down after them.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {
         o += '<g class="pbird" style="--fx:2160;animation-duration:' + q[1] + 's;animation-delay:' + (-q[3]) + 's"><g transform="translate(-240 ' + q[2] + ') scale(.6)"><svg width="120" height="110" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + photoBirdStrip(q[0]) + '" width="1440" height="110"/></svg></g></g>';
@@ -165,7 +185,7 @@
       o += box(921, 164, 10, 218, '#2a1c40', 3) + box(921, 164, 3, 218, '#5d4486', 2) + box(918, 160, 16, 7, '#3d2a5c', 3) + box(719, 158, 16, 7, '#3d2a5c', 3) + lamps;
       bulbs.forEach(function (b, n) { o += '<g class="' + kinds[n] + '">' + b.join('') + '</g>'; });
       // The big wheel, between the ticket booth and the carousel. Its frame turns; the cabins ride round and stay upright.
-      var wx2 = 1112, wy2 = 146, wr = 146, wheel = C(wx2, wy2, wr + 14, '#000', 'opacity="0"'), rad = function (a, q) { return f(wx2 + Math.cos(a) * q) + ' ' + f(wy2 + Math.sin(a) * q); }, st6 = Math.PI / 6;
+      var WHEEL = 40, wx2 = 1112, wy2 = 146, wr = 146, wheel = C(wx2, wy2, wr + 14, '#000', 'opacity="0"'), rad = function (a, q) { return f(wx2 + Math.cos(a) * q) + ' ' + f(wy2 + Math.sin(a) * q); }, st6 = Math.PI / 6;
       o += shade(1112, 384, 130, 10, '#2a1436', 0.45);
       var frame = function (dx, col, hi, w) { return line('M' + (wx2 - 5 + dx) + ' ' + wy2 + 'L' + (wx2 - 86 + dx) + ' 382M' + (wx2 + 5 + dx) + ' ' + wy2 + 'L' + (wx2 + 86 + dx) + ' 382', col, w) + line('M' + (wx2 - 7 + dx) + ' ' + wy2 + 'L' + (wx2 - 88 + dx) + ' 380M' + (wx2 + 3 + dx) + ' ' + wy2 + 'L' + (wx2 + 84 + dx) + ' 380', hi, w * 0.250); };
       o += frame(9, '#3b2a5e', '#5b4690', 9);
@@ -173,21 +193,37 @@
       for (i = 0; i < 24; i++) zig += (i ? 'L' : 'M') + rad(i * st6 / 2, i % 2 ? wr * 0.860 : wr);
       for (i = 0; i < 12; i++) { arms += 'M' + rad(i * st6 - 0.035, 20) + 'L' + rad(i * st6 - 0.020, wr) + 'M' + rad(i * st6 + 0.035, 20) + 'L' + rad(i * st6 + 0.020, wr); arms2 += 'M' + rad(i * st6, wr * 0.500) + 'L' + rad(i * st6 + st6 / 2, wr * 0.860) + 'L' + rad(i * st6 + st6, wr * 0.500); }
       wheel += line(arms2, '#6f55ab', 2.200) + line(arms, '#e9d5f7', 2.400) + C(wx2, wy2, wr * 0.500, 'none', 'stroke="#8a6cc6" stroke-width="5"') + C(wx2, wy2, wr * 0.500, 'none', 'stroke="#cbb2ee" stroke-width="1.600"') + line(zig + 'Z', '#a88ad8', 2.600) + C(wx2, wy2, wr * 0.860, 'none', 'stroke="#7c5fbb" stroke-width="5.500"') + C(wx2, wy2, wr * 0.860, 'none', 'stroke="#cdb6ef" stroke-width="1.800"') + C(wx2, wy2, wr, 'none', 'stroke="#c0364f" stroke-width="9"') + C(wx2, wy2, wr + 1.500, 'none', 'stroke="#ff8d8a" stroke-width="2.400"');
-      for (i = 0; i < 48; i++) { ab = i * Math.PI / 24 + 0.065; wheel += (i % 4 === 0 ? C(wx2 + Math.cos(ab) * wr, wy2 + Math.sin(ab) * wr, 10, 'url(#frL)') : '') + C(wx2 + Math.cos(ab) * wr, wy2 + Math.sin(ab) * wr, 3, i % 2 ? '#fff6cf' : '#ffd64d'); }
+      // Its bulbs run round the rim in three beats, and a star of light opens and closes on the spokes.
+      var chase = ['', '', ''], rays = ['', ''];
+      for (i = 0; i < 48; i++) { ab = i * Math.PI / 24 + 0.065; var lx3 = wx2 + Math.cos(ab) * wr, ly3 = wy2 + Math.sin(ab) * wr; wheel += C(lx3, ly3, 2.800, '#e2a33a'); chase[i % 3] += C(lx3, ly3, 10, 'url(#frL)') + C(lx3, ly3, 3.300, '#fffbe0'); }
+      for (i = 0; i < 12; i++) for (j = 0; j < 5; j++) { ab = i * st6; var q3 = 38 + j * 19; rays[j % 2] += C(wx2 + Math.cos(ab) * q3, wy2 + Math.sin(ab) * q3, 6, 'url(#frL)') + C(wx2 + Math.cos(ab) * q3, wy2 + Math.sin(ab) * q3, 2.100, ['#ff9ecb', '#ffe58a', '#8fe8ff'][i % 3]); }
+      chase.forEach(function (t, n) { wheel += '<g class="xchase" style="animation-delay:' + f(-n * 0.4) + 's">' + t + '</g>'; });
+      rays.forEach(function (t, n) { wheel += '<g class="xray" style="animation-delay:' + (-n * 0.9) + 's">' + t + '</g>'; });
       for (i = 0; i < 12; i++) { ab = i * st6 + st6 / 2; wheel += C(wx2 + Math.cos(ab) * wr * 0.500, wy2 + Math.sin(ab) * wr * 0.500, 3.200, '#ffe58a'); }
-      var ab; o += '<g class="xspin" style="animation-duration:96s">' + wheel + '</g>';
+      var ab; o += '<g class="xspin xwheel">' + wheel + '</g>';
       o += frame(-4, '#5a4390', '#a58be0', 11) + line('M' + (wx2 - 50) + ' 270H' + (wx2 + 42) + 'M' + (wx2 - 76) + ' 340H' + (wx2 + 68), '#5a4390', 6);
       o += C(wx2, wy2, 27, '#8a5312') + C(wx2, wy2, 24, 'url(#frY)') + C(wx2, wy2, 20.500, 'none', 'stroke="#fff0b0" stroke-width="1.600" opacity=".85"') + P('M0-20L6-7L20-6L9 3L13 17L0 9L-13 17L-9 3L-20-6L-6-7Z', '#fff6cf', 'transform="translate(' + wx2 + ' ' + wy2 + ') scale(.74)" stroke="#d98d1f" stroke-width="1.400"');
       [['#ef4f5f', '#b52d45'], ['#ffb431', '#d9831a'], ['#3fb8c9', '#23849c'], ['#8f6be0', '#6446b4'], ['#f47bb0', '#c94f8b'], ['#5b8df0', '#3a63c4']].forEach(function (c, n, L) {
         [n, n + 6].forEach(function (m) {
           var who = [['#f1c19a', '#5a3522'], ['#8d5a3c', '#2b1a18'], ['#f6d2b4', '#d98a35']][m % 3];
-          o += '<g class="xcab" style="--r:' + wr + ';animation-delay:' + f(-96 * m / 12) + 's">' + at(wx2, wy2, 1, C(0, 0, 4.600, '#3a2450') + line('M0 0V7', '#3a2450', 3.500) + box(-15, 14, 30, 16, '#3a2a55') + (m % 4 === 1 ? '' : C(-6, 23, 5.200, who[0]) + P('M-11.500 23A5.600 5.600 0 0 1-0.500 23Q-6 17-11.500 23Z', who[1])) + (m % 3 ? C(6.500, 24, 4.600, '#f6cfae') + P('M1.500 24A5 5 0 0 1 11.500 24Q6.500 18.500 1.500 24Z', '#33203a') : '') + line('M-15 14V32M15 14V32', c[1], 2.600) + P('M-19 14Q-15 4 0 4T19 14Q9.500 18 0 14.500T-19 14Z', c[0]) + P('M-6.500 5.200Q-9 9-8 15.600Q-4 14.500 0 14.500T8 15.600Q9 9 6.500 5.200Q0 3.400-6.500 5.200Z', '#fff1d6') + P('M-18 29H18Q17 45 9 46H-9Q-17 45-18 29Z', c[0]) + P('M-17.500 37H17.500Q15.500 45.500 9 46H-9Q-15.500 45.500-17.500 37Z', c[1]) + box(-19.500, 27.500, 39, 4, '#fff1d6', 2)) + '</g>';
+          o += '<g class="xcab" style="--r:' + wr + ';animation-delay:' + f(-WHEEL * m / 12) + 's">' + at(wx2, wy2, 1, C(0, 0, 4.600, '#3a2450') + line('M0 0V7', '#3a2450', 3.500) + box(-15, 14, 30, 16, '#3a2a55') + (m % 4 === 1 ? '' : C(-6, 23, 5.200, who[0]) + P('M-11.500 23A5.600 5.600 0 0 1-0.500 23Q-6 17-11.500 23Z', who[1])) + (m % 3 ? C(6.500, 24, 4.600, '#f6cfae') + P('M1.500 24A5 5 0 0 1 11.500 24Q6.500 18.500 1.500 24Z', '#33203a') : '') + line('M-15 14V32M15 14V32', c[1], 2.600) + P('M-19 14Q-15 4 0 4T19 14Q9.500 18 0 14.500T-19 14Z', c[0]) + P('M-6.500 5.200Q-9 9-8 15.600Q-4 14.500 0 14.500T8 15.600Q9 9 6.500 5.200Q0 3.400-6.500 5.200Z', '#fff1d6') + P('M-18 29H18Q17 45 9 46H-9Q-17 45-18 29Z', c[0]) + P('M-17.500 37H17.500Q15.500 45.500 9 46H-9Q-15.500 45.500-17.500 37Z', c[1]) + box(-19.500, 27.500, 39, 4, '#fff1d6', 2)) + '</g>';
         });
       });
       // A small platform with steps, where people get on.
       o += box(wx2 - 60, 372, 112, 12, '#6b4a86', 3) + box(wx2 - 60, 372, 112, 4, '#a58be0', 2) + box(wx2 - 46, 384, 84, 7, '#543a70', 2);
+      // Two children on the ponies, holding on to the pole; one of them waves.
+      var rider = function (n) {
+        var g = n ? { top: '#ffc83a', dark: '#d99a1f', leg: '#3d63b8', skin: '#8d5a3c', hair: '#2b1a18' } : { top: '#ef5a8c', dark: '#b8386a', leg: '#5b4aa8', skin: '#f6cfae', hair: '#c9772c' };
+        var up = '<g class="xwave">' + line('M-4-16L-13-21L-14-32', g.dark, 4.600) + C(-14.300, -34, 2.800, g.skin) + '</g>';
+        return (n ? up : '') + P('M-7-1Q-8-19 0-20Q7-19 6-1Q0 2-7-1Z', g.top) + P('M-7-1Q-8-13-4-19Q-4-8 1 0Q-4 1-7-1Z', g.dark, 'opacity=".55"') +
+          line('M-1-1L8 2L7 14', g.leg, 6.200) + P('M4 13H10L14 17V18.500H4Z', '#3b2436') +
+          line('M1-16Q3-9 9-12', g.dark, 4.600) + C(9.500, -12.500, 2.700, g.skin) + line('M0-19V-22', g.skin, 4.500) +
+          (n ? '' : '<g class="xtail">' + P('M-7-33Q-17-36-18-25Q-17-20-14-18Q-14-26-6-28Z', g.hair) + '</g>') +
+          C(1, -29, 8.600, g.skin) + '<ellipse cx="6.500" cy="-29.500" rx="1.100" ry="1.600" fill="#2a1a22"/>' + line('M4-25Q6-23.300 8-25', '#9a3f3a', 1.200) + C(3.500, -26, 1.700, '#f08a7a', 'opacity=".5"') +
+          (n ? P('M-8-30Q-8-39 1-39Q9-39 9.500-32Q0-34-8-30Z', '#3fb8c9') + P('M7-33.500Q14-34 15-31.500Q10-31 6-32Z', '#23849c') + P('M-8-30Q-5-31-4-26Q-7-24-7.500-27Z', g.hair) : P('M9-33Q6-39-1-38Q-9-37-8-27Q-6-23-4-24Q-4-30 0-33Q5-32 9-33Z', g.hair) + P('M-9-34L-13-38V-31Z', '#ffd64d'));
+      };
       // The carousel: poles, ponies going up and down, then its roof and platform.
-      o += box(1374, 300, 5, 108, 'url(#frP)') + box(1531, 300, 5, 108, 'url(#frP)') + '<g class="xbob">' + pic('pony-a', 1330, 318, 94, 74) + '</g><g class="xbob" style="animation-delay:-1.4s">' + pic('pony-b', 1488, 314, 94, 76) + '</g>' + pic('carousel', 1316, 208, 280, 230);
+      o += box(1374, 300, 5, 108, 'url(#frP)') + box(1531, 300, 5, 108, 'url(#frP)') + '<g class="xbob">' + pic('pony-a', 1330, 328, 94, 74) + at(1370, 350, 1, rider(0)) + '</g><g class="xbob" style="animation-delay:-1.4s">' + pic('pony-b', 1488, 325, 94, 76) + at(1527, 349, 1, rider(1)) + '</g>' + pic('carousel', 1316, 208, 280, 230);
       o += '<g class="xflag">' + pic('flag', 243, 28, 95, 44) + '</g>';
       // Balloons on strings, each swaying in its own time, tied to a little weight.
       var toon = function (x, y, k, c, id) { return at(x, y, k, P('M0 31L-5 39H5Z', c[1]) + P('M0 33C-20 25-27 9-27-4C-27-21-15-33 0-33S27-21 27-4C27 9 20 25 0 33Z', c[0]) + P('M0 33C-20 25-27 9-27-4C-27-10-25-16-22-20C-20 4-6 20 19 19C14 26 7 30 0 33Z', c[1], 'opacity=".55"') + P('M5-26C15-24 21-16 21-7C17-12 11-17 3-19Z', '#fff', 'opacity=".62"') + C(20, -1, 2.200, '#fff', 'opacity=".6"')); };
@@ -221,23 +257,24 @@
         var lag = 'animation-delay:' + f(-n * pay / 6) + 's', s = shade(0, 0, 20, 4, '#3a1a2e', 0.42), dress = g.kind === 'dress' || g.kind === 'gran';
         var limb = function (x, c) { return '<g class="' + c + '" style="' + lag + '">' + line('M' + x + '-34V-6', dress ? g.skin : g.leg, 9) + P('M' + (x + 5) + '-1H' + (x - 9) + 'Q' + (x - 10) + '-8 ' + (x - 3) + '-8H' + (x + 5) + 'Z', '#3b2436') + '</g>'; };
         s += limb(6, 'xqb') + limb(-5, 'xqa');
-        s += line('M10-60Q17-48 12-38', g.dark, 8) + C(12, -36, 4, g.skin);
+        // They face left: elbows bend behind them and hands come forward.
+        s += line('M-5-60L-4-49L-14-41', g.dark, 7.500) + C(-15.500, -39.500, 4, g.skin);
         s += dress ? P('M-11-66Q0-71 11-66L19-24Q0-17-19-24Z', g.top) + P('M3-68L11-66L19-24Q12-21 6-20.500Z', g.dark, 'opacity=".6"') : P('M-13-64Q0-72 13-64L14-32Q0-27-14-32Z', g.top) + P('M4-69Q10-68 13-64L14-32Q10-30 6-29.500Z', g.dark, 'opacity=".6"');
         if (g.kind === 'cap') s += line('M-13-52H13M-13-43H13', '#f3f6e8', 4);
         // The near arm reaches out when it is their turn.
-        s += '<g class="xarm" style="' + lag + '">' + line('M-4-61Q-9-50-6-39', g.dark, 8.500) + C(-6, -37, 4.300, g.skin) + '<g class="xheld" style="' + lag + '" transform="translate(-9 -34)">' + '<g transform="rotate(-70)">' + stub(0.170) + '</g></g></g>';
+        s += '<g class="xarm" style="' + lag + '">' + line('M3-60Q6-54 6.500-48.500L-4-41.500', g.dark, 9.500) + line('M4-59Q7.500-54 7-49', g.top, 5) + C(-6, -40, 4.500, g.skin) + '<g class="xheld" style="' + lag + '">' + '<g transform="translate(-12 -39) rotate(-82)">' + stub(0.170) + '</g></g></g>';
         s += line('M0-68V-74', g.skin, 8);
         if (g.kind === 'dress') s += P('M-3-102Q20-104 19-82Q21-68 15-60Q6-64 7-78Z', g.hair);
         if (g.kind === 'pony') s += '<g class="xtail">' + P('M11-93Q28-94 25-74Q24-66 19-62Q20-78 10-82Z', g.hair) + '</g>';
         s += C(0, -86, 15, g.skin) + C(3, -84, 3.200, g.skin) + '<g class="xblink" style="animation-delay:' + f(-n * 1.300) + 's"><ellipse cx="-9" cy="-86" rx="1.900" ry="2.500" fill="#2a1a22"/></g>' + P('M-14-83.500Q-18-81-14.500-79Z', g.skin) + line('M-11-77Q-8-75-5-76.500', '#9a4a3f', 1.700) + C(-6, -80, 2.800, '#f08a7a', 'opacity=".4"');
         if (g.kind === 'beard') s += P('M-13-80Q-13-68-2-69Q11-70 14-86Q8-80 4-78Q-4-80-13-80Z', g.hair) + line('M-10-76.500H-6', '#c97a66', 1.800);
-        if (g.kind === 'gran') s += C(9, -100, 7.500, g.hair) + P('M-14-89Q-14-102 1-102Q16-101 15-86Q12-92 5-95Q-4-93-14-89Z', g.hair) + C(-9, -86, 4.200, 'none', 'stroke="#4a3550" stroke-width="1.400"') + line('M-5-86H10', '#4a3550', 1.200) + line('M-12-36L-15-1', '#8a5a34', 3);
+        if (g.kind === 'gran') s += C(9, -100, 7.500, g.hair) + P('M-14-89Q-14-102 1-102Q16-101 15-86Q12-92 5-95Q-4-93-14-89Z', g.hair) + C(-9, -86, 4.200, 'none', 'stroke="#4a3550" stroke-width="1.400"') + line('M-5-86H10', '#4a3550', 1.200) + line('M-17-40Q-19-45-14.500-45T-14-38L-16-1', '#8a5a34', 3) + C(-15.500, -39.500, 3.600, g.skin);
         else if (g.kind === 'cap') s += P('M-13-91Q-12-103 2-102Q16-101 15-88Q0-93-13-91Z', '#ef5a4a') + P('M-13-91Q-22-91-24-87Q-14-86-6-90Z', '#c93b36') + P('M9-86Q15-88 15-80Q13-76 10-77Z', g.hair);
         else s += P('M-14-88Q-15-103 1-103Q17-102 15.500-83Q13-77 10-78Q10-88 5-93Q-4-90-14-88Z', g.hair);
         return s;
       };
       folk.forEach(function (g, n) {
-        var extra = g.kind === 'kid' ? '<g class="xball" style="transform-origin:12% 100%;animation-duration:3s">' + line('M14-36Q20-80 22-112', '#fff2f6', 2) + toon(22, -140, 0.780, hues[0]) + '</g>' : '';
+        var extra = g.kind === 'kid' ? '<g class="xball" style="transform-origin:60% 100%;animation-duration:3s">' + line('M-15.500-39Q-20-80-19-112', '#fff2f6', 2) + toon(-19, -140, 0.780, hues[0]) + '</g>' : '';
         o += '<g class="xqueue" style="animation-delay:' + f(-n * pay / 6) + 's">' + at(676, 432 + (n % 2) * 3, g.h, extra + body2(g, n)) + '</g>';
       });
       // Every bulb glows on its own beat, and so do the lamps, the windows and the sign.
@@ -272,8 +309,8 @@
       o += P('M1136 336L1130 292L1146 270L1142 244L1166 226L1188 214L1214 222L1236 214L1258 238L1254 262L1272 284L1264 336Z', '#2c3b60', 'stroke="#2c3b60" stroke-width="13" stroke-linejoin="round"');
       // Through it: the path runs on over the meadow, winds up the hill, and ends at a small house with its light on.
       o += '<g clip-path="url(#prO)">' + box(1120, 200, 160, 140, 'url(#prJ)') + P('M1120 262Q1150 240 1186 250T1280 238V340H1120Z', '#3c7f88') + P('M1120 276Q1166 252 1206 254T1280 268V340H1120Z', '#2f7069') + P('M1120 300Q1190 284 1280 296V340H1120Z', '#3b8270') +
-        P('M1172 340C1176 322 1238 318 1236 306C1234 296 1176 298 1180 286C1183 277 1212 276 1210 266L1206 257H1211L1217 266C1220 279 1194 281 1193 287C1192 294 1254 292 1256 306C1258 322 1236 326 1240 340Z', '#e4cf9c') + P('M1172 340C1176 322 1238 318 1236 306C1240 318 1190 324 1186 340Z', '#b79c6b', 'opacity=".6"') +
-        shade(1208, 257, 15, 2.500, '#1f4c50', 0.6) + box(1198, 243, 20, 14, '#8a5b46') + P('M1194 245L1208 232L1222 245Z', '#5a3040') + box(1212, 233, 4, 8, '#5a3040') + box(1205, 247.500, 5.500, 9.500, '#4a2a2a') + box(1212, 247, 4.500, 5, '#ffe28a') + box(1199.500, 247, 4, 5, '#ffe28a') + C(1208, 250, 20, 'url(#prL)', 'opacity=".7"') +
+        P('M1172 340C1176 322 1238 318 1236 306C1234 296 1180 298 1184 286C1187 277 1214 275 1213 266C1212.500 261 1209 258 1207.500 254.300H1210.500C1213 257.500 1219 261 1219.500 266C1221 279 1197 281 1196 287C1195 294 1254 292 1256 306C1258 322 1236 326 1240 340Z', '#e4cf9c') + P('M1172 340C1176 322 1238 318 1236 306C1240 318 1190 324 1186 340Z', '#b79c6b', 'opacity=".6"') +
+        P('M1120 276Q1166 252 1206 254T1280 268', 'none', 'stroke="#4d938a" stroke-width="1.600" opacity=".8"') + [[1160, 318], [1262, 322], [1168, 280], [1228, 279], [1206, 312]].map(function (q) { return tuft(q[0], q[1], 0.260, '#57a07f'); }).join('') + [[1168, 240], [1188, 230], [1226, 236], [1204, 243], [1244, 249]].map(function (q, n) { return C(q[0], q[1], n % 2 ? 0.9 : 1.300, '#fff'); }).join('') +
         P('M1136 300L1146 256L1156 300ZM1244 296L1254 250L1264 296ZM1228 262L1233 244L1238 262Z', '#1f4c58') + P('M1146 256L1156 300H1147ZM1254 250L1264 296H1255Z', '#163a48') + '</g>';
       o += line('M1130 292L1146 270L1142 244L1166 226L1188 214L1214 222L1236 214L1258 238L1254 262', '#b9c8dc', 3, 'opacity=".7"');
       o += box(424, 138, 1248, 16, '#8da0bd', 3) + box(424, 138, 1248, 5, '#b7c7db', 2);
@@ -317,13 +354,17 @@
       o += box(1408, -172, 152, 112, '#43547c') + box(1418, -164, 132, 74, 'url(#prI)') + C(1484, -132, 46, 'url(#prL)');
       o += box(1426, -156, 28, 21, '#8d6a48', 2) + box(1429, -153, 22, 15, '#e8dcc0') + line('M1432-149h14M1432-145h17M1432-141h10', '#9a8468', 1.400) + line('M1484-164V-156', '#5c3f33', 2) + P('M1474-149Q1476-157 1484-157T1494-149Z', '#5c3f33') + C(1484, -148, 4, '#fffbe0');
       // The guard: asleep in his chair, and a second pose for when something startles him.
-      var cap2 = P('M-21-6Q-22-26 0-27Q22-26 21-6Q0-13-21-6Z', '#2c4a8c') + P('M-21-6Q0-13 21-6L20-1Q0-8-20-1Z', '#1b2f60') + P('M-21-3Q-33-1-34 4Q-18 2-6-2Q-14-5-21-3Z', '#14224a') + P('M0-24L2.500-19L8-18.500L4-15L5-10L0-12.500L-5-10L-4-15L-8-18.500L-2.500-19Z', '#ffd25e');
+// An officer's peaked cap: a wide flared crown, a dark band with gold braid, a badge, and a shiny peak over his brow.
+      var cap2 = at(0, -2, 0.93, P('M-17-13Q-27-17-28-25Q-15-35 0-35T28-25Q27-17 17-13Q0-19-17-13Z', '#35579f') + P('M8-34.500Q22-33 28-25Q27-17 17-13Q12-15.300 7-16Q14-24 8-34.500Z', '#223c78', 'opacity=".75"') + P('M-28-25Q-15-35 0-35T28-25Q14-31.500 0-31.500T-28-25Z', '#5b7dc6') + line('M-27.500-23.500Q-14-30 0-30T27.500-23.500', '#1d3163', 1.300, 'opacity=".7"') +
+        P('M-17.500-13.500Q0-20 17.500-13.500L18.500-4.500Q0-11.500-18.500-4.500Z', '#16264f') + line('M-17.800-7.200Q0-14 17.800-7.200', '#f3bf45', 2.300) + line('M-15-8.300Q0-14 15-8.300', '#fff0b0', 0.800, 'stroke-dasharray="2 2.600"') +
+        P('M-19-5.500Q0-12.500 19-5.500Q18 1 11 2.500Q0-2.500-11 2.500Q-18 1-19-5.500Z', '#10182f') + P('M-15.500-4.300Q-6-8 4-7.300Q-6-5.500-12.500-1.500Q-15-2.500-15.500-4.300Z', '#6f86b8', 'opacity=".8"') + C(-17.300, -6, 1.700, '#ffd25e') + C(17.300, -6, 1.700, '#ffd25e') +
+        P('M0-30.500L6.500-27.500V-21Q5.500-15.500 0-13Q-5.500-15.500-6.500-21V-27.500Z', '#ffd25e', 'stroke="#b57a1c" stroke-width="1.200"') + P('M0-27L1.500-23.500L5-23L2.400-20.700L3.200-17.200L0-19L-3.200-17.200L-2.400-20.700L-5-23L-1.500-23.500Z', '#fff6d0'));
       var bust = P('M-30 44V20Q-26 2 0 2T30 20V44Z', '#33549c') + P('M8 3Q26 6 30 20V44H14Z', '#223c78', 'opacity=".7"') + P('M-8 3L0 14L8 3L5 0H-5Z', '#e8eef8') + P('M-3 10H3L5 28L0 33L-5 28Z', '#16264f') + P('M-22 18L-12 16V26L-17 29L-22 26Z', '#ffd25e') + line('M-26 14L-14 10M26 14L14 10', '#ffd25e', 3);
       var face = C(0, 0, 18, '#f0bd95') + C(18, 2, 4, '#dca27a') + P('M-9 7Q-4 3 0 6Q4 3 9 7Q4 12 0 9Q-4 12-9 7Z', '#6b4230') + '<ellipse cx="-3" cy="4" rx="4" ry="3" fill="#e2a37c"/>';
       o += box(1474, -132, 64, 46, '#5c3f33', 8);
       o += '<g class="xguard">' + C(1506, -120, 50, '#000', 'opacity="0"') + '<g transform="translate(0 -12)">' +
-        '<g class="gsleep"><g class="xbreathe">' + at(1506, -116, 1, bust) + '</g><g class="xdoze">' + at(1496, -126, 1, face + line('M-13-1Q-9 2.500-5-1M4-1Q8 2.500 12-1', '#4a2f22', 2.200) + '<ellipse cx="0" cy="13" rx="3" ry="2.200" fill="#8a4a38"/>' + cap2, -16) + '</g>' + line('M1480-84Q1494-94 1508-88', '#33549c', 11) + C(1511, -88, 6, '#f0bd95') + '</g>' +
-        '<g class="gwake">' + at(1506, -118, 1, bust) + at(1504, -137, 1, face + '<ellipse cx="-8" cy="-2" rx="5" ry="5.500" fill="#fff"/><ellipse cx="7" cy="-2" rx="5" ry="5.500" fill="#fff"/><g class="glance">' + C(-8, -1, 2.400, '#2a1a22') + C(7, -1, 2.400, '#2a1a22') + '</g>' + P('M-14-9H-2V-2.500Q-8-4-14-2.500Z', '#dca27a') + P('M1-9H13V-4Q7-5.500 1-4Z', '#dca27a') + line('M-13-10Q-8-13-3-11M2-12Q8-14 13-9', '#6b4230', 2.400) + '<ellipse cx="0" cy="13.500" rx="3.500" ry="4" fill="#6b2f2a"/>' + cap2, 4) + line('M1478-88L1470-108M1534-88L1544-106', '#33549c', 11) + C(1469, -112, 6, '#f0bd95') + C(1545, -110, 6, '#f0bd95') + '<g transform="translate(-11 0)"><g class="gbang">' + P('M1543-150L1547-134H1551L1555-150Z', '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + C(1549, -128, 3.600, '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + '</g></g></g></g></g>';
+        '<g class="gsleep"><g class="xbreathe">' + at(1506, -116, 1, bust) + '</g><g class="xdoze">' + at(1496, -121, 1, face + line('M-13 0Q-9 3.500-5 0M4 0Q8 3.500 12 0', '#4a2f22', 2.200) + '<ellipse cx="0" cy="13" rx="3" ry="2.200" fill="#8a4a38"/>' + cap2, -16) + '</g>' + line('M1480-84Q1494-94 1508-88', '#33549c', 11) + C(1511, -88, 6, '#f0bd95') + '</g>' +
+        '<g class="gwake">' + at(1506, -114, 1, bust) + at(1504, -129, 1, face + '<ellipse cx="-8" cy="-2" rx="5" ry="5.500" fill="#fff"/><ellipse cx="7" cy="-2" rx="5" ry="5.500" fill="#fff"/><g class="glance">' + C(-8, -1, 2.400, '#2a1a22') + C(7, -1, 2.400, '#2a1a22') + '</g>' + P('M-14-9H-2V-2.500Q-8-4-14-2.500Z', '#dca27a') + P('M1-9H13V-4Q7-5.500 1-4Z', '#dca27a') + line('M-13-10Q-8-13-3-11M2-12Q8-14 13-9', '#6b4230', 2.400) + '<ellipse cx="0" cy="13.500" rx="3.500" ry="4" fill="#6b2f2a"/>' + cap2, 4) + line('M1478-86L1470-106M1534-86L1544-104', '#33549c', 11) + C(1469, -112, 6, '#f0bd95') + C(1545, -110, 6, '#f0bd95') + '<g transform="translate(-11 0)"><g class="gbang">' + P('M1543-150L1547-134H1551L1555-150Z', '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + C(1549, -128, 3.600, '#ffdf4d', 'stroke="#2a2036" stroke-width="2.500"') + '</g></g></g></g></g>';
       // The wall below the window, the window's frame and the roof are in front of him.
       o += box(1408, -92, 152, 32, 'url(#prT)') + line('M1408-76H1560M1433-92V-76M1471-92V-76M1509-92V-76M1547-92V-76M1452-76V-60M1490-76V-60M1528-76V-60', '#36456e', 1.800, 'opacity=".5"') + box(1404, -97, 160, 8, '#b7c6da', 2) + box(1404, -97, 160, 3, '#e0e9f2', 1);
       o += box(1408, -172, 11, 76, '#5f7196') + box(1408, -172, 4, 76, '#93a5c0') + box(1549, -172, 11, 76, '#43547c') + box(1455, -166, 4, 70, '#5f7196');
@@ -336,11 +377,31 @@
       // A sniper on the wall, behind sandbags, with the escapee in his sights.
       var gx3 = 1330, gy3 = 104, aim = Math.atan2(371 - gy3, gx3 - 512) * 180 / Math.PI;
       o += box(1286, 118, 104, 22, '#5b4a3a', 3) + box(1286, 118, 104, 5, '#8d7355', 2);
+// The ghillie suit is thatched like a roof: rows of leafy strips, the lower rows first, darker away from the light.
+      var gg = [['#2f4530', '#3b5636', '#54633a', '#46402c'], ['#48683d', '#5b7d45', '#75803f', '#5d5334'], ['#6d9150', '#88a85a', '#a0a052', '#7c7044']];
+      var shag = function (cx, cy, rx4, ry4, rows, len, from, to) {
+        var out = '';
+        for (var row = rows; row >= 1; row--) {
+          var by = {}, k5 = row / rows, n5 = Math.round((to - from) * rx4 * k5 / 4.200) + 3;
+          for (var q = 0; q < n5; q++) {
+            var a = from + (to - from) * (q + 0.5 + R(-0.35, 0.35)) / n5, x = cx + Math.cos(a) * rx4 * k5, y = cy + Math.sin(a) * ry4 * k5, dir = Math.PI / 2 + (Math.PI / 2 - ((a % 6.283) + 6.283) % 6.283 > 0 || a < 0 && a > -1.571 ? -1 : 1) * Math.abs(Math.cos(a)) * 0.75 + R(-0.25, 0.25), L = len * R(0.75, 1.25), wd = R(1.500, 2.700);
+            var ux = Math.cos(dir), uy = Math.sin(dir), tone = gg[Math.max(0, Math.min(2, Math.round((cx - x) / rx4 * 0.9 + (cy - y) / ry4 * 0.7 + 0.75 + R(-0.5, 0.5))))][Math.floor(r() * 4)];
+            by[tone] = (by[tone] || '') + 'M' + f(x - uy * wd * 0.6) + ' ' + f(y + ux * wd * 0.6) + 'Q' + f(x + ux * L * 0.5 - uy * wd * 1.500) + ' ' + f(y + uy * L * 0.5 + ux * wd * 1.500) + ' ' + f(x + ux * L) + ' ' + f(y + uy * L) + 'Q' + f(x + ux * L * 0.5 + uy * wd * 1.500) + ' ' + f(y + uy * L * 0.5 - ux * wd * 1.500) + ' ' + f(x + uy * wd * 0.6) + ' ' + f(y - ux * wd * 0.6) + 'Z';
+          }
+          for (var t5 in by) out += P(by[t5], t5);
+        }
+        return out;
+      };
+      var sprig = function (x, y, a, k6) { return at(x, y, k6, line('M0 0Q-1-9 1-19', '#5d5334', 1.800) + P('M1-19Q-4-24 0-30Q6-25 1-19ZM0-12Q-8-13-10-20Q-1-20 0-12ZM0-8Q7-10 10-17Q1-17 0-8Z', '#88a85a') + P('M1-19Q-1-24 0-30Q6-25 1-19ZM0-12Q-6-16-10-20Q-1-20 0-12Z', '#6d9150'), a); };
       o += '<g class="xsniper">' + C(1330, 96, 70, '#000', 'opacity="0"') +
-        '<g class="xbreathe" style="animation-duration:3.400s">' + P('M1322 132Q1318 100 1346 94Q1376 92 1386 118L1388 132Z', '#3f5a3c') + P('M1356 94Q1378 94 1386 118L1388 132H1366Q1372 110 1356 94Z', '#2a4030', 'opacity=".8"') + P('M1334 104l8-3l4 6l-8 4ZM1356 112l9-2l2 8l-10 2ZM1338 120l8 0l2 7l-9 1Z', '#6d8450') + '</g>' +
-        '<g class="shead">' + P('M1322 102Q1312 70 1336 62Q1362 58 1366 84Q1368 100 1356 106Q1338 112 1322 102Z', '#4a6644') + P('M1346 61Q1364 64 1366 84Q1368 100 1356 106L1348 108Q1360 88 1346 61Z', '#2f4632', 'opacity=".8"') + P('M1322 100Q1314 84 1322 76Q1334 72 1342 80Q1346 92 1338 102Q1330 105 1322 100Z', '#e0ab82') + P('M1319 92Q1330 88 1343 91Q1342 100 1337 104Q1328 107 1321 101Z', '#33443a') + '<g class="sshut">' + line('M1332 86q3 2.500 6 0', '#3a2420', 2) + '</g><g class="sopen">' + '<ellipse cx="1335" cy="85.500" rx="3.600" ry="4" fill="#fff"/><ellipse cx="1324" cy="85.500" rx="2.800" ry="4" fill="#fff"/>' + C(1333.500, 86, 1.900, '#1a1418') + C(1323, 86, 1.700, '#1a1418') + '</g>' + P('M1318 79Q1332 73 1346 80L1345 76Q1332 69 1319 75Z', '#7a2f2c') + line('M1350 60l4-9M1356 62l8-6M1341 60l-2-8M1362 69l9-1', '#6d8450', 3) + '</g>' +
-        '<g transform="translate(' + gx3 + ' ' + gy3 + ') rotate(' + f(-aim) + ')"><g class="srifle">' + P('M10-5L46-3Q54 4 50 16L38 15L30 5L10 6Z', '#6b452b') + P('M12-4L44-2L46 1L12 1Z', '#94633e') + box(-30, -5, 44, 10, '#2a3040', 2) + box(-30, -5, 44, 3, '#56607a', 1) + box(-96, -3, 68, 5, '#2a3040', 1.500) + box(-96, -3, 68, 1.600, '#6a7590', 1) + box(-106, -5, 12, 9, '#1d2230', 2) + box(-22, -17, 34, 8, '#1d2230', 3) + box(-28, -19, 9, 12, '#2f374a', 2) + box(9, -18, 7, 10, '#2f374a', 2) + box(-14, -10, 4, 6, '#1d2230') + box(2, -10, 4, 6, '#1d2230') + P('M-6 4H2L4 15H-3Z', '#1d2230') + '<g class="xglance2">' + P('M-28-25L-26.500-14.500L-16-13L-26.500-11.500L-28-1L-29.500-11.500L-40-13L-29.500-14.500Z', '#ffffff') + '</g><g class="sflash">' + P('M-106 0L-122-12L-119-4L-140-6L-126 0L-140 6L-119 4L-122 12Z', '#ffd84d') + P('M-106 0L-116-6L-124 0L-116 6Z', '#fffbe0') + '</g></g></g>' +
-        line('M1362 112Q1350 122 1336 114', '#4a6644', 10) + C(1335, 113, 5, '#33443a') + line('M1330 124Q1316 122 1304 114', '#3f5a3c', 9) + C(1303, 113, 5, '#33443a') + '<g class="shuh">' + line('M1374 48Q1374 38 1383 38T1391 47Q1390 53 1383 56V61', '#ffdf4d', 5) + C(1383, 69, 3.200, '#ffdf4d') + '</g></g>';
+        '<g class="xbreathe" style="animation-duration:3.400s">' + P('M1312 134Q1308 104 1340 92Q1384 88 1398 122L1402 134Z', '#2f4530') + shag(1356, 126, 40, 34, 6, 13, -3.200, 0.060) + '</g>' +
+        '<g class="shead">' + sprig(1352, 60, 14, 0.9) + sprig(1362, 66, 44, 0.75) + sprig(1338, 61, -12, 0.7) + C(1343, 84, 23, '#2f4530') + shag(1346, 86, 26, 27, 5, 12, -3.500, 1.300) +
+        // His face, painted in stripes of green and brown.
+        P('M1319 100Q1313 86 1319 76Q1330 70 1342 76Q1347 90 1340 101Q1329 107 1319 100Z', '#d9a57c') + P('M1316 88Q1328 84 1344 90L1343 95Q1328 90 1316 93ZM1319 100Q1330 97 1341 99Q1330 107 1319 100ZM1333 74L1342 76L1344 82Z', '#4a6540') + P('M1318 79Q1324 76 1331 77L1330 80Q1323 79 1317 82Z', '#6b5638') +
+        '<g class="sshut">' + line('M1331 86q3.500 2.500 7 0', '#3a2420', 2) + '</g><g class="sopen">' + '<ellipse cx="1335" cy="85.500" rx="3.600" ry="4" fill="#fff"/><ellipse cx="1324" cy="85.500" rx="2.800" ry="4" fill="#fff"/>' + C(1333.500, 86, 1.900, '#1a1418') + C(1323, 86, 1.700, '#1a1418') + '</g>' +
+        shag(1332, 76, 18, 7, 1, 9, -3.100, 0.100) + shag(1334, 72, 16, 7, 1, 9, -3.100, 0.100) + '</g>' +
+        '<g transform="translate(' + gx3 + ' ' + gy3 + ') rotate(' + f(-aim) + ')"><g class="srifle">' + P('M10-5L46-3Q54 4 50 16L38 15L30 5L10 6Z', '#6b452b') + P('M12-4L44-2L46 1L12 1Z', '#94633e') + box(-30, -5, 44, 10, '#2a3040', 2) + box(-30, -5, 44, 3, '#56607a', 1) + box(-96, -3, 68, 5, '#2a3040', 1.500) + box(-96, -3, 68, 1.600, '#6a7590', 1) + box(-106, -5, 12, 9, '#1d2230', 2) + [-84, -72, -60, -48].map(function (x, n) { return P('M' + x + '-4h7l1 7l-3 6l-2-5l-2 7l-2-8Z', gg[1 + n % 2][n % 4]); }).join('') + box(-22, -17, 34, 8, '#1d2230', 3) + box(-28, -19, 9, 12, '#2f374a', 2) + box(9, -18, 7, 10, '#2f374a', 2) + box(-14, -10, 4, 6, '#1d2230') + box(2, -10, 4, 6, '#1d2230') + P('M-6 4H2L4 15H-3Z', '#1d2230') + '<g class="xglance2">' + P('M-28-25L-26.500-14.500L-16-13L-26.500-11.500L-28-1L-29.500-11.500L-40-13L-29.500-14.500Z', '#ffffff') + '</g><g class="sflash">' + P('M-106 0L-122-12L-119-4L-140-6L-126 0L-140 6L-119 4L-122 12Z', '#ffd84d') + P('M-106 0L-116-6L-124 0L-116 6Z', '#fffbe0') + '</g></g></g>' +
+        line('M1364 110Q1350 122 1337 114', '#3b5636', 10) + shag(1352, 113, 13, 4, 1, 9, -3.100, 0.050) + C(1335, 113, 5, '#4a3f33') + line('M1330 124Q1316 122 1305 114', '#3b5636', 9) + shag(1318, 117, 11, 4, 1, 8, -3.100, 0.050) + C(1303, 113, 5, '#4a3f33') + '<g class="shuh">' + line('M1374 48Q1374 38 1383 38T1391 47Q1390 53 1383 56V61', '#ffdf4d', 5) + C(1383, 69, 3.200, '#ffdf4d') + '</g></g>';
       [[1290, 134], [1318, 137], [1346, 136], [1374, 134], [1304, 124], [1382, 122]].forEach(function (q, n) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="17" ry="8.500" fill="' + (n % 2 ? '#a98d66' : '#c0a47a') + '" stroke="#6f5a40" stroke-width="1.800"/>' + line('M' + (q[0] - 9) + ' ' + (q[1] - 2) + 'q8-3 17 0', '#dcc59c', 1.600); });
       // Fallen bricks by the hole, and the guard dog, asleep at its kennel.
       [[1104, 344, 8], [1132, 352, -12], [1156, 344, 20], [1262, 348, -6], [1290, 354, 14], [1244, 358, 30], [1178, 360, -24]].forEach(function (q) { o += at(q[0], q[1], 1, box(-14, -8, 28, 15, '#7589aa', 3) + box(-14, -8, 28, 5, '#aabbd2', 3), q[2]); });
@@ -349,19 +410,18 @@
       o += '<g class="psmoke" style="--dx:-24;--dy:-66;animation-duration:4.800s">' + line('M738 326h8l-8 10h8', '#e8f1ff', 2.800) + '</g>';
       // The tunnel: a heap of earth, a spade, and somebody checking whether it is safe.
       o += '<ellipse cx="505" cy="452" rx="150" ry="24" fill="#1a2b42" opacity=".45"/>' + P('M368 452Q390 408 440 412Q470 392 520 398Q590 392 612 420Q646 432 650 452Q506 482 368 452Z', 'url(#prD)') + '<ellipse cx="505" cy="436" rx="86" ry="22" fill="#241a22"/>' + P('M419 436A86 22 0 0 1 591 436Q560 422 505 422T419 436Z', '#3b2a2c');
-      // He means business: a red headband, war paint, a three-day beard and a scar.
+      // He means business: a red headband and a clean, determined face.
       var man = '<g class="xtail">' + P('M24-66Q46-72 58-58Q50-58 46-54Q58-50 60-38Q44-42 26-56Z', '#c92f2f') + P('M24-62Q40-56 46-42Q38-46 30-44Q32-52 24-56Z', '#971f26') + '</g>' +
         P('M-30-74Q-40-40-37-14Q-30-20-27-16Q-22-22-18-18H20Q24-22 28-15Q32-20 38-13Q42-42 30-76Q16-94 0-93Q-20-93-30-74Z', '#2a1d22') +
         P('M-15-24H15L20 2H-20Z', '#c98a62') + P('M-15-22Q0-10 15-22L17-10Q0 0-17-10Z', '#9a6243', 'opacity=".6"') +
         P('M-62 34Q-64 2-42-4Q-24-10-16-8Q0 4 16-8Q24-10 42-4Q64 2 62 34Z', '#d69a70') + P('M42-4Q64 2 62 34H44Q52 14 34-6Z', '#a86c4a', 'opacity=".7"') + line('M-41 8Q-34 20-38 32M41 8Q34 20 38 32', '#a86c4a', 2.500) +
         P('M-27-8Q-20 8 0 9Q20 8 27-8L33 34H-33Z', '#e9eef6') + P('M-29 4Q0 20 29 4L31 13Q0 29-31 13ZM-32 22Q0 38 32 22L33 32Q0 44-33 32Z', '#33426a') + line('M-22-6L16 34', '#4a3524', 9) + line('M-22-6L16 34', '#c9a13f', 4, 'stroke-dasharray="3 5" stroke-linecap="butt"') +
-        P('M-27-66Q-29-40-20-27Q-10-17 0-17Q10-17 20-27Q29-40 27-66Q0-80-27-66Z', '#d69a70') + P('M10-20Q24-28 27-52V-66L20-68Q22-40 4-18Z', '#a86c4a', 'opacity=".55"') +
-        P('M-25-46Q-24-33-18-26Q-8-17 0-17Q8-17 18-26Q24-33 25-46Q18-36 10-37Q0-41-10-37Q-18-36-25-46Z', '#6b4a42', 'opacity=".55"') +
+        P('M-27-66Q-29-40-20-27Q-10-17 0-17Q10-17 20-27Q29-40 27-66Q0-80-27-66Z', '#d69a70') + P('M12-20Q25-30 27-52V-66L22-68Q24-40 6-18Z', '#bd7f59', 'opacity=".5"') + C(-16, -39, 5, '#e8987a', 'opacity=".45"') + C(16, -39, 5, '#e8987a', 'opacity=".45"') +
         P('M-29-72Q-26-92 0-93Q26-92 29-72Q14-84 0-83Q-14-84-29-72Z', '#2a1d22') + P('M-10-90Q-24-86-28-70L-20-74Q-14-82-10-90ZM4-91Q0-82-8-77L2-79Q8-84 4-91ZM14-88Q14-80 8-77L20-75Q20-84 14-88Z', '#46323a') +
         P('M-30-75Q0-88 30-75L29-63Q0-75-29-63Z', '#d83434') + P('M-30-75Q0-88 30-75L29.600-71.500Q0-84-29.600-71.500Z', '#ff6b5c') + P('M-29-66Q0-78 29-66L29-63Q0-75-29-63Z', '#971f26') +
-        P('M-25-47L-7-43L-8-38L-24-42ZM25-47L7-43L8-38L24-42Z', '#1f1a22') +
-        P('M-22-53L-6-49Q-9-44-14-45Q-20-46-22-53ZM22-53L6-49Q9-44 14-45Q20-46 22-53Z', '#fff') + '<g class="xlook">' + C(-12, -48.500, 2.700, '#1a1418') + C(12, -48.500, 2.700, '#1a1418') + '</g>' + P('M-25-60L-4-52L-5-47L-24-54ZM25-60L4-52L5-47L24-54Z', '#2a1d22') + line('M-2-55V-51M2-55V-51', '#8a5238', 1.800) +
-        P('M-1-50L-5-37Q0-33 5-37L3-50Z', '#e3ab82') + line('M-5-37Q0-33.500 5-37', '#8a5238', 2) + P('M-11-29Q0-33 11-30L10-25Q0-27-10-24Z', '#fffaf0', 'stroke="#4a2622" stroke-width="2"') + line('M-5-30.500V-25.500M0-31V-26M5-30.500V-25.500', '#4a2622', 1.200) + line('M11-29L27-34', '#d9b06a', 2.600) + line('M17-62L20-50M14-57H22M15-53H23', '#f3c3a4', 1.800);
+        '<ellipse cx="-12" cy="-49" rx="7" ry="6.400" fill="#fff"/><ellipse cx="12" cy="-49" rx="7" ry="6.400" fill="#fff"/><g class="xlook">' + C(-11.500, -48.500, 3.900, '#5b3a22') + C(12.500, -48.500, 3.900, '#5b3a22') + C(-11.500, -48.500, 2.100, '#1a1418') + C(12.500, -48.500, 2.100, '#1a1418') + C(-13, -50, 1.200, '#fff') + C(11, -50, 1.200, '#fff') + '</g>' +
+        P('M-20-54Q-12-57.500-4-52L-4-57H-20ZM20-54Q12-57.500 4-52L4-57H20Z', '#d69a70') + line('M-19.500-51.500Q-13-57-5-51M19.500-51.500Q13-57 5-51', '#4a2a1e', 1.700) + line('M-21-58Q-13-62-5-57M21-58Q13-62 5-57', '#2a1d22', 4.200) +
+        P('M-2-46Q-6-39-4-37Q0-34.500 4-37Q5-39 2-46Z', '#e6ae86') + line('M-4.500-37.500Q0-34.300 4.500-37.500', '#a4633f', 1.700) + line('M-9-28Q1-24 11-30.500', '#7a3a2c', 2.600) + line('M11-30.500Q12.500-31.500 12.500-33', '#7a3a2c', 1.800) + line('M-3-21.500Q0-20.500 3-21.500', '#bd7f59', 1.600);
       var fist = function (x) { return at(x, 440, 1.100, P('M-13 7Q-17-8-8-11H9Q17-8 13 7Q0 12-13 7Z', '#d69a70') + line('M-5-9V2M1-10V2M7-9V2', '#a86c4a', 2) + box(-13, 4, 26, 6, '#8d8f9f', 3)); };
       o += '<g clip-path="url(#prH)"><g class="xpeek">' + at(505, 430, 1.16, man) + '</g></g>';
       o += P('M392 446Q420 452 452 455Q505 462 560 455Q596 451 622 444Q640 448 650 452Q506 482 368 452Z', '#7a5b45') + P('M392 446Q505 466 622 444Q600 454 505 459Q420 456 392 446Z', '#a88464', 'opacity=".7"');
