@@ -1,4 +1,4 @@
-/* Guiding Light 3.6: the rules, shared by the phones and the room server (there: guide5.js, the same file).
+/* Guiding Light 3.7: the rules, shared by the phones and the room server (there: guide5.js, the same file).
    One keeper and one captain, or online one keeper and two to four captains. The keeper (seat 0) has an empty sea chart
    and the lighthouse: each turn the beam shows the real sea for 7.5 seconds, then the keeper draws what they remember.
    The captains (seats 1 to 4) never see the sea itself: only the chart the keeper drew, and a radar with their own boat's
@@ -19,8 +19,8 @@
    serpents swim 3.
    Traps: while drawing, the keeper can throw a trap, one every few turns (the room says how often: trapEvery). It goes
    off when the drawing is done, before the boats sail: a serpent on it or next to it (diagonals too) sinks, stunned, and
-   cannot bite for 3 turns. It also catches a serpent that swims that close later in the turn, before it can bite. A trap that caught something is used up. One that caught nothing waits, and tries again at
-   the same moment, for 3 turns in all.
+   cannot bite for 3 turns. It stays afloat for 3 whole turns, whatever it catches: every serpent already
+   there when a drawing ends, and every one that swims that close while it floats, before it can bite.
    Fair play: serpents sleep through the first turn, so the first light tells the truth. A boat is bitten at most once a
    turn. A serpent that bit dives, comes up far from every boat and waits for the next turn. Neither it nor a flying
    serpent that has just come can bite before the keeper has had a light to see it. None surfaces under a boat.
@@ -114,7 +114,7 @@
   }
 
   function tryMap(seed, size, hard, attempt, boats) {
-    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 9, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
+    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 10, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
     for (var i = 0; i < n * n; i++) G.grid.push(WATER);
     var area = n * n, put = function (t, count) {
       for (var k = 0, tries = 0; k < count && tries < 5000; tries++) {
@@ -181,18 +181,16 @@
   function phaseMs(G, phase) { return phase === 'write' && G.boats.length > 1 ? CREW_WRITE_MS : PHASE_MS[phase] || 0; }
   function trapReady(G) { return !G.trapTurn || G.turn - G.trapTurn >= (G.trapEvery || TRAP.every); }
   // How many turns a trap or a flare still has, counting the one in progress until it has done its work.
-  function trapLeft(G, t) { return t.until - G.turn + (G.phase === 'light' || G.phase === 'write' ? 1 : 0); }
+  function trapLeft(G, t) { return t.until - G.turn + (G.phase === 'light' || G.phase === 'write' || G.phase === 'boat' ? 1 : 0); }
   function flareLeft(G, f) { return f.until - G.turn + (G.turn > f.born && (G.phase === 'light' || G.phase === 'write' || G.phase === 'boat') ? 1 : 0); }
   // The drawing is done: the traps go off, before any boat sails.
   function toBoats(G) {
     G.phase = 'boat'; G.caught = [];
-    var used = [];
     G.serpents.forEach(function (s) {
       if (s.stun) return;
       var t = trapNear(G, s.x, s.y); if (!t) return;
-      s.stun = TRAP.stun; s.goal = null; used.push(t); G.caught.push({ x: s.x, y: s.y });
+      s.stun = TRAP.stun; s.goal = null; G.caught.push({ x: s.x, y: s.y });
     });
-    G.traps = G.traps.filter(function (t) { return used.indexOf(t) < 0 && t.until > G.turn; });
   }
 
   // role: keeper, boat (which one: at, 0 to 3), or server (only to say that a captain left).
@@ -312,6 +310,7 @@
     });
     if (G.boats.some(atSea)) { swim(G); fly(G); }
     G.flares = G.flares.filter(function (f) { return f.until > G.turn; });
+    G.traps = G.traps.filter(function (t) { return t.until > G.turn; });
     if (G.boats.some(atSea)) G.phase = 'next'; else finish(G);
   }
   // Can a serpent bite this boat now? Never on the first turn, and once a turn at most.
@@ -434,7 +433,6 @@
     var steps = SWIM[G.hard ? 1 : 0], r = rngFor(G.seed, 900 + G.turn);
     G.snared = [];
     if (G.turn === 1) return;   // still asleep
-    var used = [];
     G.serpents.forEach(function (s) {
       // A stunned serpent stays down, out of reach, for its turns, and never comes up under a boat or another serpent.
       if (s.stun) { s.stun--; if (!s.stun && (boatOn(G, s.x, s.y) || G.serpents.some(function (o) { return o !== s && o.x === s.x && o.y === s.y; }))) s.stun = 1; return; }
@@ -456,10 +454,9 @@
         if (!step || (other && other !== s) || (boatOn(G, step[0], step[1]) && !(prey && prey.x === step[0] && prey.y === step[1]))) { s.goal = null; return; }
         s.x = step[0]; s.y = step[1]; path.push(step);
         var trap = trapNear(G, s.x, s.y);
-        if (trap) { s.stun = TRAP.stun; s.goal = null; if (used.indexOf(trap) < 0) used.push(trap); G.snared.push({ x: s.x, y: s.y }); return; }
+        if (trap) { s.stun = TRAP.stun; s.goal = null; G.snared.push({ x: s.x, y: s.y }); return; }
       }
     });
-    G.traps = G.traps.filter(function (t) { return used.indexOf(t) < 0; });
   }
   // Is this square inside the radar's circle around the boat? (37 squares: the 7 x 7 block without its corners.)
   function inRadar(G, x, y) { var dx = x - G.boat.x, dy = y - G.boat.y; return dx * dx + dy * dy <= RADAR * RADAR; }
