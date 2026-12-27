@@ -84,6 +84,10 @@
   SEASON_ORDER.forEach(function (k) { SEASONS[k + '-alt'] = Object.assign({}, SEASONS[k], { name: SEASONS[k].name + ' - Alternative' }); });
   // Matchday is played on its own painted pitch.
   SEASONS.pitch = Object.assign({}, SEASONS.spring, { name: 'Matchday', a: '#5fc0ff', b: '#9ad94a', ink: '#0f3320', card: '#f6fdf0' });
+  // Fowl Play's farm, Counter-Snipe's canyon and Golden ticket's fair (event-scenes.js).
+  SEASONS.farm = Object.assign({}, SEASONS.spring, { name: 'Fowl Play', a: '#8fd2fb', b: '#a5d153', ink: '#1f3a17', card: '#fffbef' });
+  SEASONS.canyon = Object.assign({}, SEASONS.autumn, { name: 'Counter-Snipe', a: '#d793a8', b: '#d98a55', ink: '#3a1716', card: '#fff3e2' });
+  SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#3a1d63', b: '#8a3a72', ink: '#fff1d9', card: '#2f1a52' });
   function chapterFor(i, total) { return CHAPTERS[Math.min(4, Math.floor(i / total * 5))]; }
 
   // Storage can throw in private windows, so every access is guarded.
@@ -202,6 +206,7 @@
   // Boarding Up and the challenges.
   // Moonlight's Shine always plays at night, so its background never changes.
   // Matchday has its own pitch.
+  function roomScene(room) { return room.scene || (room.kind === 'football' ? 'pitch' : room.kind === 'sling' ? 'farm' : null); }
   function rotating() { return !!current && current.goal !== 'moon' && !current.scene && (current.mode === 'endless' || current.mode === 'poem' || current.mode === 'challenge' || current.mode === 'daily' || !!current.coop); }
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'challenge' || current.mode === 'daily'); }
@@ -472,8 +477,8 @@
   function timeChapter() { var h = new Date().getHours(); return h < 6 ? 4 : h < 10 ? 0 : h < 14 ? 1 : h < 18 ? 2 : h < 21 ? 3 : 4; }
   // Open water keeps the usual sky unless the player picks another background.
   var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn']];
-  // Listed under their own heading: the other paintings of each season, and Matchday's pitch (not in the demo).
-  var SECRET_BACKGROUNDS = [['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']].concat(DEMO ? [] : [['pitch', 'Matchday']]);
+  // Listed under their own heading: the other paintings of each season, and the challenges' own scenes (not in the demo).
+  var SECRET_BACKGROUNDS = [['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']].concat(DEMO ? [] : [['pitch', 'Matchday'], ['farm', 'Fowl Play'], ['canyon', 'Counter-Snipe'], ['fair', 'Golden ticket']]);
   function backgroundChoice() { return endlessOpts().background || 'default'; }
   function backgroundPalette() {
     var b = shownBackground();
@@ -774,7 +779,7 @@
       B.state = E.newState(B.level); B.state.safe = !room.tutorial && !room.kind; B.state.rescueEarly = !!room.endless;
     });
     if (!rotating()) resetCycle();
-    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'moon' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : room.kind === 'football' ? SEASONS.pitch : backgroundPalette(), sunY: 34, background: !room.moon && room.kind !== 'football', scene: room.kind === 'football' ? 'pitch' : null });
+    begin({ id: 'coop-0', mode: 'coop', coop: true, goal: room.moon ? 'moon' : undefined, level: room.boards[0], title: coopWhere(0), chapter: room.moon ? CHAPTERS[4] : roomScene(room) ? SEASONS[roomScene(room)] : backgroundPalette(), sunY: 34, background: !room.moon && !roomScene(room), scene: roomScene(room) });
     state.safe = !room.tutorial && !room.kind; state.rescueEarly = !!room.endless;
     coop.boards[0].state = state;
     coopSyncLives();
@@ -2056,7 +2061,7 @@
       withLoading(function () {
         openCoopRoom(function () {
           var room = E.coopRoom(c.room.seed, Object.assign({}, c.room.spec));
-          room.solution = c.room.solution; room.chId = 'ch-' + (i + 1);
+          room.solution = c.room.solution; room.chId = 'ch-' + (i + 1); if (c.goal === 'snipe') room.scene = 'canyon'; if (c.goal === 'golden') room.scene = 'fair';
           if (firstOfGoal(i)) room.film = CHALLENGE_FILMS[c.goal];
           // Placed hostages: [board, arrow, count].
           (c.room.hostages || []).forEach(function (h) { room.boards[h[0]].arrows[h[1]].hostage = h[2]; });
@@ -2075,7 +2080,7 @@
     }
     // Challenges use Hard lives (2 lives) with unlimited hints. Levels 1 and 2 are 1x, level 3 is 2x.
     var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'moon' ? 3 : 2, hints: UNLIMITED_HINTS, timeLimit: null, season: null, caption: g.caption })));
-    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'moon' ? CHAPTERS[4] : CHAPTERS[timeChapter()], sunY: 40 });
+    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'moon' ? CHAPTERS[4] : c.goal === 'golden' ? SEASONS.fair : CHAPTERS[timeChapter()], sunY: 40, scene: c.goal === 'golden' ? 'fair' : null });
     state.safe = c.goal === 'golden'; state.keepIce = c.goal === 'thaw';
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
     boardLayer = null; refresh();
@@ -3250,7 +3255,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.47', BUILD = '2026.12.27-b52';
+  var VERSION = '0.9.0.48', BUILD = '2026.12.27-b53';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3742,7 +3747,7 @@
     $('timer').classList.remove('low');
     applyChapter(c.chapter, c.mode === 'levels' ? c.sunY : sunFor(c.chapter));
     applySeason(c.scene || (c.background ? (SEASONS[shownBackground()] ? shownBackground() : null) : c.level.season));
-    $('where').textContent = c.mode === 'endless' || c.mode === 'daily' || c.coop || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
+    $('where').textContent = c.mode === 'endless' || c.mode === 'daily' || c.coop || c.scene || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
     if (c.level.flowers && c.level.flowers.length) sendBee(0, performance.now() + 900);
     var rec = progress.records && progress.records[bestKey(c)];
     if (rec) $('where').textContent += ' · Best ' + recordText(rec);
@@ -4245,7 +4250,7 @@
     if (activeScene) {
       drawAmbience(now, String(activeScene).replace(/-alt$/, ''));
       // A soft panel keeps the arrows easy to read over the scenery.
-      ctx.globalAlpha = (activeScene === 'pitch' ? 0.62 : 0.5) * (reduced ? 1 : Math.min(1, (now - introStart) / 500)); ctx.fillStyle = colors.card;
+      ctx.globalAlpha = (activeScene === 'pitch' || EVENT_SCENES[activeScene] ? 0.62 : 0.5) * (reduced ? 1 : Math.min(1, (now - introStart) / 500)); ctx.fillStyle = colors.card;
       ctx.beginPath(); ctx.roundRect(ox - cs * 0.2, oy - cs * 0.2, cs * (l.w + 0.4), cs * (l.h + 0.4), cs * 0.4); ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -4819,7 +4824,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass';
+  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xpeck,.xglint,.xroll,.xbob,.xboom';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -5111,6 +5116,7 @@
   /*__PHOTO_SCENES__*/
   function seasonScene(season) {
     if (season === 'coast') return coastScene();
+    if (EVENT_SCENES[season]) return eventScene(season);
     if (season === 'pitch' && !photoSeason(season)) return pitchDrawn();
     // An alternative picture that cannot load falls back to its season's drawn scene.
     var altFailed = /-alt$/.test(season) && !photoSeason(season);

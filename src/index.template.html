@@ -21,7 +21,7 @@ body{background:var(--sky-a);color:var(--ink);font-family:var(--body);-webkit-ta
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree{animation:none}.pitchfx{display:none}}
+@media (prefers-reduced-motion:reduce){.scenebg .ppan,.ptree,.xspin,.xpeck,.xglint,.xroll,.xbob,.xboom{animation:none}.pitchfx{display:none}}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -351,6 +351,13 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .ptree{animation:ptree 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ptree{from{transform:skewX(.7deg)}to{transform:skewX(-1deg)}}
 .ptree.b{animation-name:ptreeb}@keyframes ptreeb{from{transform:skewX(1.6deg)}to{transform:skewX(-2.4deg) scaleY(1.015)}}
+/* The challenges' own scenes: turning sails and wheels, pecking hens, lens glints, a tumbleweed, carousel ponies, fireworks. */
+.xspin{animation:xspin 30s linear infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes xspin{to{transform:rotate(360deg)}}
+.xpeck{animation:xpeck 6s ease-in-out infinite;transform-box:fill-box;transform-origin:52% 96%}@keyframes xpeck{0%,58%,100%{transform:none}64%{transform:rotate(34deg)}68%{transform:rotate(24deg)}72%{transform:rotate(36deg)}76%{transform:rotate(24deg)}80%{transform:rotate(35deg)}88%{transform:none}}
+.xglint{animation:xglint 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}@keyframes xglint{0%,78%,100%{opacity:0;transform:scale(.2) rotate(0)}86%{opacity:1;transform:scale(1.15) rotate(35deg)}94%{opacity:0;transform:scale(.3) rotate(70deg)}}
+.xroll{animation:xroll 24s linear infinite}@keyframes xroll{0%{transform:translate(0,0)}10%{transform:translate(calc(var(--fx)*.1*var(--s,1)*1px),calc(-34*var(--s,1)*1px))}20%{transform:translate(calc(var(--fx)*.2*var(--s,1)*1px),0)}28%{transform:translate(calc(var(--fx)*.28*var(--s,1)*1px),calc(-22*var(--s,1)*1px))}36%{transform:translate(calc(var(--fx)*.36*var(--s,1)*1px),0)}46%{transform:translate(calc(var(--fx)*.46*var(--s,1)*1px),calc(-38*var(--s,1)*1px))}56%{transform:translate(calc(var(--fx)*.56*var(--s,1)*1px),0)}66%{transform:translate(calc(var(--fx)*.66*var(--s,1)*1px),calc(-20*var(--s,1)*1px))}75%,100%{transform:translate(calc(var(--fx)*var(--s,1)*1px),0)}}
+.xbob{animation:xbob 2.8s ease-in-out infinite alternate}@keyframes xbob{from{transform:translateY(calc(-9*var(--s,1)*1px))}to{transform:translateY(calc(13*var(--s,1)*1px))}}
+.xboom{animation:xboom 9s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}@keyframes xboom{0%{opacity:0;transform:scale(.05)}3%{opacity:1}12%{opacity:.9;transform:scale(1)}22%,100%{opacity:0;transform:scale(1.18) translateY(8%)}}
 .ppass,.phop,.pspin,.pshade{animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
 .ppass{animation-name:ppass}.phop{animation-name:phop}.pspin{animation-name:pspin}.pshade{animation-name:pshade;transform-box:fill-box;transform-origin:50% 50%}
 /* One pass, worked out as a real ball: gravity shapes the hops, every touch of the grass costs speed, and rolling friction keeps slowing it down. */
