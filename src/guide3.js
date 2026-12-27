@@ -11,12 +11,12 @@
    boat is left at sea, and it is won if at least one of them made it home.
    Flares: every captain starts with one, and finds more on the radar. Shot from where the boat is, a flare lights a
    circle as big as the radar's for the next lights (3, or 2 on Hard), tall rocks or not, wherever the beam points. It
-   also draws a flying serpent to one of the circle's farthest squares. It moves 2 squares a turn, over rocks
+   also draws a flying serpent to one of the circle's farthest squares. It moves 3 squares a turn, over rocks
    and all, notices a boat from as near as the others do (3 squares) and bites only on the boat's own square. It cannot
    be trapped, never leaves the circle, and is gone when the flare burns out. It waits out the turn it came. After
    one bite it flies off for good: a flare never draws a second one, though circles can overlap, each with its own. No flares before the first turn starts.
-   Normal: fewer tall rocks, 3 moves, 3 sailors, serpents swim 2 squares. Hard: more tall rocks, 2 moves, 2 sailors,
-   serpents swim 3.
+   Normal: fewer tall rocks, 4 moves, 3 sailors, serpents swim 3 squares. Hard: more tall rocks, 3 moves, 2 sailors,
+   serpents swim 4.
    Traps: while drawing, the keeper can throw a trap, one every few turns (the room says how often: trapEvery). It goes
    off when the drawing is done, before the boats sail: a serpent on it or next to it (diagonals too) sinks, stunned, and
    cannot bite for 3 turns. It stays afloat for 3 whole turns, whatever it catches: every serpent already
@@ -25,7 +25,7 @@
    turn. A serpent that bit dives, comes up far from every boat and waits for the next turn. Neither it nor a flying
    serpent that has just come can bite before the keeper has had a light to see it. None surfaces under a boat.
    A turn: a captain presses Next turn -> light (7.5 s) -> the keeper writes (30 s, or Done) -> traps go off -> the
-   captains plan up to 3 moves (2 on Hard) and sail (30 s, or once all are Ready) -> the boats sail, the serpents swim.
+   captains plan up to 4 moves (3 on Hard) and sail (30 s, or once all are Ready) -> the boats sail, the serpents swim.
    Plain functions on a plain object: the server replays the same actions to check them. Timing is the server's job:
    it only lets a timed step end ('advance') once its time is up.
    G.boats holds every boat. G.boat, G.lives, G.plan and G.last always mean the boat in view (G.me): see look(). */
@@ -40,8 +40,8 @@
   var ICONS = ['rock', 'tall', 'whirl', 'wind-n', 'wind-e', 'wind-s', 'wind-w', 'treasure', 'serpent', 'flyer', 'clear', 'danger'];
   var WIND = { chance: [0.4, 0.55], max: [2, 3], turns: 3 };
   var SERPENTS = [2, 3, 5], TREASURES = [4, 6, 9], PICKUPS = [2, 3, 4];   // by map size, on Normal and on Hard
-  var SWIM = [2, 3];                // squares a serpent moves a turn: Normal, Hard
-  var FLY = [2, 2];                 // squares a flying serpent moves a turn
+  var SWIM = [3, 4];                // squares a serpent moves a turn: Normal, Hard
+  var FLY = [3, 3];                 // squares a flying serpent moves a turn
   var NOTICE = 3;                   // from how far any serpent notices a boat
   var FLARE = { start: 1, turns: [3, 2] };   // lights a flare lasts: Normal, Hard
   var TRAP = { turns: 3, stun: 3, every: 3 };
@@ -114,7 +114,7 @@
   }
 
   function tryMap(seed, size, hard, attempt, boats) {
-    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 11, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
+    var r = rngFor(seed + attempt * 7919, 1), n = SIZES[size] || 13, c = (n - 1) / 2, G = { v: 12, seed: seed, size: size, hard: !!hard, n: n, c: c, grid: [] };
     for (var i = 0; i < n * n; i++) G.grid.push(WATER);
     var area = n * n, put = function (t, count) {
       for (var k = 0, tries = 0; k < count && tries < 5000; tries++) {
@@ -168,7 +168,7 @@
     opts = opts || {};
     var G = null, boats = Math.max(1, Math.min(4, opts.boats | 0));
     for (var a = 0; a < 200 && !G; a++) G = tryMap(seed >>> 0, opts.size | 0, !!opts.hard, a, boats);
-    G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 2 : 3; G.boats.forEach(function (b) { b.lives = G.maxLives; b.flares = FLARE.start; }); G.caught = []; G.snared = [];
+    G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 3 : 4; G.boats.forEach(function (b) { b.lives = G.maxLives; b.flares = FLARE.start; }); G.caught = []; G.snared = [];
     G.trapEvery = opts.trapEvery >= 1 && opts.trapEvery <= 3 ? opts.trapEvery | 0 : TRAP.every;   // rooms of version 4 never say: 3
     G.flares = []; G.shot = 0;
     G.winds = []; G.traps = []; G.trapTurn = 0; G.marks = {}; G.phase = 'start'; G.turn = 0; G.ended = null; G.got = 0; G.ping = null; G.pings = 0;
@@ -428,7 +428,7 @@
       }
     });
   }
-  // Serpents swim two squares a turn (three on Hard). Within three tiles of a boat they hunt it; otherwise they roam.
+  // Serpents swim three squares a turn (four on Hard). Within three tiles of a boat they hunt it; otherwise they roam.
   function swim(G) {
     var steps = SWIM[G.hard ? 1 : 0], r = rngFor(G.seed, 900 + G.turn);
     G.snared = [];
