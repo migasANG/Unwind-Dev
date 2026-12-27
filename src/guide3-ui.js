@@ -41,7 +41,7 @@
   // How often the keeper can throw a trap, by number of players: every 3rd turn with one boat, every other turn with more. Online the room carries it (settings.trap).
   var G3_TRAP_EVERY = { 2: 3, 3: 2, 4: 2, 5: 2 };
   var G3_HARD_SAY = ['Three moves a turn, 3 sailors, fewer tall rocks. Serpents swim 2 squares, flares last 3 turns', 'Two moves a turn, 2 sailors, more tall rocks. Serpents swim 3 squares, flares last 2 turns'];
-  function g3Room(players) { return { mode: 'guide', gv: 8, players: players, trap: G3_TRAP_EVERY[players] }; }
+  function g3Room(players) { return { mode: 'guide', gv: 9, players: players, trap: G3_TRAP_EVERY[players] }; }
   function guide3Menu() {
     var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (!G3_PLAYERS_SAY[o.players]) o.players = 2;
     var seg = function (key, opts) { return '<div class="sizes lseg ' + (opts.length === 3 ? 'o3' : '') + '" role="group">' + opts.map(function (v) { return '<button data-g3="' + key + '" data-v="' + v[0] + '" aria-pressed="' + (String(o[key]) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>'; };
@@ -72,12 +72,12 @@
     talk: ['Talk to each other', 'Talking is the game. Captain: say your square, and what the radar shows. Keeper: say what you saw and where, and help plan the way. Ask questions! Tap any square to ping it on your partner\'s screen.'],
     light: ['The keeper: the light', 'Each turn starts with the light. Drag to aim the beam: for 7.5 seconds you see the real sea. Rocks, tall rocks (they hide what is behind them), whirlpools, gusts of wind, treasure (it glints even behind a tall rock), serpents, and the boat if the beam finds it. Remember all you can! Done ends it early.'],
     chart: ['The keeper: the chart', 'Then the light goes out and you have 30 seconds to draw on your chart from memory. Tap a square and pick what is there. The captain sees your drawings on the radar as you make them. Done ends it early.'],
-    trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 3 turns (every other turn when there is more than one boat): tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It goes off when you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. If it catches nothing it tries again next turn, for 3 turns in all: the number on it says how many turns it has left.'],
+    trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 3 turns (every other turn when there is more than one boat): tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It goes off when you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. A serpent that swims that close later in the turn is caught too. If it catches nothing it tries again next turn, for 3 turns in all: the number on it says how many turns it has left.'],
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: flares to pick up. Sail over one to take it. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 3 moves (2 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
     flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 1 square a turn (2 on Hard), over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too.'],
     flare: ['The captain: flares', 'You start with one flare, and can find more on the radar. Once the first turn has begun, shoot one from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
-    danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 2 squares a turn (3 on Hard). Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
+    danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 2 squares a turn (3 on Hard), sleep through the first turn, and bite a boat once a turn at most. After a bite they dive and come up far away. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Treasure floats on the sea, where only the light shows it. Sail over it to find it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
   };
   function g3Help(which, after) {
@@ -339,7 +339,8 @@
   }
   function g3Init(seed, opts, role, local, bu, at, names) {
     g3 = { G: G3.create(seed, opts), seed: seed, opts: opts, role: role, local: local, bu: bu, applied: 0, until: 0, angle: 0, picker: null, pickWind: false,
-      plan: '', pings: [], anim: null, sent: {}, cover: null, zoom: 1, vx: 0, vy: 0, ptrs: {}, crew: -1, at: at || 0, names: names || [], anims: [] };
+      plan: '', pings: [], anim: null, sent: {}, cover: null, zoom: 1, vx: 0, vy: 0, ptrs: {}, crew: -1, at: at || 0, names: names || [], anims: [], later: [], strikes: [] };
+    g3Hush();
     G3.look(g3.G, g3.at);
     var el = g3El();
     el.hidden = false; g3RoleClass();
@@ -481,10 +482,10 @@
       [329.63, 493.88, 739.99, 1108.73].forEach(function (f, i) { pluck(f, i * 0.07, 0.05, 0.9); });
     }
     if (act.a === 'mark') pluck(587.33, 0, 0.03, 0.25);
-    if (G.phase === 'light' && before !== 'light') { g3El().querySelector('.g-toast').classList.remove('on'); pluck(659.25, 0, 0.05, 1.2); pluck(987.77, 0.08, 0.04, 1.4); }
+    if (G.phase === 'light' && before !== 'light') { g3Hush(); g3.strikes = []; pluck(659.25, 0, 0.05, 1.2); pluck(987.77, 0.08, 0.04, 1.4); }
     // The keeper's traps go off as the drawing ends.
     if (before === 'write' && G.phase === 'boat' && G.caught.length) {
-      G.caught.forEach(function (q, i) { setTimeout(function () { if (g3) g3Toast('Trap at ' + G3.coord(q.x, q.y) + ': serpent stunned for 3 turns!'); }, 250 + i * 1500); });
+      G.caught.forEach(function (q, i) { g3Later(function () { g3Toast('Trap at ' + G3.coord(q.x, q.y) + ': serpent stunned for 3 turns!'); }, 250 + i * 1500); });
       [392, 587.33, 783.99].forEach(function (f, i) { pluck(f, 0.1 + i * 0.09, 0.05, 0.6); });
     }
     if (before === 'boat' && G.phase !== 'boat') {
@@ -496,21 +497,23 @@
       var own = g3.role === 'boat' && i === g3.at, tell = own || g3.role === 'keeper' || !fleet, who = fleet && !own ? g3Name(i) + ': ' : '';
       if (fleet && b.last.events.some(function (e) { return e.e === 'home'; })) lines.push([own ? 'You are home!' : g3Name(i) + ' is home!', false]);
       b.last.events.forEach(function (e) {
+        if (e.e === 'bite') g3.strikes.push({ e: e, t0: t0 + (b.last.path.length - 1) * 330 });
         if (!tell) return;
         var where = e.x !== undefined ? G3.coord(e.x, e.y) : '';
-        var text = e.e === 'flare' ? 'A flare found at ' + where + '!' : e.fly ? 'The flying serpent struck at ' + where + ' and flew away. A sailor is lost!' : e.e === 'rock' ? (e.tall ? 'Crash on a tall rock at ' : 'Crash on a rock at ') + where + '. A sailor is lost!' : e.e === 'whirl' ? 'A whirlpool at ' + where + ' spun the boat away!' : e.e === 'wind' ? 'A gust at ' + where + ' blew the boat on!' : e.e === 'treasure' ? 'Treasure found at ' + where + '!' : e.e === 'bite' ? 'A serpent struck at ' + where + '. A sailor is lost!' : e.e === 'edge' ? 'That is the edge of the map.' : e.e === 'home' ? 'Home! The boat reached the lighthouse.' : e.e === 'stun' ? 'A serpent swam into the trap at ' + where + ' and sank, stunned!' : '';
+        var text = e.e === 'flare' ? 'A flare found at ' + where + '!' : e.fly ? 'The flying serpent struck at ' + where + ' and flew away. A sailor is lost!' : e.e === 'rock' ? (e.tall ? 'Crash on a tall rock at ' : 'Crash on a rock at ') + where + '. A sailor is lost!' : e.e === 'whirl' ? 'A whirlpool at ' + where + ' spun the boat away!' : e.e === 'wind' ? 'A gust at ' + where + ' blew the boat on!' : e.e === 'treasure' ? 'Treasure found at ' + where + '!' : e.e === 'bite' ? (e.ran ? 'Ran into a serpent at ' : 'Serpent bite at ') + where + ': a sailor is lost!' : e.e === 'edge' ? 'That is the edge of the map.' : e.e === 'home' ? 'Home! The boat reached the lighthouse.' : e.e === 'stun' ? 'A serpent swam into the trap at ' + where + ' and sank, stunned!' : '';
         if (text) lines.push([who ? who + tr3(text) : text, e.e === 'rock' || e.e === 'bite']);
       });
       if (fleet && b.lost) lines.push([own ? 'Your boat is lost.' : g3Name(i) + ' is lost at sea.', true]); });
+      G.snared.forEach(function (q) { lines.push(['Trap at ' + G3.coord(q.x, q.y) + ': serpent stunned for 3 turns!', false]); });
       burning.forEach(function (f) { if (!G.ended && G.flares.indexOf(f) < 0) lines.push(['The flare over ' + G3.coord(f.x, f.y) + (f.gone ? ' burned out.' : ' burned out. Its flying serpent is gone.'), false]); });
-      lines.forEach(function (l, i) { setTimeout(function () { if (g3) g3Toast(l[0], l[1]); }, 400 + i * 1300); });
+      lines.forEach(function (l, i) { g3Later(function () { g3Toast(l[0], l[1]); }, 400 + i * 1300); });
       if (G.lives < lives) { pluck(130.8, 0.3, 0.08, 0.6); pluck(110, 0.42, 0.08, 0.7); }
       if (G.got > got) { [783.99, 987.77, 1174.66].forEach(function (f, i) { pluck(f, 0.3 + i * 0.08, 0.05, 0.6); }); }
     }
     g3Hud();
     if (act.a === 'drop') g3Toast(g3Name(at) + ' left. Their boat sails home without them.');
-    if (g3.helpQueued && !G3.PHASE_MS[G.phase]) { g3.helpQueued = false; setTimeout(function () { if (g3 && !G.ended) g3Help(g3.role); }, G.last ? 1800 : 0); }
-    if (G.ended && !g3.endShown) { g3.endShown = true; setTimeout(g3End, 2200); }
+    if (g3.helpQueued && !G3.PHASE_MS[G.phase]) { g3.helpQueued = false; g3Later(function () { if (!G.ended) g3Help(g3.role); }, G.last ? 1800 : 0); }
+    if (G.ended && !g3.endShown) { g3.endShown = true; g3Later(g3End, 2200); }
   }
   function onGuide3Event(m) {
     if (!g3) return;
@@ -626,6 +629,10 @@
     if (row.dataset.now !== html) { row.dataset.now = html; row.innerHTML = html; }
   }
   function g3SetPlan(p) { g3.plan = p; g3Send({ a: 'route', steps: p }); pluck(523.25, 0, 0.03, 0.2); g3Hud(); }
+  // Messages and other things a moment later belong to this voyage only: a new one never hears them. The next light
+  // hushes what is still waiting, so last turn's news never covers the sea.
+  function g3Later(fn, ms) { var mine = g3; g3.later.push(setTimeout(function () { if (g3 === mine) fn(); }, ms)); }
+  function g3Hush() { g3.later.forEach(clearTimeout); g3.later = []; var t = g3El().querySelector('.g-toast'); t.classList.remove('on', 'bad'); t.textContent = ''; }
   function g3Toast(text, bad) {
     var t = g3El().querySelector('.g-toast'); t.textContent = text; t.classList.toggle('bad', !!bad); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
@@ -726,6 +733,7 @@
     if (view === 'radar') g3DrawRadar(c, cam, now);
     else if (view === 'paper') g3DrawPaper(c, cam, now);
     else g3DrawSea(c, cam, now, view === 'light');
+    g3Strikes(c, cam, now, view === 'paper' || view === 'radar' ? view : 'sea');
     // Pings, on every view.
     var X = function (x) { return cam.ox + x * cam.cs; }, Y = function (y) { return cam.oy + y * cam.cs; }, cs = cam.cs;
     g3.pings = g3.pings.filter(function (p) { return now - p.t0 < 2600; });
@@ -1187,6 +1195,22 @@
     c.strokeStyle = 'rgba(' + col + ',.8)'; c.lineWidth = Math.max(1.3, cs * 0.05); c.setLineDash([cs * 0.22, cs * 0.14]); c.lineDashOffset = reducedMotion() ? 0 : -now / 70; c.stroke(); c.setLineDash([]);
     c.restore();
   }
+  // A bite, shown on every screen: the serpent comes along the way it swam, a red splash on the square, and it is gone.
+  function g3Strikes(c, cam, now, style) {
+    var cs = cam.cs;
+    (g3.strikes || []).forEach(function (k) {
+      var u = now - k.t0; if (u < 0 || u > 2600) return;
+      var p = k.e.path && k.e.path.length > 1 ? k.e.path : [[k.e.x, k.e.y]], f = Math.min(p.length - 1, u / 260), i = Math.min(p.length - 2, Math.floor(f)), v = f - i, hit = u - (p.length - 1) * 260;
+      var x = p.length > 1 ? p[i][0] + (p[i + 1][0] - p[i][0]) * v : k.e.x, y = p.length > 1 ? p[i][1] + (p[i + 1][1] - p[i][1]) * v : k.e.y;
+      var cx = cam.ox + (x + 0.5) * cs, cy = cam.oy + (y + 0.5) * cs, a = Math.min(1, u / 150) * Math.max(0, Math.min(1, (2600 - u) / 700));
+      if (hit > 0) for (var q = 0; q < 2; q++) { var w = Math.max(0, Math.min(1, (hit - q * 260) / 900)); if (!w || w === 1) continue; c.strokeStyle = 'rgba(' + (style === 'paper' ? '190,30,20' : '255,96,84') + ',' + (1 - w) + ')'; c.lineWidth = Math.max(2, cs * 0.09); c.beginPath(); c.arc(cx, cy, cs * (0.35 + w * 0.9), 0, 7); c.stroke(); }
+      c.save(); c.globalAlpha = a;
+      if (style !== 'sea') { c.fillStyle = style === 'paper' ? 'rgba(243,220,174,.85)' : 'rgba(3,23,12,.8)'; c.beginPath(); c.arc(cx, cy, cs * 0.62, 0, 7); c.fill(); }
+      if (style === 'sea') { if (k.e.fly) g3Put(c, g3Pic('sea', 'flyerBody'), cx, cy, cs * 1.4); else g3SeaSerpent(c, cx, cy, cs, now, 0); }
+      else g3Put(c, g3Pic(style === 'paper' ? 'chart' : 'radarMarks', k.e.fly ? 'flyer' : 'serpent'), cx, cy, cs * 1.25);
+      c.restore();
+    });
+  }
   // Traps the keeper threw: the trap itself, and the squares around it where serpents get caught.
   function g3Traps(c, cam, now, style) {
     var G = g3.G, cs = cam.cs;
@@ -1241,7 +1265,7 @@
     var rot = { N: -Math.PI / 2, E: 0, S: Math.PI / 2, W: Math.PI }[dir] || 0, s = cs / 24, still = reducedMotion();
     c.save(); c.translate(cx, cy); c.rotate(rot); c.lineCap = 'round'; c.lineJoin = 'round';
     for (var i = 0; i < 3; i++) {
-      var u = still ? [0.22, 0.5, 0.78][i] : (now / 2600 + i / 3) % 1, run = 0.55 * u + 0.45 * u * u;
+      var u = still ? [0.22, 0.5, 0.78][i] : (now / 3700 + i / 3) % 1, run = 0.55 * u + 0.45 * u * u;
       var x = -11.5 + 18.5 * run, h = 5.2 + 3.4 * run, a = still ? 0.4 + 0.6 * u : Math.min(1, u / 0.3) * Math.min(1, (1 - u) / 0.22);
       var trace = function () { c.beginPath(); c.moveTo((x - 3) * s, -h * s); c.quadraticCurveTo((x + 5.4) * s, -h * 0.25 * s, (x + 5) * s, 0); c.quadraticCurveTo((x + 5.4) * s, h * 0.25 * s, (x - 3) * s, h * s); };
       trace(); c.globalAlpha = alpha * a * 0.6; c.strokeStyle = '#14285a'; c.lineWidth = 4 * s; c.stroke();
