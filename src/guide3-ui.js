@@ -509,12 +509,12 @@
         if (e.e === 'bite' || e.e === 'rock') {
           losses--;
           var kind = e.e === 'rock' ? 'rock' : e.fly ? 'flyer' : 'serpent', spot = G3.coord(e.x, e.y);
-          // A captain reads only about their own crew; the keeper hears about every boat, by its captain's name, but not where it is.
-          if (own || g3.role === 'keeper' || !fleet) {
+          // Every lost sailor is told to every player, by the captain's name; where it happened, only to that captain.
+          {
             var hitWhat = own ? (kind === 'rock' ? 'You hit a rock at ' + spot + '!' : kind === 'flyer' ? 'A flying serpent attacked you at ' + spot + '!' : 'A serpent attacked you at ' + spot + '!')
               : (kind === 'rock' ? 'hit a rock!' : kind === 'flyer' ? 'was attacked by a flying serpent!' : 'was attacked by a serpent!');
             hitWhat = own ? tr3(hitWhat) : (fleet ? g3Name(i) : tr3('The boat')) + ' ' + tr3(hitWhat);
-            busy = Math.max(busy, g3News(hitWhat, g3Fate(i, Math.max(0, b.lives) + losses, kind), kind, sail + swim + (e.e === 'bite' ? 700 : 100)) - 900);
+            busy = Math.max(busy, g3News(hitWhat, g3Fate(i, Math.max(0, b.lives) + losses, kind) + (b.lost && !losses ? ' ' + tr3(own ? 'Your boat is lost.' : fleet ? 'That was the last sailor on board.' : 'The boat is lost.') : ''), kind, sail + swim + (e.e === 'bite' ? 700 : 100)) - 900);
           }
           return;
         }
@@ -523,7 +523,7 @@
         var text = e.e === 'flare' ? 'A flare found at ' + where + '!' : e.e === 'whirl' ? 'A whirlpool at ' + where + ' spun the boat away!' : e.e === 'wind' ? 'A gust at ' + where + ' blew the boat on!' : e.e === 'treasure' ? 'Treasure found at ' + where + '!' : e.e === 'edge' ? 'That is the edge of the map.' : e.e === 'home' ? 'Home! The boat reached the lighthouse.' : e.e === 'stun' ? 'A serpent swam into the trap at ' + where + ' and sank, stunned!' : '';
         if (text) lines.push([who ? who + tr3(text) : text, false]);
       });
-      if (fleet && b.lost) lines.push([own ? 'Your boat is lost.' : g3Name(i) + ' is lost at sea.', true]); });
+});
       G.snared.forEach(function (q) { lines.push(['Trap at ' + G3.coord(q.x, q.y) + ': serpent stunned for 3 turns!', false]); });
       burning.forEach(function (f) { if (!G.ended && G.flares.indexOf(f) < 0) lines.push(['The flare over ' + G3.coord(f.x, f.y) + (f.gone ? ' burned out.' : ' burned out. Its flying serpent is gone.'), false]); });
       lines.forEach(function (l, i) { g3Later(function () { g3Toast(l[0], l[1]); }, 400 + i * 1300); });

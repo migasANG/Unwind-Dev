@@ -787,6 +787,7 @@ window.UnwindI18n = (function () {
     'Without the keeper, the voyage ends for everyone.': 'Sem o faroleiro, a viagem acaba para todos.',
     'The others will sail on without you.': 'Os outros continuam a viagem sem ti.',
     'You are home!': 'Chegaste ao farol!',
+    'That was the last sailor on board.': 'Era o último marinheiro a bordo.',
     'Your boat is lost.': 'O teu barco perdeu-se.',
     'Every boat is lost.': 'Todos os barcos se perderam.',
     'You are home! Tap a square to ping it and help the others.': 'Já chegaste! Toca num quadrado para o assinalares e ajudares os outros.',

@@ -3284,7 +3284,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.53', BUILD = '2026.12.27-b58';
+  var VERSION = '0.9.0.54', BUILD = '2026.12.27-b59';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4975,14 +4975,14 @@
     var bird = null, strip = photoBirdStrip('#e8743b');
     if (!reduced) bird = sceneOver(el, 0, 0, 100, 100, '<g><svg x="-34" y="-34" width="72" height="66" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + strip + '" width="1440" height="110"/></svg></g>');
     var put = function (x, y, a) { if (bird) bird.firstChild.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')'); };
-    put(452, 338, 0);
+    put(452, 351, 0);
     var step = function (t) {
       if (!el.isConnected) { if (bird) bird.remove(); return; }
       if (!t0) t0 = t; var u = t - t0, x, y;
-      if (u < PULL + HOLD) { var e = Math.min(1, u / PULL); e = 1 - Math.pow(1 - e, 2.2); var shake = e > 0.8 ? Math.sin(u / 17) * 1.1 : 0; x = 452 + (PX - 452) * e + shake; y = 344 + (PY - 344) * e - shake; put(x + 5, y - 7, -38 * e); }
+      if (u < PULL + HOLD) { var e = Math.min(1, u / PULL); e = 1 - Math.pow(1 - e, 2.2); var shake = e > 0.8 ? Math.sin(u / 17) * 1.1 : 0; x = 452 + (PX - 452) * e + shake; y = 357 + (PY - 357) * e - shake; put(x + 5, y - 7, -38 * e); }
       else {
         // Let go: past the prongs and back again, ringing out.
-        var v = (u - PULL - HOLD) / 1000, r = Math.exp(-6.5 * v) * Math.cos(v * 46); x = 452 + (PX - 452) * r; y = 344 + (PY - 344) * r;
+        var v = (u - PULL - HOLD) / 1000, r = Math.exp(-6.5 * v) * Math.cos(v * 46); x = 452 + (PX - 452) * r; y = 357 + (PY - 357) * r;
         if (!loose) { loose = true; [98, 146.8, 220].forEach(function (f, i) { pluck(f, i * 0.02, 0.15, 0.3); }); if (bird) slingFly(el, bird, put, bg); }
         if (v > 1) { g.innerHTML = rest; el.style.animation = ''; return; }
       }
