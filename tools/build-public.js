@@ -1,6 +1,8 @@
 // Builds public/index.html: minified, without the test hook, with a rights notice. Needs: npm i terser
 const fs=require('fs'),path=require('path'),{minify}=require('terser');
-const p=f=>path.join(__dirname,'..',f),rd=f=>fs.readFileSync(p(f),'utf8');
+const p=f=>path.join(__dirname,'..',f),raw=f=>fs.readFileSync(p(f),'utf8');
+// VERSION=0.9.0.36 names the version players see (Miguel chooses it for every page but the dev one).
+const rd=f=>f==='src/game.js'&&process.env.VERSION?raw(f).replace(/var VERSION = '[^']*'/,"var VERSION = '"+process.env.VERSION+"'"):raw(f);
 const NOTICE='© 2026 Miguel Lima. All rights reserved. No licence is granted to copy, modify, publish or use this work without written agreement.';
 // CG=1 builds the CrazyGames demo: the demo plus their SDK (public-crazygames/).
 // EVENT_UNTIL=<ISO time> builds the holiday event build (public-event/): the full game, which turns itself back into the demo at that moment.

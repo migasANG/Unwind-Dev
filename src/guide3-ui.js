@@ -36,13 +36,17 @@
   var G3_ROT = { n: -Math.PI / 2, e: 0, s: Math.PI / 2, w: Math.PI };
 
   /* ---------- The menu (online) ---------- */
-  var G3_PLAYERS_SAY = { 2: 'One keeper and one captain', 5: 'One keeper and four captains, each with a boat of their own' };
+  var G3_PLAYERS_SAY = { 2: 'One keeper and one captain', 3: 'One keeper and two captains, each with a boat of their own', 4: 'One keeper and three captains, each with a boat of their own', 5: 'One keeper and four captains, each with a boat of their own' };
+  var G3_PLAYERS = [[2, '2'], [3, '3'], [4, '4'], [5, '5']];
+  // How often the keeper can throw a trap, by number of players: every 2nd turn. Online the room carries it (settings.trap).
+  var G3_TRAP_EVERY = { 2: 2, 3: 2, 4: 2, 5: 2 };
+  function g3Room(players) { return { mode: 'guide', gv: 5, players: players, trap: G3_TRAP_EVERY[players] }; }
   function guide3Menu() {
-    var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (o.players !== 5) o.players = 2;
+    var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (!G3_PLAYERS_SAY[o.players]) o.players = 2;
     var seg = function (key, opts) { return '<div class="sizes lseg ' + (opts.length === 3 ? 'o3' : '') + '" role="group">' + opts.map(function (v) { return '<button data-g3="' + key + '" data-v="' + v[0] + '" aria-pressed="' + (String(o[key]) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>'; };
     var html = '<div class="row" id="g3MenuCard"><h2>Guiding Light</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
-      '<p class="note">A game of memory and talk, online, for two or for five. The keeper sees the real sea only in short flashes of the lighthouse beam and draws the chart from memory. The captains never see the sea: only that chart on a radar screen, with the coordinates and deep treasure. Talk to each other!</p>' +
-      '<div class="setting"><span>Players<small>' + G3_PLAYERS_SAY[o.players] + '</small></span></div>' + seg('players', [[2, '2 players'], [5, '5 players']]) +
+      '<p class="note">A game of memory and talk, online, for two to five players. The keeper sees the real sea only in short flashes of the lighthouse beam and draws the chart from memory. The captains never see the sea: only that chart on a radar screen, with the coordinates and deep treasure. Talk to each other!</p>' +
+      '<div class="setting"><span>Players<small>' + G3_PLAYERS_SAY[o.players] + '</small></span></div>' + seg('players', G3_PLAYERS) +
       '<div class="setting"><span>Map size<small>A new map is made every game</small></span></div>' + seg('size', [[0, 'Small'], [1, 'Medium'], [2, 'Large']]) +
       '<div class="setting"><span>Difficulty<small>' + (o.hard ? 'Two moves a turn, more tall rocks, gusts and serpents, 2 sailors' : 'Three moves a turn, 3 sailors') + '</small></span></div>' + seg('hard', [[false, 'Normal'], [true, 'Hard']]) +
       '<button class="obig" id="g3Host"><b>Host a room</b><span>Send the room code to whoever is playing. Seat 1 keeps the lighthouse, the others sail.</span></button>' +
@@ -52,22 +56,22 @@
     var s = $('g3MenuCard') ? sheetInPlace(html) : sheet(html, 'tall lobby');
     s.querySelector('#x').onclick = closeSheet;
     s.querySelectorAll('[data-g3]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-g3'), v = b.getAttribute('data-v'); o[k] = k === 'size' || k === 'players' ? +v : v === 'true'; save('unwind.guide3Opts', o); guide3Menu(); }; });
-    s.querySelector('#g3Host').onclick = function () { lobby = null; hostOnline(this, { mode: 'guide', gv: 4, players: o.players, gsize: o.size, ghard: o.hard }); };
+    s.querySelector('#g3Host').onclick = function () { lobby = null; hostOnline(this, Object.assign(g3Room(o.players), { gsize: o.size, ghard: o.hard })); };
     s.querySelector('#g3Code').onclick = function () { onlineSheet('home', 0, '', true); };
     s.querySelector('#g3Tut').onclick = function () { g3Help('all', guide3Menu); };
     s.querySelector('#g3One').onclick = function () { levelsSheet('poems', false, 'light3'); };
   }
 
   /* ---------- How to play ----------
-     The first time, both roles are explained. In a game, the guide only explains your own role. The pages change in
-     place, so the card does not close and open again between them. */
+     The first time, both roles are explained. In a game, the guide only explains your own role. The pages slide
+     sideways, like every other tutorial with more than one card. */
   var G3_PAGES = {
     roles: ['Two roles', 'The keeper has the lighthouse and an empty paper chart, and is the only one who ever sees the real sea. The captain sails the boat but cannot see the sea at all: only a radar screen with the chart the keeper draws. Neither can win alone. You win together, so talk!'],
     turn: ['A turn together', 'Every turn goes the same way. First the keeper\'s light (7.5 seconds), while the captain waits. Then the keeper draws the chart (30 seconds) and the captain watches each drawing appear on the radar. Then the captain plans the moves (30 seconds). The boat sails, the serpents swim, and the captain presses Next turn.'],
     talk: ['Talk to each other', 'Talking is the game. Captain: say your square, and what the radar shows. Keeper: say what you saw and where, and help plan the way. Ask questions! Tap any square to ping it on your partner\'s screen.'],
     light: ['The keeper: the light', 'Each turn starts with the light. Drag to aim the beam: for 7.5 seconds you see the real sea. Rocks, tall rocks (they hide what is behind them), whirlpools, gusts of wind, floating treasure, serpents, and the boat if the beam finds it. Remember all you can! Done ends it early.'],
     chart: ['The keeper: the chart', 'Then the light goes out and you have 30 seconds to draw on your chart from memory. Tap a square and pick what is there. The captain sees your drawings on the radar as you make them. Done ends it early.'],
-    trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 3 turns: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It goes off when you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. If it catches nothing it tries again next turn, for 3 turns in all.'],
+    trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every other turn: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It goes off when you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. If it catches nothing it tries again next turn, for 3 turns in all.'],
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: deep treasure. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 3 moves (2 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite, unless the serpent is stunned. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
@@ -75,15 +79,19 @@
   };
   function g3Help(which, after) {
     var keys = which === 'keeper' ? ['roles', 'turn', 'light', 'chart', 'trap', 'talk', 'danger', 'win'] : which === 'boat' ? ['roles', 'turn', 'radar', 'sail', 'talk', 'danger', 'win'] : ['roles', 'turn', 'light', 'chart', 'trap', 'radar', 'sail', 'talk', 'danger', 'win'];
-    var i = 0, first = true, stop = null, done = function () { if (stop) stop(); closeSheet(); if (after) after(); };
+    var i = 0, was = -1, stop = null, done = function () { if (stop) stop(); closeSheet(); if (after) after(); };
     var show = function () {
       var p = G3_PAGES[keys[i]];
       if (stop) { stop(); stop = null; }
-      var html = '<div class="row" id="g3HelpCard"><h2>' + p[0] + '</h2><button class="close" id="x" aria-label="Close">×</button></div><div class="tutbox"><canvas id="g3TutCanvas" role="img" aria-label="Animated example: ' + p[0] + '"></canvas></div><p class="tutsay" id="g3TutSay" aria-live="off">&nbsp;</p><p>' + p[1] + '</p><p class="note"><span class="notr">' + (i + 1) + ' / ' + keys.length + '</span></p><div class="row" style="justify-content:flex-end;gap:8px">' + (i ? '<button class="secondary" id="g3Prev" style="width:auto;padding:0 18px">Back</button>' : '') + '<button class="primary" id="g3Next" style="width:auto;padding:0 22px">' + (i < keys.length - 1 ? 'Next' : 'Got it') + '</button></div>';
-      var s = first || !$('g3HelpCard') ? sheet(html, 'tutorial') : sheetInPlace(html);
-      first = false;
+      var html = '<div class="row" id="g3HelpCard"><h2>' + p[0] + '</h2><span class="tutcount">' + (i + 1) + ' of ' + keys.length + '</span></div><button class="close" id="x" aria-label="Close">×</button><div class="tutbox"><canvas id="g3TutCanvas" role="img" aria-label="Animated example: ' + p[0] + '"></canvas></div><p class="tutsay" id="g3TutSay" aria-live="off">&nbsp;</p><p>' + p[1] + '</p><div class="tutnav">' + (i ? '<button class="secondary" id="g3Prev">Back</button>' : '') + '<button class="primary" id="g3Next">Understood</button></div>';
+      // Like the other tutorials: the cards slide sideways, and back the other way.
+      var s = $('sheetHost').firstChild;
+      if (was >= 0 && s && s.classList.contains('tut') && !reduced) slideCard(s, html, i < was);
+      else { s = sheet(html, 'tutorial'); s.classList.add('tut'); }
+      was = i;
       stop = g3Demo(s.querySelector('#g3TutCanvas'), keys[i], s.querySelector('#g3TutSay'));
-      s.querySelector('#x').onclick = done;
+      liftClose(); s.querySelector('.close').onclick = done;
+      s.querySelector('#g3Next').focus({ preventScroll: true });
       s.querySelector('#g3Next').onclick = function () { if (i < keys.length - 1) { i++; show(); } else done(); };
       if (s.querySelector('#g3Prev')) s.querySelector('#g3Prev').onclick = function () { i--; show(); };
     };
@@ -229,7 +237,7 @@
         if (u5 > 400 && u5 < 1800) finger(K, 4, 1, u5 - 400);
         c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(half - 1, 0, 2, H);
         tag('Keeper\'s chart', 8, 8); tag('The real sea', W - 8, 8, false, true);
-        say(u5 < 3000 ? 'Throw a trap next to a serpent: one every 3 turns' : u5 < 6000 ? 'It goes off when the drawing is done, before the boat sails' : 'It is stunned for 3 turns: it sinks and cannot bite');
+        say(u5 < 3000 ? 'Throw a trap next to a serpent: one every other turn' : u5 < 6000 ? 'It goes off when the drawing is done, before the boat sails' : 'It is stunned for 3 turns: it sinks and cannot bite');
       } else if (page === 'radar') {
         var u6 = t % 9000;
         view(Bt, 'radar', 0, W, H, now, false, function (G) { G.phase = 'write'; marks(G, 5); });
@@ -303,7 +311,7 @@
     var S = m.settings, names = [];
     (m.seats || []).forEach(function (p) { if (p.seat > 0) names[p.seat - 1] = p.name; });
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players === 5 ? 4 : 1 }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
+    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players - 1, trapEvery: S.trap || 2 }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
     netSend({ t: 'loaded' });
   }
   function g3Init(seed, opts, role, local, bu, at, names) {
@@ -344,9 +352,11 @@
   }
 
   /* ---------- One device: both roles take turns with the phone (offline, from Boarding Up) ---------- */
-  function openGuide3Local(opts, bu) {
+  // solo: one person plays both roles, so nobody has to pass the phone and the steps follow each other at once.
+  function openGuide3Local(opts, bu, solo) {
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(1 + Math.floor(Math.random() * 1e9), opts, 'boat', true, bu);
+    g3Init(1 + Math.floor(Math.random() * 1e9), Object.assign({ trapEvery: G3_TRAP_EVERY[2] }, opts), 'boat', true, bu);
+    g3.solo = !!solo;
   }
   function g3Holder(phase) { return phase === 'light' || phase === 'write' ? 'keeper' : 'boat'; }
   // The step's clock only starts once the right player has the phone and says so.
@@ -355,7 +365,7 @@
     g3Apply(g3.role, act, 0);
     if (!g3 || G.phase === before || G.ended) return;
     var who = g3Holder(G.phase), ms = G3.phaseMs(G, G.phase);
-    if (who !== g3.role) { g3.role = who; g3RoleClass(); g3Cover(ms); }
+    if (who !== g3.role) { g3.role = who; g3RoleClass(); if (g3.solo) g3.until = ms ? performance.now() + ms : 0; else g3Cover(ms); }
     else if (ms) g3.until = performance.now() + ms;
     g3Hud();
   }
@@ -536,7 +546,7 @@
     }
     var msg = '', btns = '';
     var fleet = g3Fleet(), mine = g3Mine(), asea = fleet ? G.boats.filter(G3.atSea) : [], set = asea.filter(function (b) { return b.ready; }).length;
-    if (G.ended) msg = fleet ? (G.ended === 'won' ? 'The voyage is over: ' + G.boats.filter(function (b) { return b.home; }).length + ' of 4 boats made it home.' : 'Every boat is lost.') : G.ended === 'won' ? 'Home! The boat reached the lighthouse.' : 'The boat is lost.';
+    if (G.ended) msg = fleet ? (G.ended === 'won' ? 'The voyage is over: ' + G.boats.filter(function (b) { return b.home; }).length + ' of ' + G.boats.length + ' boats made it home.' : 'Every boat is lost.') : G.ended === 'won' ? 'Home! The boat reached the lighthouse.' : 'The boat is lost.';
     else if (fleet && me === 'boat' && !mine && G.phase !== 'start' && G.phase !== 'next') msg = G.boat.home ? 'You are home! Tap a square to ping it and help the others.' : 'Your boat is lost. Tap a square to ping it and help the others.';
     else if (G.phase === 'start' || G.phase === 'next') {
       if (me === 'boat') { msg = G.phase === 'start' ? (fleet ? 'When everyone is ready, any captain starts the first turn.' : 'When you are both ready, start the first turn.') : 'Talk it over, then start the next turn.'; btns = '<button class="primary" id="g3NextBtn">' + (G.phase === 'start' ? 'Start' : 'Next turn') + '</button>'; }
@@ -1147,18 +1157,22 @@
     c.fillStyle = g; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, len, a0, a1); c.closePath(); c.fill();
     c.restore();
   }
-  // A gust of wind: three streaks flowing one way, with an arrowhead.
+  // A gust of wind in the light, the storybook way: three streams fading in from behind, the outer two curling over at
+  // their ends, and an arrowhead on the middle one. A paler pulse runs along them. Drawn pointing east, then turned.
+  var G3_GUST = [[-9, -3.4, -4, -3.4, 0, -3.4, 3.4, -3.4, 7.6, -3.4, 7.4, -9.4, 3.6, -9, 1.6, -8.8, 1.4, -6.6, 3.2, -6.4],
+    [-11, 0.6, -5, 0.6, 0, 0.6, 6, 0.6], [-6.5, 4.6, -3, 4.6, -1, 4.6, 1.6, 4.6, 5.6, 4.6, 5.2, 10, 1.8, 9.6, 0.2, 9.4, 0.2, 7.6, 1.6, 7.4]];
   function g3Wind(c, cx, cy, cs, dir, now, alpha) {
-    var rot = { N: -Math.PI / 2, E: 0, S: Math.PI / 2, W: Math.PI }[dir] || 0, s = cs / 24;
-    c.save(); c.globalAlpha = alpha; c.translate(cx, cy); c.rotate(rot); c.lineCap = 'round';
-    c.strokeStyle = 'rgba(230,240,255,.9)'; c.lineWidth = Math.max(1.4, 1.7 * s);
-    c.setLineDash([5 * s, 3.2 * s]); c.lineDashOffset = reducedMotion() ? 0 : -now / 45;
-    [[-5.5, 0.8], [0, 1], [5.5, 0.8]].forEach(function (r, i) {
-      var y0 = r[0] * s;
-      c.beginPath(); c.moveTo(-9 * s * r[1], y0); c.bezierCurveTo(-3 * s, y0 - 3 * s, 3 * s, y0 + 3 * s, 8 * s * r[1], y0); c.stroke();
-    });
-    c.setLineDash([]); c.fillStyle = 'rgba(230,240,255,.95)';
-    c.beginPath(); c.moveTo(11 * s, 0); c.lineTo(6.5 * s, -3.6 * s); c.lineTo(6.5 * s, 3.6 * s); c.closePath(); c.fill();
+    var rot = { N: -Math.PI / 2, E: 0, S: Math.PI / 2, W: Math.PI }[dir] || 0, s = cs / 24, still = reducedMotion();
+    c.save(); c.globalAlpha = alpha; c.translate(cx, cy); c.rotate(rot); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (!still) c.translate(Math.sin(now / 260 + cx) * 0.7 * s, 0);
+    var trace = function (p) { c.beginPath(); c.moveTo(p[0] * s, p[1] * s); for (var i = 2; i < p.length; i += 6) c.bezierCurveTo(p[i] * s, p[i + 1] * s, p[i + 2] * s, p[i + 2 + 1] * s, p[i + 4] * s, p[i + 5] * s); };
+    var fade = function (rgb, a) { var g = c.createLinearGradient(-11 * s, 0, 0, 0); g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(1, 'rgba(' + rgb + ',' + a + ')'); return g; };
+    var edge = fade('20,40,90', 0.55), air = fade('244,251,255', 1);
+    G3_GUST.forEach(function (p, i) { trace(p); c.strokeStyle = edge; c.lineWidth = (i === 1 ? 3.6 : 3.1) * s; c.stroke(); });
+    G3_GUST.forEach(function (p, i) { trace(p); c.strokeStyle = air; c.lineWidth = (i === 1 ? 2.2 : 1.8) * s; c.stroke(); });
+    if (!still) { c.strokeStyle = 'rgba(126,196,255,.9)'; G3_GUST.forEach(function (p, i) { trace(p); c.lineWidth = 1.1 * s; c.setLineDash([3.5 * s, 34 * s]); c.lineDashOffset = -((now / 34 + i * 11) % 37.5) * s; c.stroke(); }); c.setLineDash([]); }
+    c.beginPath(); c.moveTo(11 * s, 0.6 * s); c.lineTo(5.6 * s, -3 * s); c.lineTo(5.6 * s, 4.2 * s); c.closePath();
+    c.strokeStyle = 'rgba(20,40,90,.55)'; c.lineWidth = 1.6 * s; c.stroke(); c.fillStyle = '#f4fbff'; c.fill();
     c.restore();
   }
   function reducedMotion() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -1180,23 +1194,24 @@
   var G3_WINDS = [['wind-n', 'North'], ['wind-e', 'East'], ['wind-s', 'South'], ['wind-w', 'West'], ['back', 'Back']];
   function g3PickerFill() {
     var pk = g3El().querySelector('.g3-picker'), list = g3.pickWind ? G3_WINDS : G3_PICKS;
+    pk.classList.toggle('winds', !!g3.pickWind);
     pk.innerHTML = list.map(function (p) { return '<button type="button" data-icon="' + p[0] + '"><canvas width="56" height="56" aria-hidden="true"></canvas><span>' + p[1] + '</span></button>'; }).join('');
     pk.setAttribute('aria-label', g3.pickWind ? 'Which way the gust blows' : 'Draw on the chart');
     pk.querySelectorAll('button').forEach(function (b) {
       var icon = b.getAttribute('data-icon'), cv = b.querySelector('canvas'), c = cv.getContext('2d');
       c.setTransform(2, 0, 0, 2, 0, 0);
       if (icon === 'erase' || icon === 'ping' || icon === 'back') {
-        c.strokeStyle = icon === 'ping' ? '#ffd678' : '#eef0ff'; c.fillStyle = c.strokeStyle; c.lineWidth = 2.4; c.lineCap = 'round';
+        c.strokeStyle = icon === 'ping' ? '#a3291c' : '#3d2314'; c.fillStyle = c.strokeStyle; c.lineWidth = 2.4; c.lineCap = 'round';
         if (icon === 'erase') { c.beginPath(); c.moveTo(8, 8); c.lineTo(20, 20); c.moveTo(20, 8); c.lineTo(8, 20); c.stroke(); }
         else if (icon === 'ping') { c.beginPath(); c.arc(14, 14, 3, 0, 7); c.fill(); c.lineWidth = 2; c.beginPath(); c.arc(14, 14, 8, 0, 7); c.stroke(); }
         else { c.beginPath(); c.moveTo(17, 7); c.lineTo(10, 14); c.lineTo(17, 21); c.stroke(); }
       } else {
-        var paint = function () { c.clearRect(0, 0, 28, 28); c.fillStyle = '#e2bf82'; c.beginPath(); c.arc(14, 14, 13.5, 0, 7); c.fill(); g3Sprite(c, icon === 'wind' ? 'wind-e' : icon, 14, 14, 25); };
+        var paint = function () { c.clearRect(0, 0, 28, 28); g3Sprite(c, icon === 'wind' ? 'wind-e' : icon, 14, 14, 26); };
         try { paint(); } catch (e) {}
         var im = g3Pic('chart', icon.indexOf('wind') === 0 ? 'wind' : icon); if (!im.complete) im.addEventListener('load', paint, { once: true });
       }
       if (icon === 'trap' && g3TrapHere()) b.querySelector('span').textContent = 'Take back';
-      else if (icon === 'trap' && !G3.trapReady(g3.G)) { b.disabled = true; b.querySelector('span').textContent = 'In ' + (g3.G.trapTurn + G3.TRAP.every - g3.G.turn); b.setAttribute('aria-label', 'The next trap is ready in ' + (g3.G.trapTurn + G3.TRAP.every - g3.G.turn) + ' turns'); }
+      else if (icon === 'trap' && !G3.trapReady(g3.G)) { b.disabled = true; var wait = g3.G.trapTurn + g3.G.trapEvery - g3.G.turn; b.querySelector('span').textContent = wait === 1 ? 'Next turn' : 'In ' + wait + ' turns'; b.setAttribute('aria-label', wait === 1 ? 'The next trap is ready next turn' : 'The next trap is ready in ' + wait + ' turns'); }
       // A trap from an earlier turn stays where it is: it cannot be erased, and a second one cannot go on top of it.
       if ((icon === 'erase' || icon === 'trap') && g3OldTrapHere()) b.disabled = true;
       b.onclick = function () {
@@ -1219,7 +1234,7 @@
   function g3PlacePicker() {
     var pk = g3El().querySelector('.g3-picker'), cam = g3Cam();
     pk.hidden = false;
-    pk.style.left = '0px'; pk.style.width = Math.min(g3w - 16, 9 * 56 + 8) + 'px';
+    pk.style.left = '0px'; pk.style.width = Math.min(g3w - 12, g3.pickWind ? 330 : 384) + 'px';
     var w = pk.offsetWidth || 300, h = pk.offsetHeight || 64;
     var left = Math.max(6, Math.min(g3w - w - 6, cam.ox + (g3.picker[0] + 0.5) * cam.cs - w / 2)), top = cam.oy + (g3.picker[1] + 1) * cam.cs + 6;
     if (top + h > g3h - 4) top = Math.max(4, cam.oy + g3.picker[1] * cam.cs - h - 6);
@@ -1309,14 +1324,14 @@
     if (won) [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f, i * 0.12, 0.07, 1.6); });
     else { pluck(220, 0, 0.08, 1.2); pluck(174.6, 0.2, 0.07, 1.4); }
     track('guide3_end', { result: G.ended, turns: G.turn, treasure: G.got, sailors: G.lives, role: g3.role, local: !!g3.local, perfect: perfect });
-    var head = '<div class="g-end"><h2>' + (perfect ? 'Perfect voyage!' : won ? 'Home safe!' : 'Lost at sea') + '</h2><p>' + (fleet ? (perfect ? 'All four boats are home, with every treasure on board.' : won ? homeN + ' of 4 boats made it home.' : 'Every boat ran out of sailors.') : perfect ? 'Home with every treasure on board.' : won ? 'The boat reached the lighthouse.' : 'The boat ran out of sailors.') + '</p><p>' + (g3.local || fleet ? 'The fog has lifted: now you can see the whole sea.' : 'The fog has lifted: now you can both see the whole sea.') + '</p>' +
-      '<div class="lsum"><span>Turns<b class="notr">' + G.turn + '</b></span><span>Treasure<b class="notr">' + G.got + ' / ' + G.treasure.length + '</b></span><span>' + (fleet ? 'Home' : 'Sailors') + '<b class="notr">' + (fleet ? homeN + ' / 4' : Math.max(0, G.lives)) + '</b></span></div>';
+    var head = '<div class="g-end"><h2>' + (perfect ? 'Perfect voyage!' : won ? 'Home safe!' : 'Lost at sea') + '</h2><p>' + (fleet ? (perfect ? 'Every boat is home, with every treasure on board.' : won ? homeN + ' of ' + G.boats.length + ' boats made it home.' : 'Every boat ran out of sailors.') : perfect ? 'Home with every treasure on board.' : won ? 'The boat reached the lighthouse.' : 'The boat ran out of sailors.') + '</p><p>' + (g3.local || fleet ? 'The fog has lifted: now you can see the whole sea.' : 'The fog has lifted: now you can both see the whole sea.') + '</p>' +
+      '<div class="lsum"><span>Turns<b class="notr">' + G.turn + '</b></span><span>Treasure<b class="notr">' + G.got + ' / ' + G.treasure.length + '</b></span><span>' + (fleet ? 'Home' : 'Sailors') + '<b class="notr">' + (fleet ? homeN + ' / ' + G.boats.length : Math.max(0, G.lives)) + '</b></span></div>';
     var look = function () { closeSheet(); var bt = g3El().querySelector('.g-btns'); bt.innerHTML = '<button class="primary" id="g3Back">Done</button>'; bt.querySelector('#g3Back').onclick = g3End; };
     if (g3.local) {
-      var bu = g3.bu, opts = g3.opts, id = 'bu-' + (bu + 1);
+      var bu = g3.bu, opts = g3.opts, solo = g3.solo, id = 'bu-' + (bu + 1);
       if (won && bu >= 0) { progress.done[id] = true; if (perfect) progress.perfect[id] = true; save('unwind.progress2', progress); }
       var ls = sheet(head + (won && !perfect ? '<p class="note">Find every treasure for a perfect voyage.</p>' : '') + '<button class="primary" id="g3New">New map</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Levels">' + (bu === glIndex() ? 'Back to the Fables' : 'Back to levels') + '</button></div>', 'start');
-      ls.querySelector('#g3New').onclick = function () { closeSheet(); openGuide3Local(opts, bu); };
+      ls.querySelector('#g3New').onclick = function () { closeSheet(); openGuide3Local(opts, bu, solo); };
       ls.querySelector('#g3Look').onclick = look;
       ls.querySelector('#g3Levels').onclick = function () { closeSheet(); closeGuide3(); levelsSheet('poems', false, 'light3'); };
       if (ls.querySelector('#g3New') && bu === glIndex()) ls.querySelector('#g3New').textContent = 'Play again';

@@ -16,29 +16,30 @@
       '<p class="note">This fable is played by two: the lighthouse keeper, who sees the sea only in flashes of the beam and draws the chart, and the boat\'s captain, who sails by that chart alone. One sea, on Hard.</p>' +
       '<div class="modes"><button id="glSolo"><b>Solo</b><span>Play both the keeper and the captain on this device.</span></button>' +
       '<button id="glLocal"><b>With a friend, on this device</b><span>Pass the phone between the keeper and the captain.</span></button>' +
-      '<button id="glOnline"><b>With a friend, online</b><span>Each on your own phone or computer, talking as you play.</span></button></div>' +
+      '<button id="glOnline"><b>With friends, online</b><span>Two to five players, each on your own phone or computer, talking as you play.</span></button></div>' +
       '<div class="chapter">How to play</div><div class="modes"><button id="glHow"><b>How Guiding Light works</b><span>Both roles, the light, the chart and the radar.</span></button></div>' +
       '<button class="tomenu" id="glBack">Back to the Fables</button>';
     var s = $('glChoiceCard') ? sheetInPlace(html) : sheet(html, 'tall lobby');
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#glBack').onclick = function () { levelsSheet('poems', false, 'light3'); };
-    s.querySelector('#glSolo').onclick = function () { track('gl_story_play', { how: 'solo' }); openGuide3Local(GL_STORY, glIndex()); };
+    s.querySelector('#glSolo').onclick = function () { track('gl_story_play', { how: 'solo' }); openGuide3Local(GL_STORY, glIndex(), true); };
     s.querySelector('#glLocal').onclick = function () { track('gl_story_play', { how: 'local' }); openGuide3Local(GL_STORY, glIndex()); };
     s.querySelector('#glOnline').onclick = glOnline;
     s.querySelector('#glHow').onclick = function () { g3Help('all', glChoice); };
   }
+  var glPlayers = 2;
   function glOnline() {
-    var html = '<div class="row" id="glChoiceCard"><h2>With a friend, online</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
+    var html = '<div class="row" id="glChoiceCard"><h2>With friends, online</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
       '<p class="note">One of you hosts and sends the room code; the others enter it. Seat 1 keeps the lighthouse, the others sail. Talk to each other while you play, by call or side by side.</p>' +
-      '<button class="obig" id="glHost"><b>Host a room for two</b><span>Send your friend the room code.</span></button>' +
-      '<button class="obig" id="glHost5"><b>Host a room for five</b><span>One keeper and four captains, each with a boat of their own.</span></button>' +
+      '<div class="setting"><span>Players<small>' + G3_PLAYERS_SAY[glPlayers] + '</small></span></div><div class="sizes lseg" role="group" aria-label="Players">' + G3_PLAYERS.map(function (n) { return '<button data-glp="' + n[0] + '" aria-pressed="' + (n[0] === glPlayers) + '">' + n[1] + '</button>'; }).join('') + '</div>' +
+      '<button class="obig" id="glHost"><b>Host a room</b><span>Send the room code to whoever is playing.</span></button>' +
       '<button class="obig" id="glCode"><b>Enter a room code</b><span>Your friend sent you a code.</span></button>' +
       '<button class="tomenu" id="glBack">Back</button>';
     var s = sheetInPlace(html);
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#glBack').onclick = glChoice;
-    s.querySelector('#glHost').onclick = function () { track('gl_story_play', { how: 'online' }); lobby = null; hostOnline(this, { mode: 'guide', gv: 4, gsize: GL_STORY.size, ghard: GL_STORY.hard }); };
-    s.querySelector('#glHost5').onclick = function () { track('gl_story_play', { how: 'online5' }); lobby = null; hostOnline(this, { mode: 'guide', gv: 4, players: 5, gsize: GL_STORY.size, ghard: GL_STORY.hard }); };
+    s.querySelector('#glHost').onclick = function () { track('gl_story_play', { how: glPlayers === 2 ? 'online' : 'online' + glPlayers }); lobby = null; hostOnline(this, Object.assign(g3Room(glPlayers), { gsize: GL_STORY.size, ghard: GL_STORY.hard })); };
+    s.querySelectorAll('[data-glp]').forEach(function (b) { b.onclick = function () { glPlayers = +b.getAttribute('data-glp'); glOnline(); }; });
     s.querySelector('#glCode').onclick = function () { onlineSheet('home', 0, '', true); };
   }
 

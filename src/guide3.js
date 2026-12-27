@@ -1,5 +1,5 @@
-/* Guiding Light 3.1: the rules, shared by the phones and the room server (there: guide4.js, the same file).
-   One keeper and one captain, or online one keeper and four captains. The keeper (seat 0) has an empty sea chart and the
+/* Guiding Light 3.2: the rules, shared by the phones and the room server (there: guide4.js, the same file).
+   One keeper and one captain, or online one keeper and two to four captains. The keeper (seat 0) has an empty sea chart and the
    lighthouse: each turn the beam shows the real sea for 7.5 seconds, then the keeper draws what they remember. The
    captains (seats 1 to 4) never see the sea itself: only the chart the keeper drew, and a radar with their own boat's
    coordinates and deep treasure (never serpents: only the keeper can warn about those), and where the other boats are.
@@ -9,7 +9,7 @@
    Treasure: half lies deep (only the radar sees it), half floats (only the light shows it). It is shared: any of it
    counts if any boat sails over it. A boat is home when it sails into the lighthouse itself. The voyage ends when no
    boat is left at sea, and it is won if at least one of them made it home.
-   Traps: while drawing, the keeper can throw a trap, one every 3 turns. It goes off when the drawing is done, before the
+   Traps: while drawing, the keeper can throw a trap, one every other turn (the room says how often: trapEvery). It goes off when the drawing is done, before the
    boats sail: a serpent on it or next to it (diagonals too) sinks, stunned, and cannot bite for 3 turns. A trap that
    caught something is used up. One that caught nothing waits, and tries again at the same moment, for 3 turns in all.
    A turn: a captain presses Next turn -> light (7.5 s) -> the keeper writes (30 s, or Done) -> traps go off -> the
@@ -28,7 +28,7 @@
   var ICONS = ['rock', 'tall', 'whirl', 'wind-n', 'wind-e', 'wind-s', 'wind-w', 'treasure', 'serpent', 'clear', 'danger'];
   var WIND = { chance: [0.4, 0.55], max: [2, 3], turns: 3 };
   var TRAP = { turns: 3, stun: 3, every: 3 };
-  var CREW_WRITE_MS = 45000;   // with four boats to guide, the keeper gets longer to draw
+  var CREW_WRITE_MS = 45000;   // with more than one boat to guide, the keeper gets longer to draw
   var DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
   var RADAR = 3.5;          // the captain's radar: a circle this many squares wide around the boat; a square counts if its middle is inside
   var BEAM_HALF = 20 * Math.PI / 180;
@@ -146,9 +146,10 @@
   }
   function create(seed, opts) {
     opts = opts || {};
-    var G = null, boats = opts.boats === 4 ? 4 : 1;
+    var G = null, boats = Math.max(1, Math.min(4, opts.boats | 0));
     for (var a = 0; a < 200 && !G; a++) G = tryMap(seed >>> 0, opts.size | 0, !!opts.hard, a, boats);
     G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 2 : 3; G.boats.forEach(function (b) { b.lives = G.maxLives; }); G.caught = [];
+    G.trapEvery = opts.trapEvery >= 1 && opts.trapEvery <= 3 ? opts.trapEvery | 0 : TRAP.every;   // rooms of version 4 never say: 3
     G.winds = []; G.traps = []; G.trapTurn = 0; G.marks = {}; G.phase = 'start'; G.turn = 0; G.ended = null; G.got = 0; G.ping = null; G.pings = 0; G.nextSerpent = G.serpents.length;
     look(G, 0);
     return G;
@@ -157,7 +158,7 @@
   function look(G, i) { G.me = i === undefined ? G.me || 0 : i; var b = G.boats[G.me]; G.boat = b; G.lives = b.lives; G.plan = b.plan; G.last = b.last; return G; }
   function atSea(b) { return !b.home && !b.lost && !b.left; }
   function phaseMs(G, phase) { return phase === 'write' && G.boats.length > 1 ? CREW_WRITE_MS : PHASE_MS[phase] || 0; }
-  function trapReady(G) { return !G.trapTurn || G.turn - G.trapTurn >= TRAP.every; }
+  function trapReady(G) { return !G.trapTurn || G.turn - G.trapTurn >= (G.trapEvery || TRAP.every); }
   // The drawing is done: the traps go off, before any boat sails.
   function toBoats(G) {
     G.phase = 'boat'; G.caught = [];
@@ -212,7 +213,7 @@
       return { ok: true };
     }
     if (a === 'trap') {
-      // One trap every 3 turns, thrown while drawing. It lands on any square but the lighthouse.
+      // One trap every G.trapEvery turns, thrown while drawing. It lands on any square but the lighthouse.
       if (role !== 'keeper' || G.phase !== 'write') return { ok: false, why: 'turn' };
       var tx = act.x | 0, ty = act.y | 0;
       if (!inside(G, tx, ty) || (tx === G.c && ty === G.c) || !trapReady(G)) return { ok: false, why: 'bad' };
