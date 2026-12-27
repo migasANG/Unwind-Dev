@@ -436,6 +436,7 @@ window.UnwindI18n = (function () {
     'Lighthouse': 'Farol',
     'The keeper\'s chart': 'A carta do faroleiro',
     'Key to the chart': 'Legenda da carta',
+    'Secret Backgrounds': 'Fundos Secretos',
     'Winter - Alternative': 'Inverno - Alternativo',
     'Spring - Alternative': 'Primavera - Alternativa',
     'Summer - Alternative': 'Verão - Alternativo',

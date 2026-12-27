@@ -22,7 +22,7 @@
   function photoBase(season) { return String(season).replace(/-alt$/, ''); }
   var photoState = {};   // season + orientation -> 'loading' | 'ok' | 'failed'
   function photoPortrait() { return window.innerWidth / Math.max(1, window.innerHeight) < 0.8; }
-  function photoUrl(season, port) { return 'bg/' + season + '-' + (port ? 'portrait' : 'landscape') + '.webp'; }
+  function photoUrl(season, port) { return 'bg/' + season + (season === 'pitch' ? '-2-' : '-') + (port ? 'portrait' : 'landscape') + '.webp'; }
   // A picture that could not load (no bg folder next to the page, or offline) falls back to the drawn scene.
   function photoSeason(season) { return !!PHOTO_GEO[season] && !window.unwindDrawnSeasons && photoState[season + photoPortrait()] !== 'failed'; }
   function photoReady(season) { var k = season + photoPortrait(); return photoState[k] === 'ok' || photoState[k] === 'failed'; }
@@ -135,8 +135,8 @@
           var all = []; for (var m = 0; m <= steps; m++) all.push(cloth(m / steps, d0, d1));
           return 'd="' + all[0] + '">' + (reduced ? '' : '<animate attributeName="d" dur="' + q[2] + 's" repeatCount="indefinite" values="' + all.join(';') + '"/>') + '</path>';
         };
-        out += '<g class="pflag"><path fill="#ef4438" stroke="#c9342b" stroke-width="' + f(1.4 * k) + '" stroke-linejoin="round" ' + wave(0, 1) + '<path fill="#d9372d" ' + wave(0.72, 0.97) + '</g>' +
-          '<path d="M' + f(p[0]) + ' ' + f(p[1] - 4 * k) + 'v' + f(52 * k) + '" stroke="#f7f7f2" stroke-width="' + f(5.5 * k) + '" stroke-linecap="round"/>';
+        out += '<g class="pflag"><path fill="#ef4438" stroke="#c9342b" stroke-width="' + f(1.4 * k) + '" stroke-linejoin="round" ' + wave(0, 1) + '<path fill="#d9372d" ' + wave(0.72, 0.97) +
+          '<path class="ppole" d="M' + f(p[0]) + ' ' + f(p[1] - 4 * k) + 'v' + f(110 * k) + '" stroke="#f7f7f2" stroke-width="' + f(5.5 * k) + '" stroke-linecap="round"/></g>';
       });
       // Now and then the ball is passed across the pitch: once to the right, later back to the left.
       // The panels turn with the roll; the light and shade on the ball stay where they are.

@@ -471,8 +471,9 @@
   function sunFor(ch) { var i = CHAPTERS.indexOf(ch); return i < 0 ? 34 : SUN_AT[i]; }
   function timeChapter() { var h = new Date().getHours(); return h < 6 ? 4 : h < 10 ? 0 : h < 14 ? 1 : h < 18 ? 2 : h < 21 ? 3 : 4; }
   // Open water keeps the usual sky unless the player picks another background.
-  var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'],
-    ['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']];
+  var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn']];
+  // Listed under their own heading: the other paintings of each season, and Matchday's pitch (not in the demo).
+  var SECRET_BACKGROUNDS = [['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']].concat(DEMO ? [] : [['pitch', 'Matchday']]);
   function backgroundChoice() { return endlessOpts().background || 'default'; }
   function backgroundPalette() {
     var b = shownBackground();
@@ -567,7 +568,8 @@
   var BG_AUTO_NOTE = 'The backgrounds will change with the music: when a song ends, the next scene fades in.';
   function bgNote(plain) { return backgroundChoice() === 'default' ? BG_AUTO_NOTE : plain; }
   function backgroundButtons(cls) {
-    return '<div class="sizes bgs ' + (cls || '') + '" role="group" aria-label="Background">' + BACKGROUNDS.map(function (x) { return '<button data-bg="' + x[0] + '" aria-pressed="' + (backgroundChoice() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var group = function (list, label, extra) { return '<div class="sizes bgs ' + (cls || '') + extra + '" role="group" aria-label="' + label + '">' + list.map(function (x) { return '<button data-bg="' + x[0] + '" aria-pressed="' + (backgroundChoice() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+    return group(BACKGROUNDS, 'Background', '') + '<h3 class="bgsecret">Secret Backgrounds</h3>' + group(SECRET_BACKGROUNDS, 'Secret Backgrounds', ' secret');
   }
   function wireBackgrounds(s, onPick) {
     s.querySelectorAll('[data-bg]').forEach(function (b) {
@@ -589,6 +591,7 @@
     setTimeout(function () { hint.classList.add('gone'); }, 2600);
     var back = function (e) {
       if (e && e.type === 'keydown' && e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // a corner flag plays instead
       if (e) { e.preventDefault(); e.stopPropagation(); }
       document.body.classList.remove('bgfocus'); hint.remove();
       ['pointerdown', 'keydown'].forEach(function (t) { document.removeEventListener(t, back, true); });
@@ -3247,7 +3250,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.45', BUILD = '2026.12.27-b50';
+  var VERSION = '0.9.0.46', BUILD = '2026.12.27-b51';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4855,6 +4858,92 @@
     };
     next(5000 + Math.random() * 3000);
   }
+  /* ---------- Matchday's corner flags: tap one ---------- */
+  // The flag springs on its pole and a corner is taken: the ball curls over the pitch and rattles the other flag. Every
+  // third one is a goal, with confetti from both corners. The flags sit behind the board, so arrows always come first.
+  var flagTaps = 0, flagBusy = 0;
+  function pitchFlags() { return activeScene === 'pitch' && !$('seasonBg').hidden ? Array.prototype.slice.call($('seasonBg').querySelectorAll('.mover.pflag')) : []; }
+  function flagAt(x, y) {
+    var hit = -1;
+    pitchFlags().forEach(function (el, i) { var r = el.getBoundingClientRect(), px2 = Math.max(10, (48 - r.width) / 2), py2 = Math.max(8, (48 - r.height) / 2); if (x >= r.left - px2 && x <= r.right + px2 && y >= r.top - py2 && y <= r.bottom + py2) hit = i; });
+    return hit;
+  }
+  // Where a flag's pole meets the grass, inside the layer the scene is drawn in (it may be panning).
+  function flagFoot(el, layer) { var p = el.querySelector('.ppole').getBoundingClientRect(), l = layer.getBoundingClientRect(); return { x: p.left + p.width / 2 - l.left, y: p.bottom - l.top, tall: p.height }; }
+  function flagBoing(el, dir, force) {
+    var r = el.getBoundingClientRect(), p = el.querySelector('.ppole').getBoundingClientRect(), n = [];
+    el.style.transformOrigin = (p.left + p.width / 2 - r.left) + 'px ' + (p.bottom - r.top) + 'px';
+    for (var i = 0; i <= 28; i++) { var u = i / 28, a = dir * force * Math.exp(-3.6 * u) * Math.sin(u * 30); n.push({ transform: 'rotate(' + a.toFixed(2) + 'deg) skewX(' + (-a * 0.55).toFixed(2) + 'deg)' }); }
+    el.animate(n, { duration: reduced ? 700 : 1500 });
+    // The cloth flaps hard for a moment, then calms down again.
+    var flaps = el.querySelectorAll('animate');
+    flaps.forEach(function (m) { if (!m.dataset.dur) m.dataset.dur = m.getAttribute('dur'); m.setAttribute('dur', '0.45s'); });
+    clearTimeout(el.calm); el.calm = setTimeout(function () { flaps.forEach(function (m) { m.setAttribute('dur', m.dataset.dur); }); }, 1500);
+  }
+  function flagLayer() { var bg = $('seasonBg'); return bg.querySelector('.ppan') || bg; }
+  function flagConfetti(layer, at, n, spread) {
+    var cols = ['#ef4438', '#ffffff', '#ffd23f', '#2f7df6', '#ff8a5c', '#41c463'];
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('i'), a = -Math.PI / 2 + (Math.random() - 0.5) * spread, v = at.tall * (1.1 + Math.random() * 2.4), s = 5 + Math.random() * 6, dx = Math.cos(a) * v, dy = Math.sin(a) * v, spin = (Math.random() - 0.5) * 1400;
+      d.className = 'pconf'; d.style.cssText = 'left:' + at.x + 'px;top:' + (at.y - at.tall) + 'px;width:' + s.toFixed(1) + 'px;height:' + (s * (0.45 + Math.random() * 0.6)).toFixed(1) + 'px;background:' + cols[i % cols.length];
+      layer.appendChild(d);
+      var fr = []; for (var q = 0; q <= 10; q++) { var u = q / 10, e = 1 - Math.pow(1 - u, 2.4); fr.push({ transform: 'translate(' + (dx * e).toFixed(1) + 'px,' + (dy * e + at.tall * 2.7 * u * u).toFixed(1) + 'px) rotate(' + (spin * u).toFixed(0) + 'deg) scaleY(' + (0.3 + 0.7 * Math.abs(Math.cos(u * 9 + i))).toFixed(2) + ')', opacity: u < 0.75 ? 1 : (1 - u) * 4 }); }
+      d.animate(fr, { duration: 1300 + Math.random() * 900, easing: 'linear', fill: 'both' }).onfinish = (function (el) { return function () { el.remove(); }; })(d);
+    }
+  }
+  function flagShout(layer, at, text, col, side) {
+    var bg = $('seasonBg'), box = bg.querySelector('.pitchfx'), el = document.createElement('span');
+    if (!box) return;
+    el.className = 'pshout ' + (side < 0 ? 'l' : 'r'); el.style.setProperty('--c', col); el.style.top = (scrW() < 700 ? 15 : 24) + '%'; el.textContent = T0(text);
+    box.appendChild(el); setTimeout(function () { el.remove(); }, 2700);
+  }
+  function flagPlay(i) {
+    var flags = pitchFlags(), el = flags[i], other = flags[1 - i], now = performance.now(); if (!el || now < flagBusy) return;
+    flagBusy = now + (reduced ? 700 : 2300);
+    var side = i ? 1 : -1, layer = flagLayer(), a = flagFoot(el, layer);
+    flagBoing(el, -side, 26);
+    [196, 293.66, 220, 329.63].forEach(function (f, q) { pluck(f, q * 0.05, 0.07, 0.28); });
+    track('pitch_flag', {});
+    if (reduced || !other) return;
+    flagTaps++;
+    // On a phone the pitch is wider than the screen. With the other flag out of sight, the ball loops back to this one.
+    var or = other.getBoundingClientRect(), solo = or.right < 20 || or.left > scrW() - 20; if (solo) other = el;
+    var goal = flagTaps % 3 === 0, b = flagFoot(other, layer), dx = b.x - a.x, size = Math.max(16, a.tall * 0.36), high = solo ? a.y * 0.6 : Math.min(a.y * 0.72, Math.abs(dx) * 0.42), out0 = solo ? -side * scrW() * 0.42 : 0, T = 1250;
+    flagConfetti(layer, a, 12, 1.6);
+    // The corner: the ball goes up and over, spinning, and comes down on the other flag.
+    var out = document.createElement('div'); out.className = 'pcorner'; out.style.cssText = 'left:' + a.x + 'px;top:' + (a.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;margin-left:' + (-size / 2) + 'px;margin-top:' + (-size / 2) + 'px';
+    out.innerHTML = '<svg viewBox="-20 -20 40 40"><circle r="18" fill="#fdfdf8" stroke="#23252f" stroke-width="1.8"/><path d="M0-7.4 7-2.3 4.4 6H-4.4L-7-2.3ZM-6-17.6 0-13.6 6-17.6 3-18.6H-3ZM17.9-5 12.8-4.4 14 3 17.4 5.6ZM-17.9-5-12.8-4.4-14 3-17.4 5.6ZM8.6 11 13.4 9.4 12 13.6 6.6 16.8ZM-8.6 11-13.4 9.4-12 13.6-6.6 16.8Z" fill="#23252f"/><path d="M0-7.4V-13.6M7-2.3 12.8-4.4M4.4 6 8.6 11M-4.4 6-8.6 11M-7-2.3-12.8-4.4" stroke="#6d7180" stroke-width="1.5"/></svg>';
+    layer.appendChild(out);
+    var fr = [], kick = 260;
+    for (var q = 0; q <= 24; q++) { var u = q / 24; fr.push({ transform: 'translate(' + (dx * u + out0 * Math.sin(u * Math.PI)).toFixed(1) + 'px,' + ((b.y - a.y) * u - high * 4 * u * (1 - u) - b.tall * 0.55 * u).toFixed(1) + 'px) rotate(' + (-side * 1080 * u).toFixed(0) + 'deg) scale(' + (1 + 0.5 * Math.sin(u * Math.PI)).toFixed(3) + ')' }); }
+    out.animate(fr, { duration: T, delay: kick, fill: 'both' });
+    pluck(98, kick / 1000, 0.16, 0.2); pluck(65.4, kick / 1000, 0.14, 0.25);
+    setTimeout(function () {
+      if (!out.isConnected) return;
+      if (solo) { side = -side; }
+      flagBoing(other, -side, goal ? 32 : 22); pluck(146.8, 0, 0.12, 0.2); [246.94, 349.23, 261.63].forEach(function (f, n) { pluck(f, 0.04 + n * 0.05, 0.06, 0.25); });
+      // Off the flag it drops and rolls away.
+      var y0 = b.y - a.y, back = [];
+      for (var n = 0; n <= 20; n++) { var u = n / 20, bounce = u < 0.3 ? -b.tall * 0.55 * (1 - Math.pow(u / 0.3, 2)) : -Math.abs(Math.sin((u - 0.3) / 0.7 * Math.PI * 2)) * b.tall * 0.4 * (1 - u); back.push({ transform: 'translate(' + (dx + side * b.tall * 1.9 * u).toFixed(1) + 'px,' + (y0 + bounce).toFixed(1) + 'px) rotate(' + (side * 520 * u - side * 1080).toFixed(0) + 'deg)', opacity: u < 0.75 ? 1 : (1 - u) * 4 }); }
+      out.animate(back, { duration: 950, fill: 'both' }).onfinish = function () { out.remove(); };
+      if (goal) {
+        flagConfetti(layer, b, 34, 2.2); flagConfetti(layer, a, 34, 2.2); flagShout(layer, b, 'GOOOAL!', '#ffd23f', -side);
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach(function (f, m) { pluck(f, 0.12 + m * 0.11, 0.07, 0.7); });
+      } else { flagConfetti(layer, b, 10, 1.6); flagShout(layer, b, flagTaps % 3 === 1 ? 'WHAT A PASS!' : 'OL\u00c9!', flagTaps % 3 === 1 ? '#9fe8ff' : '#ff8a5c', -side); }
+    }, kick + T);
+  }
+  (function () {
+    var down = null;
+    document.addEventListener('pointerdown', function (ev) { down = [ev.clientX, ev.clientY]; }, true);
+    document.addEventListener('click', function (ev) {
+      if (activeScene !== 'pitch' || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
+      if (ev.target.closest && ev.target.closest('button,a,input,select,label,.chip,#sheetHost')) return;
+      var i = flagAt(ev.clientX, ev.clientY); if (i < 0) return;
+      // An arrow under the finger is a move, not a flag.
+      if (!document.body.classList.contains('bgfocus') && current && current.level && state && ev.target.id === 'board') { if (arrowAt(ev.clientX, ev.clientY) !== -1) return; }
+      flagPlay(i);
+    });
+  })();
   function bakeLayers(bg, season) {
     bg.innerHTML = seasonScene(season);
     var src = bg.querySelector('svg');

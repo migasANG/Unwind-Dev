@@ -129,6 +129,8 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .sizes.maps button{height:36px;font-size:.8125rem;padding:0}
 .sizes.bgs{grid-template-columns:repeat(3,1fr)}
 .sizes.bgs button:first-child{grid-column:1/-1}
+.bgsecret{margin:14px 0 8px;font-size:1rem}
+.sizes.bgs.secret{grid-template-columns:repeat(2,1fr)}.sizes.bgs.secret button:first-child{grid-column:auto}.sizes.bgs.secret button:last-child:nth-child(odd){grid-column:1/-1}
 .sizes.bgs.inlevel button,.sizes.seasons.fx button{height:36px}
 #seasonBadge svg{width:24px;height:24px;display:block}
 #seasonBadge .chip.pop{animation:chipPop .95s cubic-bezier(.3,1.5,.5,1);z-index:3;position:relative;transform-origin:0 50%}
@@ -358,6 +360,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 @keyframes pspin{0%{transform:rotate(0)}4.231%{transform:rotate(calc(var(--turn)*0.4004))}7.222%{transform:rotate(calc(var(--turn)*0.626))}9.207%{transform:rotate(calc(var(--turn)*0.7472))}10.403%{transform:rotate(calc(var(--turn)*0.8063))}10.91%{transform:rotate(calc(var(--turn)*0.8281))}11.417%{transform:rotate(calc(var(--turn)*0.8487))}11.924%{transform:rotate(calc(var(--turn)*0.868))}12.43%{transform:rotate(calc(var(--turn)*0.8861))}12.937%{transform:rotate(calc(var(--turn)*0.903))}13.444%{transform:rotate(calc(var(--turn)*0.9187))}13.951%{transform:rotate(calc(var(--turn)*0.9331))}14.457%{transform:rotate(calc(var(--turn)*0.9464))}14.964%{transform:rotate(calc(var(--turn)*0.9584))}15.471%{transform:rotate(calc(var(--turn)*0.9691))}15.977%{transform:rotate(calc(var(--turn)*0.9787))}16.484%{transform:rotate(calc(var(--turn)*0.987))}16.991%{transform:rotate(calc(var(--turn)*0.9941))}17.498%{transform:rotate(calc(var(--turn)*1.0))}100%{transform:rotate(var(--turn))}}
 /* Matchday's sidelines: a referee's whistle in the corner, and shouts from either side. */
 .pitchfx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+/* A corner taken from a tapped flag: the ball and the confetti. */
+.pcorner{position:absolute;pointer-events:none}.scenebg .pcorner svg{position:static;width:100%;height:100%;overflow:visible}.pconf{position:absolute;pointer-events:none;border-radius:1px}
 .pwhistle{position:absolute;top:calc(env(safe-area-inset-top,0px) + 84px);right:22px;width:112px;opacity:0;transform-origin:80% 40%}
 .scenebg .pitchfx .pwhistle svg{display:block;position:static;inset:auto;width:78px;height:56px;margin-left:auto;overflow:visible}
 .pwhistle b{display:block;margin-top:2px;text-align:right;font:900 26px/1 Figtree,system-ui,sans-serif;letter-spacing:.02em;color:#ffe14d;-webkit-text-stroke:6px #a3151f;paint-order:stroke fill;transform:rotate(-4deg)}
