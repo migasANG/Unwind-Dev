@@ -40,6 +40,12 @@ def erase(im,m,grow=2.2,r=9):   # inpaint at quarter size: only small, soft area
     f=cv2.resize(cv2.GaussianBlur(cv2.inpaint(sm,(dm>0).astype(np.uint8),r,cv2.INPAINT_TELEA),(0,0),2),(s.shape[1],s.shape[0]),interpolation=cv2.INTER_CUBIC)
     o=im.copy(); o[y0:y1,x0:x1]=mix(s,f,d[y0:y1,x0:x1],.5); return o
 
+def ground(im,f,n=110):     # the ground goes on below the old edge: the last rows, spread and slowly shifted
+    H,W=im.shape[:2]; row=cv2.GaussianBlur(im[H-10*K:H-2*K].astype(np.float32).mean(0)[None],(0,0),1.2*K)[0]
+    t=np.arange(n*K)[:,None]/K; x=np.arange(W)[None]/K; mx=np.clip(f(x,t),0,W/K-1)*K
+    e=cv2.remap(np.repeat(row[None],8,0),mx.astype(np.float32),np.full(mx.shape,3,np.float32),cv2.INTER_LINEAR); e=e*(1-.16*(t/n)[...,None])
+    o=np.vstack([im,np.clip(e,0,255).astype(np.uint8)]); a=o[H-14*K:H+14*K].copy(); b=cv2.GaussianBlur(a,(0,0),3*K); w=np.clip(1-abs(np.arange(28*K)/K-14)/9,0,1)[:,None,None]; o[H-14*K:H+14*K]=(a*(1-w)+b*w).astype(np.uint8); return o
+def dab(im,ells,grow=1): return erase(im,P(im.shape,ell=ells),grow,7)
 # ---- farm
 A=cv2.imread('farm4.png'); S=A.shape
 sails=P(S,polys=[[(754,72),(772,46),(846,83),(836,112),(856,121),(850,128),(756,81)],[(904,20),(932,39),(890,115),(866,103),(858,122),(850,119),(862,98),(898,22)],[(880,126),(959,163),(941,197),(866,159),(872,136),(852,125),(856,118)],[(819,130),(846,142),(850,122),(857,124),(845,150),(808,224),(774,207)]])
@@ -54,7 +60,8 @@ for n,b in (('cloud1',(1072,22,1256,94)),('cloud2',(534,150,658,200))):
     s=A[b[1]*K:b[3]*K,b[0]*K:b[2]*K].astype(float); bg=harmonic(A,P(S,rect=[(b[0]+4,b[1]+3,b[2]-4,b[3]-3)]),b)[b[1]*K:b[3]*K,b[0]*K:b[2]*K].astype(float)
     a=np.clip((s[...,2]-bg[...,2]-18)/70,0,1); col=np.where(a[...,None]>.05,np.clip((s-bg*(1-a[...,None]))/np.maximum(a[...,None],.05),0,255),s); cv2.imwrite(n+'.png',np.dstack([col,a*255]).astype(np.uint8))
     o=np.zeros(S[:2],np.uint8); o[b[1]*K:b[3]*K,b[0]*K:b[2]*K]=(a>.02)*255; o=cv2.dilate(o,np.ones((9,9),np.uint8)); f=B.copy(); f[b[1]*K:b[3]*K,b[0]*K:b[2]*K]=bg; B=mix(B,f,o,.4)
-cv2.imwrite('farmB.png',B)
+B=dab(B,[(290,419,18,12),(645,428,14,10),(1050,443,14,16),(1082,440,24,17),(1096,447,12,10),(1125,444,14,10),(1298,441,15,9),(1495,440,15,11),(1537,447,16,9),(1370,432,44,17),(1440,432,42,17),(345,447,16,8),(1212,455,14,7)])
+B=ground(B,lambda x,t:np.clip(x+1.5*t,318,1480)); cv2.imwrite('farmB.png',B)
 # ---- fair
 A=cv2.imread('fair4.png'); S=A.shape
 unk=P(S,circ=[(1349,169,196)],rect=[(1140,165,1166,255),(1158,150,1200,215),(1300,205,1600,255),(1535,140,1672,255)])
@@ -81,6 +88,20 @@ cv2.imwrite('cloudn.png',np.dstack([np.where(a[...,None]>.05,np.clip((s-bg*(1-a[
 cut(A,(1330,320,1424,394),'pony1'); cut(A,(1488,316,1582,392),'pony2')
 xs=[1322,1357,1395,1435,1478,1517,1554,1590]
 c=P(S,polys=[[(1456,230),(1448,232),(1322,289),(1322,291),(1590,291),(1590,289),(1464,232)]],circ=[(1456,223,9.6)],ell=[((xs[i]+xs[i+1])/2,290,(xs[i+1]-xs[i])/2,16) for i in range(7)],rect=[(1434.5,316,1478,408),(1424,300,1487,318),(1332,406,1576,420)]); c[:289*K]=np.minimum(c[:289*K],P(S,polys=[[(1456,230),(1447,232),(1320,290),(1592,290),(1465,232)]],circ=[(1456,223,9.6)])[:289*K]); c=cv2.max(c,P(S,polys=[[(1332,406),(1577,406),(1576,432),(1570,434),(1336,434),(1331,430)]]))
-cut(A,(1316,208,1596,438),'carousel',c); cv2.imwrite('fairB.png',B)
+cut(A,(1316,208,1596,438),'carousel',c); # the old balloons: every column of the tent wall goes straight down behind them
+y0,y1=237,342
+bm=P(S,ell=[(90,300,32,34),(131,272,32,37),(176,299,32,35)],rect=[(94,326,102,340),(126,300,137,344),(164,326,176,340)])
+top=A[(y0-1)*K:(y0+1)*K].astype(float).mean(0); bot=A[(y1+3)*K:(y1+5)*K].astype(float).mean(0); rw=lambda y:A[y*K:(y+2)*K].astype(float).mean(0)
+bot[99*K:113*K]=rw(364)[99*K:113*K]; bot[125*K:138*K]=bot[123*K]; bot[149*K:167*K]=rw(371)[149*K:167*K]
+bot=cv2.medianBlur(bot[None].astype(np.uint8).repeat(3,0),5)[1].astype(float)
+fy=np.clip((np.arange(S[0])/K-y0)/(y1-y0),0,1)[:,None,None]; wall=(bot[None]*(.94+.06*fy)).astype(np.uint8)
+sh=P(S,ell=[(86,238,20,20),(108,238,20,20),(142,240,24,22),(181,240,22,22)]); wall=mix(wall,(wall*.8).astype(np.uint8),sh,1.5); B=mix(B,wall,cv2.dilate(bm,np.ones((9,9),np.uint8)),.4)
+st=P(S,polys=[[(97,330),(101,330),(118,372),(131,404),(127,404),(112,372)],[(129,335),(134,335),(133,405),(129,405)],[(170,328),(166,328),(142,370),(131,404),(135,404),(150,370)]],rect=[(113,403,148,426)]); sw=cv2.dilate(st,np.ones((17,17),np.uint8)); sg=sw.copy(); sw[376*K:]=0; sg[:376*K]=0; B=mix(B,wall,sw,.4); cp=B.copy(); cp[377*K:428*K,100*K:166*K]=B[377*K:428*K,300*K:366*K]; B=mix(B,cp,P(S,rect=[(107,379,160,424)]),1.5)
+cr=B.copy(); cr[255*K:377*K,99*K:141*K]=np.median(B[255*K:377*K,104*K:122*K],1)[:,None]; cr[330*K:377*K,99*K:141*K]=np.median(B[322*K:330*K,104*K:122*K],(0,1)); B=mix(B,cr,P(S,rect=[(99.5,268,140,376)]),.3)
+B=dab(B,[(201,424,13,10),(236,437,18,17),(1287,436,19,16),(178,428,8,12)])
+Lm=sm(np.median(A[:176*K,684*K:712*K],1)); Rm=sm(np.median(A[:176*K,1040*K:1064*K],1)); Lm[138*K:]=Rm[138*K:]+(Lm[137*K]-Rm[137*K]); u=np.clip((np.arange(S[1])/K-700)/350,0,1)[None,:,None]; sk=B.copy(); sk[:176*K]=Lm[:,None]*(1-u)+Rm[:,None]*u
+mm=P(S,circ=[(833,77,124)]); mm[176*K:]=0; mm[:, 899*K:]=np.minimum(mm[:,899*K:],np.where(np.arange(S[0])[:,None]<120*K,255,0).astype(np.uint8)); B=mix(B,sk,mm,3)
+a0,a1=1141,1165; L=B[172*K:394*K,(a0-1)*K:a0*K].mean(1,keepdims=True); Q=B[172*K:394*K,a1*K:(a1+1)*K].mean(1,keepdims=True); u=np.linspace(0,1,(a1-a0)*K)[None,:,None]; L=cv2.GaussianBlur(L,(1,0),sigmaX=.1,sigmaY=1.5*K).reshape(L.shape) if 0 else L; B[172*K:394*K,a0*K:a1*K]=L*(1-u)+Q*u  # pole gone
+B=ground(B,lambda x,t:np.clip(x,372,1090)); cv2.imwrite('fairB.png',B)
 # bulbs
 h=cv2.cvtColor(cv2.resize(A,(S[1]//4,S[0]//4),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2HSV); q=((h[...,0]>17)&(h[...,0]<34)&(h[...,2]>235)).astype(np.uint8); n,l,st,ce=cv2.connectedComponentsWithStats(q); print([(round(float(ce[i][0])),round(float(ce[i][1]))) for i in range(1,n) if 40<st[i,4]<260 and st[i,2]<22 and st[i,3]<22 and ce[i][1]<235])

@@ -597,7 +597,7 @@
     setTimeout(function () { hint.classList.add('gone'); }, 2600);
     var back = function (e) {
       if (e && e.type === 'keydown' && e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
-      if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // a corner flag plays instead
+      if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // a corner flag or the guard plays instead
       if (e) { e.preventDefault(); e.stopPropagation(); }
       document.body.classList.remove('bgfocus'); hint.remove();
       ['pointerdown', 'keydown'].forEach(function (t) { document.removeEventListener(t, back, true); });
@@ -3256,7 +3256,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.49', BUILD = '2026.12.27-b54';
+  var VERSION = '0.9.0.50', BUILD = '2026.12.27-b55';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4825,7 +4825,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xpeck,.xhop,.xflag,.xrope,.xalarm,.xsweep,.xbreathe,.xbob,.xboom';
+  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xspin,.xwalk,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xsell,.xnod,.xguard,.xhop,.xflag,.xrope,.xgrip,.xalarm,.xsweep,.xbreathe,.xbob,.xboom';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -4869,9 +4869,28 @@
   var flagTaps = 0, flagBusy = 0;
   function pitchFlags() { return activeScene === 'pitch' && !$('seasonBg').hidden ? Array.prototype.slice.call($('seasonBg').querySelectorAll('.mover.pflag')) : []; }
   function flagAt(x, y) {
-    var hit = -1;
+    var hit = -1, g = guardEl();
+    if (g) { var b = g.getBoundingClientRect(), pad = Math.max(6, (52 - b.width) / 2); return x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad ? 100 : -1; }
     pitchFlags().forEach(function (el, i) { var r = el.getBoundingClientRect(), px2 = Math.max(10, (48 - r.width) / 2), py2 = Math.max(8, (48 - r.height) / 2); if (x >= r.left - px2 && x <= r.right + px2 && y >= r.top - py2 && y <= r.bottom + py2) hit = i; });
     return hit;
+  }
+  // Counter-Snipe's guard: a tap makes him jump, half awake. He looks round, sees nothing, and dozes off again.
+  function guardEl() { return activeScene === 'prison' && !$('seasonBg').hidden ? $('seasonBg').querySelector('.mover.xguard') : null; }
+  var guardUntil = 0;
+  function guardWake() {
+    var el = guardEl(), bg = $('seasonBg'), now = performance.now(); if (!el || now < guardUntil) return;
+    guardUntil = now + 4000; track('prison_guard', {});
+    el.classList.add('awake'); bg.classList.add('guardup');
+    [392, 587.33, 493.88].forEach(function (f, i) { pluck(f, i * 0.05, 0.08, 0.2); });
+    if (!reduced) el.animate([{ transform: 'none' }, { transform: 'translateY(-17%) rotate(3deg)', offset: 0.18 }, { transform: 'translateY(2%) rotate(-2deg)', offset: 0.4 }, { transform: 'translateY(-4%) rotate(1deg)', offset: 0.6 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
+    // Heavy lids again: he sinks, and is gone.
+    setTimeout(function () {
+      if (!el.isConnected) { bg.classList.remove('guardup'); return; }
+      var rest = function () { el.classList.remove('awake'); bg.classList.remove('guardup'); };
+      [220, 164.81].forEach(function (f, i) { pluck(f, i * 0.16, 0.05, 0.5); });
+      if (reduced) { rest(); return; }
+      el.animate([{ transform: 'none' }, { transform: 'translateY(4%) rotate(-3deg)' }], { duration: 480, easing: 'ease-in' }).onfinish = function () { rest(); el.animate([{ transform: 'translateY(4%)' }, { transform: 'none' }], { duration: 500, easing: 'ease-out' }); };
+    }, 2700);
   }
   // Where a flag's pole meets the grass, inside the layer the scene is drawn in (it may be panning).
   function flagFoot(el, layer) { var p = el.querySelector('.ppole').getBoundingClientRect(), l = layer.getBoundingClientRect(); return { x: p.left + p.width / 2 - l.left, y: p.bottom - l.top, tall: p.height }; }
@@ -4904,6 +4923,7 @@
   }
   // Tapped: a ball flies in, from the far side of the screen or from above, and smacks into that flag's pole.
   function flagPlay(i) {
+    if (i === 100) { guardWake(); return; }
     var el = pitchFlags()[i], now = performance.now(); if (!el || now < flagBusy) return;
     flagBusy = now + (reduced ? 700 : 1500);
     var side = i ? 1 : -1, layer = flagLayer();
@@ -4940,7 +4960,7 @@
     var down = null;
     document.addEventListener('pointerdown', function (ev) { down = [ev.clientX, ev.clientY]; }, true);
     document.addEventListener('click', function (ev) {
-      if (activeScene !== 'pitch' || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
+      if ((activeScene !== 'pitch' && activeScene !== 'prison') || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
       if (ev.target.closest && ev.target.closest('button,a,input,select,label,.chip,#sheetHost')) return;
       var i = flagAt(ev.clientX, ev.clientY); if (i < 0) return;
       // An arrow under the finger is a move, not a flag.
