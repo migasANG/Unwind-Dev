@@ -29,14 +29,16 @@
   }
   function glOnline() {
     var html = '<div class="row" id="glChoiceCard"><h2>With a friend, online</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
-      '<p class="note">One of you hosts and sends the room code; the other enters it. Seat 1 keeps the lighthouse, seat 2 sails. Talk to each other while you play, by call or side by side.</p>' +
-      '<button class="obig" id="glHost"><b>Host a room</b><span>Send your friend the room code.</span></button>' +
+      '<p class="note">One of you hosts and sends the room code; the others enter it. Seat 1 keeps the lighthouse, the others sail. Talk to each other while you play, by call or side by side.</p>' +
+      '<button class="obig" id="glHost"><b>Host a room for two</b><span>Send your friend the room code.</span></button>' +
+      '<button class="obig" id="glHost5"><b>Host a room for five</b><span>One keeper and four captains, each with a boat of their own.</span></button>' +
       '<button class="obig" id="glCode"><b>Enter a room code</b><span>Your friend sent you a code.</span></button>' +
       '<button class="tomenu" id="glBack">Back</button>';
     var s = sheetInPlace(html);
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#glBack').onclick = glChoice;
-    s.querySelector('#glHost').onclick = function () { track('gl_story_play', { how: 'online' }); lobby = null; hostOnline(this, { mode: 'guide', gv: 3, gsize: GL_STORY.size, ghard: GL_STORY.hard }); };
+    s.querySelector('#glHost').onclick = function () { track('gl_story_play', { how: 'online' }); lobby = null; hostOnline(this, { mode: 'guide', gv: 4, gsize: GL_STORY.size, ghard: GL_STORY.hard }); };
+    s.querySelector('#glHost5').onclick = function () { track('gl_story_play', { how: 'online5' }); lobby = null; hostOnline(this, { mode: 'guide', gv: 4, players: 5, gsize: GL_STORY.size, ghard: GL_STORY.hard }); };
     s.querySelector('#glCode').onclick = function () { onlineSheet('home', 0, '', true); };
   }
 

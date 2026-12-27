@@ -1,9 +1,9 @@
-  /* ---------- Guiding Light (online, two players; or one device from the end of the Fables) ----------
+  /* ---------- Guiding Light (online, two or five players; or one device from the end of the Fables) ----------
      The rules live in guide3.js. Each phone shows only its own role's view:
      - the keeper sees the real sea only in the 7.5 s beam (and the boat, if the beam finds it), and otherwise an old
        paper chart that only holds what they drew;
      - the captain only ever sees a green radar screen: the keeper's chart, the boat, the lighthouse, traps, and the
-       deep treasure and serpents inside the radar's circle.
+       deep treasure inside the radar's circle (never serpents: only the keeper can warn about those).
      The screen uses the game's usual header and footer, and the chart can be zoomed. */
   var G3 = window.UnwindGuide3, g3 = null, g3ctx = null, g3w = 0, g3h = 0, g3dpr = 1;
   var G3_PHASE = { start: 'Get ready', light: 'Light', write: 'Chart', boat: 'Sailing', next: 'Turn over', over: 'Game over' };
@@ -36,21 +36,23 @@
   var G3_ROT = { n: -Math.PI / 2, e: 0, s: Math.PI / 2, w: Math.PI };
 
   /* ---------- The menu (online) ---------- */
+  var G3_PLAYERS_SAY = { 2: 'One keeper and one captain', 5: 'One keeper and four captains, each with a boat of their own' };
   function guide3Menu() {
-    var o = load('unwind.guide3Opts', { size: 0, hard: false });
+    var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (o.players !== 5) o.players = 2;
     var seg = function (key, opts) { return '<div class="sizes lseg ' + (opts.length === 3 ? 'o3' : '') + '" role="group">' + opts.map(function (v) { return '<button data-g3="' + key + '" data-v="' + v[0] + '" aria-pressed="' + (String(o[key]) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>'; };
     var html = '<div class="row" id="g3MenuCard"><h2>Guiding Light</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
-      '<p class="note">A game of memory and talk for two, online. The keeper sees the real sea only in short flashes of the lighthouse beam and draws the chart from memory. The captain never sees the sea: only that chart on a radar screen, with the coordinates, deep treasure and serpents. Talk to each other!</p>' +
+      '<p class="note">A game of memory and talk, online, for two or for five. The keeper sees the real sea only in short flashes of the lighthouse beam and draws the chart from memory. The captains never see the sea: only that chart on a radar screen, with the coordinates and deep treasure. Talk to each other!</p>' +
+      '<div class="setting"><span>Players<small>' + G3_PLAYERS_SAY[o.players] + '</small></span></div>' + seg('players', [[2, '2 players'], [5, '5 players']]) +
       '<div class="setting"><span>Map size<small>A new map is made every game</small></span></div>' + seg('size', [[0, 'Small'], [1, 'Medium'], [2, 'Large']]) +
       '<div class="setting"><span>Difficulty<small>' + (o.hard ? 'Two moves a turn, more tall rocks, gusts and serpents, 2 sailors' : 'Three moves a turn, 3 sailors') + '</small></span></div>' + seg('hard', [[false, 'Normal'], [true, 'Hard']]) +
-      '<button class="obig" id="g3Host"><b>Host a room</b><span>Send your partner the room code. Seat 1 keeps the lighthouse, seat 2 sails.</span></button>' +
+      '<button class="obig" id="g3Host"><b>Host a room</b><span>Send the room code to whoever is playing. Seat 1 keeps the lighthouse, the others sail.</span></button>' +
       '<button class="obig" id="g3Code"><b>Enter a room code</b><span>Your partner sent you a code.</span></button>' +
       '<button class="obig" id="g3One"><b>On one device</b><span>Pass the phone between the keeper and the captain. At the end of the Fables.</span></button>' +
       '<div class="chapter">How to play</div><div class="modes"><button id="g3Tut"><b>How Guiding Light works</b><span>Both roles, the light, the chart and the radar.</span></button></div>';
     var s = $('g3MenuCard') ? sheetInPlace(html) : sheet(html, 'tall lobby');
     s.querySelector('#x').onclick = closeSheet;
-    s.querySelectorAll('[data-g3]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-g3'), v = b.getAttribute('data-v'); o[k] = k === 'size' ? +v : v === 'true'; save('unwind.guide3Opts', o); guide3Menu(); }; });
-    s.querySelector('#g3Host').onclick = function () { lobby = null; hostOnline(this, { mode: 'guide', gv: 3, gsize: o.size, ghard: o.hard }); };
+    s.querySelectorAll('[data-g3]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-g3'), v = b.getAttribute('data-v'); o[k] = k === 'size' || k === 'players' ? +v : v === 'true'; save('unwind.guide3Opts', o); guide3Menu(); }; });
+    s.querySelector('#g3Host').onclick = function () { lobby = null; hostOnline(this, { mode: 'guide', gv: 4, players: o.players, gsize: o.size, ghard: o.hard }); };
     s.querySelector('#g3Code').onclick = function () { onlineSheet('home', 0, '', true); };
     s.querySelector('#g3Tut').onclick = function () { g3Help('all', guide3Menu); };
     s.querySelector('#g3One').onclick = function () { levelsSheet('poems', false, 'light3'); };
@@ -65,8 +67,8 @@
     talk: ['Talk to each other', 'Talking is the game. Captain: say your square, and what the radar shows. Keeper: say what you saw and where, and help plan the way. Ask questions! Tap any square to ping it on your partner\'s screen.'],
     light: ['The keeper: the light', 'Each turn starts with the light. Drag to aim the beam: for 7.5 seconds you see the real sea. Rocks, tall rocks (they hide what is behind them), whirlpools, gusts of wind, floating treasure, serpents, and the boat if the beam finds it. Remember all you can! Done ends it early.'],
     chart: ['The keeper: the chart', 'Then the light goes out and you have 30 seconds to draw on your chart from memory. Tap a square and pick what is there. The captain sees your drawings on the radar as you make them. Done ends it early.'],
-    trap: ['The keeper: traps', 'While drawing, you can also throw one trap a turn: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It lasts 3 turns. A serpent that swims onto it or next to it, diagonals too, is stunned for 3 turns: it sinks and cannot bite.'],
-    radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: deep treasure and serpents. Tell the keeper where you are, and what you see.'],
+    trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 3 turns: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It goes off when you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. If it catches nothing it tries again next turn, for 3 turns in all.'],
+    radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: deep treasure. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 3 moves (2 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite, unless the serpent is stunned. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Half the treasure lies deep, where only the radar sees it; half floats, where only the light shows it. Sailing over any treasure finds it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
@@ -219,21 +221,21 @@
         say(u4 < 3000 ? 'Tap a square, then pick what you saw there' : u4 < 6000 ? 'Draw from memory: you have 30 seconds' : 'The captain sees every drawing at once');
       } else if (page === 'trap') {
         var u5 = t % 9000;
-        view(K, 'paper', 0, half - 1, H, now, false, function (G) { G.phase = 'write'; marks(G, 3); if (u5 > 1200) G.traps = [{ x: 4, y: 1, until: 3, turn: 1 }]; });
+        view(K, 'paper', 0, half - 1, H, now, false, function (G) { G.phase = 'write'; marks(G, 3); if (u5 > 1200 && u5 < 4200) G.traps = [{ x: 4, y: 1, until: 3, turn: 1 }]; });
         view(Bt, 'sea', half + 1, half - 1, H, now, false, function (G) {
-          G.boat = { x: 0, y: 5 }; if (u5 > 1200) G.traps = [{ x: 4, y: 1, until: 3, turn: 1 }];
-          if (u5 > 3800) { G.serpents[0].x = 5; G.serpents[0].y = 1; } if (u5 > 4600) G.serpents[0].stun = 3;
+          G.boat = { x: 0, y: 5 }; if (u5 > 1200) G.traps = u5 > 4200 ? [] : [{ x: 4, y: 1, until: 3, turn: 1 }];
+          if (u5 > 4200) G.serpents[0].stun = 3;
         });
         if (u5 > 400 && u5 < 1800) finger(K, 4, 1, u5 - 400);
         c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(half - 1, 0, 2, H);
         tag('Keeper\'s chart', 8, 8); tag('The real sea', W - 8, 8, false, true);
-        say(u5 < 3000 ? 'While drawing, throw one trap a turn' : u5 < 6000 ? 'A serpent next to it, even on a diagonal, is caught' : 'It is stunned for 3 turns: it sinks and cannot bite');
+        say(u5 < 3000 ? 'Throw a trap next to a serpent: one every 3 turns' : u5 < 6000 ? 'It goes off when the drawing is done, before the boat sails' : 'It is stunned for 3 turns: it sinks and cannot bite');
       } else if (page === 'radar') {
         var u6 = t % 9000;
         view(Bt, 'radar', 0, W, H, now, false, function (G) { G.phase = 'write'; marks(G, 5); });
         if (u6 < 3000) { var bq = at(Bt, 0, 5); c.strokeStyle = 'rgba(255,224,138,' + (0.5 + 0.5 * Math.sin(now / 200)) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(bq.x, bq.y, Bt.cam.cs * 0.85, 0, 7); c.stroke(); }
         tag('Captain', 8, 8);
-        say(u6 < 3000 ? 'Your boat and its square: A6' : u6 < 6000 ? 'Inside the circle: deep treasure and serpents' : 'The rest is the keeper\'s chart: ask about it!');
+        say(u6 < 3000 ? 'Your boat and its square: A6' : u6 < 6000 ? 'Inside the circle: deep treasure, but never serpents' : 'The rest is the keeper\'s chart: ask about it!');
       } else if (page === 'sail') {
         var u7 = t % 9000;
         view(Bt, 'radar', 0, W, H, now, false, function (G) {
@@ -298,14 +300,16 @@
 
   /* ---------- Starting ---------- */
   function onGuide3Start(m, you) {
-    var S = m.settings;
+    var S = m.settings, names = [];
+    (m.seats || []).forEach(function (p) { if (p.seat > 0) names[p.seat - 1] = p.name; });
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard }, you === 0 ? 'keeper' : 'boat', false, -1);
+    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players === 5 ? 4 : 1 }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
     netSend({ t: 'loaded' });
   }
-  function g3Init(seed, opts, role, local, bu) {
+  function g3Init(seed, opts, role, local, bu, at, names) {
     g3 = { G: G3.create(seed, opts), seed: seed, opts: opts, role: role, local: local, bu: bu, applied: 0, until: 0, angle: 0, picker: null, pickWind: false,
-      plan: '', pings: [], anim: null, sent: {}, cover: null, zoom: 1, vx: 0, vy: 0, ptrs: {}, crew: -1 };
+      plan: '', pings: [], anim: null, sent: {}, cover: null, zoom: 1, vx: 0, vy: 0, ptrs: {}, crew: -1, at: at || 0, names: names || [], anims: [] };
+    G3.look(g3.G, g3.at);
     var el = g3El();
     el.hidden = false; g3RoleClass();
     el.querySelector('.g-cover').hidden = true;
@@ -317,7 +321,12 @@
     if (!(progress.tutorials && progress.tutorials.guide3)) { progress.tutorials = progress.tutorials || {}; progress.tutorials.guide3 = 1; save('unwind.progress2', progress); g3Help('all'); }
     if (!g3.loop) g3Loop();
   }
-  function g3RoleClass() { var el = g3El(); el.classList.toggle('g3-keeper', g3.role === 'keeper'); el.classList.toggle('g3-boat', g3.role === 'boat'); }
+  // More than one captain: the fleet.
+  function g3Fleet() { return !!g3 && !!g3.G.boats && g3.G.boats.length > 1; }
+  function g3Name(i) { return g3.names[i] || 'Boat ' + (i + 1); }
+  function g3Mine() { return !g3.G.boats || G3.atSea(g3.G.boats[g3.at]); }
+  var G3_FLEET = ['#7dffb0', '#ffd678', '#8fc7ff', '#ff9fd0'];
+  function g3RoleClass() { var el = g3El(); el.classList.toggle('g3-fleet', g3Fleet()); el.classList.toggle('g3-keeper', g3.role === 'keeper'); el.classList.toggle('g3-boat', g3.role === 'boat'); }
   function g3Paint() { g3.paint = { n: g3.G.n, grid: g3.G.grid.map(function (t) { return t === G3.ROCK ? Gd.ROCK : t === G3.TALL ? Gd.BIG : t === G3.WHIRL ? Gd.WHIRL : Gd.WATER; }) }; }
   function closeGuide3() {
     if (!g3) return;
@@ -329,7 +338,7 @@
   function g3Leave(then) {
     if (!g3) { if (then) then(); return; }
     var local = g3.local;
-    var s = sheet('<h2>Leave this game?</h2><p>' + (local ? 'This sea will be lost.' : 'Your partner will be left alone at sea.') + '</p><button class="primary" id="g3Stay">Keep playing</button><button class="secondary" id="g3Go">Leave</button>', 'start');
+    var s = sheet('<h2>Leave this game?</h2><p>' + (local ? 'This sea will be lost.' : !g3Fleet() ? 'Your partner will be left alone at sea.' : g3.role === 'keeper' ? 'Without the keeper, the voyage ends for everyone.' : 'The others will sail on without you.') + '</p><button class="primary" id="g3Stay">Keep playing</button><button class="secondary" id="g3Go">Leave</button>', 'start');
     s.querySelector('#g3Stay').onclick = closeSheet;
     s.querySelector('#g3Go').onclick = function () { closeSheet(); closeGuide3(); if (!local) { netSend({ t: 'leave' }); netClose(); } if (then) then(); };
   }
@@ -345,7 +354,7 @@
     var G = g3.G, before = G.phase;
     g3Apply(g3.role, act, 0);
     if (!g3 || G.phase === before || G.ended) return;
-    var who = g3Holder(G.phase), ms = G3.PHASE_MS[G.phase] || 0;
+    var who = g3Holder(G.phase), ms = G3.phaseMs(G, G.phase);
     if (who !== g3.role) { g3.role = who; g3RoleClass(); g3Cover(ms); }
     else if (ms) g3.until = performance.now() + ms;
     g3Hud();
@@ -421,9 +430,9 @@
   }
 
   /* ---------- Actions and the server's messages ---------- */
-  function g3Apply(role, act, ms) {
-    var G = g3.G, before = G.phase, lives = G.lives, got = G.got;
-    var res = G3.apply(G, role, act);
+  function g3Apply(role, act, ms, at) {
+    var G = g3.G, before = G.phase, lives = G.lives, got = G.got, fleet = g3Fleet();
+    var res = G3.apply(G, role, act, at);
     if (!res.ok) return;
     if (ms) g3.until = performance.now() + ms;
     if (G.phase !== before) {
@@ -431,32 +440,45 @@
       // A new plan every turn: last turn's moves are never carried over.
       if (G.phase === 'boat' || G.phase === 'light') g3.plan = '';
     }
-    if (act.a === 'ping') { g3.pings.push({ x: act.x, y: act.y, role: role, t0: performance.now() }); pluck(role === g3.role ? 880 : 1046.5, 0, 0.04, 0.5); }
+    if (act.a === 'ping') { g3.pings.push({ x: act.x, y: act.y, role: role, at: at || 0, t0: performance.now() }); pluck(role === g3.role ? 880 : 1046.5, 0, 0.04, 0.5); }
     if (act.a === 'mark') pluck(587.33, 0, 0.03, 0.25);
     if (G.phase === 'light' && before !== 'light') { pluck(659.25, 0, 0.05, 1.2); pluck(987.77, 0.08, 0.04, 1.4); }
-    if (G.last && before === 'boat' && G.phase !== 'boat') {
-      g3.anim = { t0: performance.now(), path: G.last.path };
-      var lines = [];
-      G.last.events.forEach(function (e) {
+    // The keeper's traps go off as the drawing ends.
+    if (before === 'write' && G.phase === 'boat' && G.caught.length) {
+      G.caught.forEach(function (q, i) { setTimeout(function () { if (g3) g3Toast('Trap at ' + G3.coord(q.x, q.y) + ': serpent stunned for 3 turns!'); }, 250 + i * 1500); });
+      [392, 587.33, 783.99].forEach(function (f, i) { pluck(f, 0.1 + i * 0.09, 0.05, 0.6); });
+    }
+    if (before === 'boat' && G.phase !== 'boat') {
+      var t0 = performance.now(), lines = [];
+      G.boats.forEach(function (b, i) { g3.anims[i] = b.last && b.last.path.length > 1 ? { t0: t0, path: b.last.path } : null; });
+      g3.anim = g3.anims[g3.at];
+      G.boats.forEach(function (b, i) { if (!b.last) return;
+      // The keeper hears about every boat. A captain hears about their own, and of the others only who got home or sank.
+      var own = g3.role === 'boat' && i === g3.at, tell = own || g3.role === 'keeper' || !fleet, who = fleet && !own ? g3Name(i) + ': ' : '';
+      if (fleet && b.last.events.some(function (e) { return e.e === 'home'; })) lines.push([own ? 'You are home!' : g3Name(i) + ' is home!', false]);
+      b.last.events.forEach(function (e) {
+        if (!tell) return;
         var where = e.x !== undefined ? G3.coord(e.x, e.y) : '';
         var text = e.e === 'rock' ? (e.tall ? 'Crash on a tall rock at ' : 'Crash on a rock at ') + where + '. A sailor is lost!' : e.e === 'whirl' ? 'A whirlpool at ' + where + ' spun the boat away!' : e.e === 'wind' ? 'A gust at ' + where + ' blew the boat on!' : e.e === 'treasure' ? 'Treasure found at ' + where + '!' : e.e === 'bite' ? 'A serpent struck at ' + where + '. A sailor is lost!' : e.e === 'edge' ? 'That is the edge of the map.' : e.e === 'home' ? 'Home! The boat reached the lighthouse.' : e.e === 'stun' ? 'A serpent swam into the trap at ' + where + ' and sank, stunned!' : '';
-        if (text) lines.push([text, e.e === 'rock' || e.e === 'bite']);
+        if (text) lines.push([who ? who + tr3(text) : text, e.e === 'rock' || e.e === 'bite']);
       });
+      if (fleet && b.lost) lines.push([own ? 'Your boat is lost.' : g3Name(i) + ' is lost at sea.', true]); });
       lines.forEach(function (l, i) { setTimeout(function () { if (g3) g3Toast(l[0], l[1]); }, 400 + i * 1300); });
       if (G.lives < lives) { pluck(130.8, 0.3, 0.08, 0.6); pluck(110, 0.42, 0.08, 0.7); }
       if (G.got > got) { [783.99, 987.77, 1174.66].forEach(function (f, i) { pluck(f, 0.3 + i * 0.08, 0.05, 0.6); }); }
     }
     g3Hud();
+    if (act.a === 'drop') g3Toast(g3Name(at) + ' left. Their boat sails home without them.');
     if (g3.helpQueued && !G3.PHASE_MS[G.phase]) { g3.helpQueued = false; setTimeout(function () { if (g3 && !G.ended) g3Help(g3.role); }, G.last ? 1800 : 0); }
     if (G.ended && !g3.endShown) { g3.endShown = true; setTimeout(g3End, 2200); }
   }
   function onGuide3Event(m) {
     if (!g3) return;
-    if (m.t === 'gact') { if (m.n === undefined || m.n === g3.applied) { g3.applied++; g3Apply(m.role, m.act, m.ms); } return; }
+    if (m.t === 'gact') { if (m.n === undefined || m.n === g3.applied) { g3.applied++; g3Apply(m.role, m.act, m.ms, m.at); } return; }
     if (m.t === 'log') {
-      (m.events || []).filter(function (e) { return e.t === 'gact'; }).forEach(function (e) { if (e.n >= g3.applied) { g3.applied = e.n + 1; G3.apply(g3.G, e.role, e.act); } });
+      (m.events || []).filter(function (e) { return e.t === 'gact'; }).forEach(function (e) { if (e.n >= g3.applied) { g3.applied = e.n + 1; G3.apply(g3.G, e.role, e.act, e.at); } });
       g3.until = m.phaseLeft ? performance.now() + m.phaseLeft : 0;
-      g3.anim = null; g3Hud();
+      g3.anim = null; g3.anims = []; g3.plan = g3.G.plan || ''; g3Hud();
       if (g3.G.ended && !g3.endShown) { g3.endShown = true; g3End(); }
       return;
     }
@@ -476,6 +498,7 @@
     if (m.t === 'votes') { var vb = $('sheetHost').querySelector('#again'); if (vb) vb.textContent = 'Play again (' + m.count + '/' + m.total + ')'; return; }
   }
   function g3Send(act) { if (g3.local) g3Local(act); else netSend({ t: 'gact', act: act }); }
+  function tr3(t) { return window.UnwindI18n ? window.UnwindI18n.t(t) : t; }
   // When a timed step runs out, its owner's phone asks the server to move on (once; the server checks the clock).
   function g3Clock(now) {
     var G = g3.G, p = G.phase;
@@ -483,7 +506,7 @@
     var owner = p === 'boat' ? 'boat' : 'keeper';
     if (g3.role !== owner && now < g3.until + 2500) return;   // the other phone steps in if the owner's is slow
     g3.sent[p] = 1;
-    if (p === 'boat' && g3.role === 'boat' && g3.plan !== G.plan) g3Send({ a: 'route', steps: g3.plan });
+    if (p === 'boat' && g3.role === 'boat' && g3Mine() && !G.boat.ready && g3.plan !== G.plan) g3Send({ a: 'route', steps: g3.plan });
     g3Send({ a: 'advance', p: p });
   }
 
@@ -501,6 +524,7 @@
       crew.querySelector('b').textContent = Math.max(0, G.lives) + '/' + G.maxLives;
       crew.setAttribute('aria-label', 'Sailors: ' + Math.max(0, G.lives) + ' of ' + G.maxLives);
     }
+    g3FleetRow();
     el.querySelector('.g3-turn b').textContent = String(Math.max(1, G.turn));
     el.querySelector('.g3-gold b').textContent = G.got + '/' + G.treasure.length;
     if (g3.shownPhase !== G.phase) {
@@ -511,10 +535,12 @@
       ph.className = 'g3-phase ' + G.phase;
     }
     var msg = '', btns = '';
-    if (G.ended) msg = G.ended === 'won' ? 'Home! The boat reached the lighthouse.' : 'The boat is lost.';
+    var fleet = g3Fleet(), mine = g3Mine(), asea = fleet ? G.boats.filter(G3.atSea) : [], set = asea.filter(function (b) { return b.ready; }).length;
+    if (G.ended) msg = fleet ? (G.ended === 'won' ? 'The voyage is over: ' + G.boats.filter(function (b) { return b.home; }).length + ' of 4 boats made it home.' : 'Every boat is lost.') : G.ended === 'won' ? 'Home! The boat reached the lighthouse.' : 'The boat is lost.';
+    else if (fleet && me === 'boat' && !mine && G.phase !== 'start' && G.phase !== 'next') msg = G.boat.home ? 'You are home! Tap a square to ping it and help the others.' : 'Your boat is lost. Tap a square to ping it and help the others.';
     else if (G.phase === 'start' || G.phase === 'next') {
-      if (me === 'boat') { msg = G.phase === 'start' ? 'When you are both ready, start the first turn.' : 'Talk it over, then start the next turn.'; btns = '<button class="primary" id="g3NextBtn">' + (G.phase === 'start' ? 'Start' : 'Next turn') + '</button>'; }
-      else msg = G.phase === 'start' ? 'Waiting for the captain to start. Get ready to look hard!' : 'Waiting for the captain to start the next turn.';
+      if (me === 'boat') { msg = G.phase === 'start' ? (fleet ? 'When everyone is ready, any captain starts the first turn.' : 'When you are both ready, start the first turn.') : 'Talk it over, then start the next turn.'; btns = '<button class="primary" id="g3NextBtn">' + (G.phase === 'start' ? 'Start' : 'Next turn') + '</button>'; }
+      else msg = G.phase === 'start' ? (fleet ? 'Waiting for a captain to start. Get ready to look hard!' : 'Waiting for the captain to start. Get ready to look hard!') : (fleet ? 'Waiting for a captain to start the next turn.' : 'Waiting for the captain to start the next turn.');
     } else if (G.phase === 'light') {
       if (me === 'keeper') { msg = 'Drag to aim the light. Remember everything you see!'; btns = '<button class="primary" id="g3LightDone">Done</button>'; }
       else msg = 'The keeper is studying the sea…';
@@ -523,10 +549,11 @@
       if (me === 'keeper') { msg = 'Tap a square to draw what you saw.'; btns = '<button class="primary" id="g3Done">Done</button>'; }
       else msg = 'The keeper is drawing the chart. Tap a square to ping it.';
     } else if (G.phase === 'boat') {
-      if (me === 'boat') {
+      if (me === 'boat' && G.boat.ready) msg = 'Ready! Waiting for the other captains (' + set + ' of ' + asea.length + ').';
+      else if (me === 'boat') {
         msg = g3.plan ? G3.planPath(G, g3.plan).map(function (p) { return G3.coord(p[0], p[1]); }).join(' → ') : 'Tap a square next to the boat. Up to ' + G.steps + ' moves.';
-        btns = '<button id="g3Undo"' + (g3.plan ? '' : ' disabled') + '>Undo</button><button class="primary" id="g3Ready">Sail</button>';
-      } else msg = 'The captain is planning the route. Tap a square to ping it.';
+        btns = '<button id="g3Undo"' + (g3.plan ? '' : ' disabled') + '>Undo</button><button class="primary" id="g3Ready">' + (fleet ? 'Ready' : 'Sail') + '</button>';
+      } else msg = fleet ? 'The captains are planning (' + set + ' of ' + asea.length + ' ready). Tap a square to ping it.' : 'The captain is planning the route. Tap a square to ping it.';
     }
     if (g3.cover) { msg = ''; btns = ''; }
     el.querySelector('.g-msg').textContent = msg;
@@ -538,6 +565,17 @@
     if (q('#g3Ready')) q('#g3Ready').onclick = function () { this.disabled = true; g3.sent.boat = 1; g3Send({ a: 'route', steps: g3.plan }); g3Send({ a: 'ready' }); };
     if (q('#g3Undo')) q('#g3Undo').onclick = function () { g3SetPlan(g3.plan.slice(0, -1)); };
     if (!g3.picker) el.querySelector('.g3-picker').hidden = true;
+  }
+  // The fleet: every boat's captain, their sailors, and who is home or lost. Only with four captains.
+  function g3FleetRow() {
+    var row = g3El().querySelector('.g3-fleetrow'), G = g3.G;
+    row.hidden = !g3Fleet();
+    if (row.hidden) return;
+    var html = G.boats.map(function (b, i) {
+      var st = b.home ? 'home' : b.left || b.lost ? 'gone' : G.phase === 'boat' && b.ready ? 'set' : '';
+      return '<span class="' + st + (g3.role === 'boat' && i === g3.at ? ' me' : '') + '"><i style="background:' + G3_FLEET[i] + '"></i><b class="notr">' + g3Name(i).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><em class="notr">' + (b.home ? '⚓' : b.left || b.lost ? '×' : '♥'.repeat(b.lives)) + (st === 'set' ? ' ✓' : '') + '</em></span>';
+    }).join('');
+    if (row.dataset.now !== html) { row.dataset.now = html; row.innerHTML = html; }
   }
   function g3SetPlan(p) { g3.plan = p; g3Send({ a: 'route', steps: p }); pluck(523.25, 0, 0.03, 0.2); g3Hud(); }
   function g3Toast(text, bad) {
@@ -629,7 +667,7 @@
     var left = G3.PHASE_MS[G.phase] && g3.until ? Math.max(0, g3.until - now) : 0;
     var timed = G3.PHASE_MS[G.phase] && (g3.until || g3.paused), secs = timed ? (g3.paused ? '❚❚' : Math.ceil(left / 1000) + 's') : '', ph = el.querySelector('.g3-phase');
     if (ph.dataset.secs !== secs) { ph.dataset.secs = secs; ph.querySelector('span').textContent = secs; ph.classList.toggle('timed', !!secs); ph.classList.toggle('low', !!secs && !g3.paused && left < 5000); }
-    ph.querySelector('.g3-bar i').style.transform = 'scaleX(' + (timed ? (g3.paused ? 1 : left / G3.PHASE_MS[G.phase]) : 0) + ')';
+    ph.querySelector('.g3-bar i').style.transform = 'scaleX(' + (timed ? (g3.paused ? 1 : left / G3.phaseMs(G, G.phase)) : 0) + ')';
     var cam = g3Cam(), view;
     if (G.ended) view = 'sea';
     else if (g3.role === 'boat') view = 'radar';
@@ -644,7 +682,7 @@
     var X = function (x) { return cam.ox + x * cam.cs; }, Y = function (y) { return cam.oy + y * cam.cs; }, cs = cam.cs;
     g3.pings = g3.pings.filter(function (p) { return now - p.t0 < 2600; });
     g3.pings.forEach(function (p) {
-      var u = Math.max(0, now - p.t0) / 2600, px2 = X(p.x) + cs / 2, py2 = Y(p.y) + cs / 2, col = view === 'paper' ? '163,41,28' : p.role === 'keeper' ? '255,214,120' : '125,255,154';
+      var u = Math.max(0, now - p.t0) / 2600, px2 = X(p.x) + cs / 2, py2 = Y(p.y) + cs / 2, col = view === 'paper' ? '163,41,28' : p.role === 'keeper' ? '255,214,120' : g3Fleet() ? [parseInt(G3_FLEET[p.at].slice(1, 3), 16), parseInt(G3_FLEET[p.at].slice(3, 5), 16), parseInt(G3_FLEET[p.at].slice(5), 16)].join() : '125,255,154';
       for (var q = 0; q < 2; q++) { var v = (u * 2 + q * 0.5) % 1; c.strokeStyle = 'rgba(' + col + ',' + (1 - v) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(px2, py2, cs * (0.3 + v * 0.9), 0, 7); c.stroke(); }
     });
     if (g3.picker) { c.strokeStyle = view === 'paper' ? '#a3291c' : '#ffe9a8'; c.lineWidth = 2.5; c.strokeRect(X(g3.picker[0]) + 1, Y(g3.picker[1]) + 1, cs - 2, cs - 2); }
@@ -700,8 +738,14 @@
     G.serpents.forEach(function (s) {
       if (!lit[s.y * G.n + s.x]) return; if (s.stun) guideBubbles(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); else g3SeaSerpent(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); });
     g3Lighthouse(c, cam, lighting ? 0.9 : 0.45);
-    var bp = g3BoatPos(now);
-    if (lit[Math.round(bp.y) * G.n + Math.round(bp.x)]) g3Boat(c, X(bp.x) + cs / 2, Y(bp.y) + cs / 2, cs, now);
+    (g3Fleet() ? G.boats : [null]).forEach(function (b, i) {
+      if (b && (b.lost || b.left)) return;
+      var bp = b ? g3BoatPos(now, i) : g3BoatPos(now); if (!lit[Math.round(bp.y) * G.n + Math.round(bp.x)]) return;
+      if (b && b.home) bp = { x: bp.x + (i - 1.5) * 0.5, y: bp.y };
+      if (b) { c.fillStyle = G3_FLEET[i]; c.globalAlpha = 0.35; c.beginPath(); c.arc(X(bp.x) + cs / 2, Y(bp.y) + cs / 2, cs * 0.46, 0, 7); c.fill(); c.globalAlpha = 1; }
+      g3Boat(c, X(bp.x) + cs / 2, Y(bp.y) + cs / 2, cs, now);
+      if (b) { c.font = '700 ' + Math.max(9, Math.round(cs * 0.3)) + 'px Fredoka, system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = 'rgba(6,10,28,.85)'; var nm = g3Name(i).slice(0, 8), ny = Y(bp.y) + cs * 1.02; c.strokeText(nm, X(bp.x) + cs / 2, ny); c.fillStyle = G3_FLEET[i]; c.fillText(nm, X(bp.x) + cs / 2, ny); }
+    });
     g3Labels(c, cam, 'rgba(238,240,255,.7)', '#060a1c');
   }
   // A sea serpent, like the one in the chart's margin come to life: humps and a tall neck, bobbing in the waves.
@@ -965,7 +1009,7 @@
     g3Traps(c, cam, now, 'radar');
     g3Crashes(c, cam);
     g3Put(c, g3Pic('radar', 'light'), X(G.c) + cs / 2, Y(G.c) + cs / 2, cs * 48 / 40);
-    if (!G.ended && G.phase !== 'start') {
+    if (!G.ended && G.phase !== 'start' && g3Mine()) {
       var R = G3.RADAR, rr = R * 1.05 * cs, sweep = (now / 2400) % 1 * Math.PI * 2;
       c.save(); c.beginPath(); c.rect(X(0), Y(0), n * cs, n * cs); c.clip();
       c.save(); c.beginPath(); c.arc(bx, by, rr, 0, 7); c.clip();
@@ -980,12 +1024,11 @@
       c.restore();
       if (!g3.anim) G3.radar(G).forEach(function (b) {
         var cx = X(b.x) + cs / 2, cy = Y(b.y) + cs / 2;
-        if (b.stun) { g3Put(c, g3Pic('radar', 'stun'), cx, cy, cs * 48 / 40, 0, 0.9); return; }
         var a = Math.atan2(cy - by, cx - bx), since = ((sweep - a) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2), glow = Math.max(0.45, 1 - since / (Math.PI * 2));
-        g3Put(c, g3Pic('radar', b.kind === 'treasure' ? 'treasure' : 'serpent'), cx, cy, cs * 48 / 40, 0, glow);
+        g3Put(c, g3Pic('radar', 'treasure'), cx, cy, cs * 48 / 40, 0, glow);
       });
       // The route being planned, and the squares that can come next.
-      if (G.phase === 'boat') {
+      if (G.phase === 'boat' && g3Mine() && !(G.boat.ready)) {
         var pp = G3.planPath(G, g3.plan), end = pp[pp.length - 1];
         if (g3.plan.length < G.steps) [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { var ax = end[0] + d[0], ay = end[1] + d[1]; if (G3.inside(G, ax, ay)) { c.fillStyle = G3_RADAR.glow + (0.1 + 0.06 * Math.sin(now / 300)) + ')'; c.fillRect(X(ax) + 2, Y(ay) + 2, cs - 4, cs - 4); c.strokeStyle = G3_RADAR.glow + '.45)'; c.lineWidth = 1; c.strokeRect(X(ax) + 2.5, Y(ay) + 2.5, cs - 5, cs - 5); } });
         if (pp.length > 1) {
@@ -995,6 +1038,18 @@
         }
       }
     }
+    // The other captains' boats: always on the screen, each in its colour, with its name and square.
+    if (g3Fleet()) G.boats.forEach(function (b, i) {
+      if (i === g3.at && g3.role === 'boat' || !G3.atSea(b)) return;
+      var q = g3BoatPos(now, i), ox2 = X(q.x) + cs / 2, oy2 = Y(q.y) + cs / 2, nm = g3Name(i).slice(0, 8) + ' ' + G3.coord(b.x, b.y);
+      c.strokeStyle = G3_FLEET[i]; c.lineWidth = 2; c.beginPath(); c.arc(ox2, oy2, cs * 0.44, 0, 7); c.stroke();
+      g3Put(c, g3Pic('radar', 'boat'), ox2, oy2, cs * 0.95);
+      c.font = '700 ' + Math.max(9, Math.round(cs * 0.28)) + 'px Fredoka, system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      var w2 = c.measureText(nm).width + 8, h2 = Math.max(12, cs * 0.36), ly2 = oy2 + cs * 0.5 + h2 / 2; if (ly2 + h2 / 2 > Y(n)) ly2 = oy2 - cs * 0.5 - h2 / 2;
+      var tx2 = Math.max(X(0) + w2 / 2, Math.min(X(n) - w2 / 2, ox2));
+      c.fillStyle = 'rgba(2,20,10,.88)'; c.fillRect(tx2 - w2 / 2, ly2 - h2 / 2, w2, h2); c.fillStyle = G3_FLEET[i]; c.fillText(nm, tx2, ly2);
+    });
+    if (g3Mine()) {
     // The boat, with brackets round its square.
     var k = cs * 0.18, x0 = X(bp.x) + 1, y0 = Y(bp.y) + 1, x1 = x0 + cs - 2, y1 = y0 + cs - 2;
     c.strokeStyle = '#b8ffd2'; c.lineWidth = 2; c.beginPath();
@@ -1009,6 +1064,7 @@
       c.fillStyle = 'rgba(2,20,10,.9)'; c.fillRect(bx - tw / 2, ly - cs * 0.22, tw, cs * 0.44);
       c.strokeStyle = G3_RADAR.glow + '.6)'; c.lineWidth = 1; c.strokeRect(bx - tw / 2, ly - cs * 0.22, tw, cs * 0.44);
       c.fillStyle = G3_RADAR.ink; c.fillText(lab, bx, ly);
+    }
     }
     g3Labels(c, cam, G3_RADAR.ink, G3_RADAR.bg);
     // Scan lines and a darker rim, like an old screen.
@@ -1033,14 +1089,14 @@
   // Where the boat crashed last turn, for both players: a red burst (a red X is treasure on the chart).
   function g3Crashes(c, cam) {
     var G = g3.G, cs = cam.cs;
-    if (!G.last || !G.last.events) return;
-    G.last.events.forEach(function (e) {
+    if (!G.boats && (!G.last || !G.last.events)) return;
+    (G.boats || [G]).forEach(function (b) { if (b.last && b.last.events) b.last.events.forEach(function (e) {
       if (e.e !== 'rock') return;
       var bx = cam.ox + (e.x + 0.5) * cs, by = cam.oy + (e.y + 0.5) * cs;
       c.save(); c.translate(bx, by); c.beginPath();
       for (var k = 0; k < 16; k++) { var r = (k % 2 ? 0.17 : 0.4) * cs, a = k * Math.PI / 8; c[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
       c.closePath(); c.fillStyle = 'rgba(255,90,90,.22)'; c.fill(); c.strokeStyle = '#e8463c'; c.lineWidth = Math.max(1.5, cs * 0.05); c.lineJoin = 'round'; c.stroke(); c.restore();
-    });
+    }); });
   }
   // Traps the keeper threw: the trap itself, and the squares around it where serpents get caught.
   function g3Traps(c, cam, now, style) {
@@ -1074,12 +1130,12 @@
     c.fillStyle = 'rgba(255,236,170,' + pulse + ')'; c.beginPath(); c.arc(0, -0.6 * s, 1.6 * s, 0, 7); c.fill();
     c.restore();
   }
-  function g3BoatPos(now) {
-    var G = g3.G, a = g3.anim;
+  function g3BoatPos(now, i) {
+    var G = g3.G, B = i === undefined ? G.boat : G.boats[i], a = i === undefined ? g3.anim : g3.anims[i];
     var at = function (x, y) { return { x: x, y: y + Math.max(0, 1 - Math.hypot(x - G.c, y - G.c)) * 0.45 }; };   // docks in front of the lighthouse
-    if (!a || a.path.length < 2) return at(G.boat.x, G.boat.y);
+    if (!a || a.path.length < 2) return at(B.x, B.y);
     var segs = a.path.length - 1, f = Math.max(0, (now - a.t0) / 330);
-    if (f >= segs) { g3.anim = null; return at(G.boat.x, G.boat.y); }
+    if (f >= segs) { if (i === undefined) g3.anim = null; else g3.anims[i] = null; return at(B.x, B.y); }
     var k = Math.floor(f), u = f - k, p = a.path[k], q = a.path[k + 1];
     return at(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u);
   }
@@ -1140,7 +1196,7 @@
         var im = g3Pic('chart', icon.indexOf('wind') === 0 ? 'wind' : icon); if (!im.complete) im.addEventListener('load', paint, { once: true });
       }
       if (icon === 'trap' && g3TrapHere()) b.querySelector('span').textContent = 'Take back';
-      else if (icon === 'trap' && g3.G.trapTurn === g3.G.turn) { b.disabled = true; b.querySelector('span').textContent = 'Trap used'; }
+      else if (icon === 'trap' && !G3.trapReady(g3.G)) { b.disabled = true; b.querySelector('span').textContent = 'In ' + (g3.G.trapTurn + G3.TRAP.every - g3.G.turn); b.setAttribute('aria-label', 'The next trap is ready in ' + (g3.G.trapTurn + G3.TRAP.every - g3.G.turn) + ' turns'); }
       // A trap from an earlier turn stays where it is: it cannot be erased, and a second one cannot go on top of it.
       if ((icon === 'erase' || icon === 'trap') && g3OldTrapHere()) b.disabled = true;
       b.onclick = function () {
@@ -1186,7 +1242,7 @@
       if (x === G.c && y === G.c) return;
       g3.picker = [x, y]; g3.pickWind = false; g3PickerFill(); g3PlacePicker(); return;
     }
-    if (g3.role === 'boat' && G.phase === 'boat') {
+    if (g3.role === 'boat' && G.phase === 'boat' && g3Mine() && !G.boat.ready) {
       var path = G3.planPath(G, g3.plan), end = path[path.length - 1];
       for (var j = 0; j < path.length; j++) if (path[j][0] === x && path[j][1] === y) { g3SetPlan(j === path.length - 1 ? g3.plan.slice(0, -1) : g3.plan.slice(0, j)); return; }
       var dx = x - end[0], dy = y - end[1];
@@ -1247,14 +1303,14 @@
   /* ---------- The end ---------- */
   function g3End() {
     if (!g3) return;
-    var G = g3.G, won = G.ended === 'won', perfect = won && G.got === G.treasure.length;
+    var G = g3.G, fleet = g3Fleet(), homeN = G.boats.filter(function (b) { return b.home; }).length, won = G.ended === 'won', perfect = won && G.got === G.treasure.length && homeN === G.boats.length;
     // A won voyage first plays the fable's ending: the boat reaches the lighthouse.
     if (won && !g3.filmDone && lightOpen()) { g3.filmDone = true; glFilm('end', function () { glMessage(g3End); }, true); return; }
     if (won) [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f, i * 0.12, 0.07, 1.6); });
     else { pluck(220, 0, 0.08, 1.2); pluck(174.6, 0.2, 0.07, 1.4); }
     track('guide3_end', { result: G.ended, turns: G.turn, treasure: G.got, sailors: G.lives, role: g3.role, local: !!g3.local, perfect: perfect });
-    var head = '<div class="g-end"><h2>' + (perfect ? 'Perfect voyage!' : won ? 'Home safe!' : 'Lost at sea') + '</h2><p>' + (perfect ? 'Home with every treasure on board.' : won ? 'The boat reached the lighthouse.' : 'The boat ran out of sailors.') + '</p><p>' + (g3.local ? 'The fog has lifted: now you can see the whole sea.' : 'The fog has lifted: now you can both see the whole sea.') + '</p>' +
-      '<div class="lsum"><span>Turns<b class="notr">' + G.turn + '</b></span><span>Treasure<b class="notr">' + G.got + ' / ' + G.treasure.length + '</b></span><span>Sailors<b class="notr">' + Math.max(0, G.lives) + '</b></span></div>';
+    var head = '<div class="g-end"><h2>' + (perfect ? 'Perfect voyage!' : won ? 'Home safe!' : 'Lost at sea') + '</h2><p>' + (fleet ? (perfect ? 'All four boats are home, with every treasure on board.' : won ? homeN + ' of 4 boats made it home.' : 'Every boat ran out of sailors.') : perfect ? 'Home with every treasure on board.' : won ? 'The boat reached the lighthouse.' : 'The boat ran out of sailors.') + '</p><p>' + (g3.local || fleet ? 'The fog has lifted: now you can see the whole sea.' : 'The fog has lifted: now you can both see the whole sea.') + '</p>' +
+      '<div class="lsum"><span>Turns<b class="notr">' + G.turn + '</b></span><span>Treasure<b class="notr">' + G.got + ' / ' + G.treasure.length + '</b></span><span>' + (fleet ? 'Home' : 'Sailors') + '<b class="notr">' + (fleet ? homeN + ' / 4' : Math.max(0, G.lives)) + '</b></span></div>';
     var look = function () { closeSheet(); var bt = g3El().querySelector('.g-btns'); bt.innerHTML = '<button class="primary" id="g3Back">Done</button>'; bt.querySelector('#g3Back').onclick = g3End; };
     if (g3.local) {
       var bu = g3.bu, opts = g3.opts, id = 'bu-' + (bu + 1);
@@ -1267,7 +1323,8 @@
       return;
     }
     var s = sheet(head + '<button class="primary" id="again">Play again</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Lobby">Back to the room</button></div>', 'start');
-    s.querySelector('#again').onclick = function () { netSend({ t: 'again' }); this.disabled = true; this.textContent = 'Waiting for your partner…'; };
+    s.querySelector('#again').onclick = function () { netSend({ t: 'again' }); this.disabled = true; this.textContent = fleet ? 'Waiting for the others…' : 'Waiting for your partner…'; };
+    if (G.boats.some(function (b) { return b.left; })) s.querySelector('#again').hidden = true;   // someone left: back to the room to fill the seat
     s.querySelector('#g3Look').onclick = look;
     s.querySelector('#g3Lobby').onclick = function () { netSend({ t: 'lobby' }); closeSheet(); closeGuide3(); };
   }

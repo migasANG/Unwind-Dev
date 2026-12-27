@@ -117,6 +117,8 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .pb.new{background:color-mix(in srgb,#ffc21f 30%,transparent)}
 .records{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8125rem;font-variant-numeric:tabular-nums}
 .records b{font-weight:600}
+.slowmap{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 20%,transparent);font-size:.875rem;line-height:1.35}
+.slowmap svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--gold-ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sizes.maps{grid-template-columns:repeat(7,minmax(0,1fr))}
 .sizes.maps button{height:36px;font-size:.8125rem;padding:0}
 .sizes.bgs{grid-template-columns:repeat(3,1fr)}
@@ -438,7 +440,7 @@ nav button.call{background:color-mix(in srgb,currentColor 15%,transparent)}
 @keyframes peIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pe-text p,.pe-text button,.poemcard p.new{animation-duration:.01s}}
 .lv .mk{position:absolute;width:16px;height:16px;top:-4px;stroke:var(--card);stroke-width:1.4;stroke-linejoin:round;paint-order:stroke}
-.lv .mk.k{top:auto;bottom:-9px;left:50%;margin-left:-12px;width:24px;height:24px;stroke-width:1.6}
+.lv .mk.k{top:auto;bottom:-10px;left:50%;margin-left:-13px;width:26px;height:26px;stroke-width:2}
 .legend svg.lgk{width:24px;height:24px}
 .lv .mk.s{right:-3px;fill:var(--mark-star,#f0a000)}
 .lv .mk.m{left:-3px;fill:var(--mark-moon,#2f86d6)}
@@ -607,6 +609,17 @@ body.sheetopen #capTip{display:none}
 .lplayers .kick{width:28px;height:28px;border-radius:50%;flex:none;font-size:1.1rem;line-height:1;opacity:.7}
 .lboards{display:grid;gap:6px}
 .lboards.n2{grid-template-columns:1fr 1fr}
+.lroles.crew button:first-child{grid-column:1/-1}
+#guide3 .g3-fleetrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;padding:0 10px 6px}
+#guide3 .g3-fleetrow span{display:inline-flex;align-items:center;gap:5px;max-width:46%;padding:3px 9px 3px 7px;border-radius:12px;background:rgba(238,240,255,.09);font-size:.8rem;line-height:1.2}
+#guide3 .g3-fleetrow span.me{box-shadow:inset 0 0 0 1.5px rgba(238,240,255,.5)}
+#guide3 .g3-fleetrow span.gone{opacity:.4;text-decoration:line-through}
+#guide3 .g3-fleetrow span.home,#guide3 .g3-fleetrow span.set{background:rgba(125,255,176,.18)}
+#guide3 .g3-fleetrow i{flex:none;width:9px;height:9px;border-radius:50%}
+#guide3 .g3-fleetrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#guide3 .g3-fleetrow em{flex:none;font-style:normal;color:#ff9d9d;letter-spacing:.02em}
+#guide3 .g3-fleetrow .home em,#guide3 .g3-fleetrow .set em{color:#b8ffd2}
+#guide3.g3-fleet.g3-keeper .g3-crew{display:none}
 .lboards.n4{grid-template-columns:1fr 1fr}
 .lboards button{color:inherit;font:inherit;aspect-ratio:7/5;max-width:100%;border-radius:12px;border:1.5px solid color-mix(in srgb,currentColor 30%,transparent);display:grid;place-items:center;align-content:center;gap:2px;font-size:.8125rem;text-align:center;padding:4px}
 .lboards b{font-size:1.1rem}
@@ -834,6 +847,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 <div id="guide3" hidden>
   <header class="g3-head"><div class="place"><h1>Unwind</h1><p class="g3-where" aria-live="polite"></p></div><div class="right"><button class="g3-opts" type="button" aria-label="Settings"></button></div></header>
   <div class="g-stats"><span class="g-pill g3-crew" role="img"><span class="g3-sailor"></span><b class="notr">3/3</b></span><span class="g-pill g3-turn"><span>Turn</span> <b class="notr">1</b></span><span class="g-pill g3-gold"><span>Treasure</span> <b class="notr">0/4</b></span></div>
+  <div class="g3-fleetrow" hidden></div>
   <div class="g3-phrow"><div class="g3-phase" role="status"><i class="g3-phicon"></i><b></b><span class="notr"></span><em class="g3-bar"><i></i></em></div></div>
   <div class="g-stage"><canvas></canvas><div class="g-toast" role="status"></div><div class="g3-zoom"><button class="g3-zin" type="button" aria-label="Zoom in">+</button><button class="g3-zout" type="button" aria-label="Zoom out">−</button><button class="g3-zfit" type="button" aria-label="Show the whole chart"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="g-cover" hidden><div class="g-pass"><div class="g-passicon"></div><h2></h2><p></p><button class="primary" type="button"></button></div></div><div class="g3-picker" role="group" hidden></div></div>
   <div class="g-bottom"><p class="g-msg" role="status"></p><div class="g-btns"></div></div>
