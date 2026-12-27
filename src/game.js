@@ -502,7 +502,17 @@
   var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn']];
   // Listed under their own heading: the other paintings of each season, and the challenges' own scenes (not in the demo).
   var SECRET_BACKGROUNDS = [['winter-alt', 'Winter - Alternative'], ['spring-alt', 'Spring - Alternative'], ['summer-alt', 'Summer - Alternative'], ['autumn-alt', 'Autumn - Alternative']].concat(DEMO ? [] : [['pitch', 'Matchday'], ['farm', 'Fowl Play'], ['prison', 'Counter-Snipe'], ['fair', 'Golden ticket']]);
-  function backgroundChoice() { var b = endlessOpts().background; return b === 'canyon' ? 'prison' : b || 'default'; }
+  // A secret background opens once every level it belongs to is cleared: the season's own levels, or that challenge's.
+  var SECRET_OF = { 'winter-alt': ['set', 'winter', 'Winter'], 'spring-alt': ['set', 'spring', 'Spring'], 'summer-alt': ['set', 'summer', 'Summer'], 'autumn-alt': ['set', 'autumn', 'Autumn'], pitch: ['board', 'match', 'Matchday'], farm: ['board', 'wood', 'Fowl Play'], prison: ['goal', 'snipe', 'Counter-Snipe'], fair: ['goal', 'golden', 'Golden ticket'] };
+  function secretState(b) {
+    var q = SECRET_OF[b], ids = []; if (!q) return null;
+    if (q[0] === 'set') SETS[q[1]].forEach(function (_, i) { ids.push(SET_INFO[q[1]].prefix + (i + 1)); });
+    else if (q[0] === 'board') BOARDING.forEach(function (x, i) { if (boardingSet(x) === q[1] && !x.hidden) ids.push('bu-' + (i + 1)); });
+    else CHALLENGES.forEach(function (c, i) { if (c.goal === q[1]) ids.push('ch-' + (i + 1)); });
+    var done = ids.filter(function (id) { return progress.done[id]; }).length;
+    return { done: done, of: ids.length, open: devLight || done >= ids.length, name: q[2] };
+  }
+  function backgroundChoice() { var b = endlessOpts().background; if (b === 'canyon') b = 'prison'; var q = b && secretState(b); return !b || (q && !q.open) ? 'default' : b; }
   function backgroundPalette() {
     var b = shownBackground();
     return SEASONS[b] || CHAPTERS[+b];
@@ -597,8 +607,8 @@
   var BG_AUTO_NOTE = 'The backgrounds will change with the music: when a song ends, the next scene fades in.';
   function bgNote(plain) { return backgroundChoice() === 'default' ? BG_AUTO_NOTE : plain; }
   function backgroundButtons(cls) {
-    var group = function (list, label, extra) { return '<div class="sizes bgs ' + (cls || '') + extra + '" role="group" aria-label="' + label + '">' + list.map(function (x) { return '<button data-bg="' + x[0] + '" aria-pressed="' + (backgroundChoice() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
-    return group(BACKGROUNDS, 'Background', '') + '<h3 class="bgsecret">Secret Backgrounds</h3>' + group(SECRET_BACKGROUNDS, 'Secret Backgrounds', ' secret');
+    var group = function (list, label, extra) { return '<div class="sizes bgs ' + (cls || '') + extra + '" role="group" aria-label="' + label + '">' + list.map(function (x) { var q = secretState(x[0]); if (q && !q.open) return '<button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.400"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="currentColor"/></svg><span>' + x[1] + '</span><small>Clear every ' + q.name + ' level</small><small class="notr">' + q.done + ' / ' + q.of + '</small></button>'; return '<button data-bg="' + x[0] + '" aria-pressed="' + (backgroundChoice() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+    return group(BACKGROUNDS, 'Background', '') + '<h3 class="bgsecret">Secret Backgrounds</h3>' + (SECRET_BACKGROUNDS.some(function (x) { return !secretState(x[0]).open; }) ? '<p class="note">Each one opens once you have cleared every level of its season or challenge.</p>' : '') + group(SECRET_BACKGROUNDS, 'Secret Backgrounds', ' secret');
   }
   function wireBackgrounds(s, onPick) {
     s.querySelectorAll('[data-bg]').forEach(function (b) {
@@ -3284,7 +3294,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.0.54', BUILD = '2026.12.27-b59';
+  var VERSION = '0.9.0.55', BUILD = '2026.12.27-b60';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {

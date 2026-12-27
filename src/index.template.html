@@ -131,6 +131,7 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .sizes.bgs button:first-child{grid-column:1/-1}
 .bgsecret{margin:14px 0 8px;font-size:1rem}
 .sizes.bgs.secret{grid-template-columns:repeat(2,1fr)}.sizes.bgs.secret button:first-child{grid-column:auto}.sizes.bgs.secret button:last-child:nth-child(odd){grid-column:1/-1}
+.sizes.bgs.secret button[disabled]{height:auto;min-height:36px;padding:8px 10px;opacity:1;cursor:default;border-style:dashed;background:transparent;line-height:1.25}.sizes.bgs.secret button[disabled] svg{width:13px;height:13px;margin-right:5px;vertical-align:-1.500px}.sizes.bgs.secret button[disabled] small{display:block;margin-top:3px;font-weight:500;font-size:.72rem;opacity:.85}
 .sizes.bgs.inlevel button,.sizes.seasons.fx button{height:36px}
 #seasonBadge svg{width:24px;height:24px;display:block}
 #seasonBadge .chip.pop{animation:chipPop .95s cubic-bezier(.3,1.5,.5,1);z-index:3;position:relative;transform-origin:0 50%}
@@ -374,7 +375,7 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .xreach{animation:xreach 8s ease-in-out infinite;transform-origin:0 0}@keyframes xreach{0%,34%,92%,100%{transform:rotate(62deg)}45%,80%{transform:rotate(0)}}
 .xtick{animation:xtick 8s linear infinite}@keyframes xtick{0%,79%{opacity:1}80%,95%{opacity:0}96%,100%{opacity:1}}
 /* Hens: no turning. The head bobs, the wing flutters. */
-.xbobh{animation:xbobh 5.2s ease-in-out infinite}@keyframes xbobh{0%,30%,58%,100%{transform:none}34%,42%{transform:translate(2.5px,5px)}38%,46%{transform:translate(1px,1px)}64%,80%{transform:translate(-2.5px,-2px)}}
+.xbobh{animation:xbobh 6.4s ease-in-out infinite;transform-origin:51px -36px}@keyframes xbobh{0%,22%,100%{transform:none}25%,33%{transform:rotate(7deg)}36%,44%{transform:rotate(1deg)}47%,55%{transform:rotate(7deg)}60%,72%{transform:none}76%,92%{transform:rotate(-7deg)}}
 .xflut{animation:xflut 6.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes xflut{0%,54%,78%,100%{transform:none}58%,66%,74%{transform:scaleY(.55)}62%,70%{transform:scaleY(1.12)}}
 /* The sniper on the wall; .fired is the moment after his shot. */
 .xlaser{animation:xlaser 3.7s linear infinite;transform-box:fill-box;transform-origin:100% 0}@keyframes xlaser{0%,100%{opacity:.75;transform:none}22%{opacity:.6;transform:rotate(.25deg)}47%{opacity:.85;transform:rotate(-.2deg)}70%{opacity:.55;transform:rotate(.15deg)}}
