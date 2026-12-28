@@ -880,7 +880,21 @@
     c.strokeStyle = 'rgba(160,180,255,.1)'; c.lineWidth = 1;
     for (var gl = 1; gl < G.n; gl++) { c.beginPath(); c.moveTo(X(gl), Y(0)); c.lineTo(X(gl), Y(G.n)); c.moveTo(X(0), Y(gl)); c.lineTo(X(G.n), Y(gl)); c.stroke(); }
     c.strokeStyle = 'rgba(255,214,140,.35)'; c.lineWidth = 2; c.strokeRect(X(0), Y(0), G.n * cs, G.n * cs);
-    if (lighting) { c.save(); c.beginPath(); c.rect(X(0), Y(0), G.n * cs, G.n * cs); c.clip(); g3Beam(c, X(G.c) + cs / 2, Y(G.c) + cs / 2, g3.angle, cs * G.n * 1.5); c.restore(); }
+    if (lighting) {
+      // The glow falls only on squares the keeper can really see. Behind a tall rock it stays dark, with a question mark:
+      // a rock hidden there must never look like open water.
+      c.save(); c.beginPath(); c.rect(X(G.c), Y(G.c), cs, cs);
+      Object.keys(lit).forEach(function (kl) { c.rect(X(+kl % G.n), Y(Math.floor(+kl / G.n)), cs + 0.5, cs + 0.5); });
+      c.clip(); g3Beam(c, X(G.c) + cs / 2, Y(G.c) + cs / 2, g3.angle, cs * G.n * 1.5); c.restore();
+      c.save(); c.font = '600 ' + Math.max(9, Math.round(cs * 0.46)) + 'px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      Object.keys(glint).forEach(function (kg) {
+        if (lit[kg]) return;
+        var hx = X(+kg % G.n), hy = Y(Math.floor(+kg / G.n));
+        c.fillStyle = 'rgba(3,5,16,.5)'; c.fillRect(hx, hy, cs + 0.5, cs + 0.5);
+        c.fillStyle = 'rgba(190,204,255,.42)'; c.fillText('?', hx + cs / 2, hy + cs * 0.54);
+      });
+      c.restore();
+    }
     g3Flares(c, cam, now, 'sea');
     for (var yy = 0; yy < G.n; yy++) for (var xx = 0; xx < G.n; xx++) {
       var kk = yy * G.n + xx, t = G.grid[kk];
