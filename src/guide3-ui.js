@@ -40,10 +40,11 @@
   var G3_PLAYERS = [[2, '2'], [3, '3'], [4, '4'], [5, '5']];
   // How often the keeper can throw a trap, by number of players: every 2nd turn for everyone. Online the room carries it (settings.trap).
   var G3_TRAP_EVERY = { 2: 2, 3: 2, 4: 2, 5: 2 };
-  var G3_HARD_SAY = ['Four moves a turn, 3 sailors, fewer tall rocks. Serpents swim 3 squares, flares last 3 turns', 'Three moves a turn, 2 sailors, more tall rocks. Serpents swim 4 squares, flares last 2 turns'];
+  var G3_HARD_SAY = ['Four moves a turn, 3 sailors, fewer tall rocks. Serpents swim 2 squares, flares last 3 turns', 'Three moves a turn, 2 sailors, more tall rocks. Serpents swim 3 squares, flares last 2 turns'];
   // Room servers from version 41 on know rooms of version 13, with a cap on flying serpents. Older ones play version 12.
-  function g3Gv() { return net.room && (net.room.version || 0) >= 41 ? 13 : 12; }
-  function g3Known(gv) { return gv === 12 || gv === 13; }
+  // From version 42 on, version 14: every serpent moves one square less.
+  function g3Gv() { var v = net.room && net.room.version || 0; return v >= 42 ? 14 : v >= 41 ? 13 : 12; }
+  function g3Known(gv) { return gv === 12 || gv === 13 || gv === 14; }
   function g3Room(players) { return { mode: 'guide', gv: g3Gv(), players: players, trap: G3_TRAP_EVERY[players] }; }
   function guide3Menu() {
     var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (!G3_PLAYERS_SAY[o.players]) o.players = 2;
@@ -78,10 +79,10 @@
     trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 2 turns: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It works as soon as you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. The trap stays afloat for 3 turns and catches every serpent that swims that close. Everyone sees it, and the number on it says how many turns it has left.'],
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: flares to pick up. Sail over one to take it. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 4 moves (3 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
-    flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 3 squares a turn, over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too. At most 1 flies at a time on a small map, 2 on a medium one and 3 on a large one.'],
+    flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 2 squares a turn, over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too. At most 1 flies at a time on a small map, 2 on a medium one and 3 on a large one.'],
     pickup: ['The captain: finding flares', 'You start every voyage with one flare. More of them float on the sea: they show on the captain\'s radar once you are about 3 squares away. Sail over one to pick it up. The flare gun button by Sail shows how many you have.'],
     flare: ['The captain: flares', 'Once the first turn has begun, shoot a flare from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. A flare is only light: it breaks no rocks. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
-    danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 3 squares a turn (4 on Hard), sleep through the first turn, and bite a boat once a turn at most. After a bite they dive and come up far away. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
+    danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 2 squares a turn (3 on Hard), sleep through the first turn, and bite a boat once a turn at most. After a bite they dive and come up far away. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Treasure floats on the sea, where only the light shows it. Sail over it to find it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
   };
   function g3Help(which, after) {
@@ -358,7 +359,7 @@
     var S = m.settings, names = [];
     (m.seats || []).forEach(function (p) { if (p.seat > 0) names[p.seat - 1] = p.name; });
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players - 1, trapEvery: S.trap || G3_TRAP_EVERY[S.players], cap: S.gv >= 13 }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
+    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players - 1, trapEvery: S.trap || G3_TRAP_EVERY[S.players], cap: S.gv >= 13, calm: S.gv >= 14 }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
     netSend({ t: 'loaded' });
   }
   function g3Init(seed, opts, role, local, bu, at, names) {
@@ -422,7 +423,7 @@
   // solo: one person plays both roles, so nobody has to pass the phone and the steps follow each other at once.
   function openGuide3Local(opts, bu, solo) {
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(1 + Math.floor(Math.random() * 1e9), Object.assign({ trapEvery: G3_TRAP_EVERY[2], cap: true }, opts), 'boat', true, bu);
+    g3Init(1 + Math.floor(Math.random() * 1e9), Object.assign({ trapEvery: G3_TRAP_EVERY[2], cap: true, calm: true }, opts), 'boat', true, bu);
     g3.solo = !!solo;
   }
   function g3Holder(phase) { return phase === 'light' || phase === 'write' ? 'keeper' : 'boat'; }
@@ -568,7 +569,8 @@
 });
       G.snared.forEach(function (q) { lines.push(['Trap at ' + G3.coord(q.x, q.y) + ': serpent stunned for 3 turns!', false]); });
       burning.forEach(function (f) { if (!G.ended && G.flares.indexOf(f) < 0) lines.push(['The flare over ' + G3.coord(f.x, f.y) + (f.gone ? ' burned out.' : ' burned out. Its flying serpent is gone.'), false]); });
-      lines.forEach(function (l, i) { g3Later(function () { g3Toast(l[0], l[1]); }, 400 + i * 1300); });
+      lines.forEach(function (l, i) { g3Later(function () { g3Toast(l[0], l[1]); }, 400 + i); });
+      if (lines.length) { busy = Math.max(busy, 400 + Math.min(2, lines.length) * G3_TOAST_MS); plain = Math.max(plain, 400 + Math.min(2, lines.length) * G3_TOAST_MS); }
       // The end of the voyage waits until all of that has been seen and read.
       g3.endAt = performance.now() + Math.min(14000, Math.max(2200, busy)); g3.endMin = performance.now() + Math.max(2200, plain);
       if (G.lives < lives) { pluck(130.8, 0.3, 0.08, 0.6); pluck(110, 0.42, 0.08, 0.7); }
@@ -605,6 +607,7 @@
   }
   // Bad news gets a card of its own, over the sea and on every screen: what hit whom, and the sailor's story. Cards wait
   // for one another, and only a tap on them hides them early. During the keeper's light they wait (g3NewsTick).
+  var G3_TOAST_MS = 3500;   // the little messages at the top: each is shown this long, one after the other
   var G3_NEWS_MS = 9200;
   function g3News(title, story, kind, wait) {
     var at = Math.max(performance.now() + wait, g3.newsFree || 0);
@@ -640,10 +643,10 @@
     if (lit !== !!g3.wasLit) {
       g3.wasLit = lit; el.classList.toggle('g3-lit', lit);
       var t = el.querySelector('.g-toast');
-      if (lit && t.classList.contains('on') && now - (g3.toastAt || 0) < 1800) { (g3.toasts = g3.toasts || []).unshift([t.textContent, t.classList.contains('bad')]); t.classList.remove('on'); }
-      if (!lit && g3.toasts) { g3.toasts.forEach(function (q, i) { g3Later(function () { g3Toast(q[0], q[1]); }, 200 + i * 1300); }); g3.toasts = null; }
+      if (lit && t.classList.contains('on') && now - (g3.toastAt || 0) < 2300) { (g3.toasts = g3.toasts || []).unshift([t.textContent, t.classList.contains('bad')]); t.classList.remove('on'); g3.toastEnd = 0; }
     }
     if (lit) { if (g3.newsFree) g3.newsFree += dt; (g3.news || []).forEach(function (n) { n.at += dt; }); return; }
+    if (g3.toasts && g3.toasts.length && now >= (g3.toastEnd || 0)) { var tq = g3.toasts.shift(); g3ToastShow(tq[0], tq[1]); }
     if (g3.news && g3.news.length && now >= g3.news[0].at) { var n = g3.news.shift(); if (!g3.endTold) g3NewsShow(n.title, n.story, n.kind); }
   }
   function onGuide3Event(m) {
@@ -771,11 +774,17 @@
   // Messages and other things a moment later belong to this voyage only: a new one never hears them. The next light
   // hushes what is still waiting, so last turn's news never covers the sea.
   function g3Later(fn, ms) { var mine = g3; g3.later.push(setTimeout(function () { if (g3 === mine) fn(); }, ms)); }
-  function g3Hush() { g3.later.forEach(clearTimeout); g3.later = []; var t = g3El().querySelector('.g-toast'); t.classList.remove('on', 'bad'); t.textContent = ''; }
+  function g3Hush() { g3.later.forEach(clearTimeout); g3.later = []; g3.toasts = null; g3.toastEnd = 0; var t = g3El().querySelector('.g-toast'); t.classList.remove('on', 'bad'); t.textContent = ''; }
+  // The little messages at the top wait for one another: each is shown for its whole time (g3NewsTick brings the next).
   function g3Toast(text, bad) {
-    if (g3Lit()) { (g3.toasts = g3.toasts || []).push([text, bad]); return; }
-    if (g3) g3.toastAt = performance.now();
-    var t = g3El().querySelector('.g-toast'); t.textContent = text; t.classList.toggle('bad', !!bad); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+    if (!g3) return;
+    var now = performance.now(), q = g3.toasts = g3.toasts || [];
+    if (g3Lit() || q.length || now < (g3.toastEnd || 0)) { if (!q.length || q[q.length - 1][0] !== text) q.push([text, bad]); return; }
+    g3ToastShow(text, bad);
+  }
+  function g3ToastShow(text, bad) {
+    var t = g3El().querySelector('.g-toast'), now = performance.now(); g3.toastAt = now; g3.toastEnd = now + G3_TOAST_MS;
+    t.textContent = text; t.classList.toggle('bad', !!bad); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
   }
   function g3Layout() {
@@ -1359,12 +1368,11 @@
       c.closePath(); c.fillStyle = 'rgba(255,90,90,.22)'; c.fill(); c.strokeStyle = '#e8463c'; c.lineWidth = Math.max(1.5, cs * 0.05); c.lineJoin = 'round'; c.stroke(); c.restore();
     }); });
   }
-  // Burning flares: the circle each one lights, a star over the square it was shot from, and the turns it has left.
+  // Burning flares: the circle each one lights and the turns it has left.
   function g3Flares(c, cam, now, style) {
-    var G = g3.G, cs = cam.cs, R = G3.RADAR * 1.05 * cs, flick = reducedMotion() ? 0.5 : 0.5 + 0.3 * Math.sin(now / 130) + 0.2 * Math.sin(now / 57);
+    var G = g3.G, cs = cam.cs, R = G3.RADAR * 1.05 * cs;
     (G.flares || []).forEach(function (f) { g3FlareRing(c, cam, now, style, f.x, f.y);
       var cx = cam.ox + (f.x + 0.5) * cs, cy = cam.oy + (f.y + 0.5) * cs, left = G3.flareLeft(G, f);
-      if (style === 'sea') { c.fillStyle = 'rgba(255,240,200,' + (0.5 + 0.4 * flick) + ')'; c.beginPath(); for (var k = 0; k < 16; k++) { var r = (k % 2 ? 0.07 : 0.2 + 0.06 * flick) * cs, a = k * Math.PI / 8; c[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); c.fill(); }
       var br = Math.max(6.5, cs * 0.26); g3Clock3(c, cx, Math.max(cam.oy + br + 3, cy - R), br, left, G3.FLARE.turns[+!!G.hard], style, now);
     });
   }

@@ -3294,7 +3294,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.14', BUILD = '2026.12.28-b76';
+  var VERSION = '0.9.1.15', BUILD = '2026.12.28-b77';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3387,7 +3387,7 @@
     var L = lobby, mine = null;
     // Guiding Light's newer rules live on both sides, so the room has to speak the same version.
     if (room.settings.mode === 'guide' && !g3Known(room.settings.gv)) { netSend({ t: 'leave' }); netClose(); onlineError((room.version || 0) < 39 ? 'Guiding Light online needs the newest room server. It is being updated: try again a little later.' : 'That room was opened with an older version of the game. Ask the host to reload the page.'); return; }
-    if (room.settings.mode === 'guide' && room.settings.gv === 12 && g3Gv() === 13 && room.host === me && !room.started) netSend({ t: 'settings', settings: { gv: 13 } });
+    if (room.settings.mode === 'guide' && g3Known(room.settings.gv) && room.settings.gv < g3Gv() && room.host === me && !room.started && net.raised !== room.code + g3Gv()) { net.raised = room.code + g3Gv(); netSend({ t: 'settings', settings: { gv: g3Gv() } }); }
     L.code = room.code; L.settings = room.settings; L.started = room.started;
     L.players = room.players.map(function (p) { var o = { pid: p.pid, name: p.name, ready: p.ready, seat: p.seat, online: p.online, host: p.pid === room.host, you: p.pid === me }; if (o.you) mine = o; return o; });
     if (mine) { L.players.splice(L.players.indexOf(mine), 1); L.players.unshift(mine); }

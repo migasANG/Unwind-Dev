@@ -41,6 +41,7 @@
   var WIND = { chance: [0.4, 0.55], max: [2, 3], turns: 3 };
   var SERPENTS = [2, 3, 5], TREASURES = [4, 6, 9], PICKUPS = [2, 3, 4];   // by map size, on Normal and on Hard
   var SWIM = [3, 4];                // squares a serpent moves a turn: Normal, Hard
+  // Rooms of version 14, and games on one device, are calmer: every serpent moves one square less (2 on Normal, 3 on Hard, 2 flying).
   var FLY = [3, 3];                 // squares a flying serpent moves a turn
   var FLYERS = [1, 2, 3];           // flying serpents out at once, at most, by map size, on Normal and on Hard (rooms of version 13)
   var NOTICE = 3;                   // from how far any serpent notices a boat
@@ -172,7 +173,7 @@
     for (var a = 0; a < 200 && !G; a++) G = tryMap(seed >>> 0, opts.size | 0, !!opts.hard, a, boats);
     G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 3 : 4; G.boats.forEach(function (b) { b.lives = G.maxLives; b.flares = FLARE.start; }); G.caught = []; G.snared = [];
     G.trapEvery = opts.trapEvery >= 1 && opts.trapEvery <= 3 ? opts.trapEvery | 0 : TRAP.every;   // rooms of version 4 never say: 3
-    G.flares = []; G.shot = 0; G.flyCap = opts.cap ? FLYERS[opts.size | 0] || 1 : 99; G.crewLight = !!opts.cap;
+    G.flares = []; G.shot = 0; G.flyCap = opts.cap ? FLYERS[opts.size | 0] || 1 : 99; G.crewLight = !!opts.cap; G.calm = !!opts.calm;
     G.winds = []; G.traps = []; G.trapTurn = 0; G.marks = {}; G.phase = 'start'; G.turn = 0; G.ended = null; G.got = 0; G.ping = null; G.pings = 0;
     look(G, 0);
     return G;
@@ -430,7 +431,7 @@
   // Flying serpents hunt like the others, only over anything in the way and never out of their circle. Otherwise they
   // wander about. They bite once they are on the boat's own square.
   function fly(G) {
-    var steps = FLY[G.hard ? 1 : 0];
+    var steps = FLY[G.hard ? 1 : 0] - (G.calm ? 1 : 0);
     G.flares.forEach(function (f) {
       if (f.gone || f.born === G.turn) return;
       var r = rngFor(G.seed, 5000 + G.turn * 31 + f.id), path = [[f.fx, f.fy]], inside1 = function (b) { return inFlare(G, f, b.x, b.y); };
@@ -448,7 +449,7 @@
   }
   // Serpents swim three squares a turn (four on Hard). Within three tiles of a boat they hunt it; otherwise they roam.
   function swim(G) {
-    var steps = SWIM[G.hard ? 1 : 0], r = rngFor(G.seed, 900 + G.turn);
+    var steps = SWIM[G.hard ? 1 : 0] - (G.calm ? 1 : 0), r = rngFor(G.seed, 900 + G.turn);
     G.snared = [];
     if (G.turn === 1) return;   // still asleep
     G.serpents.forEach(function (s) {
