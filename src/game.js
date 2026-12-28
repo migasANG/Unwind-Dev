@@ -609,6 +609,8 @@
     current.chapter = backgroundPalette();
     applyChapter(current.chapter, sunFor(current.chapter));
     applySeason(next); cycleShown();
+    // The screen may have changed size while this one was getting ready: build it again for the size it has now.
+    if (fresh && next) { var fb = fresh.getBoundingClientRect(); if (fresh._box && fresh._box !== fb.width + 'x' + fb.height) bakeScene(fresh, next); }
     // The sun stays until the new scene has covered it.
     if (next && sunWasOn && !reduced) {
       sun.hidden = false;
@@ -3319,7 +3321,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.28', BUILD = '2026.12.28-b90';
+  var VERSION = '0.9.1.29', BUILD = '2026.12.28-b91';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
