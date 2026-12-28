@@ -41,8 +41,8 @@
   // How often the keeper can throw a trap, by number of players: every 2nd turn for everyone. Online the room carries it (settings.trap).
   var G3_TRAP_EVERY = { 2: 2, 3: 2, 4: 2, 5: 2 };
   var G3_HARD_SAY = ['Four moves a turn, 3 sailors, fewer tall rocks. Serpents swim 3 squares, flares last 3 turns', 'Three moves a turn, 2 sailors, more tall rocks. Serpents swim 4 squares, flares last 2 turns'];
-  // Room servers from version 40 on know rooms of version 13, with a cap on flying serpents. Older ones play version 12.
-  function g3Gv() { return net.room && (net.room.version || 0) >= 40 ? 13 : 12; }
+  // Room servers from version 41 on know rooms of version 13, with a cap on flying serpents. Older ones play version 12.
+  function g3Gv() { return net.room && (net.room.version || 0) >= 41 ? 13 : 12; }
   function g3Known(gv) { return gv === 12 || gv === 13; }
   function g3Room(players) { return { mode: 'guide', gv: g3Gv(), players: players, trap: G3_TRAP_EVERY[players] }; }
   function guide3Menu() {
@@ -512,17 +512,18 @@
       var t0 = performance.now(), lines = [];
       G.boats.forEach(function (b, i) { g3.anims[i] = b.last && b.last.path.length > 1 ? { t0: t0, path: b.last.path } : null; });
       g3.anim = g3.anims[g3.at];
+      var plain = 0;   // the same without the cards
       var busy = 0;   // how long this turn's story takes to show, in ms
       G.boats.forEach(function (b, i) { if (!b.last) return;
       var losses = b.last.events.filter(function (e) { return e.e === 'bite' || e.e === 'rock'; }).length, sail = (b.last.path.length - 1) * 330;
-      busy = Math.max(busy, sail + 900);
+      busy = Math.max(busy, sail + 900); plain = Math.max(plain, sail + 900);
       // The keeper hears about every boat. A captain hears about their own, and of the others only who got home or sank.
       var own = g3.role === 'boat' && i === g3.at, tell = own || g3.role === 'keeper' || !fleet, who = fleet && !own ? g3Name(i) + ': ' : '';
       if (fleet && b.last.events.some(function (e) { return e.e === 'home'; })) lines.push([own ? 'You are home!' : g3Name(i) + ' is home!', false]);
       b.last.events.forEach(function (e) {
         // The attack plays out on every screen, on the losing turn too, and only then comes the news of it.
         var swim = e.e === 'bite' ? 520 : 0;
-        if (e.e === 'bite') { g3.strikes.push({ e: e, t0: t0 + sail, at: i }); busy = Math.max(busy, sail + swim + 1900); }
+        if (e.e === 'bite') { g3.strikes.push({ e: e, t0: t0 + sail, at: i }); busy = Math.max(busy, sail + swim + 1900); plain = Math.max(plain, sail + swim + 1900); }
         if (b.lost && (e.e === 'bite' || e.e === 'rock')) { g3.sinks = g3.sinks || []; g3.sinks[i] = t0 + sail + swim + 1500; }
         if (e.e === 'bite' || e.e === 'rock') {
           losses--;
@@ -546,14 +547,14 @@
       burning.forEach(function (f) { if (!G.ended && G.flares.indexOf(f) < 0) lines.push(['The flare over ' + G3.coord(f.x, f.y) + (f.gone ? ' burned out.' : ' burned out. Its flying serpent is gone.'), false]); });
       lines.forEach(function (l, i) { g3Later(function () { g3Toast(l[0], l[1]); }, 400 + i * 1300); });
       // The end of the voyage waits until all of that has been seen and read.
-      g3.endAt = performance.now() + Math.min(14000, Math.max(2200, busy));
+      g3.endAt = performance.now() + Math.min(14000, Math.max(2200, busy)); g3.endMin = performance.now() + Math.max(2200, plain);
       if (G.lives < lives) { pluck(130.8, 0.3, 0.08, 0.6); pluck(110, 0.42, 0.08, 0.7); }
       if (G.got > got) { [783.99, 987.77, 1174.66].forEach(function (f, i) { pluck(f, 0.3 + i * 0.08, 0.05, 0.6); }); }
     }
     g3Hud();
     if (act.a === 'drop') g3Toast(g3Name(at) + ' left. Their boat sails home without them.');
     if (g3.helpQueued && !G3.PHASE_MS[G.phase]) { g3.helpQueued = false; g3Later(function () { if (!G.ended) g3Help(g3.role); }, G.last ? 1800 : 0); }
-    if (G.ended && !g3.endShown) { g3.endShown = true; g3Later(g3End, Math.max(2200, (g3.endAt || 0) - performance.now())); }
+    if (G.ended && !g3.endShown) { g3.endShown = true; g3EndLater(Math.max(2200, (g3.endAt || 0) - performance.now())); }
   }
   /* ---------- A sailor is lost: who was it, and what became of them ---------- */
   // Everyone on the voyage reads the same name and the same line: both come from the voyage's seed. No name comes twice
@@ -585,7 +586,7 @@
   function g3News(title, story, kind, wait) {
     var at = Math.max(performance.now() + wait, g3.newsFree || 0);
     g3.newsFree = at + G3_NEWS_MS;
-    (g3.news = g3.news || []).push({ at: at, title: title, story: story, kind: kind });
+    (g3.news = g3.news || []).push({ at: at, min: performance.now() + wait, title: title, story: story, kind: kind });
     return at + G3_NEWS_MS - performance.now();
   }
   function g3NewsShow(title, story, kind) {
@@ -593,8 +594,21 @@
     el.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (kind === 'rock' ? '<path d="M5 38L14 18L22 25L30 9L43 38Z" fill="#7d8798" stroke="#2a3040" stroke-width="2" stroke-linejoin="round"/><path d="M14 18L17 30M30 9L31 26" stroke="#c4ccd9" stroke-width="2"/>' : (kind === 'flyer' ? '<path d="M22 24Q8 4 2 14Q12 16 14 27ZM27 24Q38 4 46 14Q36 16 34 27Z" fill="#ff9ccf" stroke="#7a2458" stroke-width="2" stroke-linejoin="round"/>' : '') + '<path d="M6 37Q11 27 16 35T27 34Q34 31 31 22Q28 12 37 11Q45 12 43 19L36 21Q39 35 29 41Q17 45 6 37Z" fill="' + (kind === 'flyer' ? '#e8639f' : '#4fae6c') + '" stroke="#1f3a2a" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="15.500" r="1.800" fill="#1a1418"/>') + '</svg><div><b class="notr"></b><p class="notr"></p></div>';
     el.querySelector('b').textContent = title; el.querySelector('p').textContent = story;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    el.onclick = function () { el.classList.remove('on'); };
+    el.onclick = g3NewsNext;
   }
+  // A tap on a card closes it, and what was waiting for it comes at once: the next card, or the end of the voyage.
+  function g3NewsNext() {
+    g3El().querySelector('.g3-news').classList.remove('on');
+    if (!g3) return;
+    var now = performance.now(), at = now;
+    (g3.news || []).forEach(function (n) { n.at = Math.max(at, n.min); at = n.at + G3_NEWS_MS; });
+    g3.newsFree = at;
+    if (!g3.G.ended || g3.endTold || !(g3.endAt > now)) return;
+    // The boats' last moves and the serpents' attacks are still seen to their end.
+    g3.endAt = Math.min(g3.endAt, Math.max(now + 250, g3.endMin || 0, g3.news && g3.news.length ? at - 900 : 0));
+    clearTimeout(g3.endTimer); g3EndLater(g3.endAt - now);
+  }
+  function g3EndLater(ms) { g3Later(g3End, ms); g3.endTimer = g3.later[g3.later.length - 1]; }
   // While the keeper's light shines, nothing may lie over the sea: a card or a pop-up there would hide rocks.
   // The cards stand still and the pop-ups wait; both go on when the light is out.
   function g3Lit() { return !!g3 && g3.role === 'keeper' && g3.G.phase === 'light' && !g3.cover && !g3.G.ended; }

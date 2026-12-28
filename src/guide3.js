@@ -393,16 +393,27 @@
   // The squares a flare lights: the same circle as the radar's, around where it was shot.
   function inFlare(G, f, x, y) { var dx = x - f.x, dy = y - f.y; return inside(G, x, y) && dx * dx + dy * dy <= RADAR * RADAR; }
   function flareLit(G, x, y) { return G.flares.some(function (f) { return inFlare(G, f, x, y); }); }
+  // Open water with nothing on it: no gust, treasure, flare to pick up, trap or serpent of either kind.
+  function bare(G, x, y) {
+    var on = function (q) { return q.x === x && q.y === y; };
+    return G.grid[y * G.n + x] === WATER && !windAt(G, x, y) && !G.treasure.some(function (t) { return !t.got && on(t); }) && !G.pickups.some(function (t) { return !t.got && on(t); }) &&
+      !G.traps.some(on) && !G.serpents.some(on) && !flyerAt(G, x, y);
+  }
   // The flying serpent's perch: one of the circle's farthest squares, away from the boats.
   function perch(G, f, r) {
-    var best = -1, list = [];
+    var best = -1, list = [], free = [], far = 0;
     for (var y = f.y - 3; y <= f.y + 3; y++) for (var x = f.x - 3; x <= f.x + 3; x++) {
       if (!inFlare(G, f, x, y) || (x === G.c && y === G.c)) continue;
       var d = (x - f.x) * (x - f.x) + (y - f.y) * (y - f.y);
       if (G.boats.some(function (b) { return atSea(b) && cheb(x, y, b.x, b.y) < 2; })) continue;
       if (d > best) { best = d; list = []; }
       if (d === best) list.push([x, y]);
+      // On the circle's edge (every square 8 or more away has the dark next to it), over nothing at all.
+      if (d < 8 || !bare(G, x, y)) continue;
+      if (d > far) { far = d; free = []; }
+      if (d === far) free.push([x, y]);
     }
+    if (G.flyCap < 99 && free.length) list = free;   // rooms of version 13: an empty square whenever there is one
     var p = list.length ? list[Math.floor(r() * list.length)] : [f.x, f.y];
     f.fx = p[0]; f.fy = p[1];
   }
