@@ -699,6 +699,7 @@ body.sheetopen #capTip{display:none}
 #guide3 .g3-fleetrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;padding:0 10px 6px}
 #guide3 .g3-fleetrow span{display:inline-flex;align-items:center;gap:5px;max-width:46%;padding:3px 9px 3px 7px;border-radius:12px;background:rgba(238,240,255,.09);font-size:.8rem;line-height:1.2}
 #guide3 .g3-fleetrow span.me{box-shadow:inset 0 0 0 1.5px rgba(238,240,255,.5)}
+#guide3 .g3-fleetrow span.eye{box-shadow:inset 0 0 0 1.5px #ffe9a8;color:#ffe9a8}
 #guide3 .g3-fleetrow span.gone{opacity:.4;text-decoration:line-through}
 #guide3 .g3-fleetrow span.home,#guide3 .g3-fleetrow span.set{background:rgba(125,255,176,.18)}
 #guide3 .g3-fleetrow i{flex:none;width:9px;height:9px;border-radius:50%}
@@ -5799,8 +5800,8 @@ window.UnwindI18n = (function () {
     'That was the last sailor on board.': 'Era o último marinheiro a bordo.',
     'Your boat is lost.': 'O teu barco perdeu-se.',
     'Every boat is lost.': 'Todos os barcos se perderam.',
-    'You are home! Tap a square to ping it and help the others.': 'Já chegaste! Toca num quadrado para o assinalares e ajudares os outros.',
-    'Your boat is lost. Tap a square to ping it and help the others.': 'O teu barco perdeu-se. Toca num quadrado para o assinalares e ajudares os outros.',
+    'Tap a square to ping it.': 'Toca num quadrado para o assinalares.',
+    'Spectator': 'Espectador', 'Watch another boat': 'Ver outro barco', 'You are home!': 'Já chegaste!', 'You are watching': 'Estás a ver',
     'When everyone is ready, any captain starts the first turn.': 'Quando estiverem todos prontos, qualquer capitão começa o primeiro turno.',
     'Waiting for a captain to start. Get ready to look hard!': 'À espera que um capitão comece. Prepara-te para olhar com atenção!',
     'Waiting for a captain to start the next turn.': 'À espera que um capitão comece o próximo turno.',
@@ -5992,7 +5993,7 @@ window.UnwindI18n = (function () {
     [/^Ready! Waiting for the other captains \((\d) of (\d)\)\.$/, 'Pronto! À espera dos outros capitães ($1 de $2).'], [/^The captains are planning \((\d) of (\d) ready\)\. Tap a square to ping it\.$/, 'Os capitães estão a planear ($1 de $2 prontos). Toca num quadrado para o assinalares.'],
     [/^The voyage is over: (\d) of (\d) boats made it home\.$/, 'A viagem acabou: $1 de $2 barcos chegaram ao farol.'], [/^(\d) of (\d) boats made it home\.$/, '$1 de $2 barcos chegaram ao farol.'], [/^Boat captain (\d)$/, 'Capitão $1'], [/^In (\d) turns$/, 'Em $1 turnos'], [/^In 1 turn$/, 'Em 1 turno'], [/^A flare found at ([A-Z]\d+)!$/, 'Foguete encontrado em $1!'], [/^The flying serpent struck at ([A-Z]\d+) and flew away\. A sailor is lost!$/, 'A serpente voadora atacou em $1 e foi-se embora. Perdeu-se um marinheiro!'], [/^The flare over ([A-Z]\d+) burned out\.$/, 'O foguete sobre $1 apagou-se.'], [/^A flare over ([A-Z]\d+)! It draws a flying serpent\.$/, 'Foguete sobre $1! Atraiu uma serpente voadora.'], [/^The flare over ([A-Z]\d+) burned out\. Its flying serpent is gone\.$/, 'O foguete sobre $1 apagou-se. A serpente voadora foi-se embora.'], [/^Light this circle for (\d) turns\? It will draw a flying serpent\.$/, 'Iluminar este círculo durante $1 turnos? Vai atrair uma serpente voadora.'], [/^Shoot a flare \((\d+) left\)$/, 'Disparar um foguete (restam $1)'], [/^The next trap is ready in (\d) turns$/, 'A próxima armadilha fica pronta daqui a $1 turnos'], [/^Boat (\d)$/, 'Barco $1'],
     [/^A serpent swam into the trap at ([A-Z]\d+) and sank, stunned!$/, 'Uma serpente nadou para a armadilha em $1 e afundou-se, atordoada!'], [/^Sailors: (\d+) of (\d+)$/, 'Marinheiros: $1 de $2'],
-    [/^Guiding Light · (Lighthouse keeper|Boat captain)( · one device)?$/, function (m, r, o) { return 'Luz Guia · ' + (r === 'Boat captain' ? 'Capitão do barco' : 'Faroleiro') + (o ? ' · um dispositivo' : ''); }], [/^(\d+) sailors$/, '$1 marinheiros'], [/^Crash on a tall rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha alta em $1. Perdeu-se um marinheiro!'], [/^Crash on a rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha em $1. Perdeu-se um marinheiro!'], [/^Ran into a serpent at ([A-Z]\d+): a sailor is lost!$/, 'Choque com uma serpente em $1: menos um marinheiro!'], [/^Serpent bite at ([A-Z]\d+): a sailor is lost!$/, 'Uma serpente mordeu em $1: menos um marinheiro!'], [/^A serpent struck at ([A-Z]\d+)\. A sailor is lost!$/, 'Uma serpente atacou em $1. Perdeu-se um marinheiro!'], [/^A gust at ([A-Z]\d+) blew the boat on!$/, 'Uma rajada em $1 empurrou o barco!'],
+    [/^Guiding Light · (Lighthouse keeper|Boat captain|Spectator)( · one device)?$/, function (m, r, o) { return 'Luz Guia · ' + (r === 'Boat captain' ? 'Capitão do barco' : r === 'Spectator' ? 'Espectador' : 'Faroleiro') + (o ? ' · um dispositivo' : ''); }], [/^(\d+) sailors$/, '$1 marinheiros'], [/^Crash on a tall rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha alta em $1. Perdeu-se um marinheiro!'], [/^Crash on a rock at ([A-Z]\d+)\. A sailor is lost!$/, 'Choque numa rocha em $1. Perdeu-se um marinheiro!'], [/^Ran into a serpent at ([A-Z]\d+): a sailor is lost!$/, 'Choque com uma serpente em $1: menos um marinheiro!'], [/^Serpent bite at ([A-Z]\d+): a sailor is lost!$/, 'Uma serpente mordeu em $1: menos um marinheiro!'], [/^A serpent struck at ([A-Z]\d+)\. A sailor is lost!$/, 'Uma serpente atacou em $1. Perdeu-se um marinheiro!'], [/^A gust at ([A-Z]\d+) blew the boat on!$/, 'Uma rajada em $1 empurrou o barco!'],
     [/^You hit a rock at ([A-Z]\d+)!$/, 'Bateste numa rocha em $1!'], [/^A flying serpent attacked you at ([A-Z]\d+)!$/, 'Uma serpente voadora atacou-te em $1!'], [/^A serpent attacked you at ([A-Z]\d+)!$/, 'Uma serpente atacou-te em $1!'],
 [/^hit a rock!$/, 'bateu numa rocha!'], [/^was attacked by a flying serpent!$/, 'sofreu um ataque de uma serpente voadora!'], [/^was attacked by a serpent!$/, 'sofreu um ataque de uma serpente!'],
     [/^Plan up to (\d) moves with the arrows\.$/, 'Planeia até $1 movimentos com as setas.'], [/^Crash! A tall rock at ([A-Z]\d+)$/, 'Bum! Uma rocha alta em $1'], [/^Crash! A rock at ([A-Z]\d+)$/, 'Bum! Uma rocha em $1'], [/^A whirlpool at ([A-Z]\d+) spun the boat away!$/, 'Um remoinho em $1 atirou o barco para longe!'], [/^Treasure found at ([A-Z]\d+)!$/, 'Tesouro encontrado em $1!'], [/^A serpent bit the boat at ([A-Z]\d+)!$/, 'Uma serpente mordeu o barco em $1!'], [/^(.+) left the game, so this sea is closed\.$/, '$1 saiu do jogo, por isso este mar fechou.'], [/^(\d+) \/ (\d+)$/, '$1 / $2'],
@@ -9400,7 +9401,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.2', BUILD = '2026.12.28-b64';
+  var VERSION = '0.9.1.3', BUILD = '2026.12.28-b65';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -16947,6 +16948,20 @@ window.UnwindI18n = (function () {
   function g3Name(i) { return g3.names[i] || 'Boat ' + (i + 1); }
   // A boat that has just been lost stays on the screens until the attack that sank it has been shown.
   function g3Afloat(i, now) { var b = g3.G.boats && g3.G.boats[i]; return !b || G3.atSea(b) || (b.lost && g3.sinks && g3.sinks[i] > now); }
+  // Spectators: in a fleet, a captain whose boat is lost (or already home) watches through the radar of a captain still at
+  // sea, live, until no boat is left. Everyone sees only what that captain sees. Returns that boat, or -1 for nobody.
+  function g3Spectator(now) { return g3Fleet() && g3.role === 'boat' && g3.G.phase !== 'start' && !g3Mine() && !g3Afloat(g3.at, now); }
+  function g3Watched(now) {
+    if (!g3Spectator(now)) return -1;
+    var B = g3.G.boats, w = g3.watch;
+    if (w === undefined || !g3Afloat(w, now)) { w = -1; for (var i = 1; i < B.length && w < 0; i++) { var j = (g3.at + i) % B.length; if (g3Afloat(j, now)) w = j; } if (w >= 0) g3.watch = w; }
+    return w;
+  }
+  function g3WatchNext() {
+    var B = g3.G.boats, w = g3Watched(performance.now()); if (w < 0) return;
+    for (var i = 1; i < B.length; i++) { var j = (w + i) % B.length; if (G3.atSea(B[j])) { g3Watch(j); return; } }
+  }
+  function g3Watch(i) { if (!g3Spectator(performance.now()) || !G3.atSea(g3.G.boats[i])) return; g3.watch = i; pluck(587.33, 0, 0.03, 0.25); g3Hud(); }
   function g3Mine() { return !g3.G.boats || G3.atSea(g3.G.boats[g3.at]); }
   var G3_FLEET = ['#7dffb0', '#ffd678', '#8fc7ff', '#ff9fd0'];
   function g3RoleClass() { var el = g3El(); el.classList.toggle('g3-fleet', g3Fleet()); el.classList.toggle('g3-keeper', g3.role === 'keeper'); el.classList.toggle('g3-boat', g3.role === 'boat'); }
@@ -17206,15 +17221,16 @@ window.UnwindI18n = (function () {
   // The crew counter's sailor: a round badge, a sailor in a striped shirt and a peaked cap.
   var G3_SAILOR = G3ART.sailor;
   function g3Hud() {
-    var G = g3.G, el = g3El(), me = g3.role;
-    el.querySelector('.g3-where').textContent = 'Guiding Light · ' + (me === 'keeper' ? 'Lighthouse keeper' : 'Boat captain') + (g3.local ? ' · one device' : '');
+    var G = g3.G, el = g3El(), me = g3.role, eye = g3Watched(performance.now()), sailors = eye >= 0 ? G.boats[eye].lives : G.lives;
+    g3.eyeShown = eye;
+    el.querySelector('.g3-where').textContent = 'Guiding Light · ' + (me === 'keeper' ? 'Lighthouse keeper' : eye >= 0 ? 'Spectator' : 'Boat captain') + (g3.local ? ' · one device' : '');
     var crew = el.querySelector('.g3-crew');
     if (!crew.querySelector('.g3-sailor').firstChild) crew.querySelector('.g3-sailor').innerHTML = G3_SAILOR;
-    if (g3.crew !== G.lives) {
-      if (g3.crew > G.lives) { crew.classList.remove('hit'); void crew.offsetWidth; crew.classList.add('hit'); }
-      g3.crew = G.lives;
-      crew.querySelector('b').textContent = Math.max(0, G.lives) + '/' + G.maxLives;
-      crew.setAttribute('aria-label', 'Sailors: ' + Math.max(0, G.lives) + ' of ' + G.maxLives);
+    if (g3.crew !== sailors || g3.crewOf !== eye) {
+      if (g3.crew > sailors && g3.crewOf === eye) { crew.classList.remove('hit'); void crew.offsetWidth; crew.classList.add('hit'); }
+      g3.crew = sailors; g3.crewOf = eye;
+      crew.querySelector('b').textContent = Math.max(0, sailors) + '/' + G.maxLives;
+      crew.setAttribute('aria-label', 'Sailors: ' + Math.max(0, sailors) + ' of ' + G.maxLives);
     }
     g3FleetRow();
     el.querySelector('.g3-turn b').textContent = String(Math.max(1, G.turn));
@@ -17231,7 +17247,11 @@ window.UnwindI18n = (function () {
     var fleet = g3Fleet(), mine = g3Mine(), asea = fleet ? G.boats.filter(G3.atSea) : [], set = asea.filter(function (b) { return b.ready; }).length;
     if (G.ended && g3.endAt > performance.now()) msg = '…';
     else if (G.ended) msg = fleet ? (G.ended === 'won' ? 'The voyage is over: ' + G.boats.filter(function (b) { return b.home; }).length + ' of ' + G.boats.length + ' boats made it home.' : 'Every boat is lost.') : G.ended === 'won' ? 'Home! The boat reached the lighthouse.' : 'The boat is lost.';
-    else if (fleet && me === 'boat' && !mine && G.phase !== 'start' && G.phase !== 'next') msg = G.boat.home ? 'You are home! Tap a square to ping it and help the others.' : 'Your boat is lost. Tap a square to ping it and help the others.';
+    else if (fleet && me === 'boat' && !mine && G.phase !== 'start') {
+      // The turns belong to the captains still at sea. A spectator watches, picks whom to watch, and can ping.
+      msg = eye < 0 ? '…' : tr3(G.boat.home ? 'You are home!' : 'Your boat is lost.') + ' ' + tr3('You are watching') + ' ' + g3Name(eye) + '. ' + tr3('Tap a square to ping it.');
+      if (eye >= 0 && asea.length > 1) btns = '<button class="primary" id="g3Eye">Watch another boat</button>';
+    }
     else if (G.phase === 'start' || G.phase === 'next') {
       if (me === 'boat') { msg = G.phase === 'start' ? (fleet ? 'When everyone is ready, any captain starts the first turn.' : 'When you are both ready, start the first turn.') : 'Talk it over, then start the next turn.'; btns = '<button class="primary" id="g3NextBtn">' + (G.phase === 'start' ? 'Start' : 'Next turn') + '</button>'; }
       else msg = G.phase === 'start' ? (fleet ? 'Waiting for a captain to start. Get ready to look hard!' : 'Waiting for the captain to start. Get ready to look hard!') : (fleet ? 'Waiting for a captain to start the next turn.' : 'Waiting for the captain to start the next turn.');
@@ -17265,6 +17285,7 @@ window.UnwindI18n = (function () {
     if (q('#g3Flare')) q('#g3Flare').onclick = function () { g3.flareAsk = true; pluck(587.33, 0, 0.03, 0.25); g3Hud(); };
     if (q('#g3FlareNo')) q('#g3FlareNo').onclick = function () { g3.flareAsk = false; g3Hud(); };
     if (q('#g3FlareYes')) q('#g3FlareYes').onclick = function () { this.disabled = true; g3.flareAsk = false; g3Send({ a: 'flare' }); };
+    if (q('#g3Eye')) q('#g3Eye').onclick = g3WatchNext;
     if (q('#g3Undo')) q('#g3Undo').onclick = function () { g3SetPlan(g3.plan.slice(0, -1)); };
     if (!g3.picker) el.querySelector('.g3-picker').hidden = true;
   }
@@ -17275,9 +17296,10 @@ window.UnwindI18n = (function () {
     if (row.hidden) return;
     var html = G.boats.map(function (b, i) {
       var st = b.home ? 'home' : b.left || b.lost ? 'gone' : G.phase === 'boat' && b.ready ? 'set' : '';
-      return '<span class="' + st + (g3.role === 'boat' && i === g3.at ? ' me' : '') + '"><i style="background:' + G3_FLEET[i] + '"></i><b class="notr">' + g3Name(i).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><em class="notr">' + (b.home ? '⚓' : b.left || b.lost ? '×' : '♥'.repeat(b.lives)) + (st === 'set' ? ' ✓' : '') + '</em></span>';
+      return '<span class="' + st + (g3.role === 'boat' && i === g3.at ? ' me' : '') + (i === g3.eyeShown ? ' eye' : '') + '" data-boat="' + i + '"><i style="background:' + G3_FLEET[i] + '"></i><b class="notr">' + g3Name(i).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><em class="notr">' + (b.home ? '⚓' : b.left || b.lost ? '×' : '♥'.repeat(b.lives)) + (st === 'set' ? ' ✓' : '') + '</em></span>';
     }).join('');
     if (row.dataset.now !== html) { row.dataset.now = html; row.innerHTML = html; }
+    row.onclick = function (ev) { var s = ev.target.closest('[data-boat]'); if (s) g3Watch(+s.dataset.boat); };   // spectators: tap a captain to watch them
   }
   function g3SetPlan(p) { g3.plan = p; g3Send({ a: 'route', steps: p }); pluck(523.25, 0, 0.03, 0.2); g3Hud(); }
   // Messages and other things a moment later belong to this voyage only: a new one never hears them. The next light
@@ -17384,7 +17406,16 @@ window.UnwindI18n = (function () {
     if (!el.querySelector('.g-cover').hidden) around = 'linear-gradient(180deg,#0b1233 0 50%,#081128 50% 100%)';   // the pass-the-phone screens: their sky above, their sea below
     if (el.dataset.bg !== around) { el.dataset.bg = around; el.style.background = around; }
     if (view !== 'paper') g3.toyBox = {};
-    if (view === 'radar') g3DrawRadar(c, cam, now);
+    if (view === 'radar') {
+      // A spectator's radar is drawn as the watched captain's own, plan and all, then everything is put back.
+      var eye = G.ended ? (g3Spectator(now) && g3.watch !== undefined ? g3.watch : -1) : g3Watched(now);
+      if (!G.ended && eye !== g3.eyeShown) g3Hud();
+      if (eye >= 0) {
+        var own = g3.at, ownPlan = g3.plan, ownAnim = g3.anim;
+        G3.look(G, eye); g3.at = eye; g3.plan = G.boat.plan || ''; g3.anim = g3.anims[eye]; g3.eyeOn = true;
+        try { g3DrawRadar(c, cam, now); } finally { G3.look(G, own); g3.at = own; g3.plan = ownPlan; g3.anim = ownAnim; g3.eyeOn = false; }
+      } else g3DrawRadar(c, cam, now);
+    }
     else if (view === 'paper') g3DrawPaper(c, cam, now);
     else g3DrawSea(c, cam, now, view === 'light');
     if (view === 'paper' && g3.balloon) g3Sass.apply(null, [c].concat(g3.balloon));
@@ -17757,7 +17788,7 @@ window.UnwindI18n = (function () {
       // The route being planned, and the squares that can come next.
       if (G.phase === 'boat' && g3Mine() && !(G.boat.ready)) {
         var pp = G3.planPath(G, g3.plan), end = pp[pp.length - 1];
-        if (g3.plan.length < G.steps) [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { var ax = end[0] + d[0], ay = end[1] + d[1]; if (G3.inside(G, ax, ay)) { c.fillStyle = G3_RADAR.glow + (0.1 + 0.06 * Math.sin(now / 300)) + ')'; c.fillRect(X(ax) + 2, Y(ay) + 2, cs - 4, cs - 4); c.strokeStyle = G3_RADAR.glow + '.45)'; c.lineWidth = 1; c.strokeRect(X(ax) + 2.5, Y(ay) + 2.5, cs - 5, cs - 5); } });
+        if (g3.plan.length < G.steps && !g3.eyeOn) [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { var ax = end[0] + d[0], ay = end[1] + d[1]; if (G3.inside(G, ax, ay)) { c.fillStyle = G3_RADAR.glow + (0.1 + 0.06 * Math.sin(now / 300)) + ')'; c.fillRect(X(ax) + 2, Y(ay) + 2, cs - 4, cs - 4); c.strokeStyle = G3_RADAR.glow + '.45)'; c.lineWidth = 1; c.strokeRect(X(ax) + 2.5, Y(ay) + 2.5, cs - 5, cs - 5); } });
         if (pp.length > 1) {
           c.strokeStyle = '#b8ffd2'; c.lineWidth = Math.max(2, cs * 0.07); c.setLineDash([cs * 0.14, cs * 0.11]); c.lineJoin = 'round';
           c.beginPath(); pp.forEach(function (p, j) { c[j ? 'lineTo' : 'moveTo'](X(p[0]) + cs / 2, Y(p[1]) + cs / 2); }); c.stroke(); c.setLineDash([]);
@@ -17784,7 +17815,7 @@ window.UnwindI18n = (function () {
     c.moveTo(x0, y1 - k); c.lineTo(x0, y1); c.lineTo(x0 + k, y1); c.moveTo(x1 - k, y1); c.lineTo(x1, y1); c.lineTo(x1, y1 - k); c.stroke();
     g3Put(c, g3Pic('radar', 'boat'), bx, by, cs * 48 / 40);
     if (!G.ended) {
-      var lab = G3.coord(G.boat.x, G.boat.y);
+      var lab = (g3.eyeOn ? g3Name(g3.at).slice(0, 8) + ' ' : '') + G3.coord(G.boat.x, G.boat.y);
       c.font = '700 ' + Math.max(11, Math.round(cs * 0.34)) + 'px Fredoka, system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
       var tw = c.measureText(lab).width + 12, ly = Y(bp.y) + cs * 1.08;
       if (ly + cs * 0.3 > Y(n)) ly = Y(bp.y) - cs * 0.32;
