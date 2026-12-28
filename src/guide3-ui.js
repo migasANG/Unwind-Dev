@@ -494,7 +494,7 @@
     }
     if (act.a === 'ping') { g3.pings.push({ x: act.x, y: act.y, role: role, at: at || 0, t0: performance.now() }); pluck(role === g3.role ? 880 : 1046.5, 0, 0.04, 0.5); }
     if (act.a === 'flare') {
-      var fl = G.flares[G.flares.length - 1], ft = 'A flare over ' + G3.coord(fl.x, fl.y) + '! It draws a flying serpent.';
+      var fl = G.flares[G.flares.length - 1], ft = 'A flare over ' + G3.coord(fl.x, fl.y) + (g3.role === 'keeper' ? '! You see its circle from the next light on. It breaks no rocks.' : '! It draws a flying serpent.');
       g3Toast(fleet && !(role === g3.role && (at || 0) === g3.at) ? g3Name(at || 0) + ': ' + tr3(ft) : ft);
       [329.63, 493.88, 739.99, 1108.73].forEach(function (f, i) { pluck(f, i * 0.07, 0.05, 0.9); });
     }
