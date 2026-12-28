@@ -1,0 +1,13 @@
+// Secret unlock in the middle of Open Waters (nothing cleared; once with a locked background saved as the choice), then Next Theme and the picker.
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
+for(const saved of ['default','prison']){const p=await b.newPage({viewport:{width:393,height:760}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file:///home/claude/unwind-dev/dist/index.html?nointro=1');await p.waitForTimeout(700);await p.evaluate(s=>{const P=JSON.parse(localStorage.getItem('unwind.progress2')||'{}');P.done={L1:true};P.bgMoved=true;P.endlessOpts={background:s};localStorage.setItem('unwind.progress2',JSON.stringify(P))},saved);await p.reload();await p.waitForTimeout(700);
+const clear=()=>p.evaluate(()=>{for(let i=0;i<4;i++){const x=document.querySelector('#sheetHost #x,#sheetHost .close');if(x)x.click()}document.getElementById('sheetHost').innerHTML='';document.body.classList.remove('sheetopen')});
+await p.evaluate(()=>unwindTest.openEndless());await p.waitForTimeout(1500);await clear();await p.mouse.click(5,300);await p.waitForTimeout(800);
+const s=()=>p.evaluate(()=>{const c=unwindTest.cycle(),t=unwindTest.music.THEMES;return `list ${c.bg} | picture ${c.season} | colours ${c.color} | song ${t[c.playing]&&t[c.playing].id}/${t[c.want].id} | rotating ${c.on} button ${!document.getElementById('bNextTheme').hidden}`});
+console.log('saved',saved,'\n locked',await s());for(let i=0;i<3;i++){await p.click('#bNextTheme');await p.waitForTimeout(1200)}console.log(' 3 presses',await s());
+await p.evaluate(()=>document.getElementById('bLevels')?document.getElementById('bLevels').click():[...document.querySelectorAll('nav button')].pop().click());await p.waitForTimeout(500);
+const t=await p.evaluate(()=>{const e=[...document.querySelectorAll('#sheetHost button')].find(b=>/Fables|Poems/.test(b.innerText));if(e)e.click();return !!e});await p.waitForTimeout(400);
+console.log(' secret there',t,await p.evaluate(()=>{const d=document.querySelector('#devName');if(d)d.click();return !!d}));await p.waitForTimeout(1800);await clear();await p.waitForTimeout(500);console.log(' unlocked',await s());
+if(await p.evaluate(()=>!document.getElementById('bNextTheme').hidden)){let l=[];for(let i=0;i<19;i++){await p.click('#bNextTheme');await p.waitForTimeout(1300);const x=await s();const m=x.match(/list (\S+) \| picture (\S+) .*song (\S+)\/(\S+)/);l.push(m[1]+((/^\d$/.test(m[1])?'null':m[1])===m[2]&&m[3]===m[4]?'':'  <-- WRONG '+x))}console.log(' ',l.join(' '))}
+await p.close()}await b.close()})()

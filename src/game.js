@@ -207,10 +207,24 @@
     return colors.music;
   }
   /* ---------- Open Water's default background: each song plays once, then the scene fades to the next ---------- */
-  var CYCLE = ['0', '1', '2', '3', '4', 'coast', 'winter', 'spring', 'summer', 'autumn', 'winter-alt', 'spring-alt', 'summer-alt', 'autumn-alt'].concat(DEMO ? [] : ['pitch', 'farm', 'prison', 'fair']), CYCLE_GAP = 2000;
+  var CYCLE = ['0', '1', '2', '3', '4', 'coast', 'winter', 'spring', 'summer', 'autumn', 'winter-alt', 'spring-alt', 'summer-alt', 'autumn-alt'].concat(DEMO ? [] : ['pitch', 'prison', 'farm', 'fair']), CYCLE_GAP = 2000;
   // The next one in the rotation. Secret backgrounds take part once they are open, and are skipped until then.
   function nextInCycle() { var i = bgCycle.i, q; do { i = (i + 1) % CYCLE.length; q = secretState(CYCLE[i]); } while (q && !q.open); return i; }
-  var bgCycle = { i: 0, gapUntil: 0, endAt: 0 };
+  // waiting: when the rotation moved on, until the new background is really on screen. Its song only starts then, and Next
+  // Theme does nothing more until then, so list, picture and song can never drift apart.
+  var bgCycle = { i: 0, gapUntil: 0, endAt: 0, waiting: 0 };
+  function cycleWaiting() { return !!bgCycle.waiting && performance.now() - bgCycle.waiting < 8000; }
+  function moveCycle(gap) {
+    var now = performance.now();
+    bgCycle.i = nextInCycle(); bgCycle.waiting = now; bgCycle.gapUntil = now + gap;
+    $('bNextTheme').classList.add('busy');
+    applyBackgroundNow();
+  }
+  function cycleShown() {
+    bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy');
+    // Fetch the one after it now, so the next change is instant.
+    if (cycleOn()) setTimeout(function () { var n = CYCLE[nextInCycle()]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); }, 300);
+  }
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
   // Moonlight's Shine always plays at night, so its background never changes.
@@ -228,26 +242,31 @@
       if (wantedTheme() === playingTheme) { musicBar = 0; nextBarAt = ac.currentTime + 0.05; }
     }
   }
-  function resetCycle() { bgCycle.i = 0; bgCycle.gapUntil = 0; playingTheme = -1; bgCycle.endAt = performance.now() + M.patternSeconds(CHAPTERS[0].music) * 1000; }
+  function resetCycle() { bgCycle.i = 0; bgCycle.gapUntil = 0; bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy'); playingTheme = -1; bgCycle.endAt = performance.now() + M.patternSeconds(CHAPTERS[0].music) * 1000; }
   function cycleTick() {
     if (!cycleOn()) return;
     var now = performance.now();
     if (bgCycle.gapUntil) {
-      if (now >= bgCycle.gapUntil) { bgCycle.gapUntil = 0; startCycleSection(); musicTick(); }
+      if (now >= bgCycle.gapUntil && !cycleWaiting()) { bgCycle.gapUntil = 0; startCycleSection(); musicTick(); }
       return;
     }
     var songDriven = ac && ac.state === 'running' && audioPrefs.music && audioPrefs.theme === 'auto' && playingTheme === wantedTheme();
     // The scene gets ready just before the song's last bar is over, so the fade fills the whole gap.
     var finished = songDriven ? musicBar >= M.patternBars(playingTheme) && ac.currentTime >= nextBarAt - 0.25 : now >= bgCycle.endAt;
     if (!finished) return;
-    bgCycle.i = nextInCycle();
-    bgCycle.gapUntil = now + CYCLE_GAP + (songDriven ? 250 : 0);
     nextFade = CYCLE_GAP - 100;
-    applyBackgroundNow();
+    moveCycle(CYCLE_GAP + (songDriven ? 250 : 0));
     track('background_cycle', { to: CYCLE[bgCycle.i] });
   }
   setInterval(cycleTick, 150);
   function seasonSound(fn) { if (!audioPrefs.sound) return; var c = audio(); if (c) M[fn](c, sfxBus, c.currentTime + 0.01); }
+  function fadeSection() {
+    if (!sectionBus) return;
+    var old = sectionBus; sectionBus = null; playingTheme = -1;
+    old.gain.cancelScheduledValues(ac.currentTime);
+    old.gain.setTargetAtTime(0, ac.currentTime, 0.18);
+    setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 1500);
+  }
   function musicTick() {
     if (!ac || ac.state !== 'running' || !audioPrefs.music) return;
     // The intro has its own piece, written to its length; the themes wait until it ends.
@@ -257,12 +276,7 @@
     if (cycling && (bgCycle.gapUntil || (want === playingTheme && musicBar >= M.patternBars(playingTheme)))) return;
     if (want !== playingTheme) {
       // Fade the old theme out at once, including notes already queued, and start the new one straight away.
-      if (sectionBus) {
-        var old = sectionBus;
-        old.gain.cancelScheduledValues(ac.currentTime);
-        old.gain.setTargetAtTime(0, ac.currentTime, 0.18);
-        setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 1500);
-      }
+      fadeSection();
       sectionBus = ac.createGain(); sectionBus.gain.value = M.THEMES[want].trim || 1; sectionBus.connect(duckBus);
       playingTheme = want; musicBar = 0; nextBarAt = ac.currentTime + 0.25;
     }
@@ -594,7 +608,7 @@
     }
     current.chapter = backgroundPalette();
     applyChapter(current.chapter, sunFor(current.chapter));
-    applySeason(next);
+    applySeason(next); cycleShown();
     // The sun stays until the new scene has covered it.
     if (next && sunWasOn && !reduced) {
       sun.hidden = false;
@@ -659,7 +673,7 @@
       (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : ''));
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#bgFocus').onclick = focusBackground;
-    if (pick) wireBackgrounds(s, function () { if (backgroundChoice() === 'default') { bgCycle.gapUntil = 0; startCycleSection(); } applyBackgroundNow(); refresh(); });
+    if (pick) wireBackgrounds(s, function () { bgCycle.waiting = 0; bgCycle.gapUntil = backgroundChoice() === 'default' ? performance.now() + 1 : 0; applyBackgroundNow(); refresh(); });
   }
   function endlessOpts() {
     var o = progress.endlessOpts || { hard: false, timed: false };
@@ -3305,7 +3319,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.27', BUILD = '2026.12.28-b89';
+  var VERSION = '0.9.1.28', BUILD = '2026.12.28-b90';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5017,7 +5031,8 @@
     box.innerHTML = html; layer.appendChild(box); return box;
   }
   // The sniper fires at the escapee: a flash and a kick, dirt flies, the escapee ducks, and the guard nearly falls off
-  // his chair. The sniper looks up, sees nobody, and settles down again.
+  // his chair. The sniper leans out over his rifle, looks down at the hole
+  // for a hit, isn't sure, and settles down again.
   var sniperUntil = 0;
   function sniperShot() {
     var el = sceneEl('prison', '.mover.xsniper'), bg = $('seasonBg'), now = performance.now(); if (!el || now < sniperUntil) return;
@@ -5042,7 +5057,11 @@
     [[peek, 'translateY(100%)'], [grip, 'scaleY(0)']].forEach(function (g) { if (!g[0]) return; var own = g[0].getAnimations()[0], from = getComputedStyle(g[0]).transform; held.push([own, g[0].animate([{ transform: from }, { transform: g[1] }], { duration: 120, delay: 70, fill: 'both' })]); });
     setTimeout(guardWake, 160);
     var head = q('.shead'), huh = q('.shuh');
-    if (!reduced) head.animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.2 }, { transform: 'translate(4px,-12px)', offset: 0.32 }, { transform: 'translate(-2px,-12px)', offset: 0.5 }, { transform: 'translate(5px,-12px)', offset: 0.68 }, { transform: 'translate(4px,-12px)', offset: 0.82 }, { transform: 'none', offset: 1 }], { duration: 3000, easing: 'ease-in-out' });
+    if (!reduced) {
+      var lean = function (x, y, a) { return 'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg)'; }, still = lean(0, 0, 0);
+      head.animate([{ transform: still }, { transform: still, offset: 0.16 }, { transform: lean(-9, -9, -15), offset: 0.3 }, { transform: lean(-9, -9, -15), offset: 0.42 }, { transform: lean(-13, -7, -21), offset: 0.52 }, { transform: lean(-13, -7, -21), offset: 0.64 }, { transform: lean(-8, -9, -13), offset: 0.74 }, { transform: lean(-8, -9, -13), offset: 0.84 }, { transform: still }], { duration: 3000, easing: 'ease-in-out' });
+      q('.slook').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,0)', offset: 0.42 }, { transform: 'translate(-1px,.3px)', offset: 0.5 }, { transform: 'translate(-1px,.3px)', offset: 0.64 }, { transform: 'translate(.6px,.2px)', offset: 0.72 }, { transform: 'translate(0,0)' }], { duration: 3000 });
+    }
     huh.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: 0.15 }, { opacity: 1, transform: 'none', offset: 0.8 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 1700, delay: 900, fill: 'both' });
     setTimeout(function () { bg.classList.remove('fired'); held.forEach(function (h) { if (h[0]) h[0].currentTime = 0; h[1].cancel(); }); }, 3100);
   }
@@ -7092,7 +7111,7 @@
     if (s.querySelector('#mGlFilm')) s.querySelector('#mGlFilm').onclick = function () { if (!lightOpen()) return; closeSheet(); glFilm('start', function () { glFilm('end', function () { glMessage(function () { levelsSheet('poems', false, 'light3'); }); }, true); }, true); };
     s.querySelectorAll('[id^="mTutSet-"]').forEach(function (b) { b.onclick = function () { var t = SET_TUTORIALS[b.id.slice(8)]; markTut(t[0]); showTutorial([t[0]], 0, false, 'levels'); }; });
     // Dev only, hidden: tapping the name on the Fables tab unlocks every Fable for testing.
-    if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devLight) return; devLight = true; levelsSheet('poems', true); };
+    if (tab === 'poems' && s.querySelector('#devName')) s.querySelector('#devName').onclick = function () { if (devLight) return; devLight = true; if (rotating()) { applyBackgroundNow(); refresh(); } levelsSheet('poems', true); };
     s.querySelectorAll('[data-poem]').forEach(function (b) { b.onclick = function () { openPoem(undefined, +b.getAttribute('data-poem')); }; });
     s.querySelectorAll('[data-poemread]').forEach(function (b) { b.onclick = function () { var room = E.specialRoom(POEMS[+b.getAttribute('data-poemread')].key, window.UnwindI18n.lang()); closeSheet(); poemFinale(function () { levelsSheet('poems'); }, room.boards.map(function (L) { return L.line; })); }; });
     if (tab !== 'endless') return;
@@ -8638,10 +8657,10 @@
   // Skips straight to the next background and song in Open Water's rotation.
   $('bNextTheme').onclick = function () {
     audio();
-    if (!cycleOn()) return;
-    bgCycle.i = nextInCycle();
-    bgCycle.gapUntil = performance.now() + 160;
-    applyBackgroundNow();
+    if (!cycleOn() || cycleWaiting()) return;
+    // The old song stops now; the new one starts with its background, even when two in a row share a song.
+    if (ac && audioPrefs.theme === 'auto') fadeSection();
+    moveCycle(160);
     track('next_theme', { to: CYCLE[bgCycle.i] });
   };
   $('bHint').onclick = function () {
