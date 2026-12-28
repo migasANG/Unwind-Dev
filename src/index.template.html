@@ -236,6 +236,7 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 #guide3 .g3-news{position:absolute;left:50%;bottom:max(16px,4%);z-index:3;width:min(88%,370px);box-sizing:border-box;transform:translate(-50%,14px);display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;padding:8px 13px 9px 10px;border-radius:18px;background:linear-gradient(#f6e2b8,#e9ca92);color:#3a2213;border:2px solid #7a3b26;box-shadow:0 0 0 3px rgba(243,220,174,.3),0 14px 34px rgba(0,0,0,.45);opacity:0;pointer-events:none}
 #guide3 .g3-news svg{width:32px;height:32px}#guide3 .g3-news b{display:block;font-size:.9rem;line-height:1.25;color:#a02c1c}#guide3 .g3-news p{margin:2px 0 0;font-size:.85rem;line-height:1.35;font-style:italic}
 #guide3 .g3-news.on{pointer-events:auto;cursor:pointer;animation:g3news 9.1s ease both}
+#guide3.g3-lit .g3-news{visibility:hidden;pointer-events:none;animation-play-state:paused}#guide3.g3-lit .g-toast{visibility:hidden}@media (max-width:760px){#guide3.g3-lit .g3-zoom{visibility:hidden}}
 @keyframes g3news{0%{opacity:0;transform:translate(-50%,18px) scale(.94)}3%{opacity:1;transform:translate(-50%,-3px) scale(1.02)}5%,96%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
 #guide3 .g-toast.bad{background:rgba(255,128,128,.95);color:#2a1020}
 /* The keeper's picker: a scrap of the same old paper. Two rows of five; the trap, erasing and pinging last. */

@@ -344,6 +344,7 @@
     G3.look(g3.G, g3.at);
     var el = g3El();
     el.hidden = false; g3RoleClass();
+    el.classList.remove('g3-lit'); el.querySelector('.g3-news').classList.remove('on');
     el.querySelector('.g-cover').hidden = true;
     el.querySelector('.g3-opts').innerHTML = GEAR;
     document.body.classList.add('guideon');
@@ -576,19 +577,34 @@
     return lines[(s + id * 5 + G.turn * 3) % lines.length].replace('{n}', names[(s + id * 7) % names.length]);
   }
   // Bad news gets a card of its own, over the sea and on every screen: what hit whom, and the sailor's story. Cards wait
-  // for one another, and only a tap on them hides them early, not even the next turn.
+  // for one another, and only a tap on them hides them early. During the keeper's light they wait (g3NewsTick).
   var G3_NEWS_MS = 9200;
   function g3News(title, story, kind, wait) {
-    var mine = g3, el = g3El().querySelector('.g3-news'), at = Math.max(performance.now() + wait, g3.newsFree || 0);
+    var at = Math.max(performance.now() + wait, g3.newsFree || 0);
     g3.newsFree = at + G3_NEWS_MS;
-    setTimeout(function () {
-      if (g3 !== mine || g3.endTold) return;
-      el.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (kind === 'rock' ? '<path d="M5 38L14 18L22 25L30 9L43 38Z" fill="#7d8798" stroke="#2a3040" stroke-width="2" stroke-linejoin="round"/><path d="M14 18L17 30M30 9L31 26" stroke="#c4ccd9" stroke-width="2"/>' : (kind === 'flyer' ? '<path d="M22 24Q8 4 2 14Q12 16 14 27ZM27 24Q38 4 46 14Q36 16 34 27Z" fill="#ff9ccf" stroke="#7a2458" stroke-width="2" stroke-linejoin="round"/>' : '') + '<path d="M6 37Q11 27 16 35T27 34Q34 31 31 22Q28 12 37 11Q45 12 43 19L36 21Q39 35 29 41Q17 45 6 37Z" fill="' + (kind === 'flyer' ? '#e8639f' : '#4fae6c') + '" stroke="#1f3a2a" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="15.500" r="1.800" fill="#1a1418"/>') + '</svg><div><b class="notr"></b><p class="notr"></p></div>';
-      el.querySelector('b').textContent = title; el.querySelector('p').textContent = story;
-      el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-      el.onclick = function () { el.classList.remove('on'); };
-    }, at - performance.now());
+    (g3.news = g3.news || []).push({ at: at, title: title, story: story, kind: kind });
     return at + G3_NEWS_MS - performance.now();
+  }
+  function g3NewsShow(title, story, kind) {
+    var el = g3El().querySelector('.g3-news');
+    el.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (kind === 'rock' ? '<path d="M5 38L14 18L22 25L30 9L43 38Z" fill="#7d8798" stroke="#2a3040" stroke-width="2" stroke-linejoin="round"/><path d="M14 18L17 30M30 9L31 26" stroke="#c4ccd9" stroke-width="2"/>' : (kind === 'flyer' ? '<path d="M22 24Q8 4 2 14Q12 16 14 27ZM27 24Q38 4 46 14Q36 16 34 27Z" fill="#ff9ccf" stroke="#7a2458" stroke-width="2" stroke-linejoin="round"/>' : '') + '<path d="M6 37Q11 27 16 35T27 34Q34 31 31 22Q28 12 37 11Q45 12 43 19L36 21Q39 35 29 41Q17 45 6 37Z" fill="' + (kind === 'flyer' ? '#e8639f' : '#4fae6c') + '" stroke="#1f3a2a" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="15.500" r="1.800" fill="#1a1418"/>') + '</svg><div><b class="notr"></b><p class="notr"></p></div>';
+    el.querySelector('b').textContent = title; el.querySelector('p').textContent = story;
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    el.onclick = function () { el.classList.remove('on'); };
+  }
+  // While the keeper's light shines, nothing may lie over the sea: a card or a pop-up there would hide rocks.
+  // The cards stand still and the pop-ups wait; both go on when the light is out.
+  function g3Lit() { return !!g3 && g3.role === 'keeper' && g3.G.phase === 'light' && !g3.cover && !g3.G.ended; }
+  function g3NewsTick(now) {
+    var lit = g3Lit(), dt = g3.newsAt ? Math.min(1000, now - g3.newsAt) : 0, el = g3El(); g3.newsAt = now;
+    if (lit !== !!g3.wasLit) {
+      g3.wasLit = lit; el.classList.toggle('g3-lit', lit);
+      var t = el.querySelector('.g-toast');
+      if (lit && t.classList.contains('on') && now - (g3.toastAt || 0) < 1800) { (g3.toasts = g3.toasts || []).unshift([t.textContent, t.classList.contains('bad')]); t.classList.remove('on'); }
+      if (!lit && g3.toasts) { g3.toasts.forEach(function (q, i) { g3Later(function () { g3Toast(q[0], q[1]); }, 200 + i * 1300); }); g3.toasts = null; }
+    }
+    if (lit) { if (g3.newsFree) g3.newsFree += dt; (g3.news || []).forEach(function (n) { n.at += dt; }); return; }
+    if (g3.news && g3.news.length && now >= g3.news[0].at) { var n = g3.news.shift(); if (!g3.endTold) g3NewsShow(n.title, n.story, n.kind); }
   }
   function onGuide3Event(m) {
     if (!g3) return;
@@ -717,6 +733,8 @@
   function g3Later(fn, ms) { var mine = g3; g3.later.push(setTimeout(function () { if (g3 === mine) fn(); }, ms)); }
   function g3Hush() { g3.later.forEach(clearTimeout); g3.later = []; var t = g3El().querySelector('.g-toast'); t.classList.remove('on', 'bad'); t.textContent = ''; }
   function g3Toast(text, bad) {
+    if (g3Lit()) { (g3.toasts = g3.toasts || []).push([text, bad]); return; }
+    if (g3) g3.toastAt = performance.now();
     var t = g3El().querySelector('.g-toast'); t.textContent = text; t.classList.toggle('bad', !!bad); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
   }
@@ -796,7 +814,7 @@
   /* ---------- Drawing ---------- */
   function g3Loop() {
     g3.loop = true;
-    var tick = function (now) { if (!g3) { return; } g3Clock(now); g3Draw(now); requestAnimationFrame(tick); };
+    var tick = function (now) { if (!g3) { return; } g3Clock(now); g3NewsTick(now); g3Draw(now); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
   function g3Draw(now) {

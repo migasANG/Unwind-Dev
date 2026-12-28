@@ -1,0 +1,15 @@
+// Is any rock in the keeper's light not drawn, or covered by something?  node hidden.js <index.html>
+const {chromium}=require('playwright'),G3=require('/home/claude/unwind-dev/src/guide3.js');(async()=>{const f=process.argv[2];const b=await chromium.launch({args:['--allow-file-access-from-files']});
+let tot=0,bad=[];for(const [nm,vw,vh,touch] of [['desk',1400,860,0],['phone',393,760,1],['small',360,640,1],['wide',844,390,1]]){const c=await b.newContext({viewport:{width:vw,height:vh},hasTouch:!!touch,isMobile:!!touch});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(()=>localStorage.setItem('unwind.progress2',JSON.stringify({tutorials:{guide3:1}})));await p.goto('file://'+f+'?nointro=1');await p.waitForTimeout(1200);
+await p.evaluate(()=>{const t=document.getElementById('tapBegin');if(t&&t.offsetParent)t.click()});
+for(let game=0;game<(+process.argv[3]||3);game++){await p.evaluate(()=>unwindTest.glSolo());await p.waitForTimeout(1300);await p.evaluate(()=>unwindTest.g3Act({a:'next'}));await p.waitForTimeout(250);
+const ph=()=>p.evaluate(()=>unwindTest.g3().phase);if(await ph()!=='light'){console.log(nm,'phase',await ph());continue}
+const S=await p.evaluate(()=>{const g=unwindTest.g3Raw(),c=unwindTest.g3Cam();return {n:g.n,c:g.c,grid:[...g.grid],cam:c}});const seen=new Set();
+for(let i=0;i<18&&await ph()==='light';i++){const a=i*Math.PI/9,R=S.cam.cs*3,cx=S.cam.ox+(S.c+.5)*S.cam.cs,cy=S.cam.oy+(S.c+.5)*S.cam.cs;await p.mouse.move(cx+Math.sin(a-.05)*R,cy-Math.cos(a-.05)*R);await p.mouse.down();await p.mouse.move(cx+Math.sin(a)*R,cy-Math.cos(a)*R);await p.mouse.up();
+const ks=G3.litCells(S,a).filter(k=>(S.grid[k]===1||S.grid[k]===2)&&!seen.has(k)&&Math.abs(Math.atan2(Math.abs((k%S.n-S.c)*-Math.cos(a)-(Math.floor(k/S.n)-S.c)*Math.sin(a)),1))<9);
+const r=await p.evaluate(async([ks,n,cam])=>{const g=unwindTest.g3Raw(),cv=document.querySelector('#guide3 canvas'),x=cv.getContext('2d'),q=cv.getBoundingClientRect(),d=cv.width/q.width,fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const grab=()=>ks.map(k=>x.getImageData((cam.ox-q.left+(k%n)*cam.cs)*d,(cam.oy-q.top+Math.floor(k/n)*cam.cs)*d,cam.cs*d,cam.cs*d).data);
+await fr();const A=grab(),old=ks.map(k=>g.grid[k]);const cover=ks.map(k=>{const e=document.elementFromPoint(cam.ox+(k%n+.5)*cam.cs,cam.oy+(Math.floor(k/n)+.5)*cam.cs);return e===cv?'':e?(e.className||e.tagName)+'':'offscreen'});ks.forEach(k=>g.grid[k]=0);await fr();const B=grab();ks.forEach((k,i)=>g.grid[k]=old[i]);return ks.map((k,i)=>{let m=0;for(let j=0;j<A[i].length;j+=4)if(Math.abs(A[i][j]-B[i][j])+Math.abs(A[i][j+1]-B[i][j+1])+Math.abs(A[i][j+2]-B[i][j+2])>40)m++;return [k,m/(A[i].length/4),cover[i]]})},[ks,S.n,S.cam]);
+r.forEach(([k,m,c])=>{seen.add(k);tot++;if(m<.12||c)bad.push([nm,G3.coord(k%S.n,Math.floor(k/S.n)),m.toFixed(2),c])})}
+}await c.close()}
+console.log('rocks lit and looked at:',tot,'not visible or covered:',bad.length,JSON.stringify(bad.slice(0,20)));await b.close()})()
