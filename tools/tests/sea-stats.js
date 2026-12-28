@@ -1,0 +1,6 @@
+// How boxed in are treasures, how hard are serpents, and is a rock often under the flying serpent?
+const G3=require(process.argv[2]||'/home/claude/unwind-dev/src/guide3.js');const D=[[0,-1],[1,0],[0,1],[-1,0]];
+for(const hard of [0,1])for(const size of [0,1,2])for(const boats of [1,4]){let T=0,o=[0,0,0,0,0],det=[],N=250,dead=0;for(let s=1;s<=N;s++){const G=G3.create(s*7717,{size,hard:!!hard,boats}),n=G.n,W=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&G.grid[y*n+x]===0;
+const b=G.boats[0],dist={};const q=[[b.x,b.y]];dist[b.y*n+b.x]=0;while(q.length){const[x,y]=q.shift();for(const[dx,dy]of D){const X=x+dx,Y=y+dy,k=Y*n+X;if(!W(X,Y)||dist[k]!==undefined)continue;dist[k]=dist[y*n+x]+1;q.push([X,Y])}}
+for(const t of G.treasure){T++;const e=D.filter(([a,c])=>W(t.x+a,t.y+c)).length;o[e]++;const near=Math.min(...G.boats.map(b=>Math.abs(b.x-t.x)+Math.abs(b.y-t.y)));det.push(dist[t.y*n+t.x]/Math.max(1,Math.abs(b.x-t.x)+Math.abs(b.y-t.y)))}}
+det.sort((a,b)=>a-b);console.log(hard?'Hard  ':'Normal',G3.SIZES[size]+'x'+G3.SIZES[size],boats+' boat','| treasures with 1 way in',(100*o[1]/T).toFixed(0)+'%','2 ways',(100*o[2]/T).toFixed(0)+'%','| detour avg x'+(det.reduce((a,b)=>a+b)/T).toFixed(2),'worst 5% x'+det[Math.floor(T*.95)].toFixed(1))}

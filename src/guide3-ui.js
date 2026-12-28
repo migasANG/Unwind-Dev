@@ -76,7 +76,7 @@
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: flares to pick up. Sail over one to take it. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 4 moves (3 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
     flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 3 squares a turn, over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too.'],
-    flare: ['The captain: flares', 'You start with one flare, and can find more on the radar. Once the first turn has begun, shoot one from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
+    flare: ['The captain: flares', 'You start with one flare, and can find more on the radar. Once the first turn has begun, shoot one from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. A flare is only light: it breaks no rocks. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 3 squares a turn (4 on Hard), sleep through the first turn, and bite a boat once a turn at most. After a bite they dive and come up far away. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Treasure floats on the sea, where only the light shows it. Sail over it to find it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
   };
@@ -698,7 +698,7 @@
     // The captain's flares: a button by the others, then a question, as each one wakes a flying serpent.
     var canShoot = me === 'boat' && !G.ended && mine && G.boat.flares > 0 && (G.phase === 'next' || (G.phase === 'boat' && !G.boat.ready));
     if (!canShoot) g3.flareAsk = false;
-    if (g3.flareAsk) { msg = 'Light this circle for ' + G3.FLARE.turns[+G.hard] + ' turns? It will draw a flying serpent.'; btns = '<button id="g3FlareNo">Cancel</button><button class="primary" id="g3FlareYes">Shoot the flare</button>'; }
+    if (g3.flareAsk) { msg = 'Show this circle to the keeper in the next ' + G3.FLARE.turns[+G.hard] + ' lights? It breaks no rocks, and draws a flying serpent.'; btns = '<button id="g3FlareNo">Cancel</button><button class="primary" id="g3FlareYes">Shoot the flare</button>'; }
     else if (canShoot) btns = '<button class="g3-flarebtn" id="g3Flare" aria-label="Shoot a flare (' + G.boat.flares + ' left)"><span>' + G3ART.flare + '</span><b class="notr">' + G.boat.flares + '</b></button>' + btns;
     if (g3.cover) { msg = ''; btns = ''; }
     el.querySelector('.g-msg').textContent = msg;
@@ -927,9 +927,9 @@
     if (!lighting && G.ended) G.pickups.forEach(function (p) { if (!p.got) g3Put(c, g3Pic('', 'flare'), X(p.x) + cs / 2, Y(p.y) + cs / 2, cs * 0.95, 0, 0.8); });
     g3Traps(c, cam, now, 'sea');
     G.serpents.forEach(function (s) {
-      if (!lit[s.y * G.n + s.x]) return; if (s.stun) guideBubbles(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); else g3SeaSerpent(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); });
+      if (!lit[s.y * G.n + s.x]) return; if (s.stun) guideBubbles(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); else { var so = g3Over(s.x, s.y); g3SeaSerpent(c, X(s.x) + cs * (so ? 0.8 : 0.5), Y(s.y) + cs * (so ? 0.2 : 0.5), cs * (so ? 0.66 : 1), now, s.id); } });
     g3Lighthouse(c, cam, lighting ? 0.9 : 0.45);
-    var flyers = function () { G.flares.forEach(function (f) { if (!f.gone) g3Flyer(c, f, X(f.fx) + cs / 2, Y(f.fy) + cs / 2, cs, now); }); };
+    var flyers = function () { G.flares.forEach(function (f) { if (f.gone) return; var ov = g3Over(f.fx, f.fy); g3Flyer(c, f, X(f.fx) + cs * (ov ? 0.84 : 0.5), Y(f.fy) + cs * (ov ? 0.12 : 0.5), cs * (ov ? 0.6 : 1), now); }); };
     (g3Fleet() ? G.boats : [null]).forEach(function (b, i) {
       if (b && (b.left || !g3Afloat(i, now) && b.lost)) return;
       var bp = b ? g3BoatPos(now, i) : g3BoatPos(now); if (!lit[Math.round(bp.y) * G.n + Math.round(bp.x)]) return;
@@ -940,6 +940,12 @@
     });
     flyers();
     g3Labels(c, cam, 'rgba(238,240,255,.7)', '#060a1c');
+  }
+  // Is there something on this square that a serpent on top of it would hide from the keeper: a rock, a whirlpool, a
+  // gust, a treasure? The serpent is then drawn small, in the square's corner, so both can be seen.
+  function g3Over(x, y) {
+    var G = g3.G, t = G.grid[y * G.n + x];
+    return t === G3.ROCK || t === G3.TALL || t === G3.WHIRL || !!G3.windAt(G, x, y) || G.treasure.some(function (q) { return !q.got && q.x === x && q.y === y; });
   }
   // A sea serpent, like the one in the chart's margin come to life: humps and a tall neck, bobbing in the waves.
   function g3SeaSerpent(c, cx, cy, cs, now, id) {
