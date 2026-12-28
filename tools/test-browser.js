@@ -30,9 +30,10 @@ for(const set of Object.keys(counts))for(let i=0;i<counts[set];i++){
  console.log('cleared',n.id,await p.textContent('.win h2'));
 }
 // Patient and sleeper: tapping too early is free
-await p.evaluate(()=>unwindTest.open('calm',12));await p.waitForTimeout(100);
-let early=await p.evaluate(()=>{const a=unwindTest.arrows().find(x=>x.key!==undefined);return a.id});await tapId(early);console.log('sleeper early tap lives',(await snap()).lives,'launches',(await snap()).launches);
-await p.evaluate(()=>unwindTest.open('calm',18));await p.waitForTimeout(100);
+const openWith=k=>p.evaluate(k=>{for(let i=0;i<unwindTest.counts().calm;i++){unwindTest.open('calm',i);if(unwindTest.arrows().some(x=>x[k]))return i}},k);
+await openWith('key');await p.waitForTimeout(100);
+let early=await p.evaluate(()=>{const a=unwindTest.arrows().find(x=>x.key);return a.id});await tapId(early);console.log('sleeper early tap lives',(await snap()).lives,'launches',(await snap()).launches);
+await openWith('wait');await p.waitForTimeout(100);
 early=await p.evaluate(()=>unwindTest.arrows().find(x=>x.wait).id);await tapId(early);console.log('patient early tap lives',(await snap()).lives,'launches',(await snap()).launches);
 // Timer pauses in a sheet and fails at zero
 await p.evaluate(()=>unwindTest.open('timed',0));await p.waitForTimeout(1000);await p.screenshot({path:out+'/timed.png'});
