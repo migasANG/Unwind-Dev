@@ -1636,7 +1636,7 @@
     wing('flyerWing', 0, -beat * 0.24, 1, 1 - beat * 0.4);
     c.restore();
   }
-  function reducedMotion() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function reducedMotion() { return reduced; }
   // Treasure: a chest bobbing on the water.
   function g3Chest(c, cx, cy, cs, now, deep) {
     var s = cs / 24, bob = deep || reducedMotion() ? 0 : Math.sin(now / 520 + cx) * 1.2 * s;

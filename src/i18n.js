@@ -773,6 +773,8 @@ window.UnwindI18n = (function () {
     'Arrows get different colours, light on dark backgrounds and dark on light ones, so arrows close together are easier to tell apart and to follow.': 'As setas ficam com cores diferentes, claras em fundos escuros e escuras em fundos claros, para ser mais fácil distinguir e seguir as que estão juntas.',
     'Outlined arrows (astigmatism)': 'Setas com contorno (astigmatismo)',
     'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.': 'Todas as setas têm um contorno de outra cor: branco em fundos escuros, quase preto em fundos claros. Ficam mais largas e mais fáceis de distinguir do fundo.',
+    'Less movement': 'Menos movimento', 'Backgrounds stand still and most animations are short or skipped.': 'Os fundos ficam parados e a maioria das animações é curta ou não aparece.',
+    'Everything moves. Turn this on if movement on the screen bothers you or makes you dizzy.': 'Tudo se mexe. Liga isto se o movimento no ecrã te incomoda ou te dá tonturas.',
     'Reduce the moon\u2019s shine': 'Reduzir o brilho da lua',
     'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.': 'Nos tabuleiros Brilho do Luar, a lua fica escura e as setas não brilham.',
     'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.': 'Nos tabuleiros Brilho do Luar, a lua é clara e as setas brilham. Liga isto se for luz a mais ou se desfocar as setas.',

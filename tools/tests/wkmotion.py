@@ -1,0 +1,14 @@
+# WebKit (Safari's engine), Reduce Motion on: every scene's moving pieces, sampled each frame; reports pieces that stand still or jump.
+import json,subprocess,sys
+S=['winter','spring','summer','autumn','winter-alt','spring-alt','summer-alt','autumn-alt','pitch','farm','prison','fair']
+prog={'last':{'set':'calm','index':0},'done':{p+str(i):True for p in ['L','H','T','W','S','U','A','bu-','ch-'] for i in range(1,131)},'perfect':{},'best':{},'endlessBy':{},'endlessOpts':{},'tutorials':{},'bgMoved':True}
+out=[]
+for s in S:
+    prog['endlessOpts']={'background':s}
+    st=[['js',"var P=JSON.parse(localStorage.getItem('unwind.progress2')||'{}');Object.assign(P,%s);localStorage.setItem('unwind.progress2',JSON.stringify(P));location.reload();1"%json.dumps({k:prog[k] for k in ('done','endlessOpts','last','bgMoved')})],['wait',2500],
+    ['js',"document.getElementById('begin')&&document.getElementById('begin').click();unwindTest.openEndless();matchMedia('(prefers-reduced-motion: reduce)').matches"],['wait',1500],['js',"for(let i=0;i<4;i++){const x=document.querySelector('#sheetHost #x, #sheetHost .close');if(x)x.click()}document.getElementById('sheetHost').children.length"],['wait',1500],['js',"const h=document.getElementById('sheetHost'),t=h.firstChild?h.firstChild.className+' '+h.innerText.slice(0,40).replace(/\\n/g,' '):'none';h.innerHTML='';document.body.classList.remove('sheetopen');t"],['wait',2000],
+    ['js',"""window.R={};window.F=0;(()=>{const E=[...document.querySelectorAll('#seasonBg *')].filter(e=>getComputedStyle(e).animationName!=='none');const L=new Map();let t0=performance.now(),last=t0;const f=()=>{const n=performance.now(),dt=n-last;last=n;F++;E.forEach(e=>{const c=getComputedStyle(e),m=new DOMMatrix(c.transform==='none'?undefined:c.transform),v=[m.a,m.b,m.c,m.d,m.e,m.f,+c.opacity],k=c.animationName+'|'+(e.getAttribute('class')||''),p=L.get(e);if(p){const d=Math.hypot(v[4]-p[4],v[5]-p[5]),r=Math.hypot(v[0]-p[0],v[1]-p[1],v[2]-p[2],v[3]-p[3]),q=R[k]||(R[k]=[0,0,0]);if(d>.0001||r>.00001||v[6]!==p[6])q[0]++;if(v[6]>.05&&p[6]>.05&&dt<60){q[1]=Math.max(q[1],d);q[2]=Math.max(q[2],r)}}L.set(e,v)});if(n-t0<9000)requestAnimationFrame(f)};f();return E.length})()"""],['wait',9800],
+    ['js',"document.getElementById('seasonBg').dataset.season+' frames '+F+' kinds '+Object.keys(R).length+' STILL '+Object.keys(R).filter(k=>R[k][0]<1).map(k=>k.split('|')[0]).join(',')+' JUMP '+Object.keys(R).filter(k=>R[k][1]>25||R[k][2]>.6).map(k=>k.split('|')[0]+':'+R[k][1].toFixed(0)+'px/'+R[k][2].toFixed(2)).join(' ')"]]
+    json.dump(st,open('/tmp/v/wkm.json','w'))
+    r=subprocess.run("timeout 60 xvfb-run -a /usr/bin/python3.12 wk.py 'file:///home/claude/unwind-dev/dist/index.html?nointro=1' 393 660 1 /tmp/v/wkm.json 2>&1 | grep '^>\\|PAGEERR\\|JSERR\\|CRASH'",shell=True,capture_output=True,text=True).stdout.strip().split('\n')
+    print(s,'| reduce:',r[1],r[3],'|',r[-1],[x for x in r if 'ERR' in x or 'CRASH' in x],flush=True)

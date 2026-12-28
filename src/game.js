@@ -45,7 +45,9 @@
   var $ = function (id) { return document.getElementById(id); };
   // The settings symbol: a gear with eight teeth.
   var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 4.80L10.48 1.81L13.52 1.81L13.73 4.80L15.87 5.69L18.13 3.72L20.28 5.87L18.31 8.13L19.20 10.27L22.19 10.48L22.19 13.52L19.20 13.73L18.31 15.87L20.28 18.13L18.13 20.28L15.87 18.31L13.73 19.20L13.52 22.19L10.48 22.19L10.27 19.20L8.13 18.31L5.87 20.28L3.72 18.13L5.69 15.87L4.80 13.73L1.81 13.52L1.81 10.48L4.80 10.27L5.69 8.13L3.72 5.87L5.87 3.72L8.13 5.69Z"/><circle cx="12" cy="12" r="3.3"/></svg>';
-  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Less movement is the player's own choice (Play your way). The phone's Reduce Motion no longer decides: with it on,
+  // bees, launches, new boards and whole backgrounds jumped into place or stood still, and the game looked broken.
+  var reduced = false;
   // The size of the page itself. When an iPhone zooms in on a text box, window.innerWidth shrinks but the page does not,
   // so the board would be drawn for one size and shown at another: cut off, with taps landing next to the arrows.
   function scrW() { return document.documentElement.clientWidth || window.innerWidth; }
@@ -142,6 +144,8 @@
   // followMatch: the same for Matchday's tacklers. It starts as the other one was.
   var playPrefs = load('unwind.play', { follow: true });
   if (playPrefs.followMatch === undefined) playPrefs.followMatch = playPrefs.follow;
+  function applyMotion() { reduced = !!playPrefs.less; document.documentElement.classList.toggle('lessmove', reduced); }
+  applyMotion();
   var events = load('unwind.events', []);
 
   // Every analytics event goes through here. Connect a real service in this one function.
@@ -203,7 +207,9 @@
     return colors.music;
   }
   /* ---------- Open Water's default background: each song plays once, then the scene fades to the next ---------- */
-  var CYCLE = ['0', '1', '2', '3', '4', 'coast', 'winter', 'spring', 'summer', 'autumn', 'winter-alt', 'spring-alt', 'summer-alt', 'autumn-alt'], CYCLE_GAP = 2000;
+  var CYCLE = ['0', '1', '2', '3', '4', 'coast', 'winter', 'spring', 'summer', 'autumn', 'winter-alt', 'spring-alt', 'summer-alt', 'autumn-alt'].concat(DEMO ? [] : ['pitch', 'farm', 'prison', 'fair']), CYCLE_GAP = 2000;
+  // The next one in the rotation. Secret backgrounds take part once they are open, and are skipped until then.
+  function nextInCycle() { var i = bgCycle.i, q; do { i = (i + 1) % CYCLE.length; q = secretState(CYCLE[i]); } while (q && !q.open); return i; }
   var bgCycle = { i: 0, gapUntil: 0, endAt: 0 };
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
@@ -234,7 +240,7 @@
     // The scene gets ready just before the song's last bar is over, so the fade fills the whole gap.
     var finished = songDriven ? musicBar >= M.patternBars(playingTheme) && ac.currentTime >= nextBarAt - 0.25 : now >= bgCycle.endAt;
     if (!finished) return;
-    bgCycle.i = (bgCycle.i + 1) % CYCLE.length;
+    bgCycle.i = nextInCycle();
     bgCycle.gapUntil = now + CYCLE_GAP + (songDriven ? 250 : 0);
     nextFade = CYCLE_GAP - 100;
     applyBackgroundNow();
@@ -3020,7 +3026,7 @@
     if (!coop || cam) return;
     var want = coop.boards[coop.idx].queue.some(function (q) { return !q.pass && (q.waiting || q.flying); }) ? 0.82 : 1;
     if (Math.abs(coopZoomK - want) < 0.002) { if (coopZoomK !== want) { coopZoomK = want; coopNav(); } return; }
-    coopZoomK += (want - coopZoomK) * (reduced ? 1 : 0.12);
+    coopZoomK += (want - coopZoomK) * (reduced ? 1 : stepOf(0.12));
     var l = current.level;
     cs = fitCs * coopZoomK; ox = (vw - cs * l.w) / 2; oy = viewTop + (viewBottom - viewTop - cs * l.h) / 2;
     if (Math.abs(coopZoomK - want) < 0.002) coopNav();
@@ -3299,7 +3305,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.26', BUILD = '2026.12.28-b88';
+  var VERSION = '0.9.1.27', BUILD = '2026.12.28-b89';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4303,7 +4309,9 @@
     }
   }
   var flowersInLayer = false;
-  var turnStep = 0.11, lastTurn = 0;
+  var turnStep = 0.11, lastTurn = 0, frameK = 1;
+  // The share of the way to go in this frame, so easing takes as long at 30 or 120 frames a second as at 60.
+  function stepOf(k) { return 1 - Math.pow(1 - k, frameK); }
   function settledCs(c, size) { return !!c && size < 26; }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function frame(now) {
@@ -4311,6 +4319,7 @@
     if (!current) return;
     if (trips.length) tickTrips(now);
     var dt = lastFrame ? Math.min(100, now - lastFrame) : 0; lastFrame = now;
+    frameK = Math.max(0.06, Math.min(6, dt / 16.7));
     // Compass arrows turn by time, not by frame, so they are just as quick on a fast screen as on a slow one.
     turnStep = 1 - Math.pow(0.89, Math.max(1, now - lastTurn) / 16.7); if (now - lastTurn > 200) turnStep = 0.11; lastTurn = now;
     var paused = ended || document.hidden || !!$('sheetHost').firstChild;
@@ -4332,7 +4341,7 @@
       applyCam();
     }
     if (cam && cam.anim) {
-      cam.cx += (cam.anim.cx - cam.cx) * 0.14; cam.cy += (cam.anim.cy - cam.cy) * 0.14;
+      cam.cx += (cam.anim.cx - cam.cx) * stepOf(0.14); cam.cy += (cam.anim.cy - cam.cy) * stepOf(0.14);
       if (Math.abs(cam.anim.cx - cam.cx) + Math.abs(cam.anim.cy - cam.cy) < 0.03) { cam.anim = null; cam.settling = false; }
       applyCam();
     }
@@ -5014,7 +5023,7 @@
     var el = sceneEl('prison', '.mover.xsniper'), bg = $('seasonBg'), now = performance.now(); if (!el || now < sniperUntil) return;
     sniperUntil = now + 4300; track('prison_sniper', {});
     bg.classList.add('fired');
-    [92.5, 138.6, 73.4].forEach(function (f, i) { pluck(f, i * 0.012, 0.24, 0.16); }); pluck(1760, 0, 0.05, 0.05); pluck(1244.5, 0.2, 0.05, 0.35);
+    playSample('shot', 2.4); buzz(30);
     var q = function (c) { return el.querySelector(c); }, peek = bg.querySelector('.xpeek'), grip = bg.querySelector('.xgrip'), held = [];
     if (!reduced) {
       q('.sflash').animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 170 });
@@ -5188,6 +5197,18 @@
       flagPlay(i);
     });
   })();
+  // A scene is built again when the screen changes size, which on an iPhone is every time the address bar slides in or
+  // out. Its animations then carry on from where they were instead of all jumping back to the start.
+  function keepSceneTime(bg, season) {
+    var tl = document.timeline, now = tl && tl.currentTime, b = bg.getBoundingClientRect();
+    bg._box = b.width + 'x' + b.height;
+    if (now === null || now === undefined || !bg.getAnimations) return;
+    if (bg._season !== season) { bg._season = season; bg._t0 = now; return; }
+    try {
+      bg.getAnimations({ subtree: true }).forEach(function (a) { if (a.effect && a.effect.getTiming().iterations === Infinity) a.startTime = bg._t0; });
+      bg.querySelectorAll('svg').forEach(function (v) { if (v.querySelector('animate')) v.setCurrentTime((now - bg._t0) / 1000); });
+    } catch (e) {}
+  }
   function bakeLayers(bg, season) {
     bg.innerHTML = seasonScene(season);
     var src = bg.querySelector('svg');
@@ -5242,11 +5263,12 @@
       pan.appendChild(made); bg.appendChild(pan);
     } else bg.appendChild(made);
     bg.classList.remove('baking');
+    keepSceneTime(bg, season);
   }
   var bakeTimer = 0;
   window.addEventListener('resize', function () {
     clearTimeout(bakeTimer);
-    bakeTimer = setTimeout(function () { var bg = $('seasonBg'), k = bg.getAttribute('data-season'); if (k && !bg.hidden) bakeScene(bg, k); }, 180);
+    bakeTimer = setTimeout(function () { var bg = $('seasonBg'), k = bg.getAttribute('data-season'); if (!k || bg.hidden) return; var b = bg.getBoundingClientRect(); if (bg._box !== b.width + 'x' + b.height) bakeScene(bg, k); }, 180);
   });
   function seededRows(n, seed, make) {
     var r = E.rng32(seed), out = '';
@@ -5480,8 +5502,8 @@
     while (ambience.length < want) ambience.push({ x: Math.random() * vw, y: Math.random() * vh, s: 0.5 + Math.random(), p: Math.random() * 7, c: ['#d65f1e', '#e0a12d', '#c0392b', '#a8501a'][Math.floor(Math.random() * 4)] });
     var boost = windAt && now - windAt < 1100 ? 5 : 1;
     ambience.forEach(function (o) {
-      o.y += o.s * (season === 'winter' ? 0.55 : 0.5);
-      o.x += (Math.sin(now / 900 + o.p) * 0.35 + (season === 'autumn' ? 0.28 : 0)) * boost;
+      o.y += o.s * (season === 'winter' ? 0.55 : 0.5) * frameK;
+      o.x += (Math.sin(now / 900 + o.p) * 0.35 + (season === 'autumn' ? 0.28 : 0)) * boost * frameK;
       if (o.y > vh + 10) { o.y = -10; o.x = Math.random() * vw; }
       if (o.x > vw + 10) o.x = -10;
       if (season === 'winter') {
@@ -5562,13 +5584,14 @@
     ctx.restore();
   }
   // Bees come in and leave from beyond the edge of the screen.
-  function sendBee(index, start) {
+  // from: where the bee is now, when it turns back instead of coming in from the side.
+  function sendBee(index, start, from) {
     var l = current.level;
     // The bee goes to the next flower still standing.
     while (l.flowers && index < l.flowers.length && state.picked && state.picked[l.flowers[index][1] * l.w + l.flowers[index][0]]) index++;
     if (!l.flowers || index >= l.flowers.length) { bee = null; return; }
     var fromLeft = (index * 7 + l.flowers[index][1]) % 2 === 0;
-    bee = { index: index, start: start, from: { x: fromLeft ? -50 : vw + 50, y: 110 + ((index * 83) % Math.max(100, vh - 240)) } };
+    bee = { index: index, start: start, from: from || { x: fromLeft ? -50 : vw + 50, y: 110 + ((index * 83) % Math.max(100, vh - 240)) } };
   }
   function drawBees(now) {
     var k = cs / 34, l = current.level;
@@ -5582,6 +5605,7 @@
         // Waiting bees drift gently and flap in short bursts.
         var flap = !settled || Math.sin(now / 900 + bee.index) > 0.15;
         if (settled && !reduced) { x += Math.sin(now / 620 + bee.index) * cs * 0.05; y += Math.cos(now / 480 + bee.index) * cs * 0.05; }
+        bee.at = { x: x, y: y };
         drawBeeAt(x, y, k, now, flap, bee.from.x > to.x);
       }
     }
@@ -6029,7 +6053,7 @@
         '.overfx .fl{animation:ofxFl .55s ease-out forwards;transform-origin:60px 62px;transform-box:view-box;opacity:0}@keyframes ofxFl{0%{opacity:1;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.5)}}' +
         '.overfx .hL{animation:ofxHL 1.9s ease-in forwards;transform-box:view-box;transform-origin:60px 62px}@keyframes ofxHL{0%,10.4%{transform:none}100%{transform:translate(-16px,46px) rotate(-38deg);opacity:.2}}' +
         '.overfx .hR{animation:ofxHR 1.9s ease-in forwards;transform-box:view-box;transform-origin:60px 62px}@keyframes ofxHR{0%,10.4%{transform:none}100%{transform:translate(18px,52px) rotate(32deg);opacity:.2}}' +
-        '@media (prefers-reduced-motion:reduce){.overfx *{animation:none!important;opacity:1!important}}';
+        '.lessmove .overfx *{animation:none!important;opacity:1!important}';
       document.head.appendChild(st);
     }
     var el = document.createElement('div'); el.className = 'overfx ' + kind + (opts.short ? ' short' : ''); el.setAttribute('aria-live', 'polite');
@@ -8520,7 +8544,8 @@
     ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.'],
     ['colours', 'Colourful arrows (visual crowding)', 'Arrows get different colours, light on dark backgrounds and dark on light ones, so arrows close together are easier to tell apart and to follow.', 'Most arrows share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.'],
     ['rim', 'Outlined arrows (astigmatism)', 'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.', 'Arrows have no outline. Turn this on if arrows look blurry, doubled or glowing at the edges.'],
-    ['dimMoon', 'Reduce the moon\u2019s shine', 'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.', 'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.']];
+    ['dimMoon', 'Reduce the moon\u2019s shine', 'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.', 'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.'],
+    ['less', 'Less movement', 'Backgrounds stand still and most animations are short or skipped.', 'Everything moves. Turn this on if movement on the screen bothers you or makes you dizzy.']];
   function settingsSheet() {
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
@@ -8542,7 +8567,7 @@
     var s = sheet(html);
     var followSay = function () { FOLLOW_ROWS.forEach(function (f) { s.querySelector('[data-say="' + f[0] + '"]').textContent = f[playPrefs[f[0]] ? 2 : 3]; }); };
     followSay();
-    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'colours' || k === 'rim' || k === 'dimMoon') { clearView(); boardLayer = null; lastDrawn = 0; refresh(); } }; });
+    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'less') { applyMotion(); var sb = $('seasonBg'), sk = sb.getAttribute('data-season'); if (sk && !sb.hidden) bakeScene(sb, sk); } if (k === 'colours' || k === 'rim' || k === 'dimMoon') { clearView(); boardLayer = null; lastDrawn = 0; refresh(); } }; });
     s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
       s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
       s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
@@ -8602,7 +8627,7 @@
     current.level.arrows.forEach(function (x) { delete x.rot; delete x.burnUntil; delete x.burn; });
     embers = [];
     beesLeaving = [];
-    if (current.level.flowers && current.level.flowers.length) { sendBee(state.launches, performance.now() - 2000); }
+    if (current.level.flowers && current.level.flowers.length) { sendBee(state.launches, performance.now(), bee && bee.at); }
     current.level.arrows.forEach(function (x) { if (x.kind === 'compass' && !state.removed[x.id] && ids.indexOf(x.id) < 0) angles[x.id] -= 90; });
     ids.forEach(function (id) { var a = current.level.arrows[id]; if (a.kind === 'compass') { angles[id] = E.dirOf(a, state) * 90; a.vis = angles[id]; } });
     tune.pop(); rewinds++; wakes = []; cards = [];
@@ -8614,7 +8639,7 @@
   $('bNextTheme').onclick = function () {
     audio();
     if (!cycleOn()) return;
-    bgCycle.i = (bgCycle.i + 1) % CYCLE.length;
+    bgCycle.i = nextInCycle();
     bgCycle.gapUntil = performance.now() + 160;
     applyBackgroundNow();
     track('next_theme', { to: CYCLE[bgCycle.i] });
