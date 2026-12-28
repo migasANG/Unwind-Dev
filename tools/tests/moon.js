@@ -1,0 +1,6 @@
+// Moonlight's Shine with given play prefs: node moon.js <out.png> '<prefs json>'
+const {chromium}=require('playwright');(async()=>{const [o,pr]=process.argv.slice(2);const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:393,height:760}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(x=>{localStorage.setItem('unwind.play',x);localStorage.setItem('unwind.progress2',JSON.stringify({last:{set:'calm',index:0},done:Object.fromEntries(['L','H','T','W','S','U','A','bu-','ch-'].flatMap(p=>Array.from({length:130},(_,i)=>[p+(i+1),true]))),perfect:{},best:{},endlessBy:{},endlessOpts:{},tutorials:{},bgMoved:true}))},pr);
+await p.goto('file:///home/claude/unwind-dev/dist/index.html?nointro=1');await p.waitForTimeout(700);await p.evaluate(()=>document.getElementById('begin').click());await p.waitForTimeout(300);
+const i=await p.evaluate(()=>{for(let i=0;i<60;i++){try{unwindTest.challenge(i);if(unwindTest.state&&0)return i;const t=document.body.innerText;if(/Moonlight/.test(t))return i}catch(e){}}return -1});console.log('index',i);await p.waitForTimeout(3000);
+await p.evaluate(()=>document.querySelectorAll('#sheetHost .card #x').forEach(x=>x.click()));await p.waitForTimeout(1200);await p.screenshot({path:o});await b.close()})()

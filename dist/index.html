@@ -17,7 +17,8 @@ body{background:var(--sky-a);color:var(--ink);font-family:var(--body);-webkit-ta
 #sky,#sky2,#sun,#board{position:fixed;inset:0}
 #sky,#sky2{transition:opacity 2.4s ease}
 #sky2{opacity:0}
-#sun{inset:auto;left:50%;width:min(92vw,560px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);top:var(--sun-y,70%);background:var(--sun);opacity:.55;box-shadow:0 0 5px 1px var(--sun);transition:top 2.6s cubic-bezier(.3,.1,.2,1),background 2.4s ease}
+#sun{inset:auto;left:50%;width:min(92vw,560px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);top:var(--sun-y,70%);background:var(--sun);opacity:.55;box-shadow:0 0 5px 1px var(--sun);transition:top 2.6s cubic-bezier(.3,.1,.2,1),background 2.4s ease,opacity .8s ease}
+body.dimsun #sun{opacity:.13;box-shadow:none}
 .scenebg{position:fixed;inset:0;overflow:hidden}
 .scenebg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scenebg.baking *{animation:none!important}
@@ -5791,8 +5792,14 @@ window.UnwindI18n = (function () {
     'General': 'Geral',
     'Play your way': 'Joga à tua maneira',
     'Colourful arrows (visual crowding)': 'Setas coloridas (amontoamento visual)',
-    'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.': 'As setas normais ficam com cores diferentes, para ser mais fácil distinguir e seguir as que estão juntas.',
-    'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.': 'As setas normais têm todas a mesma cor. Liga isto se as setas que estão juntas se confundem, ou se é difícil ver para onde apontam.',
+    'Arrows get different colours, light on dark backgrounds and dark on light ones, so arrows close together are easier to tell apart and to follow.': 'As setas ficam com cores diferentes, claras em fundos escuros e escuras em fundos claros, para ser mais fácil distinguir e seguir as que estão juntas.',
+    'Outlined arrows (astigmatism)': 'Setas com contorno (astigmatismo)',
+    'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.': 'Todas as setas têm um contorno de outra cor: branco em fundos escuros, quase preto em fundos claros. Ficam mais largas e mais fáceis de distinguir do fundo.',
+    'Reduce the moon\u2019s shine': 'Reduzir o brilho da lua',
+    'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.': 'Nos tabuleiros Brilho do Luar, a lua fica escura e as setas não brilham.',
+    'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.': 'Nos tabuleiros Brilho do Luar, a lua é clara e as setas brilham. Liga isto se for luz a mais ou se desfocar as setas.',
+    'Arrows have no outline. Turn this on if arrows look blurry, doubled or glowing at the edges.': 'As setas não têm contorno. Liga isto se vês as setas desfocadas, a dobrar ou com brilho nas margens.',
+    'Most arrows share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.': 'A maioria das setas tem a mesma cor. Liga isto se as setas que estão juntas se confundem, ou se é difícil ver para onde apontam.',
     'Solo levels on several boards at once. You play every board, and each one only has arrows that stay on their own board.': 'Níveis a solo em vários tabuleiros ao mesmo tempo. Jogas em todos, e cada um só tem setas que ficam no seu próprio tabuleiro.',
     'Two boards at once! Clear them both. The arrow button at the edge takes you to the other one.': 'Dois tabuleiros ao mesmo tempo! Limpa os dois. O botão com a seta, na margem, leva-te ao outro.',
     'Two boards again, now with a mirror in the way.': 'Dois tabuleiros outra vez, agora com um espelho no caminho.',
@@ -6225,6 +6232,9 @@ window.UnwindI18n = (function () {
   SEASONS.farm = Object.assign({}, SEASONS.spring, { name: 'Fowl Play', a: '#8fd2fb', b: '#a5d153', ink: '#1f3a17', card: '#fffbef' });
   SEASONS.prison = Object.assign({}, CHAPTERS[4], { name: 'Counter-Snipe', a: '#143463', b: '#34647f', ink: '#eaf3ff', card: '#172a4c', music: 9 });
   SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#23237f', b: '#7a4690', ink: '#fff1d9', card: '#2a1c5a' });
+  // Dark scenes (Dusk, Night, Coast, Counter-Snipe, Golden ticket) write in light ink: everything that picks between a light
+  // and a dark colour asks this, so a new background only has to choose its ink.
+  function isDark(ch) { if (ch._dark === undefined) { var v = parseInt(ch.ink.slice(1), 16); ch._dark = (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11 > 140; } return ch._dark; }
   function chapterFor(i, total) { return CHAPTERS[Math.min(4, Math.floor(i / total * 5))]; }
 
   // Storage can throw in private windows, so every access is guarded.
@@ -7476,7 +7486,7 @@ window.UnwindI18n = (function () {
       if (!f.trip.done) drawWall(f.key);
     } else if (f.kind === 'doomed') {
       // An arrow a bird is about to break stays in sight until the bird reaches it.
-      if (f.trip ? !f.trip.done : now < f.hitAt) { setStroke(f.color, Math.max(3, cs * 0.17), 1); var res = strokeWindow(f.pts, 0, f.len); chevron(res.end, res.tan, cs * 0.24); }
+      if (f.trip ? !f.trip.done : now < f.hitAt) { arrowRim(f.pts, 0, f.len, 0, 1); setStroke(f.color, Math.max(3, cs * 0.17), 1); var res = strokeWindow(f.pts, 0, f.len); chevron(res.end, res.tan, cs * 0.24); }
     } else if (f.kind === 'tackle') {
       // A tackler crossing the board: a red arrow with grass flying up behind it.
       if (f.trip.i === f.leg && !f.trip.done && now >= f.trip.segStart) {
@@ -8773,6 +8783,7 @@ window.UnwindI18n = (function () {
         if (t >= 0.5 && !v.hit) { v.hit = true; if (v.hitAt) coopEffect('impact', coop.idx, px(v.hitAt), 0, now); thud(); buzz(26); }
       } else if (v.rev) travel = v.total * (1 - t * t * (3 - 2 * t));
       else travel = v.total * (0.25 * t + 0.75 * t * t);
+      arrowRim(v.pts, Math.max(0, travel - v.len), Math.max(0.001, travel), 0, 1, w);
       setStroke(v.color, w, 1);
       var res = strokeWindow(v.pts, Math.max(0, travel - v.len), Math.max(0.001, travel));
       chevron(res.end, res.tan, cs * 0.24);
@@ -8944,6 +8955,7 @@ window.UnwindI18n = (function () {
         // A fading streak behind it.
         for (var tr = 1; tr <= 5; tr++) { setStroke('#ff8a65', w * (1 - tr * 0.15), 0.32 - tr * 0.05); strokeWindow(f.hit.pts, Math.max(0, travel - len - tr * 0.45), Math.max(0, travel - len - (tr - 1) * 0.45)); }
         sniperGlow(f.hit.pts, Math.max(0, travel - len), travel, w, now);
+        arrowRim(f.hit.pts, Math.max(0, travel - len), travel, 0, 1, w);
         setStroke(col, w, 1);
         var res = strokeWindow(f.hit.pts, Math.max(0, travel - len), travel);
         chevron(res.end, res.tan, cs * 0.24);
@@ -9113,7 +9125,7 @@ window.UnwindI18n = (function () {
         }
       } else if (f.kind === 'portal') {
         // Into the portal: rings swirling inwards at the edge it leaves through.
-        var pc = colors === CHAPTERS[3] || colors === CHAPTERS[4] ? '#5fe0d0' : '#0f8a8a';
+        var pc = isDark(colors) ? '#5fe0d0' : '#0f8a8a';
         for (var pr2 = 0; pr2 < 3; pr2++) {
           var u2 = Math.max(0, Math.min(1, t * 1.3 - pr2 * 0.15));
           ctx.globalAlpha = (1 - u2) * 0.9; ctx.strokeStyle = pr2 === 1 ? '#fff' : pc; ctx.lineWidth = Math.max(1.5, cs * (0.09 - pr2 * 0.02));
@@ -9431,7 +9443,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.25', BUILD = '2026.12.28-b87';
+  var VERSION = '0.9.1.26', BUILD = '2026.12.28-b88';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -10022,22 +10034,24 @@ window.UnwindI18n = (function () {
       lastSecond = secs;
     }
   }
+  // With either aid on, the big sun or moon of a dark scene steps back, so light arrows do not cross a pale disc.
+  function clearView() { document.body.classList.toggle('dimsun', isDark(colors) && !!(playPrefs.colours || playPrefs.rim || (playPrefs.dimMoon && current && current.goal === 'moon'))); }
   function applyChapter(ch, sunY) {
     var r = document.documentElement.style;
     r.setProperty('--ink', ch.ink); r.setProperty('--twin', ch.twin); r.setProperty('--compass', ch.compass);
     r.setProperty('--card', ch.card); r.setProperty('--sun', ch.sun); r.setProperty('--sky-a', ch.a); r.setProperty('--sky-b', ch.b);
     r.setProperty('--sun-y', sunY + '%');
     r.setProperty('color-scheme', 'light');
-    r.setProperty('--gold-ink', ch === CHAPTERS[3] || ch === CHAPTERS[4] ? '#ffd23f' : '#a86a00');
+    r.setProperty('--gold-ink', isDark(ch) ? '#ffd23f' : '#a86a00');
     // Level marks: the pale moon only reads on dark cards, so light themes get a deeper blue and a deeper gold.
-    var darkCard = ch === CHAPTERS[3] || ch === CHAPTERS[4];
+    var darkCard = isDark(ch);
     r.setProperty('--mark-moon', darkCard ? '#9fd8ff' : '#2f86d6'); r.setProperty('--mark-star', darkCard ? '#ffc21f' : '#f0a000');
     // Crossfade two gradient layers, since gradients themselves cannot transition.
     var show = $('sky2').style.opacity === '1' ? $('sky') : $('sky2'), hide = show.id === 'sky' ? $('sky2') : $('sky');
     show.style.background = 'linear-gradient(180deg,' + ch.a + ',' + ch.b + ')';
     show.style.opacity = '1'; hide.style.opacity = show.id === 'sky' ? '0' : '1';
     if (show.id === 'sky') $('sky2').style.opacity = '0';
-    colors = ch;
+    colors = ch; clearView();
   }
 
   var shownLives = null, capMode = '';
@@ -10285,7 +10299,7 @@ window.UnwindI18n = (function () {
   // litMode: Moonlight's Shine draws each lit arrow in its own night colour.
   var litMode = false, paintAlpha = 1;
   function arrowColor(a) {
-    var dark = litMode || colors === CHAPTERS[3] || colors === CHAPTERS[4];
+    var dark = litMode || isDark(colors);
     if (a.sniper && !(state && state.frozen && state.frozen[a.id] !== undefined)) return dark ? '#ff6b6b' : '#b3122e';
     if (a.coopGroup !== undefined && stillLinked(a)) return colors.twins[colors.twins.length - 1 - a.coopGroup % colors.twins.length];
     if (state && state.frozen && state.frozen[a.id] !== undefined) return dark ? '#8fd3ff' : '#2f8fd0';
@@ -10298,11 +10312,14 @@ window.UnwindI18n = (function () {
     if (a.uno !== undefined) return dark ? '#ffc069' : '#c85a00';
     return a.kind === 'compass' ? colors.compass : visColor(a);
   }
-  /* Play your way, Colourful arrows: plain arrows get different colours, so arrows close together do not run into each
-     other for the eye (visual crowding). The colours keep away from every colour an arrow type uses. Arrows with a
-     symbol of their own keep the usual colour. */
-  var VIS = { Dawn: ['#bb1cb5', '#001e00', '#1c560b', '#705e90', '#1f00b7'], Morning: ['#9c6f97', '#1f00b7', '#320100', '#6d0057', '#e50a7a'], Noon: ['#946283', '#2b2fd3', '#320100', '#6d0057', '#0e4b00'], Dusk: ['#64ee40', '#41f9c7', '#fcc3e8', '#fbfc30', '#c6e3ab'], Night: ['#139948', '#c849e4', '#1a83db', '#aa705b', '#b8b91c'], Winter: ['#c930c2', '#800953', '#320100', '#856c7c', '#1c560b'], Spring: ['#180b96', '#297d0f', '#6d0057', '#70637b', '#210730'], Summer: ['#890185', '#826c80', '#6f1a11', '#1f00b7', '#1c560b'], Coast: ['#139948', '#c849e4', '#1a83db', '#ab6d6c', '#b8b91c'], Autumn: ['#121176', '#6d0057', '#23424c', '#3f03c2', '#8a0700'] };
-  function visPlain(a) { return a.kind === 'plain' && a.ghostPhase === undefined && !a.red && a.key === undefined && !a.isKey && !a.courier && !a.mail && !a.wait && !(a.sealFrom && lockShows(a, performance.now())) && a.coopGroup === undefined; }
+  /* Play your way, Colourful arrows: arrows without a colour of their own get different ones, so arrows close together do
+     not run into each other for the eye (visual crowding). The colours keep away from every colour an arrow type uses. */
+  // On dark scenes every colour is light, on light scenes every colour is dark (scratch palette.py works them out from
+  // what is really behind the board), so the arrows stand out for blurry eyes as well: astigmatism, for one.
+  var VIS = { Dawn: ['#046756', '#3616f2', '#9e3809', '#043308', '#910aa9'], Morning: ['#7c4389', '#520df6', '#1e0198', '#14711d', '#6a1003'], Noon: ['#295b00', '#043def', '#62059e', '#4b0007', '#824863'], Dusk: ['#f1c6fb', '#fec92f', '#a0e3be', '#f6fe2a', '#0bf982'], Night: ['#77ec17', '#c1febf', '#f6fe2a', '#fdc39b', '#febffb'], Winter: ['#6e3238', '#2f0bd9', '#183703', '#71089b', '#3e0e2e'], Spring: ['#6713a4', '#2f0bd9', '#001478', '#3d083d', '#643459'], Summer: ['#6713a4', '#264e0a', '#2f0bd9', '#4b0007', '#1a0888'], Autumn: ['#320653', '#2f0bd9', '#06450c', '#7d1750', '#054083'], Matchday: ['#001478', '#2f0bd9', '#673353', '#3c0048', '#6713a4'], Fowl: ['#400637', '#2f0bd9', '#140271', '#7d1750', '#354280'], 'Counter-Snipe': ['#92defa', '#77ec17', '#f6fe2a', '#fbda8b', '#3efac3'], Golden: ['#fea91e', '#fd9bfa', '#f6fe2a', '#9dcd9b', '#4dfd91'], Coast: ['#77ec17', '#c1febf', '#f6fe2a', '#fdc39b', '#febffb'] };
+  // Everything without a colour of its own: plain arrows, and also ghosts, red cards, numbers, stars and moons, locks and
+  // letters, which only carry a symbol. (arrowColor answers for snipers, twins, portals and the rest before it asks here.)
+  function visPlain(a) { return a.kind !== 'compass'; }
   function visIndex(level) {
     if (level._vis) return level._vis;
     var at = {}, idx = level._vis = {}, used = [0, 0, 0, 0, 0, 0];
@@ -10323,11 +10340,32 @@ window.UnwindI18n = (function () {
     var i = visIndex(L)[a.id]; return i ? v[i - 1] : colors.ink;
   }
   var drawnLevel = null;
+  /* Play your way, Outlined arrows: a second colour around every arrow, near-white round light arrows on dark scenes and
+     near-black round dark arrows on light ones. It is on the arrow's own side on purpose: astigmatism smears the edge,
+     and an edge in the opposite tone smears into the arrow and washes it out (tools/tests/rimlab.py has the numbers).
+     This way the arrow is also wider, and what smears still stands out from the background. */
+  function rimColor() { var ch = litMode ? CHAPTERS[4] : colors; return isDark(ch) ? mixColor('#ffffff', ch.card, 0.06) : mixColor(ch.ink, '#000000', 0.6); }
+  function rimPad() { return Math.max(1.6, cs * 0.068); }
+  // Drawn before the arrow itself, along the same stretch of its path.
+  function arrowRim(pts, from, to, head, alpha, width) {
+    if (!playPrefs.rim) return;
+    ctx.save(); ctx.shadowBlur = 0;
+    setStroke(rimColor(), (width || Math.max(3, cs * 0.17)) + 2 * rimPad(), alpha);
+    var rr = strokeWindow(pts, from, to); ctx.setLineDash([]); chevron(rr.end, rr.tan, head || cs * 0.24);
+    ctx.restore();
+  }
+  // A compass only gets it round the outside: inside, the disc is too small and would fill up.
+  function compassRim(c, r, alpha) {
+    if (!playPrefs.rim) return;
+    var ring = Math.max(1.5, cs * 0.05), pad = rimPad();
+    ctx.save(); ctx.shadowBlur = 0; setStroke(rimColor(), pad, alpha);
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + (ring + pad) / 2, 0, 7); ctx.stroke(); ctx.restore();
+  }
   /* The effects an arrow shows, in the same order drawTraits draws their symbols, each with its own colour (effects
      without one of their own use the arrow's plain colour). Returns null unless at least two colours differ. */
   function sectionColors(a) {
-    var dark = litMode || colors === CHAPTERS[3] || colors === CHAPTERS[4], left = state.launches, out = [];
-    var plain = litMode ? (a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length]) : a.kind === 'compass' ? colors.compass : colors.ink;
+    var dark = litMode || isDark(colors), left = state.launches, out = [];
+    var plain = litMode ? (a.kind === 'compass' ? '#c9b5ff' : MOON_INKS[a.id % MOON_INKS.length]) : a.kind === 'compass' ? colors.compass : visColor(a);
     var linked = (a.kind === 'twin' || a.coopGroup !== undefined) && stillLinked(a);
     var tw = litMode ? CHAPTERS[3].twins : colors.twins;
     if (a.kind === 'twin' && linked) out.push(tw[(a.pair || 0) % tw.length]);
@@ -10492,11 +10530,12 @@ window.UnwindI18n = (function () {
       }
       var nudge = nudges[a.id] && now < nudges[a.id] ? Math.sin((nudges[a.id] - now) / 40) * cs * 0.05 : 0;
       var glow = blockerGlow[a.id] && now < blockerGlow[a.id] ? 1 + 0.35 * Math.sin((blockerGlow[a.id] - now) / 420 * Math.PI) : 1;
-      var isFrozen = state.frozen[a.id] !== undefined, burning = a.burnUntil && now < a.burnUntil;
+      // clear: one of the sight aids in Play your way is on, so states keep to light on dark and dark on light too.
+      var clear = playPrefs.colours || playPrefs.rim, isFrozen = state.frozen[a.id] !== undefined, burning = a.burnUntil && now < a.burnUntil;
       var burnT = burning && a.burn ? (now - a.burn.start) / a.burn.dur : 0;
       // The body turns red while it burns, then fades back.
       // Glowing hot at first, then briefly charred, then back to normal.
-      var baseColor = burning ? (burnT < 0.1 ? mixColor(arrowColor(a), '#e8321a', burnT / 0.1) : burnT < 0.72 ? '#e8321a' : mixColor('#e8321a', arrowColor(a), (burnT - 0.72) / 0.28)) : isFrozen ? '#3f9fd8' : arrowColor(a);
+      var baseColor = burning ? (burnT < 0.1 ? mixColor(arrowColor(a), '#e8321a', burnT / 0.1) : burnT < 0.72 ? '#e8321a' : mixColor('#e8321a', arrowColor(a), (burnT - 0.72) / 0.28)) : isFrozen ? (clear ? (isDark(colors) ? '#8fd3ff' : '#0a5a9e') : '#3f9fd8') : arrowColor(a);
       var color = amt && hinted[a.id] ? mixColor(baseColor, colors.hint, amt) : baseColor;
       var width = w * glow * (1 + amt * 0.75);
       var head = cs * (0.24 + amt * 0.1);
@@ -10504,8 +10543,9 @@ window.UnwindI18n = (function () {
       var golden = !!(state.freed && state.freed[a.id]);
       // The golden arrow looks the same on every background and through every hint: bright gold with a dark rim.
       if (golden) { color = GOLDEN.body; alpha = 1; }
-      if (carded && !amt) { color = mixColor(arrowColor(a), '#c8202f', 0.55); }
-      var alpha = (ghostForm ? 0.3 + amt * 0.7 : isReady || isFrozen ? 1 : 0.62 + amt * 0.38) * f;
+      if (carded && !amt) color = clear ? (isDark(colors) || litMode ? '#ff9096' : '#96121f') : mixColor(arrowColor(a), '#c8202f', 0.55);
+      var faint = clear ? 0.5 : 0.3, resting = clear ? 0.82 : 0.62;
+      var alpha = (ghostForm ? faint + amt * (1 - faint) : isReady || isFrozen ? 1 : resting + amt * (1 - resting)) * f;
       ctx.save(); ctx.translate(nudge, 0);
       if (a.rot) {
         var rt = (now - a.rot.start) / 800;
@@ -10518,10 +10558,11 @@ window.UnwindI18n = (function () {
         if (turn === 270) turn = -90;
         angles[a.id] = was + turn;
         var c = px(a.cells[0]), r = cs * 0.37, target = angles[a.id];
-        setStroke(color, Math.max(1.5, cs * (0.05 + amt * 0.03)), (0.6 + amt * 0.4) * f * alpha);
-        ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
         var show = a.vis === undefined ? (a.vis = target) : (a.vis += (target - a.vis) * turnStep);
         var rad = show * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), off = shift * cs;
+        compassRim(c, r, f * alpha);
+        setStroke(color, Math.max(1.5, cs * (0.05 + amt * 0.03)), (0.6 + amt * 0.4) * f * alpha);
+        ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
         var hx = c.x + ux * (r * 0.62 + off), hy = c.y + uy * (r * 0.62 + off);
         setStroke(color, width, f * alpha);
         ctx.beginPath(); ctx.moveTo(c.x - ux * r * 0.5 + ux * off, c.y - uy * r * 0.5 + uy * off); ctx.lineTo(hx, hy); ctx.stroke();
@@ -10545,6 +10586,7 @@ window.UnwindI18n = (function () {
       // next on a diagonal. Plain states (burning, frozen, golden, red-carded, hinted) keep one colour.
       var palette = !burning && !isFrozen && !golden && !carded && !amt ? sectionColors(a) : null;
       if (!isReady && !isFrozen) ctx.setLineDash([cs * 0.18, cs * 0.3]);
+      if (!golden) arrowRim(pts, shift, shift + len * f, head * (0.4 + 0.6 * f), ghostForm ? alpha * 0.7 : alpha, width);
       var res = palette ? strokeSections(pts, shift, len, len * f, palette, width, alpha) : (setStroke(color, width, alpha), strokeWindow(pts, shift, shift + len * f));
       ctx.setLineDash([]);
       var symbolColor = color;
@@ -10605,7 +10647,7 @@ window.UnwindI18n = (function () {
     if (!reduced && !window.unwindNoLayer && now > introEnd) {
       // In the whole-map view flowers are tiny, so they rest in the picture. Up close they sway live.
       flowersInLayer = !!l.flowers && l.flowers.length > 30 && settledCs(cam, cs);
-      var layerKey = current.id + '|' + colors.name + '|' + flowersInLayer + '|' + (flowersInLayer && state.picked ? Object.keys(state.picked).length : 0);
+      var layerKey = current.id + '|' + colors.name + (playPrefs.colours ? 'c' : '') + (playPrefs.rim ? 'r' : '') + '|' + flowersInLayer + '|' + (flowersInLayer && state.picked ? Object.keys(state.picked).length : 0);
       var settled = !cam || (!cam.zoom && now - (cam.lastZoom || 0) > 160);
       var padW = (l.w + 4) * cs, padH = (l.h + 4) * cs, res = Math.min(boardDpr, 4096 / Math.max(padW, padH));
       var enterLayer = function (cv) {
@@ -10720,7 +10762,7 @@ window.UnwindI18n = (function () {
       if (moon && !state.removed[a.id]) {
         if (moonHides(a)) return;
         litMode = true; paintAlpha = reduced ? 1 : Math.min(1, Math.max(0, (now - (a.litAt || 0)) / 700));
-        ctx.save(); ctx.shadowColor = arrowColor(a); ctx.shadowBlur = cs * (0.28 + 0.5 * Math.max(0, 1 - (now - (a.litAt || 0)) / 1100));
+        ctx.save(); ctx.shadowColor = arrowColor(a); ctx.shadowBlur = playPrefs.dimMoon ? 0 : cs * (0.28 + 0.5 * Math.max(0, 1 - (now - (a.litAt || 0)) / 1100));
         paintArrow(a, i);
         ctx.restore(); litMode = false; paintAlpha = 1;
         return;
@@ -10749,6 +10791,7 @@ window.UnwindI18n = (function () {
       var travel = fl.travel * (0.28 * tNow + 0.72 * tNow * tNow);
       if (!fl.rippled && travel >= fl.rayCells - 0.2) { fl.rippled = true; addRipple(fl.edge, fl.color); }
       if (fl.sniper) sniperGlow(fl.pts, travel, travel + fl.len, w, now);
+      if (!fl.ghosty) arrowRim(fl.pts, travel, travel + fl.len, 0, 1, w);
       setStroke(fl.color, w, fl.ghosty ? 0.55 + 0.25 * Math.sin(now / 45) : 1);
       var res = strokeWindow(fl.pts, travel, travel + fl.len);
       chevron(res.end, res.tan, cs * 0.24);
@@ -10815,7 +10858,7 @@ window.UnwindI18n = (function () {
     ctx.closePath(); ctx.stroke(); ctx.fill();
   }
   function drawPraises(now) {
-    var night = colors === CHAPTERS[3] || colors === CHAPTERS[4], ink = night ? '#ffd23f' : '#a86a00', size = Math.round(Math.max(22, Math.min(30, vw * 0.066)));
+    var night = isDark(colors), ink = night ? '#ffd23f' : '#a86a00', size = Math.round(Math.max(22, Math.min(30, vw * 0.066)));
     ctx.save();
     ctx.font = '600 ' + size + 'px Fredoka,Figtree,system-ui,sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -13495,7 +13538,7 @@ window.UnwindI18n = (function () {
   });
   // A small lakeside scene in the colours of the current time of day. Perfect clears release a sky of lanterns.
   function sceneSvg(perfect) {
-    var ch = colors, night = ch === CHAPTERS[3] || ch === CHAPTERS[4], lanterns = '', flies = '', i;
+    var ch = colors, night = isDark(ch), lanterns = '', flies = '', i;
     var xs = perfect ? [34, 78, 122, 202, 248, 292] : [262];
     xs.forEach(function (x, n) {
       lanterns += '<g class="rise" style="animation-delay:' + (n * 0.75) + 's"><rect x="' + (x - 5) + '" y="108" width="10" height="13" rx="4" fill="#ffc25e"/><rect x="' + (x - 3) + '" y="120" width="6" height="2" fill="#a45b1a"/><circle cx="' + x + '" cy="114" r="10" fill="#ffc25e" opacity=".22"/></g>';
@@ -13914,7 +13957,7 @@ window.UnwindI18n = (function () {
   // Small pictures for the arrow type buttons, in the colours the arrows really have in the current scene.
   // Small pictures for the arrow type buttons, in the colours the arrows really have in the current scene. All arrows share one length.
   function typeIcon(k) {
-    var dark = colors === CHAPTERS[3] || colors === CHAPTERS[4], ink = colors.ink, card = colors.card;
+    var dark = isDark(colors), ink = colors.ink, card = colors.card;
     var line = function (col, extra) { return '<path d="M3 13H35" stroke="' + col + '"' + (extra || '') + '/><path d="M30 7.5L36 13L30 18.5" stroke="' + col + '"/>'; };
     var ball = function (fill, stroke, text, tcol) { return '<circle cx="15" cy="13" r="6.5" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="1.8"' : ' stroke="none"') + '/>' + (text ? '<text x="15" y="16.3" text-anchor="middle" font-size="9" font-weight="700" fill="' + tcol + '" stroke="none">' + text + '</text>' : ''); };
     var o = '';
@@ -14191,6 +14234,7 @@ window.UnwindI18n = (function () {
       if (b) { var bt = (now - b.start) / 440; if (bt >= 1) delete B.bounces[a.id]; else shift = Math.sin(bt * Math.PI) * b.reach; }
       var len = lengthOf(a), tip = E.headOf(a), td = a.dir, pts = b && b.pts ? b.pts : a.cells.concat([[tip[0] + E.DX[td] * 2, tip[1] + E.DY[td] * 2]]);
       var w = Math.max(3, cs * 0.17);
+      arrowRim(pts, shift, shift + len, 0, 1, w);
       setStroke(color, w, 1);
       var res = strokeWindow(pts, shift, shift + len);
       chevron(res.end, res.tan, cs * 0.24);
@@ -14247,7 +14291,7 @@ window.UnwindI18n = (function () {
           ox = offX[fl.b];
           var tr = fl.travel * (0.28 * tn + 0.72 * tn * tn);
           ctx.save(); ctx.beginPath(); ctx.rect(ox - cs * 0.15, oy - cs * 0.15, d.w * cs + cs * 0.3, d.h * cs + cs * 0.3); ctx.clip();
-          setStroke(fl.color, w, 1); var rs = strokeWindow(fl.pts, tr, tr + fl.len); chevron(rs.end, rs.tan, cs * 0.24);
+          arrowRim(fl.pts, tr, tr + fl.len, 0, 1, w); setStroke(fl.color, w, 1); var rs = strokeWindow(fl.pts, tr, tr + fl.len); chevron(rs.end, rs.tan, cs * 0.24);
           ctx.restore();
           return true;
         });
@@ -14453,8 +14497,9 @@ window.UnwindI18n = (function () {
             if (a.kind === 'compass') {
               var c = px(a.cells[0]), r = cs * 0.37, target = E.dirOf(a, S) * 90;
               a.vis = a.vis === undefined ? target : a.vis + (target - a.vis) * 0.11;
-              setStroke(color, Math.max(1.5, cs * 0.05), 0.6); ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
               var rad = a.vis * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), off = shift * cs, hx = c.x + ux * (r * 0.62 + off), hy = c.y + uy * (r * 0.62 + off);
+              compassRim(c, r, 1);
+              setStroke(color, Math.max(1.5, cs * 0.05), 0.6); ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
               setStroke(color, w, 1); ctx.beginPath(); ctx.moveTo(c.x - ux * r * 0.5 + ux * off, c.y - uy * r * 0.5 + uy * off); ctx.lineTo(hx, hy); ctx.stroke();
               chevron({ x: hx, y: hy }, [ux, uy], cs * 0.2);
               return;
@@ -14462,6 +14507,7 @@ window.UnwindI18n = (function () {
             var len = lengthOf(a), tip = E.headOf(a), td = a.dir, pts = b && b.pts ? b.pts : a.cells.concat([[tip[0] + E.DX[td] * 2, tip[1] + E.DY[td] * 2]]);
             setStroke(color, w, isReady ? 1 : 0.62);
             if (!isReady) ctx.setLineDash([cs * 0.18, cs * 0.3]);
+            arrowRim(pts, shift, shift + len, 0, isReady ? 1 : 0.62, w); ctx.strokeStyle = color; ctx.lineWidth = w;
             var res = strokeWindow(pts, shift, shift + len);
             ctx.setLineDash([]); setStroke(color, w, isReady ? 1 : 0.62);
             chevron(res.end, res.tan, cs * 0.24);
@@ -14493,7 +14539,7 @@ window.UnwindI18n = (function () {
           ox = run.offX[fl.b]; var L = run.room.boards[fl.b];
           var tr = fl.travel * (0.28 * tn + 0.72 * tn * tn);
           ctx.save(); ctx.beginPath(); ctx.rect(ox - cs * 0.15, oy - cs * 0.15, L.w * cs + cs * 0.3, L.h * cs + cs * 0.3); ctx.clip();
-          setStroke(fl.color, w, 1); var rs = strokeWindow(fl.pts, tr, tr + fl.len); chevron(rs.end, rs.tan, cs * 0.24);
+          arrowRim(fl.pts, tr, tr + fl.len, 0, 1, w); setStroke(fl.color, w, 1); var rs = strokeWindow(fl.pts, tr, tr + fl.len); chevron(rs.end, rs.tan, cs * 0.24);
           ctx.restore();
           return true;
         });
@@ -14630,9 +14676,10 @@ window.UnwindI18n = (function () {
           if (a.rot) { var rt = (now - a.rot.start) / 800; if (rt >= 1) delete a.rot; else { var piv = px(a.cells[0]); ctx.translate(piv.x, piv.y); ctx.rotate(-a.rot.turn * (1 - ease(Math.max(0, rt)))); ctx.translate(-piv.x, -piv.y); } }
           if (a.kind === 'compass') {
             var c = px(a.cells[0]), r = cs * 0.37, target = (a.dir + sv.launches) * 90;
-            setStroke(color, Math.max(1.5, cs * 0.05), 0.6); ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
             a.vis = a.vis === undefined ? target : a.vis + (target - a.vis) * 0.11;
             var rad = a.vis * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), off = shift * cs, hx = c.x + ux * (r * 0.62 + off), hy = c.y + uy * (r * 0.62 + off);
+            compassRim(c, r, 1);
+            setStroke(color, Math.max(1.5, cs * 0.05), 0.6); ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.stroke();
             setStroke(color, w, 1); ctx.beginPath(); ctx.moveTo(c.x - ux * r * 0.5 + ux * off, c.y - uy * r * 0.5 + uy * off); ctx.lineTo(hx, hy); ctx.stroke();
             chevron({ x: hx, y: hy }, [ux, uy], cs * 0.2); ctx.restore(); return;
           }
@@ -14640,6 +14687,7 @@ window.UnwindI18n = (function () {
           var pts = b && b.pts ? b.pts : rest.concat([[tip[0] + E.DX[td] * 2, tip[1] + E.DY[td] * 2]]);
           setStroke(color, w, alpha);
           if (!isReady && !frozen) ctx.setLineDash([cs * 0.18, cs * 0.3]);
+          arrowRim(pts, shift, shift + len, 0, alpha, w);
           var res = strokeWindow(pts, shift, shift + len);
           ctx.setLineDash([]); setStroke(color, w, alpha);
           if (a.uno !== undefined && !shift) {
@@ -14658,6 +14706,7 @@ window.UnwindI18n = (function () {
           var tn = (now - fl.start) / fl.duration;
           if (tn >= 1) return false;
           var tr = fl.travel * (0.28 * tn + 0.72 * tn * tn);
+          arrowRim(fl.pts, tr, tr + fl.len, 0, 1, w);
           setStroke(fl.color, w, 1);
           var rs = strokeWindow(fl.pts, tr, tr + fl.len);
           chevron(rs.end, rs.tan, cs * 0.24);
@@ -15316,7 +15365,9 @@ window.UnwindI18n = (function () {
   var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
   var FOLLOW_ROWS = [['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
     ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.'],
-    ['colours', 'Colourful arrows (visual crowding)', 'Plain arrows get different colours, so arrows close together are easier to tell apart and to follow.', 'Plain arrows all share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.']];
+    ['colours', 'Colourful arrows (visual crowding)', 'Arrows get different colours, light on dark backgrounds and dark on light ones, so arrows close together are easier to tell apart and to follow.', 'Most arrows share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.'],
+    ['rim', 'Outlined arrows (astigmatism)', 'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.', 'Arrows have no outline. Turn this on if arrows look blurry, doubled or glowing at the edges.'],
+    ['dimMoon', 'Reduce the moon\u2019s shine', 'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.', 'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.']];
   function settingsSheet() {
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
@@ -15338,7 +15389,7 @@ window.UnwindI18n = (function () {
     var s = sheet(html);
     var followSay = function () { FOLLOW_ROWS.forEach(function (f) { s.querySelector('[data-say="' + f[0] + '"]').textContent = f[playPrefs[f[0]] ? 2 : 3]; }); };
     followSay();
-    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'colours') { boardLayer = null; lastDrawn = 0; refresh(); } }; });
+    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'colours' || k === 'rim' || k === 'dimMoon') { clearView(); boardLayer = null; lastDrawn = 0; refresh(); } }; });
     s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
       s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
       s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
@@ -18834,6 +18885,7 @@ window.UnwindI18n = (function () {
   /*TEST-HOOK-START*/
   // Small test hook: reports where to tap on screen, and jumps between boards.
   window.unwindTest = {
+    colorsNow: function () { return { name: colors.name, ink: colors.ink, dark: isDark(colors), compass: colors.compass, twins: colors.twins, hint: colors.hint }; },
     tutorial: function (k) { showTutorial([].concat(k), 0, false); },
     guide: function () { return guide ? { phase: guide.G.phase, round: guide.G.round, boat: guide.G.boat, lives: guide.G.lives, flares: guide.G.flares, ended: guide.G.ended, cover: guide.cover, busy: performance.now() < guide.busyUntil, catchable: Gd.catchable(guide.G), n: guide.G.n, c: guide.G.c, hard: guide.G.hard, wind: guide.G.wind, sail: guide.G.sail, lit: guide.G.lit.length, lampOut: guide.G.lampOut, canWait: Gd.canWait(guide.G) } : null; },
     guideOpen: function (o) { openGuide(o); },
