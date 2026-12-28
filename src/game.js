@@ -3294,7 +3294,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.1', BUILD = '2026.12.27-b63';
+  var VERSION = '0.9.1.2', BUILD = '2026.12.28-b64';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3307,6 +3307,29 @@
     return fetch(netBase() + path, opts).then(function (r) { return r.json(); });
   }
   function netSend(msg) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(msg)); }
+  // Playing the same room again needs everyone's vote. One press is enough: the vote is kept here and sent again every few
+  // seconds until the new game starts (the server counts each player once), so a dropped connection cannot lose it.
+  var vote = { mine: false, count: 0, total: 0, timer: 0 };
+  function voteReset() { clearInterval(vote.timer); vote = { mine: false, count: 0, total: 0, timer: 0 }; }
+  function voteSend() {
+    if (!net.code || net.leaving) { clearInterval(vote.timer); return; }
+    if (!net.ws || net.ws.readyState > 1) { net.retries = 0; netConnect(net.code); }
+    else netSend({ t: 'again' });
+  }
+  // The button on the end screen: label before the press, wait after it. It is drawn from the vote, so it stays right
+  // when the screen is opened again.
+  function voteWire(btn, label, wait) {
+    btn.dataset.vote = label; btn.dataset.wait = wait;
+    btn.onclick = function () { if (vote.mine) return; vote.mine = true; voteSend(); clearInterval(vote.timer); vote.timer = setInterval(voteSend, 2500); voteDraw(); };
+    voteDraw();
+  }
+  function voteDraw() {
+    var b = $('sheetHost').querySelector('[data-vote]'), R = net.room; if (!b) return;
+    // Somebody went home after the game: it cannot start without them.
+    var gone = R && R.started && R.players.filter(function (p) { return !p.left; }).length < R.settings.players;
+    b.disabled = vote.mine || !!gone;
+    b.textContent = gone ? 'Someone left the room' : (vote.mine ? b.dataset.wait : b.dataset.vote) + (vote.count && vote.total ? ' (' + vote.count + '/' + vote.total + ')' : '');
+  }
   // Closing or leaving the page: the server gives a short grace time instead of the usual 90 seconds.
   window.addEventListener('pagehide', function () { if (coop && coop.online && !ended) netSend({ t: 'away' }); });
   function netClose() {
@@ -3357,6 +3380,8 @@
   // The server's room becomes the lobby screen: you first, then the others; seats say who plays which board.
   function onServerRoom(room) {
     net.room = room;
+    if (!room.started) voteReset();
+    voteDraw();
     var me = netPid(), fresh = !lobby || !lobby.online;
     if (fresh) lobby = { online: true, timers: [], pick: -1, status: '', askName: !load('unwind.onlineName', '') };
     var L = lobby, mine = null;
@@ -3376,8 +3401,9 @@
     onlineBack = null;
     // A reconnect during the same game: keep playing, only the missed events are applied.
     if (coop && coop.online && coop.online.seed === m.seed && current && current.coop) return;
+    if (!(g3 && g3.seed === m.seed)) voteReset();   // the same seed is only a reconnect: a vote already given still stands
     net.ready = false; net.pending = [];
-    if ($('sheetHost').firstChild) closeSheet();
+    if ($('sheetHost').firstChild && !(g3 && g3.seed === m.seed)) closeSheet();
     var S = m.settings, me = netPid(), names = [], you = 0;
     m.seats.forEach(function (p) { names[p.seat] = p.name; if (p.pid === me) you = p.seat; });
     if (S.mode === 'guide' && S.gv === 12) {
@@ -3439,6 +3465,7 @@
   }
   var netApplying = false;
   function netGame(m) {
+    if (m.t === 'votes') { vote.count = m.count; vote.total = m.total; voteDraw(); return; }
     if (g3) { onGuide3Event(m); return; }
     if (guide && guide.online) { onGuideEvent(m); return; }
     if (!net.ready || !coop || !coop.online) { (net.pending = net.pending || []).push(m); return; }
@@ -3466,7 +3493,6 @@
       delete coop.away[m.b];
       return;
     }
-    if (m.t === 'votes') { coop.votes = m; var vb = $('sheetHost').querySelector('#again'); if (vb) vb.textContent = 'Try again (' + m.count + '/' + m.total + ')'; return; }
     if (m.t === 'nope') { onlineNope(m); return; }
     applyEvent(m, false);
   }
@@ -6710,13 +6736,12 @@
   }
   // Online games end for everyone at once. Try again needs every player; the room and the main menu are always open.
   function onlineEndSheet(c, won, why) {
-    var v = coop.votes || { count: 0, total: coop.n - Object.keys(coop.left || {}).length };
     var gone = Object.keys(coop.left || {}).length > 0;
     var s = sheet('<h2>' + (won ? 'All clear, together!' : why === 'time' ? 'Out of time' : 'Out of lives') + '</h2><p>' + (won ? 'Every board is clear.' : why === 'time' ? 'The shared clock ran out.' : 'The room ran out of shared lives.') + '</p>' +
-      (gone ? '<p class="note">Someone left, so this game cannot be played again. Go back to the room to start a new one.</p>' : '<button class="primary" id="again">Try again (' + v.count + '/' + v.total + ')</button>') +
+      (gone ? '<p class="note">Someone left, so this game cannot be played again. Go back to the room to start a new one.</p>' : '<button class="primary" id="again">Try again</button>') +
       '<button class="secondary" id="toRoom">Go back to the room</button><button class="secondary" id="toMenu">Go to Main Menu</button>');
     var ag = s.querySelector('#again');
-    if (ag) ag.onclick = function () { netSend({ t: 'again' }); ag.disabled = true; };
+    if (ag) voteWire(ag, 'Try again', coop.n === 2 ? 'Waiting for your partner…' : 'Waiting for the others…');
     s.querySelector('#toRoom').onclick = function () { netSend({ t: 'lobby' }); };
     s.querySelector('#toMenu').onclick = function () { netSend({ t: 'leave' }); netClose(); coop.online = null; resumeLater = false; resumeGame(); startMenu(); };
   }

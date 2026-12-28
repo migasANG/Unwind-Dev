@@ -599,7 +599,6 @@
     }
     if (m.t === 'offline') { showToast(m.name + ' lost connection. Waiting for them to come back…'); return; }
     if (m.t === 'back') { showToast(m.name + ' is back.'); return; }
-    if (m.t === 'votes') { var vb = $('sheetHost').querySelector('#again'); if (vb) vb.textContent = 'Play again (' + m.count + '/' + m.total + ')'; return; }
   }
   function g3Send(act) { if (g3.local) g3Local(act); else netSend({ t: 'gact', act: act }); }
   function tr3(t) { return window.UnwindI18n ? window.UnwindI18n.t(t) : t; }
@@ -1644,7 +1643,7 @@
       return;
     }
     var s = sheet(head + '<button class="primary" id="again">Play again</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Lobby">Back to the room</button></div>', 'start');
-    s.querySelector('#again').onclick = function () { netSend({ t: 'again' }); this.disabled = true; this.textContent = fleet ? 'Waiting for the others…' : 'Waiting for your partner…'; };
+    voteWire(s.querySelector('#again'), 'Play again', fleet ? 'Waiting for the others…' : 'Waiting for your partner…');
     if (G.boats.some(function (b) { return b.left; })) s.querySelector('#again').hidden = true;   // someone left: back to the room to fill the seat
     s.querySelector('#g3Look').onclick = look;
     s.querySelector('#g3Lobby').onclick = function () { netSend({ t: 'lobby' }); closeSheet(); closeGuide3(); };

@@ -751,6 +751,7 @@ body.sheetopen #capTip{display:none}
 .obtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .obtns button{height:44px;border-radius:22px;font-weight:600}
 .obtns button:first-child{border:1.5px solid currentColor}
+.card [data-vote]:disabled{opacity:.55;cursor:default;box-shadow:none}
 .obtns .primary[disabled]{opacity:.45}
 .lcode.lpublic b{font-size:1.25rem;letter-spacing:0}
 .lseg.o3{grid-template-columns:repeat(3,1fr)}
@@ -5574,6 +5575,7 @@ window.UnwindI18n = (function () {
     'New map': 'Novo mapa',
     'Back to the menu': 'Voltar ao menu',
     'Back to the room': 'Voltar à sala',
+    'Someone left the room': 'Alguém saiu da sala',
     'Waiting for your partner…': 'À espera do teu parceiro…',
     'Leave this game?': 'Sair deste jogo?',
     'Your partner will be left alone at sea.': 'O teu parceiro fica sozinho no mar.',
@@ -6008,7 +6010,7 @@ window.UnwindI18n = (function () {
 [/^Playing a game with (.+)$/, 'A jogar com $1'], [/^(.+) left the game\. Their board was cleared\.$/, '$1 saiu do jogo. O tabuleiro foi limpo.'],
 [/^Character (\d)$/, 'Carácter $1'],
 [/^(.+) lost connection\. Waiting for them to come back…$/, '$1 perdeu a ligação. À espera que volte…'], [/^(.+) is back\.$/, '$1 voltou.'], [/^Room ([A-Z0-9-]+) is still going\. Jump back onto your board\.$/, 'A sala $1 ainda está a decorrer. Volta para o teu tabuleiro.'],
-[/^Try again \((\d)\/(\d)\)$/, 'Tentar outra vez ($1/$2)'], [/^(Golden ticket|Break the Ice|Red Card Rush|Jailbreak|Counter-Snipe) (\d)$/, function (m, g, n) { return ({ 'Golden ticket': 'Bilhete dourado', 'Break the Ice': 'Quebrar o Gelo', 'Red Card Rush': 'Corrida aos Vermelhos', Jailbreak: 'Fuga da Prisão', 'Counter-Snipe': 'Counter-Snipe' })[g] + ' ' + n; }], [/^Escapee caught! (\d+) to go\.$/, 'Fugitiva apanhada! Faltam $1.'], [/^The escapee on board (\d) ran off while you were not looking!$/, 'A fugitiva do tabuleiro $1 escapou-se enquanto não estavas a olhar!'], [/^Board (\d)( & \d)*$/, function (m) { return m.replace('Board', 'Tabuleiro').replace(/ & /g, ' e '); }], [/^Boarding Up (\d)$/, 'Tabuleiros em Grupo $1'],
+[/^Try again \((\d)\/(\d)\)$/, 'Tentar outra vez ($1/$2)'], [/^Waiting for your partner… \((\d)\/(\d)\)$/, 'À espera do teu parceiro… ($1/$2)'], [/^Waiting for the others… \((\d)\/(\d)\)$/, 'À espera dos outros… ($1/$2)'], [/^(Golden ticket|Break the Ice|Red Card Rush|Jailbreak|Counter-Snipe) (\d)$/, function (m, g, n) { return ({ 'Golden ticket': 'Bilhete dourado', 'Break the Ice': 'Quebrar o Gelo', 'Red Card Rush': 'Corrida aos Vermelhos', Jailbreak: 'Fuga da Prisão', 'Counter-Snipe': 'Counter-Snipe' })[g] + ' ' + n; }], [/^Escapee caught! (\d+) to go\.$/, 'Fugitiva apanhada! Faltam $1.'], [/^The escapee on board (\d) ran off while you were not looking!$/, 'A fugitiva do tabuleiro $1 escapou-se enquanto não estavas a olhar!'], [/^Board (\d)( & \d)*$/, function (m) { return m.replace('Board', 'Tabuleiro').replace(/ & /g, ' e '); }], [/^Boarding Up (\d)$/, 'Tabuleiros em Grupo $1'],
 [/^Open Waters on (\d) boards\. You play every one of them\.$/, 'Águas Abertas em $1 tabuleiros. Jogas em todos.'],
     [/^Poems of the sea (\d+)$/, 'Poemas do mar $1'], [/^Line (\d+)$/, 'Verso $1'], [/^· Line (\d+)$/, '· Verso $1'], [/^Line (\d+) of (\d+)$/, 'Verso $1 de $2'], [/^Line (\d+) of (\d+): push the letters into their slots\.$/, 'Verso $1 de $2: empurra as letras para os seus espaços.'],
     [/^The ball rolled on to board (\d+)\.$/, 'A bola rolou para o tabuleiro $1.'], [/^The portal arrow came out on board (\d+)\.$/, 'A seta portal saiu no tabuleiro $1.'], [/^The bird slid on to board (\d+)\.$/, 'O pássaro deslizou para o tabuleiro $1.'], [/^The bird landed on board (\d+)\.$/, 'O pássaro aterrou no tabuleiro $1.'],
@@ -9398,7 +9400,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.1', BUILD = '2026.12.27-b63';
+  var VERSION = '0.9.1.2', BUILD = '2026.12.28-b64';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -9411,6 +9413,29 @@ window.UnwindI18n = (function () {
     return fetch(netBase() + path, opts).then(function (r) { return r.json(); });
   }
   function netSend(msg) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(msg)); }
+  // Playing the same room again needs everyone's vote. One press is enough: the vote is kept here and sent again every few
+  // seconds until the new game starts (the server counts each player once), so a dropped connection cannot lose it.
+  var vote = { mine: false, count: 0, total: 0, timer: 0 };
+  function voteReset() { clearInterval(vote.timer); vote = { mine: false, count: 0, total: 0, timer: 0 }; }
+  function voteSend() {
+    if (!net.code || net.leaving) { clearInterval(vote.timer); return; }
+    if (!net.ws || net.ws.readyState > 1) { net.retries = 0; netConnect(net.code); }
+    else netSend({ t: 'again' });
+  }
+  // The button on the end screen: label before the press, wait after it. It is drawn from the vote, so it stays right
+  // when the screen is opened again.
+  function voteWire(btn, label, wait) {
+    btn.dataset.vote = label; btn.dataset.wait = wait;
+    btn.onclick = function () { if (vote.mine) return; vote.mine = true; voteSend(); clearInterval(vote.timer); vote.timer = setInterval(voteSend, 2500); voteDraw(); };
+    voteDraw();
+  }
+  function voteDraw() {
+    var b = $('sheetHost').querySelector('[data-vote]'), R = net.room; if (!b) return;
+    // Somebody went home after the game: it cannot start without them.
+    var gone = R && R.started && R.players.filter(function (p) { return !p.left; }).length < R.settings.players;
+    b.disabled = vote.mine || !!gone;
+    b.textContent = gone ? 'Someone left the room' : (vote.mine ? b.dataset.wait : b.dataset.vote) + (vote.count && vote.total ? ' (' + vote.count + '/' + vote.total + ')' : '');
+  }
   // Closing or leaving the page: the server gives a short grace time instead of the usual 90 seconds.
   window.addEventListener('pagehide', function () { if (coop && coop.online && !ended) netSend({ t: 'away' }); });
   function netClose() {
@@ -9461,6 +9486,8 @@ window.UnwindI18n = (function () {
   // The server's room becomes the lobby screen: you first, then the others; seats say who plays which board.
   function onServerRoom(room) {
     net.room = room;
+    if (!room.started) voteReset();
+    voteDraw();
     var me = netPid(), fresh = !lobby || !lobby.online;
     if (fresh) lobby = { online: true, timers: [], pick: -1, status: '', askName: !load('unwind.onlineName', '') };
     var L = lobby, mine = null;
@@ -9480,8 +9507,9 @@ window.UnwindI18n = (function () {
     onlineBack = null;
     // A reconnect during the same game: keep playing, only the missed events are applied.
     if (coop && coop.online && coop.online.seed === m.seed && current && current.coop) return;
+    if (!(g3 && g3.seed === m.seed)) voteReset();   // the same seed is only a reconnect: a vote already given still stands
     net.ready = false; net.pending = [];
-    if ($('sheetHost').firstChild) closeSheet();
+    if ($('sheetHost').firstChild && !(g3 && g3.seed === m.seed)) closeSheet();
     var S = m.settings, me = netPid(), names = [], you = 0;
     m.seats.forEach(function (p) { names[p.seat] = p.name; if (p.pid === me) you = p.seat; });
     if (S.mode === 'guide' && S.gv === 12) {
@@ -9543,6 +9571,7 @@ window.UnwindI18n = (function () {
   }
   var netApplying = false;
   function netGame(m) {
+    if (m.t === 'votes') { vote.count = m.count; vote.total = m.total; voteDraw(); return; }
     if (g3) { onGuide3Event(m); return; }
     if (guide && guide.online) { onGuideEvent(m); return; }
     if (!net.ready || !coop || !coop.online) { (net.pending = net.pending || []).push(m); return; }
@@ -9570,7 +9599,6 @@ window.UnwindI18n = (function () {
       delete coop.away[m.b];
       return;
     }
-    if (m.t === 'votes') { coop.votes = m; var vb = $('sheetHost').querySelector('#again'); if (vb) vb.textContent = 'Try again (' + m.count + '/' + m.total + ')'; return; }
     if (m.t === 'nope') { onlineNope(m); return; }
     applyEvent(m, false);
   }
@@ -13517,13 +13545,12 @@ window.UnwindI18n = (function () {
   }
   // Online games end for everyone at once. Try again needs every player; the room and the main menu are always open.
   function onlineEndSheet(c, won, why) {
-    var v = coop.votes || { count: 0, total: coop.n - Object.keys(coop.left || {}).length };
     var gone = Object.keys(coop.left || {}).length > 0;
     var s = sheet('<h2>' + (won ? 'All clear, together!' : why === 'time' ? 'Out of time' : 'Out of lives') + '</h2><p>' + (won ? 'Every board is clear.' : why === 'time' ? 'The shared clock ran out.' : 'The room ran out of shared lives.') + '</p>' +
-      (gone ? '<p class="note">Someone left, so this game cannot be played again. Go back to the room to start a new one.</p>' : '<button class="primary" id="again">Try again (' + v.count + '/' + v.total + ')</button>') +
+      (gone ? '<p class="note">Someone left, so this game cannot be played again. Go back to the room to start a new one.</p>' : '<button class="primary" id="again">Try again</button>') +
       '<button class="secondary" id="toRoom">Go back to the room</button><button class="secondary" id="toMenu">Go to Main Menu</button>');
     var ag = s.querySelector('#again');
-    if (ag) ag.onclick = function () { netSend({ t: 'again' }); ag.disabled = true; };
+    if (ag) voteWire(ag, 'Try again', coop.n === 2 ? 'Waiting for your partner…' : 'Waiting for the others…');
     s.querySelector('#toRoom').onclick = function () { netSend({ t: 'lobby' }); };
     s.querySelector('#toMenu').onclick = function () { netSend({ t: 'leave' }); netClose(); coop.online = null; resumeLater = false; resumeGame(); startMenu(); };
   }
@@ -17161,7 +17188,6 @@ window.UnwindI18n = (function () {
     }
     if (m.t === 'offline') { showToast(m.name + ' lost connection. Waiting for them to come back…'); return; }
     if (m.t === 'back') { showToast(m.name + ' is back.'); return; }
-    if (m.t === 'votes') { var vb = $('sheetHost').querySelector('#again'); if (vb) vb.textContent = 'Play again (' + m.count + '/' + m.total + ')'; return; }
   }
   function g3Send(act) { if (g3.local) g3Local(act); else netSend({ t: 'gact', act: act }); }
   function tr3(t) { return window.UnwindI18n ? window.UnwindI18n.t(t) : t; }
@@ -18206,7 +18232,7 @@ window.UnwindI18n = (function () {
       return;
     }
     var s = sheet(head + '<button class="primary" id="again">Play again</button><button class="secondary" id="g3Look">Look at the sea</button><button class="secondary" id="g3Lobby">Back to the room</button></div>', 'start');
-    s.querySelector('#again').onclick = function () { netSend({ t: 'again' }); this.disabled = true; this.textContent = fleet ? 'Waiting for the others…' : 'Waiting for your partner…'; };
+    voteWire(s.querySelector('#again'), 'Play again', fleet ? 'Waiting for the others…' : 'Waiting for your partner…');
     if (G.boats.some(function (b) { return b.left; })) s.querySelector('#again').hidden = true;   // someone left: back to the room to fill the seat
     s.querySelector('#g3Look').onclick = look;
     s.querySelector('#g3Lobby').onclick = function () { netSend({ t: 'lobby' }); closeSheet(); closeGuide3(); };
