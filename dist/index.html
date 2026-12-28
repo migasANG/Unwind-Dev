@@ -9431,7 +9431,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.23', BUILD = '2026.12.28-b85';
+  var VERSION = '0.9.1.24', BUILD = '2026.12.28-b86';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -17915,7 +17915,7 @@ window.UnwindI18n = (function () {
       if (!g3.anim) G3.radar(G).forEach(function (b) {
         var cx = X(b.x) + cs / 2, cy = Y(b.y) + cs / 2;
         var a = Math.atan2(cy - by, cx - bx), since = ((sweep - a) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2), glow = Math.max(0.45, 1 - since / (Math.PI * 2));
-        g3Put(c, g3Pic('radar', 'flare'), cx, cy, cs * 1.35, 0, Math.max(0.75, glow));
+        g3Put(c, g3Pic('radar', 'flare'), cx, cy, cs * 1.15, 0, Math.max(0.75, glow));
       });
       // The route being planned, and the squares that can come next.
       if (G.phase === 'boat' && g3Mine() && !(G.boat.ready)) {

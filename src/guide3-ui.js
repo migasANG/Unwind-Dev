@@ -1294,7 +1294,7 @@
       if (!g3.anim) G3.radar(G).forEach(function (b) {
         var cx = X(b.x) + cs / 2, cy = Y(b.y) + cs / 2;
         var a = Math.atan2(cy - by, cx - bx), since = ((sweep - a) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2), glow = Math.max(0.45, 1 - since / (Math.PI * 2));
-        g3Put(c, g3Pic('radar', 'flare'), cx, cy, cs * 1.35, 0, Math.max(0.75, glow));
+        g3Put(c, g3Pic('radar', 'flare'), cx, cy, cs * 1.15, 0, Math.max(0.75, glow));
       });
       // The route being planned, and the squares that can come next.
       if (G.phase === 'boat' && g3Mine() && !(G.boat.ready)) {
