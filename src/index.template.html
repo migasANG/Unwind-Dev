@@ -404,7 +404,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .xguard .gwake,.xguard.awake .gsleep{opacity:0}.xguard.awake .gwake{opacity:1}.guardup .gz{visibility:hidden}.glance{animation:glance 1.5s ease-in-out infinite}@keyframes glance{0%,18%{transform:translateX(-2.4px)}42%,68%{transform:translateX(2.4px)}100%{transform:translateX(-2.4px)}}
 /* Nodding off: the arms sink, the lids droop, start open and close, the head tips over, and only then the poses fade across. */
 .glid,.gbang{opacity:0}.ghead{transform-box:fill-box;transform-origin:50% 62%}
-.drowsy .garm{animation:garm 1.3s ease-in-out both}@keyframes garm{to{transform:translateY(44px)}}
+/* The arms fold as they sink, so they end behind the wall and never show below it. */
+.garm{transform-box:fill-box;transform-origin:50% 100%}.drowsy .garm{animation:garm 1.3s ease-in-out both}@keyframes garm{from{transform:translateY(0) scaleY(1)}to{transform:translateY(27px) scaleY(.45)}}
 .drowsy .glid{animation:glid 1.9s ease-in-out both}@keyframes glid{0%{opacity:0}22%,30%{opacity:1}40%,50%{opacity:0}66%,100%{opacity:1}}
 .drowsy .ghead{animation:ghead 2.3s ease-in-out both}@keyframes ghead{0%{transform:none}28%{transform:translate(-3px,4px) rotate(-9deg)}42%{transform:translate(0,0) rotate(-1deg)}100%{transform:translate(-8px,8px) rotate(-20deg)}}
 .xguard.drowsy .gwake{transition:opacity .7s ease-in-out}

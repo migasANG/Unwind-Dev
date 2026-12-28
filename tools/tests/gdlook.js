@@ -1,0 +1,9 @@
+// The prison sniper after a tap, close up, frame by frame.
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1300,height:760},deviceScaleFactor:3});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file:///home/claude/unwind-dev/dist/index.html?nointro=1');await p.waitForTimeout(700);await p.evaluate(()=>{const P=JSON.parse(localStorage.getItem('unwind.progress2')||'{}');P.done=P.done||{};for(const q of ['bu-','ch-'])for(let i=1;i<131;i++)P.done[q+i]=true;P.bgMoved=true;P.endlessOpts={background:'prison'};localStorage.setItem('unwind.progress2',JSON.stringify(P))});await p.reload();await p.waitForTimeout(700);
+await p.evaluate(()=>unwindTest.openEndless());await p.waitForTimeout(2500);await p.evaluate(()=>{document.getElementById('sheetHost').innerHTML='';document.body.classList.remove('sheetopen')});await p.waitForTimeout(500);
+await p.addStyleTag({content:'body>*:not(.scenebg):not(#sky):not(#sky2){visibility:hidden}'});
+const r=await p.evaluate(()=>{const e=document.querySelector('#seasonBg .mover.xguard').getBoundingClientRect();return [e.left,e.top,e.width,e.height]});console.log(r);
+const clip={x:r[0]-50,y:r[1]-40,width:r[2]+90,height:r[3]+110};const fs=[];const shot=async()=>{const f='/tmp/v/gd-'+fs.length+'.png';await p.screenshot({path:f,clip});fs.push(f)};
+await shot();const t0=Date.now();await p.mouse.click(r[0]+r[2]*.6,r[1]+r[3]*.5);for(const t of [300,1500,2700,3000,3300,3600,3900,4200,4600,5200,6200]){await p.waitForTimeout(Math.max(0,t-(Date.now()-t0)));await shot()}
+await p.screenshot({path:'/tmp/v/snfull.png'});await b.close();require('child_process').execSync('montage '+fs.join(' ')+' -tile 4x -geometry 330x+6+6 '+process.argv[2])})()
