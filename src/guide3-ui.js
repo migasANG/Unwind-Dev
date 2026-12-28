@@ -702,7 +702,7 @@
     var canShoot = me === 'boat' && !G.ended && mine && G.boat.flares > 0 && (G.phase === 'next' || (G.phase === 'boat' && !G.boat.ready));
     if (!canShoot) g3.flareAsk = false;
     if (g3.flareAsk) { msg = 'Show this circle to the keeper in the next ' + G3.FLARE.turns[+G.hard] + ' lights? It breaks no rocks, and draws a flying serpent.'; btns = '<button id="g3FlareNo">Cancel</button><button class="primary" id="g3FlareYes">Shoot the flare</button>'; }
-    else if (canShoot) btns = '<button class="g3-flarebtn" id="g3Flare" aria-label="Shoot a flare (' + G.boat.flares + ' left)"><span>' + G3ART.flare + '</span><b class="notr">' + G.boat.flares + '</b></button>' + btns;
+    else if (canShoot) btns = '<button class="g3-flarebtn" id="g3Flare" aria-label="Shoot a flare (' + G.boat.flares + ' left)"><span>' + G3ART.radar.flare + '</span><b class="notr">' + G.boat.flares + '</b></button>' + btns;
     if (g3.cover) { msg = ''; btns = ''; }
     el.querySelector('.g-msg').textContent = msg;
     var bt = el.querySelector('.g-btns'); bt.innerHTML = btns;
@@ -1476,6 +1476,7 @@
   function g3ToyTap(x, y) {
     var now = performance.now(), hit = ['ship', 'serpent'].filter(function (k) { var b = g3.toyBox && g3.toyBox[k]; return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; })[0];
     if (!hit || g3ToyRun(hit, now)) return;
+    if (hit === 'ship' && g3ToyRun('serpent', now)) return;   // busy with its own act, the serpent would ignore the shots
     g3.toys = g3.toys || {};
     g3.toys[hit] = { t0: now, mode: hit };
     if (hit === 'ship') {
