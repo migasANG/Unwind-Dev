@@ -42,9 +42,11 @@
   var SERPENTS = [2, 3, 5], TREASURES = [4, 6, 9], PICKUPS = [2, 3, 4];   // by map size, on Normal and on Hard
   var SWIM = [3, 4];                // squares a serpent moves a turn: Normal, Hard
   var FLY = [3, 3];                 // squares a flying serpent moves a turn
+  var FLYERS = [1, 2, 3];           // flying serpents out at once, at most, by map size, on Normal and on Hard (rooms of version 13)
   var NOTICE = 3;                   // from how far any serpent notices a boat
   var FLARE = { start: 1, turns: [3, 2] };   // lights a flare lasts: Normal, Hard
   var TRAP = { turns: 3, stun: 3, every: 3 };
+  var CREW_LIGHT_MS = 1500;    // and this much more light for each player past two (rooms of version 13)
   var CREW_WRITE_MS = 45000;   // with more than one boat to guide, the keeper gets longer to draw
   var DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
   var RADAR = 3.5;          // the captain's radar: a circle this many squares wide around the boat; a square counts if its middle is inside
@@ -170,7 +172,7 @@
     for (var a = 0; a < 200 && !G; a++) G = tryMap(seed >>> 0, opts.size | 0, !!opts.hard, a, boats);
     G.maxLives = G.hard ? 2 : 3; G.steps = G.hard ? 3 : 4; G.boats.forEach(function (b) { b.lives = G.maxLives; b.flares = FLARE.start; }); G.caught = []; G.snared = [];
     G.trapEvery = opts.trapEvery >= 1 && opts.trapEvery <= 3 ? opts.trapEvery | 0 : TRAP.every;   // rooms of version 4 never say: 3
-    G.flares = []; G.shot = 0;
+    G.flares = []; G.shot = 0; G.flyCap = opts.cap ? FLYERS[opts.size | 0] || 1 : 99; G.crewLight = !!opts.cap;
     G.winds = []; G.traps = []; G.trapTurn = 0; G.marks = {}; G.phase = 'start'; G.turn = 0; G.ended = null; G.got = 0; G.ping = null; G.pings = 0;
     look(G, 0);
     return G;
@@ -178,7 +180,9 @@
   // The boat this player is looking after: the one G.boat, G.lives, G.plan and G.last stand for.
   function look(G, i) { G.me = i === undefined ? G.me || 0 : i; var b = G.boats[G.me]; G.boat = b; G.lives = b.lives; G.plan = b.plan; G.last = b.last; return G; }
   function atSea(b) { return !b.home && !b.lost && !b.left; }
-  function phaseMs(G, phase) { return phase === 'write' && G.boats.length > 1 ? CREW_WRITE_MS : PHASE_MS[phase] || 0; }
+  function phaseMs(G, phase) {
+    if (phase === 'light' && G.crewLight) return PHASE_MS.light + CREW_LIGHT_MS * (G.boats.length - 1);
+    return phase === 'write' && G.boats.length > 1 ? CREW_WRITE_MS : PHASE_MS[phase] || 0; }
   function trapReady(G) { return !G.trapTurn || G.turn - G.trapTurn >= (G.trapEvery || TRAP.every); }
   // How many turns a trap or a flare still has, counting the one in progress until it has done its work.
   function trapLeft(G, t) { return t.until - G.turn + (G.phase === 'light' || G.phase === 'write' || G.phase === 'boat' ? 1 : 0); }
@@ -264,7 +268,10 @@
       if (!B.flares) return { ok: false, why: 'bad' };
       B.flares--; G.shot++;
       var f = { id: G.shot, by: at, x: B.x, y: B.y, born: G.turn, until: G.turn + FLARE.turns[G.hard ? 1 : 0], fx: 0, fy: 0, gone: false };
-      perch(G, f, rngFor(G.seed, 3000 + G.shot)); G.flares.push(f);
+      perch(G, f, rngFor(G.seed, 3000 + G.shot));
+      // Enough of them out already: this flare draws no new one.
+      if (G.flares.filter(function (o) { return !o.gone; }).length >= G.flyCap) f.gone = f.none = true;
+      G.flares.push(f);
       return { ok: true };
     }
     if (a === 'route') {
@@ -477,5 +484,5 @@
   }
 
   return { create: create, apply: apply, look: look, atSea: atSea, phaseMs: phaseMs, trapReady: trapReady, replay: replay, litCells: litCells, radar: radar, inRadar: inRadar, inFlare: inFlare, flareLit: flareLit, planPath: planPath, windAt: windAt, trapNear: trapNear, coord: coord, cell: cell, inside: inside, cheb: cheb,
-    WATER: WATER, ROCK: ROCK, TALL: TALL, WHIRL: WHIRL, LIGHT: LIGHT, SIZES: SIZES, SIZE_NAMES: SIZE_NAMES, PHASE_MS: PHASE_MS, ICONS: ICONS, RADAR: RADAR, DIRS: DIRS, TRAP: TRAP, trapLeft: trapLeft, flareLeft: flareLeft, FLARE: FLARE };
+    WATER: WATER, ROCK: ROCK, TALL: TALL, WHIRL: WHIRL, LIGHT: LIGHT, SIZES: SIZES, SIZE_NAMES: SIZE_NAMES, PHASE_MS: PHASE_MS, ICONS: ICONS, RADAR: RADAR, DIRS: DIRS, TRAP: TRAP, trapLeft: trapLeft, flareLeft: flareLeft, FLARE: FLARE, SERPENTS: SERPENTS, FLYERS: FLYERS };
 });

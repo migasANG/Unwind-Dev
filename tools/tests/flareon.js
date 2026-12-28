@@ -1,0 +1,16 @@
+// With a flare burning, is any rock in its circle covered (flying serpent, clock, boat, chest...)?  node flarecover.js <index.html> <out> <games>
+const {chromium}=require('playwright'),G3=require('/home/claude/unwind-dev/src/guide3.js');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});let tot=0,bad=[],shot=0;
+for(const [nm,vw,vh,t] of [['phone',393,760,1],['desk',1400,860,0]]){const c=await b.newContext({viewport:{width:vw,height:vh},hasTouch:!!t,isMobile:!!t});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(()=>localStorage.setItem('unwind.progress2',JSON.stringify({tutorials:{guide3:1}})));await p.goto('file://'+process.argv[2]+'?nointro=1');await p.waitForTimeout(900);await p.evaluate(()=>{const t=document.getElementById('tapBegin');if(t&&t.offsetParent)t.click()});
+const act=a=>p.evaluate(a=>unwindTest.g3Act(a),a);const cov=async()=>{const cb=await p.$('#guide3 .g-cover:not([hidden]) .primary');if(cb)await cb.click().catch(()=>{});};
+for(let g=0;g<+process.argv[4];g++){await p.evaluate(()=>unwindTest.glSolo());await p.waitForTimeout(700);
+await act({a:'next'});await p.waitForTimeout(80);await act({a:'advance',p:'light'});await act({a:'advance',p:'write'});await p.waitForTimeout(80);await cov();await act({a:'flare'});await act({a:'advance',p:'boat'});await p.waitForTimeout(900);
+for(let turn=0;turn<1;turn++){await act({a:'next'});await p.waitForTimeout(150);await cov();await p.waitForTimeout(350);
+const r=await p.evaluate(async()=>{const g=unwindTest.g3Raw(),cam=unwindTest.g3Cam(),n=g.n,cv=document.querySelector('#guide3 canvas'),x=cv.getContext('2d'),q=cv.getBoundingClientRect(),d=cv.width/q.width,fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(g.phase!=='light'||!g.flares.length)return {why:g.phase+g.flares.length};
+const f=g.flares[0],ks=[];for(let k=0;k<n*n;k++){const a=k%n-f.x,b=Math.floor(k/n)-f.y;if((g.grid[k]===1||g.grid[k]===2)&&a*a+b*b<=10)ks.push(k)}
+if(ks.length){const k=ks.find(k=>k%n===f.x&&Math.floor(k/n)===f.y-1)??ks[0];f.fx=k%n;f.fy=Math.floor(k/n)}const grab=()=>ks.map(k=>x.getImageData((cam.ox-q.left+(k%n+.1)*cam.cs)*d,(cam.oy-q.top+(Math.floor(k/n)+.1)*cam.cs)*d,cam.cs*.8*d,cam.cs*.8*d).data);await fr();const A=grab(),old=ks.map(k=>g.grid[k]);ks.forEach(k=>g.grid[k]=0);await fr();const B=grab();ks.forEach((k,i)=>g.grid[k]=old[i]);await fr();
+return {f:[f.x,f.y,f.fx,f.fy,f.gone],R:0,boat:[g.boat.x,g.boat.y],r:ks.map((k,i)=>{let m=0;for(let j=0;j<A[i].length;j+=4)if(Math.abs(A[i][j]-B[i][j])+Math.abs(A[i][j+1]-B[i][j+1])+Math.abs(A[i][j+2]-B[i][j+2])>40)m++;return [k%n,Math.floor(k/n),+(m/(A[i].length/4)).toFixed(2)]})}});
+if(r.why){console.log('skip',r.why);break}
+let hit=0;r.r.forEach(([x,y,m])=>{tot++;if(m<.2){hit=1;bad.push([nm,G3.coord(x,y),m,x===r.f[2]&&y===r.f[3]?'UNDER FLYER':'','from boat '+(x-r.boat[0])+','+(y-r.boat[1])])}});if((hit||!shot)&&shot<3){await p.screenshot({path:process.argv[3]+'-'+(++shot)+'.png'})}
+await act({a:'advance',p:'light'});await act({a:'advance',p:'write'});await cov();await act({a:'advance',p:'boat'});await p.waitForTimeout(500)}}
+await c.close()}console.log('rocks in flare circles:',tot,'mostly hidden:',bad.length);bad.slice(0,25).forEach(b=>console.log(b.join(' ')));await b.close()})()

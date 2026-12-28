@@ -41,7 +41,10 @@
   // How often the keeper can throw a trap, by number of players: every 2nd turn for everyone. Online the room carries it (settings.trap).
   var G3_TRAP_EVERY = { 2: 2, 3: 2, 4: 2, 5: 2 };
   var G3_HARD_SAY = ['Four moves a turn, 3 sailors, fewer tall rocks. Serpents swim 3 squares, flares last 3 turns', 'Three moves a turn, 2 sailors, more tall rocks. Serpents swim 4 squares, flares last 2 turns'];
-  function g3Room(players) { return { mode: 'guide', gv: 12, players: players, trap: G3_TRAP_EVERY[players] }; }
+  // Room servers from version 40 on know rooms of version 13, with a cap on flying serpents. Older ones play version 12.
+  function g3Gv() { return net.room && (net.room.version || 0) >= 40 ? 13 : 12; }
+  function g3Known(gv) { return gv === 12 || gv === 13; }
+  function g3Room(players) { return { mode: 'guide', gv: g3Gv(), players: players, trap: G3_TRAP_EVERY[players] }; }
   function guide3Menu() {
     var o = load('unwind.guide3Opts', { size: 0, hard: false }); if (!G3_PLAYERS_SAY[o.players]) o.players = 2;
     var seg = function (key, opts) { return '<div class="sizes lseg ' + (opts.length === 3 ? 'o3' : '') + '" role="group">' + opts.map(function (v) { return '<button data-g3="' + key + '" data-v="' + v[0] + '" aria-pressed="' + (String(o[key]) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>'; };
@@ -70,12 +73,12 @@
     roles: ['Two roles', 'The keeper has the lighthouse and an empty paper chart, and is the only one who ever sees the real sea. The captain sails the boat but cannot see the sea at all: only a radar screen with the chart the keeper draws. Neither can win alone. You win together, so talk!'],
     turn: ['A turn together', 'Every turn goes the same way. First the keeper\'s light (7.5 seconds), while the captain waits. Then the keeper draws the chart (30 seconds) and the captain watches each drawing appear on the radar. Then the captain plans the moves (30 seconds). The boat sails, the serpents swim, and the captain presses Next turn.'],
     talk: ['Talk to each other', 'Talking is the game. Captain: say your square, and what the radar shows. Keeper: say what you saw and where, and help plan the way. Ask questions! Tap any square to ping it on your partner\'s screen.'],
-    light: ['The keeper: the light', 'Each turn starts with the light. Drag to aim the beam: for 7.5 seconds you see the real sea. Rocks, tall rocks (they hide what is behind them), whirlpools, gusts of wind, treasure (it glints even behind a tall rock), serpents, and the boat if the beam finds it. Remember all you can! Done ends it early.'],
+    light: ['The keeper: the light', 'Each turn starts with the light. Drag to aim the beam: for 7.5 seconds you see the real sea (1.5 more for each player past two). Rocks, tall rocks (they hide what is behind them), whirlpools, gusts of wind, treasure (it glints even behind a tall rock), serpents, and the boat if the beam finds it. Remember all you can! Done ends it early.'],
     chart: ['The keeper: the chart', 'Then the light goes out and you have 30 seconds to draw on your chart from memory. Tap a square and pick what is there. The captain sees your drawings on the radar as you make them. Done ends it early.'],
     trap: ['The keeper: traps', 'While drawing, you can also throw a trap, one every 2 turns: tap a square and pick Trap. Changed your mind? Pick it again on the same turn to take it back. It works as soon as you finish drawing, before the boat sails: a serpent on it or next to it, diagonals too, is stunned for 3 turns, so it sinks and cannot bite. The trap stays afloat for 3 turns and catches every serpent that swims that close. Everyone sees it, and the number on it says how many turns it has left.'],
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: flares to pick up. Sail over one to take it. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 4 moves (3 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
-    flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 3 squares a turn, over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too.'],
+    flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 3 squares a turn, over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too. At most 1 flies at a time on a small map, 2 on a medium one and 3 on a large one.'],
     flare: ['The captain: flares', 'You start with one flare, and can find more on the radar. Once the first turn has begun, shoot one from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. A flare is only light: it breaks no rocks. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 3 squares a turn (4 on Hard), sleep through the first turn, and bite a boat once a turn at most. After a bite they dive and come up far away. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Treasure floats on the sea, where only the light shows it. Sail over it to find it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
@@ -334,7 +337,7 @@
     var S = m.settings, names = [];
     (m.seats || []).forEach(function (p) { if (p.seat > 0) names[p.seat - 1] = p.name; });
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players - 1, trapEvery: S.trap || G3_TRAP_EVERY[S.players] }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
+    g3Init(m.seed, { size: S.gsize || 0, hard: !!S.ghard, boats: S.players - 1, trapEvery: S.trap || G3_TRAP_EVERY[S.players], cap: S.gv >= 13 }, you === 0 ? 'keeper' : 'boat', false, -1, Math.max(0, you - 1), names);
     netSend({ t: 'loaded' });
   }
   function g3Init(seed, opts, role, local, bu, at, names) {
@@ -396,7 +399,7 @@
   // solo: one person plays both roles, so nobody has to pass the phone and the steps follow each other at once.
   function openGuide3Local(opts, bu, solo) {
     if ($('sheetHost').firstChild) closeSheet();
-    g3Init(1 + Math.floor(Math.random() * 1e9), Object.assign({ trapEvery: G3_TRAP_EVERY[2] }, opts), 'boat', true, bu);
+    g3Init(1 + Math.floor(Math.random() * 1e9), Object.assign({ trapEvery: G3_TRAP_EVERY[2], cap: true }, opts), 'boat', true, bu);
     g3.solo = !!solo;
   }
   function g3Holder(phase) { return phase === 'light' || phase === 'write' ? 'keeper' : 'boat'; }
@@ -494,7 +497,7 @@
     }
     if (act.a === 'ping') { g3.pings.push({ x: act.x, y: act.y, role: role, at: at || 0, t0: performance.now() }); pluck(role === g3.role ? 880 : 1046.5, 0, 0.04, 0.5); }
     if (act.a === 'flare') {
-      var fl = G.flares[G.flares.length - 1], ft = 'A flare over ' + G3.coord(fl.x, fl.y) + (g3.role === 'keeper' ? '! You see its circle from the next light on. It breaks no rocks.' : '! It draws a flying serpent.');
+      var fl = G.flares[G.flares.length - 1], ft = 'A flare over ' + G3.coord(fl.x, fl.y) + (g3.role === 'keeper' ? '! You see its circle from the next light on. It breaks no rocks.' : fl.none ? '! Enough flying serpents are out: no new one comes.' : '! It draws a flying serpent.');
       g3Toast(fleet && !(role === g3.role && (at || 0) === g3.at) ? g3Name(at || 0) + ': ' + tr3(ft) : ft);
       [329.63, 493.88, 739.99, 1108.73].forEach(function (f, i) { pluck(f, i * 0.07, 0.05, 0.9); });
     }
@@ -927,9 +930,9 @@
     if (!lighting && G.ended) G.pickups.forEach(function (p) { if (!p.got) g3Put(c, g3Pic('', 'flare'), X(p.x) + cs / 2, Y(p.y) + cs / 2, cs * 0.95, 0, 0.8); });
     g3Traps(c, cam, now, 'sea');
     G.serpents.forEach(function (s) {
-      if (!lit[s.y * G.n + s.x]) return; if (s.stun) guideBubbles(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); else { var so = g3Over(s.x, s.y); g3SeaSerpent(c, X(s.x) + cs * (so ? 0.8 : 0.5), Y(s.y) + cs * (so ? 0.2 : 0.5), cs * (so ? 0.66 : 1), now, s.id); } });
+      if (!lit[s.y * G.n + s.x]) return; if (s.stun) guideBubbles(c, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); else g3SeeThrough(c, cam, s.x, s.y, lit, glint, now, function (o) { g3SeaSerpent(o, X(s.x) + cs / 2, Y(s.y) + cs / 2, cs, now, s.id); }); });
     g3Lighthouse(c, cam, lighting ? 0.9 : 0.45);
-    var flyers = function () { G.flares.forEach(function (f) { if (f.gone) return; var ov = g3Over(f.fx, f.fy); g3Flyer(c, f, X(f.fx) + cs * (ov ? 0.84 : 0.5), Y(f.fy) + cs * (ov ? 0.12 : 0.5), cs * (ov ? 0.6 : 1), now); }); };
+    var flyers = function () { G.flares.forEach(function (f) { if (f.gone) return; g3SeeThrough(c, cam, f.fx, f.fy, lit, glint, now, function (o) { g3Flyer(o, f, X(f.fx) + cs / 2, Y(f.fy) + cs / 2, cs, now); }); }); };
     (g3Fleet() ? G.boats : [null]).forEach(function (b, i) {
       if (b && (b.left || !g3Afloat(i, now) && b.lost)) return;
       var bp = b ? g3BoatPos(now, i) : g3BoatPos(now); if (!lit[Math.round(bp.y) * G.n + Math.round(bp.x)]) return;
@@ -941,11 +944,26 @@
     flyers();
     g3Labels(c, cam, 'rgba(238,240,255,.7)', '#060a1c');
   }
-  // Is there something on this square that a serpent on top of it would hide from the keeper: a rock, a whirlpool, a
-  // gust, a treasure? The serpent is then drawn small, in the square's corner, so both can be seen.
-  function g3Over(x, y) {
-    var G = g3.G, t = G.grid[y * G.n + x];
-    return t === G3.ROCK || t === G3.TALL || t === G3.WHIRL || !!G3.windAt(G, x, y) || G.treasure.some(function (q) { return !q.got && q.x === x && q.y === y; });
+  // A serpent goes see-through where, and only where, something lies behind it: a rock, a whirlpool, a gust, a treasure.
+  // It is drawn on a layer of its own, the shapes behind it are partly rubbed out of that, and the rest goes on the sea.
+  // Only what the keeper can see is rubbed out, so nothing hidden is given away.
+  var g3Layers = null;
+  function g3SeeThrough(c, cam, x, y, lit, glint, now, draw) {
+    var G = g3.G, cs = cam.cs, n = G.n, x0 = cam.ox + (x - 1.5) * cs, y0 = cam.oy + (y - 1.5) * cs, size = Math.ceil(cs * 4 * g3dpr), any = false;
+    if (!g3Layers) g3Layers = [document.createElement('canvas'), document.createElement('canvas')];
+    var two = g3Layers.map(function (v) { if (v.width !== size) v.width = v.height = size; var o = v.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1; o.clearRect(0, 0, size, size); o.setTransform(g3dpr, 0, 0, g3dpr, -x0 * g3dpr, -y0 * g3dpr); return o; });
+    for (var yy = Math.max(0, y - 1); yy <= Math.min(n - 1, y + 1); yy++) for (var xx = Math.max(0, x - 1); xx <= Math.min(n - 1, x + 1); xx++) {
+      var k = yy * n + xx, t = G.grid[k], px = cam.ox + xx * cs, py = cam.oy + yy * cs, w = lit[k] && G3.windAt(G, xx, yy);
+      if (lit[k] && (t === G3.ROCK || t === G3.TALL)) { any = true; g3Rock(two[1], xx, yy, px, py, cs, t === G3.TALL); }
+      else if (lit[k] && t === G3.WHIRL) { any = true; guideTerrain(two[1], g3.paint, xx, yy, px, py, cs, now, 1); }
+      if (w) { any = true; g3Wind(two[1], px + cs / 2, py + cs / 2, cs, w.dir, now, 1); }
+      if ((lit[k] || glint[k]) && G.treasure.some(function (q) { return !q.got && q.x === xx && q.y === yy; })) { any = true; g3Chest(two[1], px + cs / 2, py + cs / 2, cs, now); }
+    }
+    if (!any) { draw(c); return; }
+    draw(two[0]);
+    two[0].setTransform(1, 0, 0, 1, 0, 0); two[0].globalCompositeOperation = 'destination-out'; two[0].globalAlpha = 0.52;
+    two[0].drawImage(g3Layers[1], 0, 0);
+    c.drawImage(g3Layers[0], x0, y0, size / g3dpr, size / g3dpr);
   }
   // A sea serpent, like the one in the chart's margin come to life: humps and a tall neck, bobbing in the waves.
   function g3SeaSerpent(c, cx, cy, cs, now, id) {
