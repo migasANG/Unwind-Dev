@@ -1474,6 +1474,32 @@
     c.save(); c.beginPath(); c.rect(cx - w / 2, T.y + k.w * T.sy, w, h); c.clip(); g3Piece(c, key, cx, cy, w); c.restore();
     g3Toy(c, key, T, now); if (key === 'ship') g3Shots(c, now);
   }
+  // One cannon: a sharp crack, a boom that falls in pitch, a rumble rolling away, and the ball's splash (760 ms in the air).
+  // The three guns sound a little different, so it is a broadside and not an echo.
+  function g3Cannon(when, i) {
+    if (!audioPrefs.sound) return;
+    var a = audio(); if (!a) return;
+    g3CannonOn(a, sfxBus, a.currentTime + when, i);
+  }
+  function g3CannonOn(a, out, t, i) {
+    var k = [1, 1.12, 0.92][i % 3];
+    var noise = function (at, dur, type, f0, f1, vol, q) {
+      var len = Math.ceil(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (var n = 0; n < len; n++) d[n] = Math.random() * 2 - 1;
+      var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; f.type = type; f.Q.value = q || 0.7;
+      f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      src.connect(f); f.connect(g); g.connect(out); src.start(at); src.onended = function () { g.disconnect(); };
+    };
+    noise(t, 0.07, 'highpass', 1800 * k, 900, 0.22);
+    noise(t, 0.42, 'lowpass', 2100 * k, 160, 0.62);
+    noise(t + 0.05, 1.1, 'lowpass', 420 * k, 90, 0.3);
+    var o = a.createOscillator(), g = a.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(190 * k, t); o.frequency.exponentialRampToValueAtTime(44 * k, t + 0.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.55); o.onended = function () { g.disconnect(); };
+    noise(t + 0.76, 0.34, 'bandpass', 700 * k, 2400, 0.17, 0.8);
+  }
   // The ship's three shots: smoke at the gun ports, and cannonballs that splash down by the serpent if it is about.
   function g3Shots(c, now) {
     var run = g3ToyRun('ship', now), b = g3.toyBox.ship; if (!run || !b) return;
@@ -1494,7 +1520,7 @@
     g3.toys = g3.toys || {};
     g3.toys[hit] = { t0: now, mode: hit };
     if (hit === 'ship') {
-      [0.5, 0.76, 1.02].forEach(function (w) { pluck(73.4, w, 0.16, 0.45); pluck(49, w, 0.14, 0.6); pluck(880, w + 0.76, 0.02, 0.25); });
+      [0.5, 0.76, 1.02].forEach(function (w, i) { g3Cannon(w, i); });
       // The serpent knows what is coming.
       if (g3.toyBox.serpent && !g3ToyRun('serpent', now + 700)) {
         g3.sassed = (g3.sassed === undefined ? Math.floor(Math.random() * G3_SASS.length) : g3.sassed + 1) % G3_SASS.length;
