@@ -3294,7 +3294,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.21', BUILD = '2026.12.28-b83';
+  var VERSION = '0.9.1.22', BUILD = '2026.12.28-b84';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
