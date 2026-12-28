@@ -79,12 +79,13 @@
     radar: ['The captain: the radar', 'You only see the radar: the keeper\'s chart, your boat\'s square (like E7), and what the radar picks up inside its circle, about 3 squares around you: flares to pick up. Sail over one to take it. It cannot see serpents: only the keeper can warn you about those. Tell the keeper where you are, and what you see.'],
     sail: ['The captain: sailing', 'You have 30 seconds to plan up to 4 moves (3 on Hard). Tap a square next to the boat, then the next one. Tap a planned square again to take it back. Pinch or scroll to zoom (on a computer, + and − too). Sail ends it early. Then press Next turn when you are both ready.'],
     flyer: ['Flying serpents', 'Old sailors say that flying serpents sleep far above the clouds, and that only the bright light of a flare draws them down. That is the risk of every flare: one comes to the edge of the circle and hunts there. It flies 3 squares a turn, over rocks and all. No trap can catch it, and only the keeper sees it. Like any serpent, it notices a boat 3 squares away and bites only on the boat\'s own square. After one bite it flies away. It never leaves the light: when the flare burns out, it is gone too. At most 1 flies at a time on a small map, 2 on a medium one and 3 on a large one.'],
-    flare: ['The captain: flares', 'You start with one flare, and can find more on the radar. Once the first turn has begun, shoot one from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. A flare is only light: it breaks no rocks. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
+    pickup: ['The captain: finding flares', 'You start every voyage with one flare. More of them float on the sea: they show on the captain\'s radar once you are about 3 squares away. Sail over one to pick it up. The flare gun button by Sail shows how many you have.'],
+    flare: ['The captain: flares', 'Once the first turn has begun, shoot a flare from where you are, before you sail or between turns. The keeper\'s next 3 lights (2 on Hard) then show the whole circle around that square, even behind tall rocks and wherever the beam points. A flare is only light: it breaks no rocks. Use it when tall rocks hide the way, but think first: the light also draws a flying serpent.'],
     danger: ['Dangers', 'Rocks are there even if nobody drew them: a crash costs a sailor. So does a serpent\'s bite: it bites when it is on your square, unless it is stunned. Serpents swim 3 squares a turn (4 on Hard), sleep through the first turn, and bite a boat once a turn at most. After a bite they dive and come up far away. Whirlpools fling the boat away, and a gust of wind blows it one square further. Lose every sailor and the boat is lost.'],
     win: ['Winning', 'Sail into the lighthouse itself to win: passing next to it is not enough. Treasure floats on the sea, where only the light shows it. Sail over it to find it. Find every one for a perfect game. Tap any square to ping it on your partner\'s screen.']
   };
   function g3Help(which, after) {
-    var keys = which === 'keeper' ? ['roles', 'turn', 'light', 'chart', 'trap', 'flare', 'flyer', 'talk', 'danger', 'win'] : which === 'boat' ? ['roles', 'turn', 'radar', 'sail', 'flare', 'flyer', 'talk', 'danger', 'win'] : ['roles', 'turn', 'light', 'chart', 'trap', 'radar', 'sail', 'flare', 'flyer', 'talk', 'danger', 'win'];
+    var keys = which === 'keeper' ? ['roles', 'turn', 'light', 'chart', 'trap', 'flare', 'flyer', 'talk', 'danger', 'win'] : which === 'boat' ? ['roles', 'turn', 'radar', 'sail', 'pickup', 'flare', 'flyer', 'talk', 'danger', 'win'] : which === 'flares' ? ['pickup', 'flare', 'flyer'] : ['roles', 'turn', 'light', 'chart', 'trap', 'radar', 'sail', 'pickup', 'flare', 'flyer', 'talk', 'danger', 'win'];
     var i = 0, was = -1, stop = null, done = function () { if (stop) stop(); closeSheet(); if (after) after(); };
     var show = function () {
       var p = G3_PAGES[keys[i]];
@@ -171,6 +172,14 @@
       c.moveTo(cx + (right ? bw * 0.25 : -bw * 0.25) - 6, y + bh); c.lineTo(cx + (right ? bw * 0.25 : -bw * 0.25), y + bh + 8); c.lineTo(cx + (right ? bw * 0.25 : -bw * 0.25) + 6, y + bh);
       c.fill(); c.stroke();
       c.fillStyle = '#1d1d2a'; c.textAlign = 'center'; c.textBaseline = 'top'; lines.forEach(function (l, i) { c.fillText(l, cx, y + 6 + i * lh); });
+    };
+    // The flare gun's button, as it looks by Sail; pressed: how long ago it was tapped, in ms.
+    var gunButton = function (cx, cy, count, pressed) {
+      var bw = 66, bh = 36, im = g3Pic('', 'flareGun');
+      c.fillStyle = '#2b2110'; c.strokeStyle = 'rgba(255,170,80,.75)'; c.lineWidth = 1.5; c.beginPath(); if (c.roundRect) c.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 18); else c.rect(cx - bw / 2, cy - bh / 2, bw, bh); c.fill(); c.stroke();
+      if (im.complete && im.naturalWidth) c.drawImage(im, cx - 28, cy - 16, 32, 32);
+      c.fillStyle = '#ffd9a0'; c.font = '700 15px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(count), cx + 16, cy + 1);
+      if (pressed >= 0 && pressed < 900) { var u = pressed / 900; c.strokeStyle = 'rgba(255,255,255,' + (1 - u) + ')'; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, cy, 10 + u * 22, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(cx + 4, cy + 5, 8, 0, 7); c.fill(); }
     };
     var dim = function (x0, w, h, a) { c.fillStyle = 'rgba(6,8,20,' + a + ')'; c.fillRect(x0, 0, w, h); };
     var marks = function (G, upto) { G.marks = {}; G3_DEMO_MARKS.slice(0, upto).forEach(function (m) { G.marks[m[1] * G.n + m[0]] = m[2]; }); };
@@ -260,17 +269,29 @@
         if (u7 > 1200 && u7 < 4800) { var pp7 = G3.planPath(Bt.G, Bt.plan), e7 = pp7[pp7.length - 1]; finger(Bt, e7[0], e7[1], u7 % 1200); }
         tag('Captain', 8, 8);
         say(u7 < 2600 ? 'Tap a square next to the boat, then the next one' : u7 < 5000 ? 'Up to 4 moves. Tap a planned square to take it back' : 'Sail! Then Next turn when you are both ready');
+      } else if (page === 'pickup') {
+        // A flare inside the radar's circle: the boat sails over it, and the button counts one more.
+        var up = t % 9000, got = up > 4300;
+        view(Bt, 'radar', 0, W, H, now, false, function (G) {
+          marks(G, 5); G.phase = 'boat';
+          if (up > 3400) { G.boat = { x: 1, y: 6 }; sailFrom(Bt, [[0, 5], [1, 5], [1, 6]], now - (up - 3400), now); }
+          G.pickups[0].got = got;
+        });
+        if (up < 3400) { var pq = at(Bt, 1, 6); c.strokeStyle = 'rgba(255,224,138,' + (0.5 + 0.5 * Math.sin(now / 200)) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(pq.x, pq.y, Bt.cam.cs * 0.85, 0, 7); c.stroke(); }
+        gunButton(W - 44, H - 28, got ? 2 : 1, -1);
+        tag('Captain', 8, 8);
+        say(up < 2600 ? 'A flare floats at B7, inside the circle' : up < 4600 ? 'Sail over it to pick it up' : 'Now there are two to shoot');
       } else if (page === 'flare') {
         // The captain shoots; the keeper's beam looks the other way, and still sees the whole circle.
         var uf = t % 11000, on = uf > 2000, lft = uf < 6000 ? 3 : uf < 7500 ? 2 : uf < 9000 ? 1 : 0;
         var burn = function (G) { G.boat = { x: 1, y: 3 }; G.serpents.length = 1; G.phase = 'light'; G.turn = 1; if (on && lft) G.flares = [{ id: 1, x: 1, y: 3, born: 0, until: lft, fx: 4, fy: 2 }]; };
         K.angle = 2.2;
-        view(Bt, 'radar', 0, half - 1, H, now, false, function (G) { marks(G, 4); burn(G); });
+        view(Bt, 'radar', 0, half - 1, H, now, false, function (G) { marks(G, 4); burn(G); G.pickups = []; });
         view(K, 'sea', half + 1, half - 1, H, now, true, burn);
-        if (uf > 1300 && uf < 2300) finger(Bt, 1, 3, uf - 1300);
+        gunButton(half / 2, H - 26, on ? 0 : 1, uf - 1500);
         c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(half - 1, 0, 2, H);
         tag('Captain', 8, 8); tag('Keeper', W - 8, 8, false, true);
-        say(uf < 2000 ? 'The captain shoots a flare' : uf < 5000 ? 'The keeper sees the whole circle, wherever the beam points' : uf < 9000 ? 'The number counts the turns it has left' : 'It burned out: the circle is dark again');
+        say(uf < 2300 ? 'The captain presses the flare gun' : uf < 4600 ? 'At the next light, the keeper sees the whole circle' : uf < 7000 ? 'Rocks stay where they are: a flare only shows them' : uf < 9000 ? 'The number counts the turns it has left' : 'It burned out: the circle is dark again');
       } else if (page === 'flyer') {
         // One flare, seen from the lighthouse: drawn to the light, over the rocks, a bite on the boat's own square, gone.
         var ug = t % 13000, way = [[4, 1], [3, 1], [2, 1], [1, 1], [1, 2]], wi = ug < 3000 ? 0 : Math.min(way.length - 1, 1 + Math.floor((ug - 3000) / 1000)), bit = ug > 7000, gone = ug > 11000;
@@ -354,7 +375,9 @@
     guideMusic(true);
     g3PicsLoad(); g3Paint(); g3Layout(); g3Hud();
     track('guide3_start', { size: opts.size, hard: !!opts.hard, role: role, local: !!local });
-    if (!(progress.tutorials && progress.tutorials.guide3)) { progress.tutorials = progress.tutorials || {}; progress.tutorials.guide3 = 1; save('unwind.progress2', progress); g3Help('all'); }
+    if (!(progress.tutorials && progress.tutorials.guide3)) { progress.tutorials = progress.tutorials || {}; progress.tutorials.guide3 = progress.tutorials.guide3f = 1; save('unwind.progress2', progress); g3Help('all'); }
+    // Whoever learned the game before there were flares sees the pages about them, once.
+    else if (!progress.tutorials.guide3f) { progress.tutorials.guide3f = 1; save('unwind.progress2', progress); g3Help('flares'); }
     if (!g3.loop) g3Loop();
   }
   // More than one captain: the fleet.
@@ -716,7 +739,7 @@
     var canShoot = me === 'boat' && !G.ended && mine && G.boat.flares > 0 && (G.phase === 'next' || (G.phase === 'boat' && !G.boat.ready));
     if (!canShoot) g3.flareAsk = false;
     if (g3.flareAsk) { msg = 'Show this circle to the keeper in the next ' + G3.FLARE.turns[+G.hard] + ' lights? It breaks no rocks, and draws a flying serpent.'; btns = '<button id="g3FlareNo">Cancel</button><button class="primary" id="g3FlareYes">Shoot the flare</button>'; }
-    else if (canShoot) btns = '<button class="g3-flarebtn" id="g3Flare" aria-label="Shoot a flare (' + G.boat.flares + ' left)"><span>' + G3ART.radar.flare + '</span><b class="notr">' + G.boat.flares + '</b></button>' + btns;
+    else if (canShoot) btns = '<button class="g3-flarebtn" id="g3Flare" aria-label="Shoot a flare (' + G.boat.flares + ' left)"><span>' + G3ART.flareGun + '</span><b class="notr">' + G.boat.flares + '</b></button>' + btns;
     if (g3.cover) { msg = ''; btns = ''; }
     el.querySelector('.g-msg').textContent = msg;
     var bt = el.querySelector('.g-btns'); bt.innerHTML = btns;

@@ -1,0 +1,3 @@
+// Can a boat start on, or next to, a treasure or a flare?  node spawn.js
+const G3=require('/home/claude/unwind-dev/src/guide3.js');let min=99,on=0,n=0,mp=99;for(let s=1;s<=1500;s++)for(const size of [0,1,2])for(const hard of [false,true]){const g=G3.create(s*7+size,{size,hard,boats:1+s%4,cap:true});n++;for(const b of g.boats){for(const t of g.treasure){const d=Math.max(Math.abs(b.x-t.x),Math.abs(b.y-t.y));min=Math.min(min,d);if(!d)on++}for(const t of g.pickups)mp=Math.min(mp,Math.max(Math.abs(b.x-t.x),Math.abs(b.y-t.y)))}}
+console.log(n,'maps | boats on a treasure:',on,'| closest treasure:',min,'squares | closest flare:',mp);
