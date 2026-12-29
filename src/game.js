@@ -3365,7 +3365,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.35', BUILD = '2026.12.29-b97';
+  var VERSION = '0.9.1.36', BUILD = '2026.12.29-b98';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5375,7 +5375,7 @@
   /* Fish leaping out of the sea at night, in several spots. Each fish has its own place in a 16-second cycle, so one
      or two jump at a time. A ring spreads where it leaves the water and where it dives back in. */
   function coastFish() {
-    var spots = [[110, 556, 1, 0], [250, 520, -1, 2.6], [330, 612, 1, 5.0], [660, 548, -1, 5.3], [858, 528, 1, 8.1], [905, 642, -1, 10.6], [190, 690, 1, 12.9], [770, 600, 1, 13.2]];
+    var spots = [[110, 556, 1, 0], [250, 520, -1, 2.6], [232, 606, 1, 5.0], [660, 548, -1, 5.3], [858, 528, 1, 8.1], [905, 642, -1, 10.6], [190, 690, 1, 12.9], [770, 600, 1, 13.2]];
     var fish = 'M-11 0 Q-4 -6 7 -3.2 Q11 -2 12 0 Q11 2 7 3.2 Q-4 6 -11 0 Z M-10 0 L-17 -5 L-15.5 0 L-17 5 Z M-1 -4.4 L3 -8 L5 -3.8 Z';
     return spots.map(function (f) {
       var x = f[0], y = f[1], dir = f[2], k = (0.55 + (y - 490) / 300).toFixed(2), d = f[3], span = 56 * k;
