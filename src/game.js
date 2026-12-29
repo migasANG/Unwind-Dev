@@ -24,7 +24,8 @@
     CG.playing = playing;
     try { CG.sdk.game[playing ? 'gameplayStart' : 'gameplayStop'](); } catch (e) {}
   }
-  var DEMO_TABS = ['poems', 'online', 'boarding'], DEMO_CHALLENGES = 3;
+  var CALM_SECTIONS = [['First steps', 0, 6], ['Twins', 6, 12], ['Compass', 12, 18], ['Sleepers', 18, 24], ['Mirrors', 24, 30], ['Patient', 30, 36], ['Ghost', 36, 42], ['Phase', 42, 48], ['Red card', 48, 54], ['Reverse', 54, 60], ['Trigger-happy', 60, 66], ['Everything together', 66, 72]];
+  var DEMO_TABS = ['poems', 'online', 'boarding'], DEMO_CHALLENGES = 3, DEMO_LEVELS = 3;
   var E = window.UnwindEngine, M = window.UnwindMusic, SETS = window.UNWIND_LEVELS;
   Object.keys(SETS).forEach(function (k) { SETS[k].forEach(E.prepare); });
   var SET_INFO = {
@@ -511,7 +512,13 @@
     if (o.k === 'poem') return POEMS[o.i] ? POEMS[o.i].title : null;
     return null;
   }
+  // In the demo only the first few levels of each set can be played. Calm is a row of small sets, as the levels menu shows it.
+  function setStart(set, i) { var at = 0; if (set === 'calm') CALM_SECTIONS.forEach(function (x) { if (i >= x[1]) at = x[1]; }); return at; }
+  function demoLevelOk(set, i) { return !DEMO || i - setStart(set, i) < DEMO_LEVELS; }
+  // The next level of the same set that can be played, or -1 at its end.
+  function nextLevel(set, i) { for (var n = i + 1; n < SETS[set].length; n++) if (demoLevelOk(set, n)) return n; return -1; }
   function openLevel(set, index) {
+    if (!demoLevelOk(set, index)) index = setStart(set, index) + DEMO_LEVELS - 1;
     var list = SETS[set], info = SET_INFO[set], lvl = list[index];
     progress.last = { set: set, index: index }; rememberGame({ k: 'level' });
     begin({ id: info.prefix + (index + 1), set: set, index: index, mode: 'levels', level: lvl, title: info.title + (index + 1 + (info.offset || 0)),
@@ -632,8 +639,8 @@
   var BG_AUTO_NOTE = 'The backgrounds will change with the music: when a song ends, the next scene fades in.';
   function bgNote(plain) { return backgroundChoice() === 'default' ? BG_AUTO_NOTE : plain; }
   function backgroundButtons(cls) {
-    var group = function (list, label, extra) { return '<div class="sizes bgs ' + (cls || '') + extra + '" role="group" aria-label="' + label + '">' + list.map(function (x) { var q = secretState(x[0]); if (q && !q.open) return '<button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.400"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="currentColor"/></svg><span>' + x[1] + '</span><small>Clear every ' + q.name + ' level</small><small class="notr">' + q.done + ' / ' + q.of + '</small></button>'; return '<button data-bg="' + x[0] + '" aria-pressed="' + (backgroundChoice() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
-    return group(BACKGROUNDS, 'Background', '') + '<h3 class="bgsecret">Secret Backgrounds</h3>' + (SECRET_BACKGROUNDS.some(function (x) { return !secretState(x[0]).open; }) ? '<p class="note">Each one opens once you have cleared every level of its season or challenge.</p>' : '') + group(SECRET_BACKGROUNDS, 'Secret Backgrounds', ' secret');
+    var group = function (list, label, extra) { return '<div class="sizes bgs ' + (cls || '') + extra + '" role="group" aria-label="' + label + '">' + list.map(function (x) { var q = secretState(x[0]); if (q && !q.open) return '<button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.400"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="currentColor"/></svg><span>' + x[1] + '</span>' + (DEMO ? '<small>Full game only</small>' : '<small>Clear every ' + q.name + ' level</small><small class="notr">' + q.done + ' / ' + q.of + '</small>') + '</button>'; return '<button data-bg="' + x[0] + '" aria-pressed="' + (backgroundChoice() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+    return group(BACKGROUNDS, 'Background', '') + '<h3 class="bgsecret">Secret Backgrounds</h3>' + (!DEMO && SECRET_BACKGROUNDS.some(function (x) { return !secretState(x[0]).open; }) ? '<p class="note">Each one opens once you have cleared every level of its season or challenge.</p>' : '') + group(SECRET_BACKGROUNDS, 'Secret Backgrounds', ' secret');
   }
   function wireBackgrounds(s, onPick) {
     s.querySelectorAll('[data-bg]').forEach(function (b) {
@@ -723,8 +730,8 @@
   }
   function endlessOpts() {
     var o = progress.endlessOpts || { hard: false, timed: false };
-    // Demo: Moonlight's Shine and linked boards (with their cross-board arrows) are full-game only.
-    if (DEMO && (o.moon || (o.boards || 1) > 1)) { o = Object.assign({}, o, { moon: false, boards: 1 }); progress.endlessOpts = o; }
+    // Demo: only basic Open Waters (normal, no timer, one board at 1x, every arrow type). The chosen background stays.
+    if (DEMO) { o = { hard: false, timed: false }; if (progress.endlessOpts && progress.endlessOpts.background) o.background = progress.endlessOpts.background; progress.endlessOpts = o; }
     return o;
   }
   function endlessPlan() {
@@ -997,8 +1004,9 @@
     var c = CHALLENGES[i]; if (!DEMO) return true; if (!c || c.goal !== 'golden') return false;
     return CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === 'golden'; }).length <= DEMO_CHALLENGES;
   }
-  var DEMO_LOCK_TEXT = 'This is part of the full game. The demo has Calm, Trials, Seasons, Open Waters, the Daily puzzle and the first Golden ticket challenges.';
+  var DEMO_LOCK_TEXT = 'This is part of the full game. The demo has the first 3 levels of each set in Calm, Trials and Seasons, basic Open Waters, the Daily puzzle and the first Golden ticket challenges.';
   function demoLockBox() { return '<div class="lockbox demolock" role="note"><b>Full game only</b><span>' + DEMO_LOCK_TEXT + '</span></div>'; }
+  var DEMO_LOCK_BUTTON = '<button class="locked" type="button" data-demolock="1" aria-label="Full game only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.400"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="currentColor"/></svg></button>';
   function demoLocked(back) {
     var s = sheet('<div class="row"><h2>Full game only</h2><button class="close" id="x" aria-label="Close">×</button></div><p class="note">' + DEMO_LOCK_TEXT + '</p><p class="note">Follow the game and hear about the full release on our Discord.</p>' +
       '<a class="tomenu discord" href="' + DISCORD_INVITE + '" target="_blank" rel="noopener"><span>Join our Discord</span></a><button class="tomenu" id="dBack">Back</button>');
@@ -3365,7 +3373,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.40', BUILD = '2026.12.29-b102';
+  var VERSION = '0.9.1.41', BUILD = '2026.12.29-b103';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -6818,7 +6826,7 @@
   function recordText(ms) { var t = Math.round(ms / 100) / 10, m = Math.floor(t / 60), sec = t - m * 60; var txt = m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); return window.UnwindI18n.lang() === 'pt' ? txt.replace('.', ',') : txt; }
   function winSheet(c, st) {
     if (c.coop && coop && coop.online) { onlineEndSheet(c, true); return; }
-    var hasNext = c.mode === 'levels' && c.index < SETS[c.set].length - 1;
+    var nextAt = c.mode === 'levels' ? nextLevel(c.set, c.index) : -1, hasNext = nextAt >= 0;
     // The end of a group leads to the next group. Only the very last level leads to open water.
     var nextSet = c.mode === 'levels' && !hasNext ? SET_FLOW[SET_FLOW.indexOf(c.set) + 1] : null;
     var title = c.mode === 'challenge' ? 'Challenge complete!' : c.mode === 'poem' ? 'Poem complete!' : st.perfect ? 'Perfect!' : 'All clear';
@@ -6836,6 +6844,7 @@
       : recordText(st.elapsedMs - best + 0) + ' behind it' + kind;
     var pbRow = '<div class="pb' + (st.newBest ? ' new' : '') + '"><span>' + (st.newBest ? 'New personal best!' : 'Personal best') + '</span><b>' + (best ? recordText(best) : '–') + '</b><small>' + pbNote + '</small></div>';
     var lit = Object.keys(progress.done).length, gold = Object.keys(progress.perfect).length, total = allLevelCount();
+    if (DEMO) { var lp = lakeProgress(); lit = lp.done; gold = lp.perfect; total = lp.total; }
     var bu = c.coop && coop && coop.room.boarding !== undefined ? coop.room.boarding : -1, owc = c.coop && coop && coop.room.endless;
     var nextLabel = c.mode === 'poem' ? 'Back to fables' : c.mode === 'challenge' ? (nextChallenge(c.index) >= 0 ? 'Next challenge' : 'Back to challenges') : bu >= 0 ? (nextBoarding(bu) >= 0 ? 'Next level' : 'Back to levels') : owc ? 'Keep drifting' : hasNext ? 'Next level' : nextSet ? 'On to ' + SET_INFO[nextSet].label + ' ' + (1 + (SET_INFO[nextSet].offset || 0)) : c.mode === 'levels' ? 'Onto the Open Waters' : c.mode === 'endless' ? 'Keep drifting' : 'Back to levels';
     var s = sheet(sceneSvg(st.perfect) +
@@ -6845,7 +6854,7 @@
       '<div class="actions"><button class="primary" id="next">' + nextLabel + '</button><button class="secondary" id="replayTune">Play my tune</button><button class="secondary" id="again">Play again</button><button class="secondary" id="winLevels">Levels</button></div>', 'win');
     s.querySelector('#next').onclick = function () {
       if (c.mode === 'levels') {
-        if (hasNext) openLevel(c.set, c.index + 1);
+        if (hasNext) openLevel(c.set, nextAt);
         else if (nextSet) openLevel(nextSet, 0);
         else openEndless();
       } else if (c.mode === 'endless' || owc) openEndless();
@@ -6927,7 +6936,6 @@
   var STORM_MARK = '<svg class="mk k" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#313c6b"/><g stroke="none"><path fill="#aab8e2" d="M9.400 17.600a4 4 0 0 1-.2-8 6 6 0 0 1 11.300-1.100 4.700 4.700 0 0 1 2.200 9.100Z"/></g><path fill="none" stroke="#eef2ff" stroke-width="1.200" stroke-linecap="round" d="M8.600 11.700a3 3 0 0 1 1.900-.5 5 5 0 0 1 4.200-3.500"/><path fill="none" stroke="#6fb1ea" stroke-width="1.800" stroke-linecap="round" d="M5.500 25.400q2.600-2 5.200 0t5.200 0 5.200 0 5.200 0"/><path fill="#ffc53d" stroke="#313c6b" stroke-width="1.300" stroke-linejoin="round" style="paint-order:stroke" d="M17.300 12.400 12 19.600h3.600l-1.700 5.600 6.500-7.800h-3.600l2.300-5Z"/></svg>';
   function veryHard(goal, n) { return goal === 'golden' || (goal === 'thaw' && n >= 4); }
   var MOON_MARK = '<svg class="mk m" viewBox="0 0 24 24" aria-hidden="true">' + MOON_PATH + '</svg>';
-  var CALM_SECTIONS = [['First steps', 0, 6], ['Twins', 6, 12], ['Compass', 12, 18], ['Sleepers', 18, 24], ['Mirrors', 24, 30], ['Patient', 30, 36], ['Ghost', 36, 42], ['Phase', 42, 48], ['Red card', 48, 54], ['Reverse', 54, 60], ['Trigger-happy', 60, 66], ['Everything together', 66, 72]];
   /* The start menu. Its first tap also unlocks sound, which browsers only allow after a tap. */
   var started = false;
   /* ---------- Tutorials: their own look, and a New tag until the player has opened them once ---------- */
@@ -6958,8 +6966,15 @@
     CHALLENGES.forEach(function (_, i) { ids.push('ch-' + (i + 1)); });
     return ids.every(function (id) { return progress.done[id]; });
   }
+  function demoIds() {
+    var ids = [];
+    Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) if (demoLevelOk(k, i)) ids.push(SET_INFO[k].prefix + (i + 1)); });
+    CHALLENGES.forEach(function (_, i) { if (demoChallengeOk(i)) ids.push('ch-' + (i + 1)); });
+    return ids;
+  }
   // Every level with a moon or a star, for the main menu's progress line.
   function lakeProgress() {
+    if (DEMO) { var can = demoIds(), has = function (m) { return can.filter(function (id) { return m[id]; }).length; }; return { total: can.length, done: has(progress.done), perfect: has(progress.perfect) }; }
     var ids = [];
     Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) ids.push(SET_INFO[k].prefix + (i + 1)); });
     BOARDING.forEach(function (b, i) { if (!b.hidden) ids.push('bu-' + (i + 1)); });
@@ -7041,6 +7056,7 @@
       var out = '<div class="lv">', info = SET_INFO[set];
       for (var i = from; i < to; i++) {
         var id = info.prefix + (i + 1), shown = i + 1 + (info.offset || 0);
+        if (!demoLevelOk(set, i)) { out += DEMO_LOCK_BUTTON; continue; }
         out += '<button data-set="' + set + '" data-l="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="Level ' + shown + (progress.perfect[id] ? ', perfect' : progress.done[id] ? ', cleared' : '') + '">' + shown + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
       }
       return out + '</div>';
@@ -7079,7 +7095,7 @@
         CHALLENGES.forEach(function (c, i) {
           if (c.goal !== g.goal) return;
           var id = 'ch-' + (i + 1), n = CHALLENGES.slice(0, i + 1).filter(function (x) { return x.goal === g.goal; }).length;
-          if (DEMO && n > DEMO_CHALLENGES) return;
+          if (DEMO && n > DEMO_CHALLENGES) { html += DEMO_LOCK_BUTTON; return; }
           html += '<button data-ch="' + i + '" class="' + (progress.done[id] ? 'done ' : '') + (progress.perfect[id] ? 'perfect' : '') + '" aria-label="' + g.name + ' ' + n + (veryHard(g.goal, n) ? ', very hard' : '') + '">' + n + (veryHard(g.goal, n) ? STORM_MARK : '') + (progress.done[id] ? MOON_MARK : '') + (progress.perfect[id] ? STAR_MARK : '') + '</button>';
         });
         html += '</div>';
@@ -7101,7 +7117,10 @@
       html += '<div class="lv wide"><button data-gl="1"' + (glOpen ? '' : ' disabled') + ' class="' + (progress.done[gid] ? 'done ' : '') + (progress.perfect[gid] ? 'perfect' : '') + '" aria-label="Guiding Light"><span>Guiding Light</span>' + (progress.done[gid] ? MOON_MARK : '') + (progress.perfect[gid] ? STAR_MARK : '') + '</button></div>';
       if (progress.done[gid] && glOpen) html += '<div class="modes"><button id="mGlFilm"><b>Watch the story again</b><span>How it begins, and how it ends.</span></button></div>';
     }
-    if (tab === 'endless') {
+    if (tab === 'endless' && DEMO) {
+      html += '<div class="modes"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button></div><button class="primary" id="mGo">Play Open Waters</button>' +
+        '<div class="lockbox demolock" role="note"><b>Full game only</b><span>Hard and timed boards, Moonlight, linked boards, arrow types and bigger maps are in the full game.</span></div>';
+    } else if (tab === 'endless') {
       html += '<div class="modes"><div class="openbox"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button>' +
       '<div class="setting"><span>Difficulty<small>' + (endlessOpts().hard ? '2 lives, no hints, and combo arrows that mix up to 3 effects' : 'No lives to lose and a hint on every board') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Difficulty"><button data-ohard="0" aria-pressed="' + !endlessOpts().hard + '">Normal</button><button data-ohard="1" aria-pressed="' + !!endlessOpts().hard + '">Hard</button></div>' +
       '<div class="setting"><span>Timer<small>Clear each board before the clock runs out</small></span></div><div class="sizes lseg" role="group" aria-label="Timer"><button data-otimed="0" aria-pressed="' + !endlessOpts().timed + '">No timer</button><button data-otimed="1" aria-pressed="' + !!endlessOpts().timed + '">Timed</button></div>' +
@@ -7128,6 +7147,7 @@
     s.querySelector('#toMenu').onclick = startMenu;
     s.querySelector('#x').onclick = closeSheet;
     s.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { levelsSheet(b.getAttribute('data-tab'), true); var again = $('sheetHost').querySelector('[data-tab="' + b.getAttribute('data-tab') + '"]'); if (again) again.focus({ preventScroll: true }); }; });
+    s.querySelectorAll('[data-demolock]').forEach(function (b) { b.onclick = function () { demoLocked(function () { levelsSheet(tab); }); }; });
     s.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { openLevel(b.getAttribute('data-set'), +b.getAttribute('data-l')); }; });
     if (s.querySelector('#mCoop')) s.querySelector('#mCoop').onclick = function () { openCoop(); };
     if (s.querySelector('#mCoopBig')) s.querySelector('#mCoopBig').onclick = function () { openCoop(0, true); };
@@ -7173,7 +7193,7 @@
       }; });
     });
     s.querySelectorAll('[data-oboards]').forEach(function (b) { b.onclick = function () { var o = endlessOpts(); o.boards = +b.getAttribute('data-oboards'); progress.endlessOpts = o; save('unwind.progress2', progress); levelsSheet('endless', true); }; });
-    s.querySelector('#oTypes').onclick = function () {
+    if (s.querySelector('#oTypes')) s.querySelector('#oTypes').onclick = function () {
       arrowTypesBox(endlessOpts().off, (endlessOpts().boards || 1) > 1, function (off, seas) { var o = endlessOpts(); o.off = off; o.effectList = seas; o.effectRandom = false; delete o.seasonChoice; progress.endlessOpts = o; save('unwind.progress2', progress); var sl = $('oSeasLbl'); if (sl) { sl.innerHTML = seasonsLabel(seas); window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush(); } var l = $('oTypesLbl'); if (l) l.textContent = typesLabel(off, (endlessOpts().boards || 1) > 1); }, false, effectChoice().list);
     };
     s.querySelectorAll('[data-scale]').forEach(function (b) {
