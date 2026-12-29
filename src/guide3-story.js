@@ -332,7 +332,7 @@
     el.id = 'glMsg'; el.className = 'notr';
     var delay = [1.0, 4.0, 7.0, 10.6];
     el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="glm-text">' + GL_MESSAGE.map(function (ln, i) { return '<p style="animation-delay:' + delay[i] + 's">' + T0(ln) + '</p>'; }).join('') +
-      '<p class="glm-sig" style="animation-delay:14.4s">' + T0('From the team') + '</p><p class="glm-team" style="animation-delay:15.4s">Moonfable Games</p>' +
+      '<p class="glm-sig" style="animation-delay:14.4s">' + T0('From the team') + '</p><p class="glm-team" style="animation-delay:15.4s">Moonlit Glade Games</p>' +
       '<button type="button" class="primary glm-go" style="animation-delay:17s">' + T0('Continue') + '</button></div><button type="button" class="glf-skip">' + T0('Skip') + '</button>';
     document.body.appendChild(el);
     var cv = el.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), alive = true, t0 = performance.now();

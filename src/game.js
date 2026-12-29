@@ -3378,7 +3378,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.46', BUILD = '2026.12.29-b108';
+  var VERSION = '0.9.1.47', BUILD = '2026.12.29-b109';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -7207,7 +7207,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonfable Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '#' + window.UnwindI18n.lang() + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
+      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonlit Glade Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '#' + window.UnwindI18n.lang() + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
@@ -7332,7 +7332,7 @@
       '<div class="setting"><span>Map size<small>Bigger maps can be zoomed and moved around</small></span></div><div class="sizes maps" role="group" aria-label="Map size">' + [1, 2, 3, 5, 10, 25, 50].map(function (x) { var multi = (endlessOpts().boards || 1) > 1; return '<button data-scale="' + x + '" aria-pressed="' + (Math.min(multi ? 5 : 99, endlessOpts().scale || 1) === x) + '"' + (multi && x > 5 ? ' disabled' : '') + '>' + (x === 1 ? '1x' : x + 'x') + '</button>'; }).join('') + '</div><button class="primary" id="mGo">Play Open Waters</button>' + slowNote() + '</div></div>';
     }
     html += '<button class="tomenu" id="toMenu">Go to Main Menu</button>';
-    html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">Moonfable Games</span>. All rights reserved.</p>';
+    html += '<p class="note" style="margin:0;text-align:center">© 2026 <span id="devName">Moonlit Glade Games</span>. All rights reserved.</p>';
     // Coming back from another menu, the levels menu is simply there: no fade-in.
     var back = !inPlace && ($('sheetHost').firstChild || document.querySelector('.sheet.closing, #glFilm, #glMsg, #poemEnd'));
     var s = inPlace ? sheetInPlace(html) : sheet(html, 'tall');
@@ -8412,7 +8412,7 @@
     // the coast and the boat, and the moon's reflection at the end, joined by two slow tilts.
     var KEYS = [[0, 0], [3900, 0], [9600, 1.05, 'io'], [14400, 1.05], [20100, 2, 'io'], [25300, 2]], FADE = 900, TOTAL = 25300;
     var T = function (str) { return window.UnwindI18n ? window.UnwindI18n.t(str) : str; };
-    var LINE1 = T('A cozy and relaxing puzzle game with arrows'), LINE2 = T('Created by Moonfable Games');
+    var LINE1 = T('A cozy and relaxing puzzle game with arrows'), LINE2 = T('Created by Moonlit Glade Games');
     var HOPE1 = T('We hope you can enjoy...'), HOPE2 = T('...and relax with our game'), PRESENT = T('We present to you:'), CARE = T('Made with care, one arrow at a time');
     // The moon, drawn once to its own small canvas, so its reflection is the very same moon, upside down.
     var moonArt = null, moonArtR = 0, reflBuf = null;
