@@ -3378,7 +3378,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.45', BUILD = '2026.12.29-b107';
+  var VERSION = '0.9.1.46', BUILD = '2026.12.29-b108';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -7321,7 +7321,7 @@
     }
     if (tab === 'endless' && DEMO) {
       html += '<div class="modes"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button></div><button class="primary" id="mGo">Play Open Waters</button>' +
-        '<div class="lockbox demolock" role="note"><b>Full game only</b><span>Hard and timed boards, Moonlight, linked boards, arrow types and bigger maps are in the full game.</span></div>';
+        '<div class="lockbox demolock" role="note"><b>Customise your boards in the full game</b><span>Here, every board is made for you. In the full game you decide how new boards are generated: difficulty, timer, map size, arrow types, Moonlight and linked boards.</span></div>';
     } else if (tab === 'endless') {
       html += '<div class="modes"><div class="openbox"><button id="mOpen"><b>Open Waters</b><span>' + openLabel() + '</span></button>' +
       '<div class="setting"><span>Difficulty<small>' + (endlessOpts().hard ? '2 lives, no hints, and combo arrows that mix up to 3 effects' : 'No lives to lose and a hint on every board') + '</small></span></div><div class="sizes lseg" role="group" aria-label="Difficulty"><button data-ohard="0" aria-pressed="' + !endlessOpts().hard + '">Normal</button><button data-ohard="1" aria-pressed="' + !!endlessOpts().hard + '">Hard</button></div>' +
