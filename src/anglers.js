@@ -9,6 +9,17 @@
     gon: {far:[-286.4,-148.6,456.4,244.0],rod:[-8.92,-141.74,225.51,148.75],body:[-108.0,-86.2,124.0,144.8],near:[-122.4,35.8,145.2,51.2],tip:[208.31,-135.69],flt:[-21.34,-3.18,44.6,63.71],wl:56.38,ch:[[-6.53,0.64,13.06,31.53,74.06,-56.38],[-11.78,0.64,22.62,43.96,115.62,-86.0],[-11.78,0.64,23.57,36.0,153.84,-106.07]]},
     tug: {far:[-307.0,-192.8,480.4,293.2],rod:[-8.29,-130.4,220.0,146.35],body:[-101.8,-119.6,116.4,174.0],near:[-185.4,9.6,203.2,91.2],tip:[203.74,-124.35],flt:[-30.23,-1.03,58.39,85.18],wl:81.75,ch:[[-17.53,-1.27,36.03,51.34,126.26,-80.35]]}
   };
+  // The moving parts (tools/skins/cutparts.py): how wide the whole picture of the person and of the boat are, and where each part
+  // lies in it: [x, y, width, height]. eyes: where the lids go when they shut.
+  var ANGLER_PARTS = {
+    cap: { body: 329, far: 1005, torso: [0, 194, 329, 273], head: [38, 0, 233, 273], lids: [153, 123, 84, 42] },
+    girl: { body: 339, far: 1039, torso: [0, 73, 339, 367], head: [18, 0, 317, 216], lids: [176, 116, 87, 45], bloom: [117, 0, 304, 178] },
+    gent: { body: 306, far: 1058, torso: [0, 175, 306, 311], lip: [148, 155, 116, 41], cap: [58, 0, 229, 121], head: [68, 38, 189, 185], lids: [156, 109, 90, 45], lid: [743, 422, 203, 84], hamper: [747, 471, 192, 119] },
+    fox: { body: 361, far: 1052, torso: [0, 199, 361, 272], ear1: [117, 0, 91, 111], ear2: [256, 7, 80, 101], head: [82, 51, 277, 219], lids: [188, 139, 123, 45] },
+    gon: { body: 310, far: 1141, torso: [0, 153, 310, 209], head: [18, 0, 231, 204] },
+    tug: { body: 291, far: 1201, torso: [0, 198, 291, 237], head: [35, 0, 211, 257], lids: [131, 108, 92, 44], pup: [883, 375, 176, 151], dog: [845, 481, 178, 142], tail: [812, 559, 46, 26] }
+  };
+  var ANGLER_EYES = { cap: [[168, 147], [221, 144]], girl: [[192, 142], [246, 138]], gent: [[173, 135], [228, 131]], fox: [[206, 163], [292, 163]], tug: [[148, 133], [205, 130]] };
   var ANGLERS = (function () {
     var out = {};
     // pic, name, boat, scale, foot of the hull (px below the hand), middle and half width of the waterline, top of the head [x, y],
@@ -17,6 +28,17 @@
     var add = function (key, pic, name, boat, s, foot, mid, half, head, seat, move, drift, glow, lamps, flies) {
       var b = ANGLER_BOX[pic], n = function (v) { return +v.toFixed(2); };
       var img = function (l) { var q = b[l]; return '<image href="bg/coast-' + pic + '-' + l + '.webp" x="' + n(10 + q[0] * s) + '" y="' + n(-30 + q[1] * s) + '" width="' + n(q[2] * s) + '" height="' + n(q[3] * s) + '" preserveAspectRatio="none"/>'; };
+      var P = ANGLER_PARTS[pic], part = function (l) { var q = P[l]; return '<image href="bg/coast-' + pic + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '"/>'; };
+      var own = function (l) { var q = b[l], k = q[2] * s / P[l]; return 'transform="translate(' + n(10 + q[0] * s) + ' ' + n(-30 + q[1] * s) + ') scale(' + k.toFixed(5) + ')" data-y="' + n(-30 + q[1] * s) + '" data-k="' + k.toFixed(5) + '"'; };
+      var g = function (c, art) { return '<g class="' + c + '">' + art + '</g>'; };
+      var arcs = function (d, w) { return '<path d="' + ANGLER_EYES[pic].map(d).join('') + '" fill="none" stroke="#1a0d14" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; };
+      var smile = function (e) { return 'M' + (e[0] - 12) + ' ' + (e[1] + 5) + 'Q' + e[0] + ' ' + (e[1] - 15) + ' ' + (e[0] + 12) + ' ' + (e[1] + 5); }, tight = function (e, i) { var d = i ? -1 : 1; return 'M' + (e[0] - 12 * d) + ' ' + (e[1] - 11) + 'L' + (e[0] + 11 * d) + ' ' + e[1] + 'L' + (e[0] - 12 * d) + ' ' + (e[1] + 11); };
+      var lids = !P.lids ? '' : '<g class="apShut" opacity="0">' + part('lids') + (pic === 'fox' ? '<g class="apTight" opacity="0">' + arcs(tight, 7) + '</g><g class="apJoy" opacity="0">' + arcs(smile, 7) + '</g>' : arcs(smile, 6)) + '</g>';
+      var eyes = pic !== 'gon' ? '' : '<radialGradient id="cEye"><stop offset="0" stop-color="#7fe6ff" stop-opacity=".75"/><stop offset=".45" stop-color="#3fb6ff" stop-opacity=".28"/><stop offset="1" stop-color="#3fb6ff" stop-opacity="0"/></radialGradient><g class="apEyes" opacity="0">' + [[178, 112], [216, 109]].map(function (e) { return '<g transform="translate(' + e + ')"><circle r="44" fill="url(#cEye)"/><ellipse rx="9.500" ry="15" fill="#9ff0ff"/><ellipse rx="6" ry="11" fill="#fff"/></g>'; }).join('') + '</g>';
+      var person = '<g ' + own('body') + '><g class="apAll" data-pic="' + pic + '">' + part('torso') + g('apHd', part('head') + lids + eyes + (P.ear1 ? g('apEar1', part('ear1')) + g('apEar2', part('ear2')) : '') + (P.lip ? g('apLip', part('lip')) + g('apCap', part('cap')) : '')) + '</g></g>';
+      // The open mouth of the dog, only seen while it barks.
+      var mouth = '<g class="apMouth" opacity="0"><path d="M966 487C964 512 977 535 995 534C1014 533 1025 511 1020 489Z" fill="#fdf1de" stroke="#2a1420" stroke-width="4" stroke-linejoin="round"/><path d="M972 486C984 496 998 495 1004 488C1008 493 1012 493 1016 489C1019 507 1010 526 994 526C980 525 973 505 972 486Z" fill="#6a1420" stroke="#2a0b12" stroke-width="4" stroke-linejoin="round"/><path d="M981 514C986 505 1002 505 1009 512C1005 522 987 524 981 514Z" fill="#ff7683"/></g>';
+      var hull = '<g class="apFar" ' + own('far') + '>' + (P.dog ? g('apTail', part('tail')) + g('apDog', part('dog') + g('apPup', part('pup') + mouth)) : '') + '<image href="bg/coast-' + pic + '-far.webp" width="' + P.far + '" height="' + n(b.far[3] / b.far[2] * P.far) + '" preserveAspectRatio="none"/>' + (P.lid ? part('hamper') + g('apLid', part('lid')) : '') + (P.bloom ? g('apBloom', part('bloom')) : '') + '</g>';
       var wy = n(-30 + foot * s), wx = n(10 + mid * s), w = n(half * s), tx = n(b.tip[0] * s), ty = n(b.tip[1] * s), fx = n(tx + drift * s), fy = n(foot * s - 1), fw = b.flt[2] * s;
       var dot = function (c, q) { return '<g class="twinkle' + c + '"><circle cx="' + n(10 + q[0] * s) + '" cy="' + n(-30 + q[1] * s) + '" r="5" fill="url(#cLamp)"/><circle cx="' + n(10 + q[0] * s) + '" cy="' + n(-30 + q[1] * s) + '" r="1.900" fill="#ffe690"/></g>'; };
       out[key] = { name: name, seat: [n(10 + seat[0] * s), n(-22 + seat[1] * s)], move: { t: move[0], rock: move[1], bob: move[2], lean: move[3] }, say: [n(10 + head[0] * s + 6), n(-30 + head[1] * s - 19)], boat: boat, tip: [tx, ty], fl: [n(10 + fx), n(wy + 2)], wl: [wx, wy],
@@ -24,8 +46,8 @@
         front: '<path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800A' + n(w + 12) + ' 6.500 0 0 1 ' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'Z" fill="#142463" opacity=".72"/><path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800" fill="none" stroke="#86a5f2" stroke-width="1.300" stroke-linecap="round" opacity=".55"/>',
         water: '<ellipse cx="' + wx + '" cy="' + (wy - .5) + '" rx="' + n(w + 15) + '" ry="5" fill="none" stroke="#86a5f2" stroke-width="2" opacity=".5"/><ellipse cx="' + wx + '" cy="' + wy + '" rx="' + w + '" ry="4" fill="#0a1230" opacity=".7"/>' +
           '<path d="M' + n(10 + lamps[0] * s - 13) + ' ' + (wy + 5.5) + 'h26m-20 4.500h15" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".55"/>',
-        far: '<circle cx="' + n(10 + lamps[0] * s) + '" cy="' + n(-30 + lamps[1] * s) + '" r="' + lamps[2] + '" fill="url(#cLamp)"/>' + img('far') + (flies || []).map(function (q, i) { return dot(i % 2 ? ' b' : '', q); }).join('') ,
-        body: img('body'), near: img('near'), rod: img('rod'),
+        far: '<circle class="apBack" cx="' + n(10 + lamps[0] * s) + '" cy="' + n(-30 + lamps[1] * s) + '" r="' + lamps[2] + '" fill="url(#cLamp)"/>' + hull + (flies || []).map(function (q, i) { return dot(i % 2 ? ' b' : '', q); }).join('') ,
+        body: person, near: '<g class="apNear">' + img('near') + '</g>', rod: img('rod'),
         // The float hangs from its own ring at (0, 0); at rest the water cuts across it wl below that.
         wlf: n(b.wl * s), fw: n(fw), fh: n(b.flt[3] * s), glow: glow, reel: key === 'boatman' ? 28 : 0,   // the boatman reels in further, clear of the dog
         float: '<image href="bg/coast-' + pic + '-float.webp" x="' + n(b.flt[0] * s) + '" y="' + n(b.flt[1] * s) + '" width="' + n(fw) + '" height="' + n(b.flt[3] * s) + '" preserveAspectRatio="none"/>',
