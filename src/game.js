@@ -3341,7 +3341,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.32', BUILD = '2026.12.29-b94';
+  var VERSION = '0.9.1.33', BUILD = '2026.12.29-b95';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5399,16 +5399,14 @@
       '<path d="M712 470 C730 456 744 452 760 452 C776 452 792 455 812 466 L812 480 L712 480 Z" fill="#141b3c"/>' +
       // The fisherman in his boat, gently rocking.
       '<g class="sway"><g transform="translate(470 616)">' +
-      '<ellipse cy="16" rx="86" ry="8" fill="#0a1230" opacity=".7"/>' +
-      who.far +
+      who.water + who.far +
       // The fisherman leans back a little when he strikes.
-      '<g class="lean">' + who.body + '</g>' + who.near +
-      // Rod, line and float turn together around his hands; the clear square centres them on the hands.
-      '<g transform="translate(10 -30)"><g class="rodbend"><rect x="-200" y="-200" width="400" height="400" fill="none"/>' +
+      // Rod, line and float turn together around his hands, and lean with him; the clear square centres them on the hands.
+      '<g class="lean"><g transform="translate(10 -30)"><g class="rodbend"><rect x="-200" y="-200" width="400" height="400" fill="none"/>' +
       anglerRod(who) +
       '<g class="floatdip"><path d="M110 -66 Q 140 -10 146 44" stroke="#dfe6ff" stroke-width="1" fill="none" opacity=".7"/>' +
-      '<g transform="translate(146 44)"><circle r="5" fill="#fff"/><path d="M-5 -1.5 H5 M-5 1.8 H5" stroke="#d6283a" stroke-width="1.6"/></g></g>' +
-      '<ellipse class="biteRing" cx="146" cy="48" rx="12" ry="3.5" fill="none" stroke="#dfe6ff" stroke-width="1.5"/></g></g>' +
+      '<g transform="translate(146 46)">' + anglerFloat() + '</g></g>' +
+      '<ellipse class="biteRing" cx="146" cy="48" rx="12" ry="3.5" fill="none" stroke="#dfe6ff" stroke-width="1.5"/></g></g>' + who.body + '</g>' + who.near +
       // He thinks he has a bite... and then, nothing.
       '<g class="bubble bang" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
       '<g class="bubble huh" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
