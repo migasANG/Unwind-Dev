@@ -7,6 +7,6 @@ module.exports={
  leaves:{open:['endless','autumn'],beats:10,plain:1,hand:[42,62],taps:[[2.4,'near'],[5,'near'],[7.9,'near']],pre:1},
  sea:{open:['endless','coast'],beats:10,plain:1,hand:[58,70],taps:[[2,'near'],[4.7,'near'],[7.5,'near']],pre:1},
  hint:{open:['calm',49],beats:25,preIds:[11,5,4,13,12],hand:[62,60],taps:[[5.6,9],[8.7,10],[11.9,3],[15.4,7],[17,7]],rests:[[18.6,20.6,57,44],[21.2,23.4,55,62]]},
- win:{open:['calm',5],beats:26,tail:15,real:5,rnd0:1,hand:[57,68],taps:[[1.6,'near'],[4.2,'near'],[13.7,'el:#replayTune',4.6]],rests:[[5.3,6.6,60,55],[15.7,17,61,72]],left:2},
+ win:{open:['calm',5],beats:26,tail:15,real:5,rnd0:1,hand:[57,68],taps:[[1.6,'near'],[4.2,'near'],[11.4,'el:#replayTune',2.55]],rests:[[5.3,6.6,60,55],[13.1,14.4,61,72]],left:2},
  end:{open:['endless','coast'],beats:27,plain:1,bare:1,taps:[]},
 };

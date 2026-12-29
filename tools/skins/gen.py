@@ -13,37 +13,72 @@ open('/home/claude/sk2/anglers.js','w').write("""  /* Who is out fishing on the 
   };
   var ANGLERS = (function () {
     var out = {};
-    // pic, name, boat, scale, foot of the hull (px below the hand), middle and half width of the waterline, lamp [x, y, size], fireflies.
-    var add = function (key, pic, name, boat, s, foot, mid, half, lamps, flies) {
+    // pic, name, boat, scale, foot of the hull (px below the hand), middle and half width of the waterline, top of the head [x, y],
+    // seat [x, y] they lean on, move [seconds for one round of bite and strike, rocking in degrees, bob, lean in degrees], lamp [x, y, size], fireflies.
+    var add = function (key, pic, name, boat, s, foot, mid, half, head, seat, move, lamps, flies) {
       var b = ANGLER_BOX[pic], n = function (v) { return +v.toFixed(2); };
       var img = function (l) { var q = b[l]; return '<image href="bg/coast-' + pic + '-' + l + '.webp" x="' + n(10 + q[0] * s) + '" y="' + n(-30 + q[1] * s) + '" width="' + n(q[2] * s) + '" height="' + n(q[3] * s) + '" preserveAspectRatio="none"/>'; };
       var wy = n(-30 + foot * s), wx = n(10 + mid * s), w = n(half * s), tx = n(b.tip[0] * s), ty = n(b.tip[1] * s), fx = n(tx + 67 * s), fy = n(foot * s - 1);
       var dot = function (c, q) { return '<g class="twinkle' + c + '"><circle cx="' + n(10 + q[0] * s) + '" cy="' + n(-30 + q[1] * s) + '" r="5" fill="url(#cLamp)"/><circle cx="' + n(10 + q[0] * s) + '" cy="' + n(-30 + q[1] * s) + '" r="1.900" fill="#ffe690"/></g>'; };
-      out[key] = { name: name, boat: boat, tip: [tx, ty], fl: [fx, fy],
+      out[key] = { name: name, seat: [n(10 + seat[0] * s), n(-22 + seat[1] * s)], move: { t: move[0], rock: move[1], bob: move[2], lean: move[3] }, say: [n(10 + head[0] * s + 6), n(-30 + head[1] * s - 19)], boat: boat, tip: [tx, ty], fl: [n(10 + fx), n(wy + 3)], wl: [wx, wy],
+        // Water in front of the hull, so the boat sits in the sea and not on it.
+        front: '<path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800A' + n(w + 12) + ' 6.500 0 0 1 ' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'Z" fill="#142463" opacity=".72"/><path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800" fill="none" stroke="#86a5f2" stroke-width="1.300" stroke-linecap="round" opacity=".55"/>',
         water: '<ellipse cx="' + wx + '" cy="' + (wy - .5) + '" rx="' + n(w + 15) + '" ry="5" fill="none" stroke="#86a5f2" stroke-width="2" opacity=".5"/><ellipse cx="' + wx + '" cy="' + wy + '" rx="' + w + '" ry="4" fill="#0a1230" opacity=".7"/>' +
           '<path d="M' + n(10 + lamps[0] * s - 13) + ' ' + (wy + 5.5) + 'h26m-20 4.500h15" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".55"/>',
         far: '<circle cx="' + n(10 + lamps[0] * s) + '" cy="' + n(-30 + lamps[1] * s) + '" r="' + lamps[2] + '" fill="url(#cLamp)"/>' + img('far') + (flies || []).map(function (q, i) { return dot(i % 2 ? ' b' : '', q); }).join('') +
           // The inside of the boat, seen for a moment when they lean back.
           '',
         body: img('body'), near: img('near'), rod: img('rod'),
-        line: '<path d="M' + tx + ' ' + ty + 'Q' + n(tx + 50 * s) + ' ' + n(ty + (fy - ty) * .42) + ' ' + fx + ' ' + n(fy - 9) + '" stroke="#e6ecff" stroke-width="1.300" fill="none" opacity=".9"/>',
-        float: '<image href="bg/coast-float.webp" x="' + n(-19.300 * s) + '" y="' + n(-36 * s) + '" width="' + n(38 * s) + '" height="' + n(38 * s) + '"/>' };
+        float: '<image href="bg/coast-float.webp" x="' + n(-19.300 * s) + '" y="' + n(-23 * s) + '" width="' + n(38 * s) + '" height="' + n(38 * s) + '"/>' };
     };
-    add('captain', 'cap', 'Old captain', 'Varnished launch', .45, 114, -65, 165, [-147, -50, 30]);
-    add('raincoat', 'girl', 'Girl in the raincoat', 'Pram dinghy', .44, 116, -70, 158, [-183, -34, 30], [[-287, -100], [-110, -148], [-132, -62], [-300, -4], [-154, 2]]);
-    add('gentleman', 'gent', 'Gentleman angler', 'Slim canoe', .455, 109, -55, 165, [-147, -68, 32]);
-    add('fox', 'fox', 'Little fox', 'Walnut shell', .45, 111, -66, 150, [-175, -45, 30], [[-284, -90], [-125, -46]]);
-    add('ferryman', 'gon', 'Night ferryman', 'Moonlit gondola', .45, 93, -75, 165, [-157, -65, 36]);
-    add('boatman', 'tug', 'Boatman and dog', 'Cabin tug', .46, 98, -72, 200, [-237, -37, 32]);
+    add('captain', 'cap', 'Old captain', 'Varnished launch', .45, 114, -65, 165, [-46, -107], [-58, 62], [15, .7, 1.1, 7], [-147, -50, 30]);
+    add('raincoat', 'girl', 'Girl in the raincoat', 'Pram dinghy', .44, 116, -70, 158, [-54, -98], [-58, 62], [13, .9, 1.4, 8], [-183, -34, 30], [[-287, -100], [-110, -148], [-132, -62], [-300, -4], [-154, 2]]);
+    add('gentleman', 'gent', 'Gentleman angler', 'Slim canoe', .455, 109, -55, 165, [-52, -112], [-54, 64], [16, .75, 1.1, 6], [-147, -68, 32]);
+    add('fox', 'fox', 'Little fox', 'Walnut shell', .45, 111, -66, 150, [-40, -105], [-54, 57], [14, .95, 1.4, 8], [-175, -45, 30], [[-284, -90], [-125, -46]]);
+    add('ferryman', 'gon', 'Night ferryman', 'Moonlit gondola', .45, 93, -75, 165, [-26, -84], [-56, 43], [18, .5, .8, 4.5], [-157, -65, 36]);
+    add('boatman', 'tug', 'Boatman and dog', 'Cabin tug', .46, 98, -72, 200, [-49, -118], [-53, 38], [18, .4, .7, 5], [-237, -37, 32]);
     return out;
   })();
   var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman'];
+  /* The float and the line. The float sits in the water by itself: it bobs, dips on a bite and is tugged when they strike.
+     The line hangs between it and the tip of the rod, wherever the rocking, the lean and the bend have taken the tip, so its
+     movement is worked out from theirs (the same round, the same steps as in the stylesheet). */
+  function anglerTackle(a, key) {
+    var n = function (v) { return +v.toFixed(2); }, F = a.fl, T = [10 + a.tip[0], -30 + a.tip[1]], K = [F[0] - 1, F[1] - 8], v = [T[0] - K[0], T[1] - K[1]];
+    var R = Math.ceil(Math.hypot(v[0], v[1])) + 6, cls = key ? ' style="animation-name:fl-' + key + '"' : '', cls2 = key ? ' style="animation-name:fb-' + key + '"' : '';
+    var css = '';
+    if (key) {
+      var ease = function (x) { var lo = 0, hi = 1, m = x; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; var q = 3 * (1 - m) * (1 - m) * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m * m * m; if (q < x) lo = m; else hi = m; } return 3 * (1 - m) * m * m + m * m * m; };
+      var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) { var p = k[i - 1], q = k[i]; return p[1] + (q[1] - p[1]) * ease((t - p[0]) / (q[0] - p[0])); } return k[k.length - 1][1]; };
+      var turn = function (p, c, d) { d *= Math.PI / 180; var x = p[0] - c[0], y = p[1] - c[1], co = Math.cos(d), si = Math.sin(d); return [c[0] + x * co - y * si, c[1] + x * si + y * co]; };
+      var line = '', bob = '';
+      for (var t = 0; t <= 100.001; t += t >= 57 && t < 83 ? 0.5 : 2) {
+        t = +t.toFixed(2); if (t > 56 && t < 57) t = 57; if (t > 83 && t % 2) t += 1;
+        var m = a.move, half = Math.floor(t / 25), u = ease((t - half * 25) / 25); if (half % 2) u = 1 - u; if (t >= 100) u = 0;
+        var p = turn(T, [10, -30], track(t, [[0, 0], [58, 0], [60, 1.5], [61.5, 0], [64, 5], [68, 5], [70.5, -4], [74, -3], [79, 0], [100, 0]]));
+        p = turn(p, a.seat, m.lean * track(t, [[0, 0], [69, 0], [71, -1], [76, -.7], [81, 0], [100, 0]]));
+        p = turn(p, a.wl, m.rock * (2 * u - 1)); p[1] += m.bob * (1 - 2 * u);
+        var dy = 0.8 * Math.sin(t / 100 * Math.PI * 8 + 1) + track(t, [[0, 0], [58, 0], [60, 3], [61.5, 0], [64, 10], [68, 8], [70.5, -1], [73, 0], [100, 0]]);
+        var dx = track(t, [[0, 0], [69, 0], [71.5, -3.5], [76, -2.5], [83, 0], [100, 0]]), w = [p[0] - K[0] - dx, p[1] - K[1] - dy];
+        var rot = (Math.atan2(w[1], w[0]) - Math.atan2(v[1], v[0])) * 180 / Math.PI;
+        line += t + '%{transform:translate(' + n(dx) + 'px,' + n(dy) + 'px) rotate(' + n(rot) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / Math.hypot(v[0], v[1])).toFixed(4) + ')}';
+        bob += t + '%{transform:translate(' + n(dx) + 'px,' + n(dy) + 'px) rotate(' + n(4 * Math.sin(t / 100 * Math.PI * 8) + dx * 2) + 'deg)}';
+      }
+      css = '<style>@keyframes fl-' + key + '{' + line + '}@keyframes fb-' + key + '{' + bob + '}</style>';
+    }
+    var y = F[1] + 2;   // where the water cuts across the float
+    return { css: css, art:
+      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><ellipse rx="13" ry="3.600" fill="#0a1230" opacity=".45"/><path d="M-4 3.500h7.500M-2.500 6.500h5" stroke="#ff8a78" stroke-width="1.700" stroke-linecap="round" opacity=".45"/></g>' +
+      '<svg x="' + n(F[0] - 40) + '" y="' + n(y - 60) + '" width="80" height="60" viewBox="0 0 80 60" overflow="hidden"><g transform="translate(40 58)"><g class="floatbob"' + cls2 + '><rect x="-16" y="-16" width="32" height="32" fill="none"/>' + a.float + '</g></g></svg>' +
+      '<g transform="translate(' + n(K[0]) + ' ' + n(K[1]) + ')"><g class="fishline"' + cls + '><rect x="' + -R + '" y="' + -R + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="none"/><path d="M' + n(v[0]) + ' ' + n(v[1]) + 'Q' + n(v[0] * .27) + ' ' + n(v[1] * .6) + ' 0 0" stroke="#e6ecff" stroke-width="1.300" fill="none" opacity=".9"/></g></g>' +
+      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><path d="M-12.500 -.600Q0 4.600 12.500 -.600" stroke="#86a5f2" stroke-width="1.400" fill="none" stroke-linecap="round" opacity=".75"/><path d="M-6.500 .400Q0 2.400 6.500 .400" stroke="#cfdcff" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".6"/><ellipse class="biteRing" rx="13" ry="3.800" fill="none" stroke="#dfe6ff" stroke-width="1.500"/></g>' };
+  }
   // A still picture of one of them, for the menu. The key keeps the gradient names apart.
   function anglerPicture(key) {
     var a = ANGLERS[key], g = 'ag-' + key;
     return '<svg viewBox="-138 -122 288 158" aria-hidden="true"><defs><radialGradient id="' + g + '"><stop offset="0" stop-color="#ffc46a" stop-opacity=".8"/><stop offset="1" stop-color="#ffc46a" stop-opacity="0"/></radialGradient><linearGradient id="' + g + 's" x2="0" y2="1"><stop offset="0" stop-color="#0c2170"/><stop offset="1" stop-color="#2344b4"/></linearGradient></defs>' +
       '<rect x="-138" y="-122" width="288" height="158" fill="url(#' + g + 's)"/><path d="M-138 -36Q-112 -56-92 -46Q-70 -64-48 -46Q-20 -58 4 -44Q34 -60 56 -44Q84 -62 108 -44Q130 -56 150 -46V-6H-138Z" fill="#133184"/><rect x="-138" y="-14" width="288" height="50" fill="#1b3c9f"/><path d="M-120 -4H-70M60 -2H120M-90 31H-20M70 29H130" stroke="#5b7ad6" stroke-width="1.400" stroke-linecap="round" opacity=".6"/>' +
-      (a.water + a.far + '<g transform="translate(10 -30)">' + a.line + '<g transform="translate(' + a.fl[0] + ' ' + a.fl[1] + ')">' + a.float + '</g></g>' + a.rod + a.body + a.near).replace(/url\\(#cLamp\\)/g, 'url(#' + g + ')') + '</svg>';
+      (a.water + a.far + a.rod + a.body + a.near + a.front + anglerTackle(a).art).replace(/url\\(#cLamp\\)/g, 'url(#' + g + ')') + '</svg>';
   }
 """.replace("""+
           // The inside of the boat, seen for a moment when they lean back.

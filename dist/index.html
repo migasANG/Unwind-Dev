@@ -169,18 +169,18 @@ body.season #caption.on{left:50%;right:auto;transform:translateX(-50%);width:max
 .fring{opacity:0;animation:fring 16s ease-out infinite}
 @keyframes fring{0%{transform:scale(.25);opacity:0}0.6%{opacity:.75}9%{transform:scale(1.7);opacity:0}100%{transform:scale(1.7);opacity:0}}
 /* The fisherman's false alarm: the float twitches and dips, the rod bends, he strikes... and finds nothing. */
-.rodbend{transform-box:fill-box;transform-origin:50% 50%;animation:rodbend 15s ease-in-out infinite}
+.rodbend{transform-box:fill-box;transform-origin:50% 50%;animation:rodbend var(--fc,15s) ease-in-out infinite}
 @keyframes rodbend{0%,58%{transform:rotate(0)}60%{transform:rotate(1.5deg)}61.5%{transform:rotate(0)}64%,68%{transform:rotate(5deg)}70.5%{transform:rotate(-4deg)}74%{transform:rotate(-3deg)}79%,100%{transform:rotate(0)}}
-.floatdip{animation:floatdip 15s ease-in-out infinite}
-@keyframes floatdip{0%,58%{transform:translateY(0)}60%{transform:translateY(3px)}61.5%{transform:translateY(0)}64%{transform:translateY(9px)}68%{transform:translateY(7px)}70.5%,100%{transform:translateY(0)}}
-.biteRing{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:biteRing 15s ease-out infinite}
+.floatbob,.fishline{animation:0s linear infinite;animation-duration:var(--fc,15s);transform-box:fill-box;transform-origin:50% 50%}
+.biteRing{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:biteRing var(--fc,15s) ease-out infinite}
 @keyframes biteRing{0%,63.5%{opacity:0;transform:scale(.4)}64%{opacity:.8;transform:scale(.4)}70%{opacity:0;transform:scale(2.2)}100%{opacity:0;transform:scale(2.2)}}
-.lean{transform-box:fill-box;transform-origin:47.5% 61%;animation:lean 15s ease-in-out infinite}
-@keyframes lean{0%,69%{transform:rotate(0)}71%{transform:rotate(-7deg)}76%{transform:rotate(-5deg)}81%,100%{transform:rotate(0)}}
+.boatrock{animation:boatrock calc(var(--fc,15s)/4) ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 52%}@keyframes boatrock{from{transform:translateY(calc(var(--bob,1px)*var(--s,1))) rotate(calc(var(--rock,.7deg)*-1))}to{transform:translateY(calc(var(--bob,1px)*var(--s,1)*-1)) rotate(var(--rock,.7deg))}}
+.lean{transform-box:fill-box;transform-origin:50% 50%;animation:lean var(--fc,15s) ease-in-out infinite}
+@keyframes lean{0%,69%{transform:rotate(0)}71%{transform:rotate(var(--lean,-7deg))}76%{transform:rotate(calc(var(--lean,-7deg)*.7))}81%,100%{transform:rotate(0)}}
 .bubble{opacity:0;transform-box:fill-box;transform-origin:30% 100%}
-.bubble.bang{animation:bang 15s ease-out infinite}.bubble.huh{animation:huh 15s ease-out infinite}
-@keyframes bang{0%,63.5%{opacity:0;transform:translate(26px,-103px) scale(.3)}65%{opacity:1;transform:translate(26px,-103px) scale(1.1)}66%,71%{opacity:1;transform:translate(26px,-103px) scale(1)}72.5%,100%{opacity:0;transform:translate(26px,-103px) scale(.9)}}
-@keyframes huh{0%,74%{opacity:0;transform:translate(26px,-103px) scale(.3)}75.5%{opacity:1;transform:translate(26px,-103px) scale(1.05)}76.5%,85%{opacity:1;transform:translate(26px,-103px) scale(1)}87%,100%{opacity:0;transform:translate(26px,-103px) scale(.9)}}
+.bubble.bang{animation:bang var(--fc,15s) ease-out infinite}.bubble.huh{animation:huh var(--fc,15s) ease-out infinite}
+@keyframes bang{0%,63.5%{opacity:0;transform:scale(.3)}65%{opacity:1;transform:scale(1.1)}66%,71%{opacity:1;transform:scale(1)}72.5%,100%{opacity:0;transform:scale(.9)}}
+@keyframes huh{0%,74%{opacity:0;transform:scale(.3)}75.5%{opacity:1;transform:scale(1.05)}76.5%,85%{opacity:1;transform:scale(1)}87%,100%{opacity:0;transform:scale(.9)}}
 /* Guiding Light: a dark sea, its own top bar and buttons. Sheets (tutorials, end card) open above it. */
 #guide,#guide2,#guide3{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:#060a1c;color:#eef0ff;font-family:var(--display)}
 #guide .g-top,#guide2 .g-top,#guide3 .g-top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px))}
@@ -896,7 +896,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 #debug table{border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums;width:100%}
 #debug td,#debug th{text-align:right;padding:2px 6px;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.lessmove :is(.capfx,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.rodbend,.floatdip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card){transition:none;animation:none}.lessmove :is(.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke){display:none}
+.lessmove :is(.capfx,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.boatrock,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.rodbend,.floatbob,.fishline,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card){transition:none;animation:none}.lessmove :is(.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke){display:none}
 /* Short screens (small phones, or with the keyboard open): everything around the board gets smaller, so the board does not. */
 @media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{height:50px}}
 .card.tutorial>*{flex-shrink:0}
@@ -9517,7 +9517,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.36', BUILD = '2026.12.29-b98';
+  var VERSION = '0.9.1.37', BUILD = '2026.12.29-b99';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11149,7 +11149,7 @@ window.UnwindI18n = (function () {
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -11543,7 +11543,9 @@ window.UnwindI18n = (function () {
       '<path d="M0 420Q250 330 520 410T1000 380V460H0Z" fill="#7cc98a"/><rect y="420" width="1000" height="380" fill="url(#pitG)"/>' + mown + '<ellipse cx="500" cy="540" rx="190" ry="40" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>');
   }
   function coastScene() {
-    var who = ANGLERS[skinOf('coast')];
+    var who = ANGLERS[skinOf('coast')], tackle = anglerTackle(who, skinOf('coast')), mv = who.move;
+    // Everyone moves in their own way: small boats rock more and quicker, the heavy ones slowly, and each leans from their own seat.
+    var pace = '--fc:' + mv.t + 's;--rock:' + mv.rock + 'deg;--bob:' + mv.bob + 'px;--lean:' + -mv.lean + 'deg';
     var stars = '', r = E.rng32(1234);
     for (var i = 0; i < 70; i++) {
       var sx = Math.round(r() * 1000), sy = Math.round(r() * 430), sr = (0.8 + r() * 1.8).toFixed(1);
@@ -11562,7 +11564,7 @@ window.UnwindI18n = (function () {
       '<linearGradient id="cSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a5e"/><stop offset="1" stop-color="#0a1230"/></linearGradient>' +
       '<radialGradient id="cGlow"><stop offset="0" stop-color="#fff4c8" stop-opacity=".38"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="cLamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="cBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff1c2" stop-opacity="0"/></linearGradient></defs>' +
+      '<linearGradient id="cBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff1c2" stop-opacity="0"/></linearGradient>' + tackle.css + '</defs>' +
       '<rect width="1000" height="490" fill="url(#cSky)"/>' + stars +
       '<circle cx="612" cy="170" r="150" fill="url(#cGlow)"/><circle cx="612" cy="170" r="46" fill="#fbf6e4"/><circle cx="596" cy="158" r="9" fill="#e3e1d6" opacity=".7"/><circle cx="628" cy="186" r="6" fill="#e3e1d6" opacity=".6"/>' +
       '<rect y="486" width="1000" height="314" fill="url(#cSea)"/>' + trail + swells +
@@ -11575,18 +11577,17 @@ window.UnwindI18n = (function () {
       // A small rise of the headland in front, so the lighthouse's stone base sits firmly in the ground.
       '<path d="M712 470 C730 456 744 452 760 452 C776 452 792 455 812 466 L812 480 L712 480 Z" fill="#141b3c"/>' +
       // The fisherman in his boat, gently rocking.
-      '<g class="sway"><g transform="translate(470 616)">' +
-      who.water + who.far +
+      // The water stays level; only the boat rocks, around the middle of its own waterline (the clear box centres it there).
+      '<g transform="translate(470 616)">' + who.water + '</g>' +
+      '<g class="boatrock" style="' + pace + '"><g transform="translate(470 616)"><rect x="' + (who.wl[0] - 180) + '" y="' + (who.wl[1] - 195) + '" width="360" height="375" fill="none"/>' + who.far +
       // The fisherman leans back a little when he strikes.
       // Rod, line and float turn together around his hands, and lean with him; the clear square centres them on the hands.
-      '<g class="lean"><g transform="translate(10 -30)"><g class="rodbend"><rect x="-200" y="-200" width="400" height="400" fill="none"/>' +
-      '<g class="floatdip">' + who.line + '<g transform="translate(' + who.fl[0] + ' ' + who.fl[1] + ')">' + who.float + '</g></g>' +
-      '<ellipse class="biteRing" cx="' + who.fl[0] + '" cy="' + (who.fl[1] + 1) + '" rx="12" ry="3.5" fill="none" stroke="#dfe6ff" stroke-width="1.5"/><g transform="translate(-10 30)">' + who.rod + '</g></g></g>' + who.body + '</g>' + who.near +
+      '<g class="lean"><rect x="' + (who.seat[0] - 140) + '" y="' + (who.seat[1] - 160) + '" width="280" height="320" fill="none"/><g transform="translate(10 -30)"><g class="rodbend"><rect x="-100" y="-100" width="200" height="200" fill="none"/>' +
+      '<g transform="translate(-10 30)">' + who.rod + '</g></g></g>' + who.body +
       // He thinks he has a bite... and then, nothing.
-      '<g class="bubble bang" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
-      '<g class="bubble huh" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
-      who.lamp +
-      '</g></g>' +
+      '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble bang"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g></g>' +
+      '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble huh"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g></g></g>' + who.near +
+      '</g></g><g transform="translate(470 616)" style="' + pace + '">' + who.front + tackle.art + '</g>' +
       coastFish() +
       // Dark rocks along the near shore give the board a calm, deep backdrop.
       '<path d="M-40 800 L-40 742 C60 724 140 736 220 730 C320 722 380 744 470 738 C560 732 640 718 740 728 C840 738 920 724 1040 732 L1040 800 Z" fill="#0c1130"/>');
@@ -12307,35 +12308,70 @@ window.UnwindI18n = (function () {
   };
   var ANGLERS = (function () {
     var out = {};
-    // pic, name, boat, scale, foot of the hull (px below the hand), middle and half width of the waterline, lamp [x, y, size], fireflies.
-    var add = function (key, pic, name, boat, s, foot, mid, half, lamps, flies) {
+    // pic, name, boat, scale, foot of the hull (px below the hand), middle and half width of the waterline, top of the head [x, y],
+    // seat [x, y] they lean on, move [seconds for one round of bite and strike, rocking in degrees, bob, lean in degrees], lamp [x, y, size], fireflies.
+    var add = function (key, pic, name, boat, s, foot, mid, half, head, seat, move, lamps, flies) {
       var b = ANGLER_BOX[pic], n = function (v) { return +v.toFixed(2); };
       var img = function (l) { var q = b[l]; return '<image href="bg/coast-' + pic + '-' + l + '.webp" x="' + n(10 + q[0] * s) + '" y="' + n(-30 + q[1] * s) + '" width="' + n(q[2] * s) + '" height="' + n(q[3] * s) + '" preserveAspectRatio="none"/>'; };
       var wy = n(-30 + foot * s), wx = n(10 + mid * s), w = n(half * s), tx = n(b.tip[0] * s), ty = n(b.tip[1] * s), fx = n(tx + 67 * s), fy = n(foot * s - 1);
       var dot = function (c, q) { return '<g class="twinkle' + c + '"><circle cx="' + n(10 + q[0] * s) + '" cy="' + n(-30 + q[1] * s) + '" r="5" fill="url(#cLamp)"/><circle cx="' + n(10 + q[0] * s) + '" cy="' + n(-30 + q[1] * s) + '" r="1.900" fill="#ffe690"/></g>'; };
-      out[key] = { name: name, boat: boat, tip: [tx, ty], fl: [fx, fy],
+      out[key] = { name: name, seat: [n(10 + seat[0] * s), n(-22 + seat[1] * s)], move: { t: move[0], rock: move[1], bob: move[2], lean: move[3] }, say: [n(10 + head[0] * s + 6), n(-30 + head[1] * s - 19)], boat: boat, tip: [tx, ty], fl: [n(10 + fx), n(wy + 3)], wl: [wx, wy],
+        // Water in front of the hull, so the boat sits in the sea and not on it.
+        front: '<path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800A' + n(w + 12) + ' 6.500 0 0 1 ' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'Z" fill="#142463" opacity=".72"/><path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800" fill="none" stroke="#86a5f2" stroke-width="1.300" stroke-linecap="round" opacity=".55"/>',
         water: '<ellipse cx="' + wx + '" cy="' + (wy - .5) + '" rx="' + n(w + 15) + '" ry="5" fill="none" stroke="#86a5f2" stroke-width="2" opacity=".5"/><ellipse cx="' + wx + '" cy="' + wy + '" rx="' + w + '" ry="4" fill="#0a1230" opacity=".7"/>' +
           '<path d="M' + n(10 + lamps[0] * s - 13) + ' ' + (wy + 5.5) + 'h26m-20 4.500h15" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".55"/>',
         far: '<circle cx="' + n(10 + lamps[0] * s) + '" cy="' + n(-30 + lamps[1] * s) + '" r="' + lamps[2] + '" fill="url(#cLamp)"/>' + img('far') + (flies || []).map(function (q, i) { return dot(i % 2 ? ' b' : '', q); }).join('') ,
         body: img('body'), near: img('near'), rod: img('rod'),
-        line: '<path d="M' + tx + ' ' + ty + 'Q' + n(tx + 50 * s) + ' ' + n(ty + (fy - ty) * .42) + ' ' + fx + ' ' + n(fy - 9) + '" stroke="#e6ecff" stroke-width="1.300" fill="none" opacity=".9"/>',
-        float: '<image href="bg/coast-float.webp" x="' + n(-19.300 * s) + '" y="' + n(-36 * s) + '" width="' + n(38 * s) + '" height="' + n(38 * s) + '"/>' };
+        float: '<image href="bg/coast-float.webp" x="' + n(-19.300 * s) + '" y="' + n(-23 * s) + '" width="' + n(38 * s) + '" height="' + n(38 * s) + '"/>' };
     };
-    add('captain', 'cap', 'Old captain', 'Varnished launch', .45, 114, -65, 165, [-147, -50, 30]);
-    add('raincoat', 'girl', 'Girl in the raincoat', 'Pram dinghy', .44, 116, -70, 158, [-183, -34, 30], [[-287, -100], [-110, -148], [-132, -62], [-300, -4], [-154, 2]]);
-    add('gentleman', 'gent', 'Gentleman angler', 'Slim canoe', .455, 109, -55, 165, [-147, -68, 32]);
-    add('fox', 'fox', 'Little fox', 'Walnut shell', .45, 111, -66, 150, [-175, -45, 30], [[-284, -90], [-125, -46]]);
-    add('ferryman', 'gon', 'Night ferryman', 'Moonlit gondola', .45, 93, -75, 165, [-157, -65, 36]);
-    add('boatman', 'tug', 'Boatman and dog', 'Cabin tug', .46, 98, -72, 200, [-237, -37, 32]);
+    add('captain', 'cap', 'Old captain', 'Varnished launch', .45, 114, -65, 165, [-46, -107], [-58, 62], [15, .7, 1.1, 7], [-147, -50, 30]);
+    add('raincoat', 'girl', 'Girl in the raincoat', 'Pram dinghy', .44, 116, -70, 158, [-54, -98], [-58, 62], [13, .9, 1.4, 8], [-183, -34, 30], [[-287, -100], [-110, -148], [-132, -62], [-300, -4], [-154, 2]]);
+    add('gentleman', 'gent', 'Gentleman angler', 'Slim canoe', .455, 109, -55, 165, [-52, -112], [-54, 64], [16, .75, 1.1, 6], [-147, -68, 32]);
+    add('fox', 'fox', 'Little fox', 'Walnut shell', .45, 111, -66, 150, [-40, -105], [-54, 57], [14, .95, 1.4, 8], [-175, -45, 30], [[-284, -90], [-125, -46]]);
+    add('ferryman', 'gon', 'Night ferryman', 'Moonlit gondola', .45, 93, -75, 165, [-26, -84], [-56, 43], [18, .5, .8, 4.5], [-157, -65, 36]);
+    add('boatman', 'tug', 'Boatman and dog', 'Cabin tug', .46, 98, -72, 200, [-49, -118], [-53, 38], [18, .4, .7, 5], [-237, -37, 32]);
     return out;
   })();
   var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman'];
+  /* The float and the line. The float sits in the water by itself: it bobs, dips on a bite and is tugged when they strike.
+     The line hangs between it and the tip of the rod, wherever the rocking, the lean and the bend have taken the tip, so its
+     movement is worked out from theirs (the same round, the same steps as in the stylesheet). */
+  function anglerTackle(a, key) {
+    var n = function (v) { return +v.toFixed(2); }, F = a.fl, T = [10 + a.tip[0], -30 + a.tip[1]], K = [F[0] - 1, F[1] - 8], v = [T[0] - K[0], T[1] - K[1]];
+    var R = Math.ceil(Math.hypot(v[0], v[1])) + 6, cls = key ? ' style="animation-name:fl-' + key + '"' : '', cls2 = key ? ' style="animation-name:fb-' + key + '"' : '';
+    var css = '';
+    if (key) {
+      var ease = function (x) { var lo = 0, hi = 1, m = x; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; var q = 3 * (1 - m) * (1 - m) * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m * m * m; if (q < x) lo = m; else hi = m; } return 3 * (1 - m) * m * m + m * m * m; };
+      var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) { var p = k[i - 1], q = k[i]; return p[1] + (q[1] - p[1]) * ease((t - p[0]) / (q[0] - p[0])); } return k[k.length - 1][1]; };
+      var turn = function (p, c, d) { d *= Math.PI / 180; var x = p[0] - c[0], y = p[1] - c[1], co = Math.cos(d), si = Math.sin(d); return [c[0] + x * co - y * si, c[1] + x * si + y * co]; };
+      var line = '', bob = '';
+      for (var t = 0; t <= 100.001; t += t >= 57 && t < 83 ? 0.5 : 2) {
+        t = +t.toFixed(2); if (t > 56 && t < 57) t = 57; if (t > 83 && t % 2) t += 1;
+        var m = a.move, half = Math.floor(t / 25), u = ease((t - half * 25) / 25); if (half % 2) u = 1 - u; if (t >= 100) u = 0;
+        var p = turn(T, [10, -30], track(t, [[0, 0], [58, 0], [60, 1.5], [61.5, 0], [64, 5], [68, 5], [70.5, -4], [74, -3], [79, 0], [100, 0]]));
+        p = turn(p, a.seat, m.lean * track(t, [[0, 0], [69, 0], [71, -1], [76, -.7], [81, 0], [100, 0]]));
+        p = turn(p, a.wl, m.rock * (2 * u - 1)); p[1] += m.bob * (1 - 2 * u);
+        var dy = 0.8 * Math.sin(t / 100 * Math.PI * 8 + 1) + track(t, [[0, 0], [58, 0], [60, 3], [61.5, 0], [64, 10], [68, 8], [70.5, -1], [73, 0], [100, 0]]);
+        var dx = track(t, [[0, 0], [69, 0], [71.5, -3.5], [76, -2.5], [83, 0], [100, 0]]), w = [p[0] - K[0] - dx, p[1] - K[1] - dy];
+        var rot = (Math.atan2(w[1], w[0]) - Math.atan2(v[1], v[0])) * 180 / Math.PI;
+        line += t + '%{transform:translate(' + n(dx) + 'px,' + n(dy) + 'px) rotate(' + n(rot) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / Math.hypot(v[0], v[1])).toFixed(4) + ')}';
+        bob += t + '%{transform:translate(' + n(dx) + 'px,' + n(dy) + 'px) rotate(' + n(4 * Math.sin(t / 100 * Math.PI * 8) + dx * 2) + 'deg)}';
+      }
+      css = '<style>@keyframes fl-' + key + '{' + line + '}@keyframes fb-' + key + '{' + bob + '}</style>';
+    }
+    var y = F[1] + 2;   // where the water cuts across the float
+    return { css: css, art:
+      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><ellipse rx="13" ry="3.600" fill="#0a1230" opacity=".45"/><path d="M-4 3.500h7.500M-2.500 6.500h5" stroke="#ff8a78" stroke-width="1.700" stroke-linecap="round" opacity=".45"/></g>' +
+      '<svg x="' + n(F[0] - 40) + '" y="' + n(y - 60) + '" width="80" height="60" viewBox="0 0 80 60" overflow="hidden"><g transform="translate(40 58)"><g class="floatbob"' + cls2 + '><rect x="-16" y="-16" width="32" height="32" fill="none"/>' + a.float + '</g></g></svg>' +
+      '<g transform="translate(' + n(K[0]) + ' ' + n(K[1]) + ')"><g class="fishline"' + cls + '><rect x="' + -R + '" y="' + -R + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="none"/><path d="M' + n(v[0]) + ' ' + n(v[1]) + 'Q' + n(v[0] * .27) + ' ' + n(v[1] * .6) + ' 0 0" stroke="#e6ecff" stroke-width="1.300" fill="none" opacity=".9"/></g></g>' +
+      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><path d="M-12.500 -.600Q0 4.600 12.500 -.600" stroke="#86a5f2" stroke-width="1.400" fill="none" stroke-linecap="round" opacity=".75"/><path d="M-6.500 .400Q0 2.400 6.500 .400" stroke="#cfdcff" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".6"/><ellipse class="biteRing" rx="13" ry="3.800" fill="none" stroke="#dfe6ff" stroke-width="1.500"/></g>' };
+  }
   // A still picture of one of them, for the menu. The key keeps the gradient names apart.
   function anglerPicture(key) {
     var a = ANGLERS[key], g = 'ag-' + key;
     return '<svg viewBox="-138 -122 288 158" aria-hidden="true"><defs><radialGradient id="' + g + '"><stop offset="0" stop-color="#ffc46a" stop-opacity=".8"/><stop offset="1" stop-color="#ffc46a" stop-opacity="0"/></radialGradient><linearGradient id="' + g + 's" x2="0" y2="1"><stop offset="0" stop-color="#0c2170"/><stop offset="1" stop-color="#2344b4"/></linearGradient></defs>' +
       '<rect x="-138" y="-122" width="288" height="158" fill="url(#' + g + 's)"/><path d="M-138 -36Q-112 -56-92 -46Q-70 -64-48 -46Q-20 -58 4 -44Q34 -60 56 -44Q84 -62 108 -44Q130 -56 150 -46V-6H-138Z" fill="#133184"/><rect x="-138" y="-14" width="288" height="50" fill="#1b3c9f"/><path d="M-120 -4H-70M60 -2H120M-90 31H-20M70 29H130" stroke="#5b7ad6" stroke-width="1.400" stroke-linecap="round" opacity=".6"/>' +
-      (a.water + a.far + '<g transform="translate(10 -30)">' + a.line + '<g transform="translate(' + a.fl[0] + ' ' + a.fl[1] + ')">' + a.float + '</g></g>' + a.rod + a.body + a.near).replace(/url\(#cLamp\)/g, 'url(#' + g + ')') + '</svg>';
+      (a.water + a.far + a.rod + a.body + a.near + a.front + anglerTackle(a).art).replace(/url\(#cLamp\)/g, 'url(#' + g + ')') + '</svg>';
   }
 
   function seasonScene(season) {

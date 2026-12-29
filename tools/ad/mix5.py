@@ -1,13 +1,17 @@
 import numpy as np,json,subprocess
-SR=44100;B=60/104;TOTAL=int(SR*(147*B+.2));rng=np.random.default_rng(4)
-SC=[('house',0,14),('rule',14,40),('cabin',40,50),('leaves',50,60),('sea',60,70),('hint',70,95),('win',95,121)]
+SR=44100;B=60/104;TOTAL=int(SR*(145*B+.2));rng=np.random.default_rng(4)
+SC=[('house',0,14),('rule',14,40),('cabin',40,50),('leaves',50,60),('sea',60,70),('hint',70,95),('win',95,119)]
 rd=lambda f:np.fromfile(f,np.float32).reshape(-1,2)
 rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
 mus=np.zeros((TOTAL,2));m=rd('music5.f32');n=min(len(m),TOTAL);mus[:n]=m[:n];print('music rms',rms(mus[:int(44*B*SR)]))
 mus*=10**((-31.5-rms(mus[int(40*B*SR):int(70*B*SR)]))/20)
 fx=np.zeros((TOTAL,2))
 for s,a,z in SC:
-    x=rd(f'take5/{s}.f32').astype(float);i=int(a*B*SR);L=min(len(x),TOTAL-i)
+    x=rd(f'take5/{s}.f32').astype(float)
+    if s=='win':  # pressing the button stops the end-level music, as in the game: it fades, and the tune starts there
+        y=rd('take5/win_long.f32').astype(float);p=int(11.4*B*SR);q=int(13.7*B*SR);x=y[:p+int(.45*SR)].copy();x[p:]*=(np.linspace(1,0,len(x)-p)**1.6)[:,None]
+        u=np.zeros((max(len(x),p+len(y)-q),2));u[:len(x)]+=x;u[p:p+len(y)-q]+=y[q:];x=u
+    i=int(a*B*SR);L=min(len(x),TOTAL-i)
     if s!='win':L=min(L,int((z-a)*B*SR+.35*SR))
     x=x[:L].copy();
     if s!='win':k=int(.35*SR);x[-k:]*=np.linspace(1,0,k)[:,None]
@@ -32,7 +36,7 @@ for c in (40,50,60,70):add(c*B-.3,whoosh(.7,False),.035)
 ir=rng.standard_normal((int(1.1*SR),2))*np.exp(-np.arange(int(1.1*SR))/SR*5.5)[:,None];wet=np.zeros_like(mus);N=1<<int(np.ceil(np.log2(TOTAL+len(ir))))
 for c in (0,1):wet[:,c]=np.fft.irfft(np.fft.rfft(mus[:,c],N)*np.fft.rfft(filt(ir[:,c],200,5000),N),N)[:TOTAL]
 wet*=.18*np.sqrt((mus**2).mean())/np.sqrt((wet**2).mean())*2
-tun=int(108.5*B*SR);sg=np.ones(TOTAL)*10**((-29-rms(fx[int(40*B*SR):int(70*B*SR)]))/20)
+tun=int(106.35*B*SR);sg=np.ones(TOTAL)*10**((-29-rms(fx[int(40*B*SR):int(70*B*SR)]))/20)
 tg=10**((-29.5-rms(fx[tun:tun+int(9*SR)]))/20);sg[tun:]=tg;print('sfx gain',sg[0],'tune gain',tg)
 fi=int(99.7*B*SR);fan=10**((-28-rms(fx[fi:fi+int(3*SR)]))/20);sg[fi:tun]=fan;print('fanfare gain',fan)   # the level-clear sound, clearly on top
 mix=mus+wet+dr+fx*sg[:,None];f=int(.9*SR);mix[-f:]*=np.linspace(1,0,f)[:,None]**1.5

@@ -3365,7 +3365,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.36', BUILD = '2026.12.29-b98';
+  var VERSION = '0.9.1.37', BUILD = '2026.12.29-b99';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4997,7 +4997,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -5391,7 +5391,9 @@
       '<path d="M0 420Q250 330 520 410T1000 380V460H0Z" fill="#7cc98a"/><rect y="420" width="1000" height="380" fill="url(#pitG)"/>' + mown + '<ellipse cx="500" cy="540" rx="190" ry="40" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>');
   }
   function coastScene() {
-    var who = ANGLERS[skinOf('coast')];
+    var who = ANGLERS[skinOf('coast')], tackle = anglerTackle(who, skinOf('coast')), mv = who.move;
+    // Everyone moves in their own way: small boats rock more and quicker, the heavy ones slowly, and each leans from their own seat.
+    var pace = '--fc:' + mv.t + 's;--rock:' + mv.rock + 'deg;--bob:' + mv.bob + 'px;--lean:' + -mv.lean + 'deg';
     var stars = '', r = E.rng32(1234);
     for (var i = 0; i < 70; i++) {
       var sx = Math.round(r() * 1000), sy = Math.round(r() * 430), sr = (0.8 + r() * 1.8).toFixed(1);
@@ -5410,7 +5412,7 @@
       '<linearGradient id="cSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a5e"/><stop offset="1" stop-color="#0a1230"/></linearGradient>' +
       '<radialGradient id="cGlow"><stop offset="0" stop-color="#fff4c8" stop-opacity=".38"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="cLamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="cBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff1c2" stop-opacity="0"/></linearGradient></defs>' +
+      '<linearGradient id="cBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff1c2" stop-opacity="0"/></linearGradient>' + tackle.css + '</defs>' +
       '<rect width="1000" height="490" fill="url(#cSky)"/>' + stars +
       '<circle cx="612" cy="170" r="150" fill="url(#cGlow)"/><circle cx="612" cy="170" r="46" fill="#fbf6e4"/><circle cx="596" cy="158" r="9" fill="#e3e1d6" opacity=".7"/><circle cx="628" cy="186" r="6" fill="#e3e1d6" opacity=".6"/>' +
       '<rect y="486" width="1000" height="314" fill="url(#cSea)"/>' + trail + swells +
@@ -5423,18 +5425,17 @@
       // A small rise of the headland in front, so the lighthouse's stone base sits firmly in the ground.
       '<path d="M712 470 C730 456 744 452 760 452 C776 452 792 455 812 466 L812 480 L712 480 Z" fill="#141b3c"/>' +
       // The fisherman in his boat, gently rocking.
-      '<g class="sway"><g transform="translate(470 616)">' +
-      who.water + who.far +
+      // The water stays level; only the boat rocks, around the middle of its own waterline (the clear box centres it there).
+      '<g transform="translate(470 616)">' + who.water + '</g>' +
+      '<g class="boatrock" style="' + pace + '"><g transform="translate(470 616)"><rect x="' + (who.wl[0] - 180) + '" y="' + (who.wl[1] - 195) + '" width="360" height="375" fill="none"/>' + who.far +
       // The fisherman leans back a little when he strikes.
       // Rod, line and float turn together around his hands, and lean with him; the clear square centres them on the hands.
-      '<g class="lean"><g transform="translate(10 -30)"><g class="rodbend"><rect x="-200" y="-200" width="400" height="400" fill="none"/>' +
-      '<g class="floatdip">' + who.line + '<g transform="translate(' + who.fl[0] + ' ' + who.fl[1] + ')">' + who.float + '</g></g>' +
-      '<ellipse class="biteRing" cx="' + who.fl[0] + '" cy="' + (who.fl[1] + 1) + '" rx="12" ry="3.5" fill="none" stroke="#dfe6ff" stroke-width="1.5"/><g transform="translate(-10 30)">' + who.rod + '</g></g></g>' + who.body + '</g>' + who.near +
+      '<g class="lean"><rect x="' + (who.seat[0] - 140) + '" y="' + (who.seat[1] - 160) + '" width="280" height="320" fill="none"/><g transform="translate(10 -30)"><g class="rodbend"><rect x="-100" y="-100" width="200" height="200" fill="none"/>' +
+      '<g transform="translate(-10 30)">' + who.rod + '</g></g></g>' + who.body +
       // He thinks he has a bite... and then, nothing.
-      '<g class="bubble bang" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
-      '<g class="bubble huh" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
-      who.lamp +
-      '</g></g>' +
+      '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble bang"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g></g>' +
+      '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble huh"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g></g></g>' + who.near +
+      '</g></g><g transform="translate(470 616)" style="' + pace + '">' + who.front + tackle.art + '</g>' +
       coastFish() +
       // Dark rocks along the near shore give the board a calm, deep backdrop.
       '<path d="M-40 800 L-40 742 C60 724 140 736 220 730 C320 722 380 744 470 738 C560 732 640 718 740 728 C840 738 920 724 1040 732 L1040 800 Z" fill="#0c1130"/>');
