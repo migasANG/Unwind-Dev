@@ -719,10 +719,10 @@
     // Focusing works everywhere; choosing a background only where the backgrounds rotate.
     var pick = rotating();
     var s = sheet('<div class="row"><h2>Background</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
+      '<button class="typesbtn" id="bgCustom" type="button"><span>Customise your backgrounds<small>Change who and what you see in them</small></span><b>›</b></button>' +
       '<button class="bgfocusbtn" id="bgFocus" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2"/></svg>Focus background</button>' +
       '<p class="note">Hides everything but the background, so you can enjoy it. Tap anywhere to come back.</p>' +
-      (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : '') +
-      '<button class="typesbtn" id="bgCustom" type="button"><span>Customise your backgrounds<small>Change who and what you see in them</small></span><b>›</b></button>');
+      (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : ''));
     s.querySelector('#bgCustom').onclick = customSheet;
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#bgFocus').onclick = function () { focusBackground(); };
@@ -3373,7 +3373,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.41', BUILD = '2026.12.29-b103';
+  var VERSION = '0.9.1.42', BUILD = '2026.12.29-b104';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5050,8 +5050,8 @@
   function pitchFlags() { return activeScene === 'pitch' && !$('seasonBg').hidden ? Array.prototype.slice.call($('seasonBg').querySelectorAll('.mover.pflag')) : []; }
   function flagAt(x, y) {
     var hit = -1;
-    // Things to tap in the other scenes: the guard (100), the sniper (101), the slingshot (102).
-    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6]].forEach(function (q) {
+    // Things to tap in the other scenes: the guard (100), the sniper (101), the slingshot (102), whoever is fishing on the coast (105).
+    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8]].forEach(function (q) {
       if (!q[0]) return; var b = q[0].getBoundingClientRect(), pw = Math.max(q[2], (52 - b.width) / 2), ph = Math.max(q[2], (52 - b.height) / 2); if (x >= b.left - pw && x <= b.right + pw && y >= b.top - ph && y <= b.bottom + ph) hit = q[1];
     });
     if (hit >= 0) return hit;
@@ -5224,8 +5224,160 @@
     var k = []; for (var i = 0; i <= 90; i++) { var u = i / 90, turn = 5 * 2 * Math.PI * (1 - Math.pow(1 - u, 2.2)); k.push({ transform: 'scaleX(' + Math.cos(turn).toFixed(3) + ')' }); }
     el.animate(k, { duration: 2600 });
   }
+  /* ---------- The coast: tap whoever is out fishing ---------- */
+  // Each one does something of their own world: the captain spins the wheel and sounds the horn, the girl's garden sheds its
+  // petals, the gentleman tips his cap while a fish escapes from his basket, the fox flicks its ears and shakes the leaves
+  // loose, the ferryman's eyes light up and spirits rise, and the boatman laughs as his dog barks and the tug puffs away.
+  // The person is Miguel's own picture, cut for the moment of the action into parts that can move (outlines in picture pixels).
+  // The hands never leave the rod: they are the point the body turns around.
+  var ANGLER_CUTS = {
+    cap: { size: [329, 467], neck: [190, 235], under: 200, head: '-30-30H345V150L262 215 240 250 205 271 170 264 130 242 98 215 60 190-30 150Z' },
+    girl: { size: [339, 440], neck: [200, 208], under: 196, head: '-30-30H370V190H272L240 208 205 215 165 209 135 205 100 240H-30Z' },
+    gent: { size: [306, 486], neck: [180, 210], under: 180, head: '-30-30H340V200H245L225 213 195 217 160 212 128 203 108 180H-30Z', top: '40-20H310V92H250L240 90 130 103 80 118 55 105Z', lip: '140 152L205 146 268 162V196L215 190 158 199Z' },
+    fox: { size: [361, 471], neck: [235, 248], under: 222, head: '-30 195V110H121L150 76 205 57H255L290 86 318 112H400V195L345 205 300 235 262 258 245 265 225 256 180 241 130 216 85 195Z', ears: ['100-20H175L217 60 190 82 120 116H100Z', '250 64L300-20H355V116H316L288 92Z'] },
+    gon: { size: [310, 362], neck: [150, 180], under: 155, head: '-30-30H340V165H240L196 199 160 191 120 178 80 170 60 150H-30Z' },
+    tug: { size: [291, 435], neck: [165, 238], under: 192, head: '-30-30H330V190L243 200 232 232 200 250 170 256 125 241 95 206 80 180H-30Z' }
+  };
+  var anglerUntil = 0, anglerIds = 0;
+  function coastBody() {
+    var pv = document.querySelector('.bgpreview[data-season="coast"]'), bg = $('seasonBg');
+    var host = pv || (activeScene === 'coast' && !bg.hidden ? bg : null);
+    return host && host.querySelector('.boatrock image[href*="-body."]');
+  }
+  // A short note that slides from one pitch to another: a horn, a bark, a giggle.
+  function slideNote(f0, f1, when, len, vol, type) {
+    if (!audioPrefs.sound) return; var c = audio(); if (!c) return;
+    var t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    lp.type = 'lowpass'; lp.frequency.value = 1500;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.05, len * 0.2)); g.gain.setValueAtTime(vol, t + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(lp); lp.connect(g); g.connect(sfxBus || dryBus); o.start(t); o.stop(t + len + 0.05);
+  }
+  var ANGLER_SOUNDS = {
+    cap: function () { [0.25, 1.25].forEach(function (w, i) { slideNote(146.83, 146, w, i ? 1.1 : 0.6, 0.07, 'sawtooth'); slideNote(220, 219, w, i ? 1.1 : 0.6, 0.05, 'sawtooth'); }); for (var i = 0; i < 9; i++) pluck(1150 + (i % 2) * 90, 0.05 + i * i * 0.028, 0.025, 0.08); },
+    girl: function () { [523.25, 659.25, 783.99, 1046.5, 880, 1046.5, 1318.5].forEach(function (f, i) { pluck(f, i * 0.13, 0.08, 0.8); }); },
+    gent: function () { [392, 493.88, 587.33].forEach(function (f, i) { pluck(f, i * 0.11, 0.08, 0.5); }); slideNote(300, 900, 0.95, 0.28, 0.06, 'sine'); slideNote(700, 160, 2.2, 0.22, 0.07, 'sine'); },
+    fox: function () { slideNote(620, 980, 0.05, 0.13, 0.06); slideNote(700, 1100, 0.28, 0.13, 0.06); for (var i = 0; i < 8; i++) pluck(1500 + (i * 397) % 900, 0.75 + i * 0.09, 0.022, 0.12); [659.25, 587.33, 493.88, 440].forEach(function (f, i) { pluck(f, 1.5 + i * 0.22, 0.05, 0.7); }); },
+    gon: function () { [110, 164.81, 220, 261.63].forEach(function (f, i) { pluck(f, i * 0.28, 0.1, 2.4); }); slideNote(330, 494, 0.7, 1.6, 0.03, 'sine'); slideNote(494, 370, 2.1, 1.4, 0.025, 'sine'); },
+    tug: function () { [0.3, 0.62, 1.35, 1.67].forEach(function (w) { slideNote(520, 210, w, 0.15, 0.1, 'sawtooth'); }); [174.61, 146.83, 174.61, 146.83, 130.81].forEach(function (f, i) { pluck(f, 0.5 + i * 0.17, 0.08, 0.22); }); }
+  };
+  function anglerAct() {
+    var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
+    var pic = /coast-(\w+)-body/.exec(body.getAttribute('href'))[1], cut = ANGLER_CUTS[pic], boat = body.closest('.boatrock'), far = boat.querySelector('image[href*="-far."]'), near = boat.querySelector('image[href*="-near."]');
+    if (!cut || !far || !near) return;
+    track('angler_tap', { who: pic }); ANGLER_SOUNDS[pic](); buzz(12);
+    if (reduced) { anglerUntil = now + 1500; return; }
+    var LEN = 3400; anglerUntil = now + LEN + 150;
+    var NS = 'http://www.w3.org/2000/svg', made = [], id = 'aa' + (++anglerIds) + '-', clips = 0;
+    var num = function (el, a) { return +el.getAttribute(a); };
+    // A group measured in a picture's own pixels, lying exactly over that picture.
+    var over = function (img, w) { return 'translate(' + num(img, 'x') + ' ' + num(img, 'y') + ') scale(' + num(img, 'width') / w + ')'; };
+    var add = function (html, tr, after, before) {
+      var g = document.createElementNS(NS, 'g'); if (tr) g.setAttribute('transform', tr); g.innerHTML = html;
+      (after || before).parentNode.insertBefore(g, before || after.nextSibling); made.push(g); return g;
+    };
+    var pics = function (img, w, h) { return '<image href="' + img.getAttribute('href') + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>'; };
+    var piece = function (d, art) { var k = id + (clips++); return '<clipPath id="' + k + '"><path clip-rule="evenodd" d="' + d + '"/></clipPath><g clip-path="url(#' + k + ')">' + art + '</g>'; };
+    var without = function (d, art) { return piece('M-99-99H1400V900H-99Z' + d, art); };
+    // Moves a part around a point. Each step: [when in ms, degrees, across, down, scale x, scale y].
+    var turn = function (el, at, steps, ease) {
+      el.animate(steps.map(function (q) { return { offset: Math.min(1, q[0] / LEN), easing: ease || 'ease-in-out', transform: 'translate(' + (at[0] + (q[2] || 0)) + 'px,' + (at[1] + (q[3] || 0)) + 'px) rotate(' + q[1] + 'deg) scale(' + (q[4] || 1) + ',' + (q[5] || 1) + ') translate(' + -at[0] + 'px,' + -at[1] + 'px)' }; }), { duration: LEN, fill: 'both' });
+    };
+    var fade = function (el, steps) { el.animate(steps.map(function (q) { return { offset: Math.min(1, q[0] / LEN), opacity: q[1] }; }), { duration: LEN, fill: 'both' }); };
+    // A loose thing on a path: f(u) gives [x, y, degrees, scale, opacity] for u from 0 to 1.
+    var fly = function (el, from, len, f) {
+      var fr = [], N = 24; for (var i = 0; i <= N; i++) { var p = f(i / N); fr.push({ transform: 'translate(' + p[0].toFixed(2) + 'px,' + p[1].toFixed(2) + 'px) rotate(' + p[2].toFixed(1) + 'deg) scale(' + p[3].toFixed(3) + ')', opacity: p[4] }); }
+      el.style.opacity = 0; el.animate(fr, { duration: len, delay: from });
+    };
+    var many = function (n, f) { var o = ''; for (var i = 0; i < n; i++) o += f(i); return o; };
+    var puff = function (u) { return Math.min(1, u * 8, (1 - u) * 4); };
+    var W = cut.size[0], H = cut.size[1], art = pics(body, W, H), M = function (d) { return 'M' + d; };
+    var FW = { cap: 1005, girl: 1039, gent: 1058, fox: 1052, gon: 1141, tug: 1201 }[pic], fk = num(far, 'width') / FW, FH = num(far, 'height') / fk, farArt = pics(far, FW, FH), farAt = over(far, FW);
+    var glow = '<radialGradient id="' + id + 'g"><stop offset="0" stop-color="' + (pic === 'gon' ? '#b8fbff' : '#fff6c4') + '"/><stop offset=".35" stop-color="' + (pic === 'gon' ? '#57d8ff' : '#ffd76a') + '" stop-opacity=".75"/><stop offset="1" stop-color="' + (pic === 'gon' ? '#2f8dff' : '#ffb83d') + '" stop-opacity="0"/></radialGradient>';
+    var light = function (cls, x, y, r) { return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + id + 'g)" opacity="0"/>'; };
+    // The person: the body, and over it the head (with its own loose parts), which nods around the chin.
+    var headArt = piece(M(cut.head), cut.top ? '<g>' + without(M(cut.top), art) + '</g>' : art);
+    if (cut.ears) headArt = cut.ears.map(function (d) { return '<g class="ear">' + piece(M(d), art) + '</g>'; }).join('') + headArt;
+    if (cut.lip) headArt += '<g class="lip">' + piece(M(cut.lip), art) + '</g>';
+    if (cut.top) headArt += '<g class="top">' + piece(M(cut.top), art) + '</g>';
+    if (pic === 'gon') headArt += '<g class="eyes">' + [[176, 112], [217, 109]].map(function (e) { return '<g transform="translate(' + e + ')"><circle r="42" fill="url(#' + id + 'g)" opacity=".8"/><ellipse rx="10" ry="15" fill="#eaffff"/></g>'; }).join('') + '</g>';
+    var who = add('<defs>' + glow + '</defs><g class="all">' + piece('M-60 ' + cut.under + 'H420V600H-60Z', art) + '<g class="hd">' + headArt + '</g></g>', over(body, W), body);
+    var q = function (c) { return who.querySelector('.' + c); }, hands = [292, 273], nod = function (steps, ease) { turn(q('hd'), cut.neck, steps, ease); }, sway = function (steps) { turn(q('all'), hands, steps); };
+    var hidden = [body], hide = function (el) { hidden.push(el); };
+    var back = null, front = null;
+    if (pic === 'cap') {
+      // The wheel: one good turn to port and back, with the portholes and the lamp flashing to the horn.
+      var ring = function (x, y) { return 'M' + (x - 121) + ' ' + y + 'a121 121 0 1 0 242 0a121 121 0 1 0-242 0Z'; };
+      add(without(ring(602, 587), farArt), farAt, far); hide(far);
+      var hull = add(without(ring(282, 119), pics(near, 378, 158)), over(near, 378), near); hide(near);
+      front = add('<image href="' + body.getAttribute('href').replace('-body.', '-hull.') + '" x="474" y="459" width="256" height="256"/><g class="wheel"><image href="' + body.getAttribute('href').replace('-body.', '-wheel.') + '" x="474" y="459" width="256" height="256"/></g>' + light('lit', 227, 590, 92) + light('lit', 348, 598, 92) + light('lit', 278, 235, 200), farAt, hull);
+      turn(front.querySelector('.wheel'), [602, 587], [[0, 0], [150, 14], [1500, -450], [1800, -430], [2900, 8], [3150, -3], [3400, 0]]);
+      front.querySelectorAll('.lit').forEach(function (l, i) { var o = i === 2 ? .55 : .95; fade(l, [[0, 0], [250, 0], [330, o], [800, o], [900, 0], [1250, 0], [1330, o], [2250, o], [2450, 0], [3400, 0]]); });
+      sway([[0, 0], [500, -4], [1500, -5], [2100, 4], [2800, 4], [3400, 0]]);
+      nod([[0, 0], [260, 6], [500, -9], [1500, -11], [2100, 9], [2800, 10], [3400, 0]]);
+    } else if (pic === 'girl') {
+      var bloom = 'M100-20H440V190L330 181 290 166 215 142 130 92 100 40Z';
+      back = add(without('M112-8H428V180L330 172 290 157 222 134 138 84 112 34Z', farArt) + '<g class="bloom">' + piece(bloom, farArt) + '</g>', farAt, far); hide(far);
+      turn(back.querySelector('.bloom'), [285, 160], [[0, 0], [160, 0, 0, 0, 1.1, .82], [420, -7, 0, 0, 1.12, 1.2], [760, 8, 0, 0, 1.05, .98], [1150, -6, 0, 0, 1.08, 1.1], [1600, 5], [2100, -3], [2600, 0], [3400, 0]]);
+      front = add(many(20, function (i) { return '<g class="petal"><path d="M0 0C-16-10-18-32 0-42C18-32 16-10 0 0Z" fill="' + ['#ff7f9c', '#ffa3b8', '#f9607f'][i % 3] + '" stroke="#b8345a" stroke-width="2.500"/></g>'; }) + many(8, function (i) { return '<g class="fly"><circle r="34" fill="url(#' + id + 'g)"/><circle r="9" fill="#fffbe0"/></g>'; }), farAt, near);
+      front.querySelectorAll('.petal').forEach(function (p, i) { var r = E.rng32(i * 77 + 5), a = r() * 6.3, s = .7 + r() * .5, w = 330 + r() * 620, fall = 430 + r() * 170, ph = r() * 6; fly(p, 280 + (i % 7) * 90, 2100 + r() * 700, function (u) { return [270 + Math.cos(a) * 90 + w * u * (.35 + .65 * u) + Math.sin(u * 9 + ph) * 34, 85 + Math.sin(a) * 50 - 260 * u * (1 - u) + fall * u * u, a * 57 + u * 420, s, puff(u)]; }); });
+      front.querySelectorAll('.fly').forEach(function (p, i) { fly(p, 100 + i * 60, 2900, function (u) { var a = i * .785 + u * 11, rr = 1 - .3 * Math.cos(u * 6 + i); return [585 + Math.cos(a) * 200 * rr, 300 + Math.sin(a) * 105 * rr - 40 * u, 0, .8 + .3 * Math.sin(u * 22 + i * 2), puff(u)]; }); });
+      sway([[0, 0], [300, 3, 0, 0, 1, 1.03], [700, -4], [1100, 4, 0, 0, 1, 1.03], [1500, -4], [1900, 4, 0, 0, 1, 1.03], [2300, -3], [2700, 2], [3400, 0]]);
+      nod([[0, 0], [300, -8], [700, 7], [1100, -8], [1500, 7], [1900, -8], [2300, 6], [2700, -4], [3400, 0]]);
+    } else if (pic === 'gent') {
+      var hamper = 'M742 412H956V596H742Z';
+      add(without('M748 420H948V588H748Z', farArt) + '<g class="hamper">' + piece(hamper, farArt) + '</g>', farAt, far); hide(far);
+      turn(far.nextSibling.querySelector('.hamper'), [850, 592], [[0, 0], [250, 0], [330, 4], [420, -4], [510, 5], [600, -5], [690, 5], [780, -4], [860, 0, 0, 0, 1.08, .9], [980, 0, 0, 0, .95, 1.1], [1150, 2], [1300, 0], [3400, 0]]);
+      // The fish leaves from behind the basket and lands in the sea past the bow.
+      var sea = (22 - num(far, 'y')) / fk;
+      back = add(piece('M600-600H1700V' + sea + 'H600Z', '<g class="fish"><path d="M-66 0-104-34Q-96 0-104 34ZM-8-30Q8-58 34-46L22-22ZM-4 26Q6 48 26 42L18 20Z" fill="#ff9d3b" stroke="#1c2448" stroke-width="7" stroke-linejoin="round"/><path d="M-72 0Q-20-44 40-30 74-20 80 0 74 20 40 30-20 44-72 0Z" fill="#8fd3ff" stroke="#1c2448" stroke-width="7" stroke-linejoin="round"/><path d="M-50 9Q0 36 42 23 68 14 74 5 20 14-50 9Z" fill="#f3fbff"/><path d="M-30-8Q-22 2-30 12M-10-10Q-2 2-10 14M10-10Q18 2 10 14" fill="none" stroke="#4d9fd8" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="-7" r="9" fill="#1c2448"/><circle cx="55" cy="-10" r="3.500" fill="#fff"/></g>') +
+        '<g class="splash">' + many(7, function () { return '<circle class="drop" r="11" fill="#cfe2ff"/>'; }) + '<ellipse class="spl" cx="1172" cy="' + sea + '" rx="80" ry="20" fill="none" stroke="#dfe6ff" stroke-width="8" opacity="0"/></g>', farAt, null, far.previousSibling);
+      fly(back.querySelector('.fish'), 880, 1420, function (u) { var x = 858 + 314 * u, y = 540 + (sea + 70 - 540) * u - 4 * 640 * u * (1 - u); return [x, y, Math.atan2(sea + 70 - 540 - 4 * 640 * (1 - 2 * u), 520) * 57.3, 1, 1]; });
+      back.querySelectorAll('.drop').forEach(function (p, i) { fly(p, 2150, 620, function (u) { return [1172 + (i - 3) * 34 * u, sea - (150 + (i % 3) * 50) * 4 * u * (1 - u) * .8, 0, 1 - u * .5, u < .02 ? 0 : 1 - u * u]; }); });
+      var sp = back.querySelector('.spl'); sp.style.transformOrigin = '0 0'; turn(sp, [1172, sea], [[0, 0, 0, 0, .2, .2], [2120, 0, 0, 0, .2, .2], [3000, 0, 0, 0, 1.7, 1.7], [3400, 0, 0, 0, 1.7, 1.7]], 'ease-out'); fade(sp, [[0, 0], [2110, 0], [2150, 1], [3000, 0], [3400, 0]]);
+      // First the greeting: a small bow and a hand to the cap's brim. Then he watches his catch leave.
+      sway([[0, 0], [380, 5], [800, 5], [1150, -3, 0, 0, 1, 1.03], [2200, -2], [2600, 3], [3400, 0]]);
+      nod([[0, 0], [380, 10], [800, 9], [1150, -13], [1600, -9], [2200, 9], [2700, 8], [3400, 0]]);
+      turn(q('top'), [72, 112], [[0, 0], [330, 11, 0, 4], [800, 11, 0, 4], [1080, -5], [1300, 0], [3400, 0]]);
+      turn(q('lip'), [212, 172], [[0, 0], [1250, 0], [1350, 9, 0, 0, 1.12, 1.1], [1470, -9, 0, 0, 1.12, 1.1], [1590, 9, 0, 0, 1.12, 1.1], [1710, -9, 0, 0, 1.12, 1.1], [1850, 0], [2350, 0], [2450, 8, 0, 0, 1.1, 1.08], [2570, -8, 0, 0, 1.1, 1.08], [2690, 0], [3400, 0]]);
+    } else if (pic === 'fox') {
+      var ears = who.querySelectorAll('.ear');
+      turn(ears[0], [165, 88], [[0, 0], [90, -20], [190, 6], [290, -20], [420, 0], [1700, 0], [1800, -18], [1920, 0], [2500, 0], [2600, -16], [2720, 0], [3400, 0]]);
+      turn(ears[1], [292, 86], [[0, 0], [130, 0], [230, 18], [330, -5], [430, 18], [560, 0], [1950, 0], [2050, 17], [2170, 0], [2500, 0], [2600, 15], [2720, 0], [3400, 0]]);
+      nod([[0, 0], [300, -6], [650, -4], [750, 13], [850, -13], [950, 13], [1050, -13], [1150, 12], [1250, -11], [1360, 7], [1480, -4], [1650, 0], [2000, -8], [2500, -8], [2900, 4], [3400, 0]]);
+      sway([[0, 0], [650, 0, 0, 0, 1, .97], [800, 4], [950, -4], [1100, 4], [1250, -3], [1450, 0], [2100, -3, 0, 0, 1, 1.02], [2600, -3], [3400, 0]]);
+      front = add(light('lit', 300, 300, 230) + many(18, function (i) { return '<g class="leaf"><path d="M0 34Q-30 6 0-36Q30 6 0 34Z" fill="' + ['#6f9a3a', '#86b24a', '#d98a34', '#5b8432', '#e2a740'][i % 5] + '" stroke="#33491c" stroke-width="4"/><path d="M0 44V-20M0 14l11-10M0 2l-10-10" stroke="#33491c" stroke-width="3.500" fill="none" stroke-linecap="round"/></g>'; }), farAt, near);
+      fade(front.querySelector('.lit'), [[0, 0], [650, 0], [1000, .9], [1500, .5], [2000, .9], [2800, .5], [3400, 0]]);
+      front.querySelectorAll('.leaf').forEach(function (p, i) { var r = E.rng32(i * 31 + 9), x = 90 + r() * 560, y = -40 + r() * 100, w = 60 + r() * 330, sw = 50 + r() * 40, ph = r() * 6, s = .75 + r() * .5; fly(p, 620 + (i % 6) * 110, 1900 + r() * 500, function (u) { return [x + w * u + Math.sin(u * 10 + ph) * sw, y + 640 * u * (.6 + .4 * u), Math.cos(u * 10 + ph) * 55 + ph * 20, s, puff(u)]; }); });
+    } else if (pic === 'gon') {
+      var eyes = q('eyes'); turn(eyes, [196, 111], [[0, 0, 0, 0, 1, .05], [500, 0, 0, 0, 1, .05], [760, 0], [1500, 0], [1570, 0, 0, 0, 1, .06], [1650, 0], [1760, 0, 0, 0, 1, .06], [1840, 0], [2850, 0], [3050, 0, 0, 0, 1, .05], [3400, 0, 0, 0, 1, .05]]);
+      fade(eyes, [[0, 0], [480, 0], [560, 1], [2980, 1], [3060, 0], [3400, 0]]);
+      sway([[0, 0], [700, -4, 0, 0, 1, 1.06], [2700, -4, 0, 0, 1, 1.06], [3400, 0]]);
+      nod([[0, 0], [250, 7], [500, 7], [800, -9], [1700, -9], [2100, 6], [2700, 6], [3400, 0]]);
+      back = add(light('lit', 322, 225, 250) + light('lit', 322, 225, 120), farAt, far);
+      back.querySelectorAll('.lit').forEach(function (l) { fade(l, [[0, 0], [300, 0], [450, .5], [560, .2], [700, .58], [2500, .58], [2620, .2], [2720, .5], [3100, 0], [3400, 0]]); });
+      front = add(many(6, function () { return '<g class="soul"><circle r="80" fill="url(#' + id + 'g)" opacity=".7"/><path d="M0-52C22-30 32-14 32 6A32 32 0 0 1-32 6C-32-16-12-22 0-52Z" fill="#d8fbff" opacity=".95"/><ellipse cx="-10" cy="6" rx="5" ry="8" fill="#17305e"/><ellipse cx="11" cy="6" rx="5" ry="8" fill="#17305e"/></g>'; }) + many(12, function () { return '<path class="star" d="M0-24 5-6 24 0 5 6 0 24-5 6-24 0-5-6Z" fill="#ffe79a"/>'; }), farAt, near);
+      front.querySelectorAll('.soul').forEach(function (p, i) { var x = [150, 330, 480, 760, 900, 1040][i], ph = i * 1.7; fly(p, 500 + (i * 5 % 6) * 170, 2050, function (u) { return [x + Math.sin(u * 7 + ph) * 46, 520 - 620 * u, Math.sin(u * 7 + ph + 1) * 14, .6 + .55 * u, puff(u) * .95]; }); });
+      front.querySelectorAll('.star').forEach(function (p, i) { var r = E.rng32(i * 13 + 3), x = 60 + r() * 1050, y = 40 + r() * 420; fly(p, 450 + r() * 1300, 1300, function (u) { return [x, y - 90 * u, u * 90, Math.sin(u * 3.14) * 1.2 + .01, puff(u)]; }); });
+    } else {
+      var pup = '868 366H1080V516L1020 562 1016 584H812V556H858L868 500Z', pupIn = '874 372H1074V512L1016 558 1012 578H818V562H862L874 502Z';
+      back = add(without(M(pupIn), farArt) + '<g class="pup">' + piece('M800 486H1100V600H800Z', piece(M(pup), farArt)) + '<g class="pup-hd">' + piece('M800 340H1100V508H800Z', piece(M(pup), farArt)) + '</g></g>' +
+        '<g transform="translate(1062 462)"><path class="woof" d="M0-22 22-40M8 0H38M0 22 22 40" stroke="#fff6d8" stroke-width="10" stroke-linecap="round" fill="none" opacity="0"/></g>', farAt, far); hide(far);
+      var barks = [300, 620, 1350, 1670], jump = [[0, 0]], hd = [[0, 0]], wf = [[0, 0]];
+      barks.forEach(function (b) { jump.push([b - 90, 0, 0, 0, 1.06, .9], [b + 50, 0, 0, 0, .95, 1.17], [b + 200, 0]); hd.push([b - 90, 6], [b + 40, -17, 4, -8], [b + 200, 0]); wf.push([b, 0], [b + 30, 1], [b + 130, 1], [b + 200, 0]); });
+      turn(back.querySelector('.pup'), [935, 580], jump.concat([[2300, 3], [2450, -3], [2600, 3], [2750, -3], [2900, 0], [3400, 0]])); turn(back.querySelector('.pup-hd'), [955, 500], hd.concat([[2200, 0], [2400, 10], [2900, 10], [3200, 0], [3400, 0]])); fade(back.querySelector('.woof'), wf.concat([[3400, 0]]));
+      front = add(many(9, function (i) { return '<g class="smk"><path d="M-46 14A24 24 0 0 1-38-24A32 32 0 0 1 20-34A27 27 0 0 1 48 12A22 22 0 0 1 22 32H-22A22 22 0 0 1-46 14Z" fill="' + (i % 2 ? '#c9d6ea' : '#aebfd9') + '"/></g>'; }), farAt, null, far);
+      front.querySelectorAll('.smk').forEach(function (p, i) { var d = i % 2 ? 1 : -1; fly(p, 200 + i * 230, 1500, function (u) { return [402 + d * 26 * Math.sin(u * 4) - 90 * u, 92 - 330 * Math.pow(u, .75), d * 40 * u, .45 + 1.35 * u, Math.min(1, u * 9, (1 - u) * 1.7) * .9]; }); });
+      // A belly laugh: the shoulders bounce and the head goes back.
+      var ha = [[0, 0]], hh = [[0, 0], [380, -10]]; for (var i = 0; i < 9; i++) { ha.push([420 + i * 150, i % 2 ? 1.5 : -2.5, 0, 0, 1, i % 2 ? .97 : 1.045]); hh.push([450 + i * 150, i % 2 ? -8 : -13]); }
+      sway(ha.concat([[2100, 0], [3400, 0]])); nod(hh.concat([[2150, 9], [2900, 9], [3400, 0]]));
+    }
+    hidden.forEach(function (el) { el.style.visibility = 'hidden'; });
+    var bubbles = boat.querySelectorAll('.bubble'); bubbles.forEach(function (b) { b.style.visibility = 'hidden'; });
+    setTimeout(function () { made.forEach(function (g) { g.remove(); }); hidden.forEach(function (el) { el.style.visibility = ''; }); bubbles.forEach(function (b) { b.style.visibility = ''; }); }, LEN);
+  }
   function flagPlay(i) {
-    if (i >= 100) { (i === 100 ? guardWake : i === 101 ? sniperShot : i === 102 ? slingPlay : i === 103 ? wheelPlay : vanePlay)(); return; }
+    if (i >= 100) { (i === 105 ? anglerAct : i === 100 ? guardWake : i === 101 ? sniperShot : i === 102 ? slingPlay : i === 103 ? wheelPlay : vanePlay)(); return; }
     var el = pitchFlags()[i], now = performance.now(); if (!el || now < flagBusy) return;
     flagBusy = now + (reduced ? 700 : 1500);
     var side = i ? 1 : -1, layer = flagLayer();
@@ -5260,13 +5412,17 @@
   }
   (function () {
     var down = null;
-    document.addEventListener('pointerdown', function (ev) { down = [ev.clientX, ev.clientY]; }, true);
+    document.addEventListener('pointerdown', function (ev) {
+      // Looked up now: by the time of the click, an arrow that was tapped has already left.
+      var arrow = false; try { arrow = ev.target.id === 'board' && !document.body.classList.contains('bgfocus') && !!(current && current.level && state) && arrowAt(ev.clientX, ev.clientY) !== -1; } catch (e) {}
+      down = [ev.clientX, ev.clientY, arrow];
+    }, true);
     document.addEventListener('click', function (ev) {
-      if ((activeScene !== 'pitch' && activeScene !== 'prison' && activeScene !== 'farm' && activeScene !== 'fair') || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
+      if ((activeScene !== 'pitch' && activeScene !== 'prison' && activeScene !== 'farm' && activeScene !== 'fair' && !coastBody()) || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
       if (ev.target.closest && ev.target.closest('button,a,input,select,label,.chip,#sheetHost')) return;
       var i = flagAt(ev.clientX, ev.clientY); if (i < 0) return;
       // An arrow under the finger is a move, not a flag.
-      if (!document.body.classList.contains('bgfocus') && current && current.level && state && ev.target.id === 'board') { if (arrowAt(ev.clientX, ev.clientY) !== -1) return; }
+      if (down[2]) return;
       flagPlay(i);
     });
   })();
