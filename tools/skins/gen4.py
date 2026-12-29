@@ -7,7 +7,7 @@ for k in m:
     k2=N[k]/S[k];r=R[k];m[k]['rod']=f(r['rod'],k2);m[k]['tip']=f(r['tip'],k2);m[k]['flt']=f(r['flt'],k2);m[k]['wl']=round(r['wl']*k2,2);m[k]['ch']=[f(c['b'],k2)+f(c['at'],k2) for c in r['charms']]
 # The new floats: the girl's lily a tenth smaller, the fox's acorn and the boatman's tugboat from cutfloat.py.
 m['girl']['flt']=f(m['girl']['flt'],.9);m['girl']['wl']=round(m['girl']['wl']*.9,2)
-z=.235/S['fox'];m['fox']['flt']=f([-60,-8,120,168],z);m['fox']['wl']=round(142*z,2)
+
 T=json.load(open('/home/claude/sk3/tug.json'));z=.158/S['tug'];m['tug']['flt']=f(T['box'],z);m['tug']['wl']=round(T['wl']*z,2)
 json.dump(m,open('/home/claude/sk3/box.json','w'))
 s=open('/home/claude/sk2/gen.py').read()
