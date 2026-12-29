@@ -40,38 +40,44 @@ open('/home/claude/sk2/anglers.js','w').write("""  /* Who is out fishing on the 
     return out;
   })();
   var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman'];
-  /* The float and the line. The float sits in the water by itself: it bobs, dips on a bite and is tugged when they strike.
-     The line hangs between it and the tip of the rod, wherever the rocking, the lean and the bend have taken the tip, so its
-     movement is worked out from theirs (the same round, the same steps as in the stylesheet). */
+  /* The float and the line. The float sits in the water by itself: it bobs and dips on a bite. On the strike it is pulled out,
+     swings from the tip of the rod with its empty hook while they look at it, and is cast back in. The line hangs between
+     the float and the rod's tip, wherever the rocking, the lean and the bend have taken it, so its movement is worked out from
+     theirs (the same round, the same steps as in the stylesheet). */
   function anglerTackle(a, key) {
     var n = function (v) { return +v.toFixed(2); }, F = a.fl, T = [10 + a.tip[0], -30 + a.tip[1]], K = [F[0] - 1, F[1] - 8], v = [T[0] - K[0], T[1] - K[1]];
-    var R = Math.ceil(Math.hypot(v[0], v[1])) + 6, cls = key ? ' style="animation-name:fl-' + key + '"' : '', cls2 = key ? ' style="animation-name:fb-' + key + '"' : '';
-    var css = '';
+    var LEN = Math.hypot(v[0], v[1]), ANG = Math.atan2(v[1], v[0]), R = Math.ceil(LEN) + 4, css = '';
+    var anim = function (p) { return key ? ' style="animation-name:' + p + key + '"' : ''; };
     if (key) {
-      var ease = function (x) { var lo = 0, hi = 1, m = x; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; var q = 3 * (1 - m) * (1 - m) * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m * m * m; if (q < x) lo = m; else hi = m; } return 3 * (1 - m) * m * m + m * m * m; };
+      var ease = function (x) { x = Math.max(0, Math.min(1, x)); var lo = 0, hi = 1, m = x; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; var q = 3 * (1 - m) * (1 - m) * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m * m * m; if (q < x) lo = m; else hi = m; } return 3 * (1 - m) * m * m + m * m * m; };
       var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) { var p = k[i - 1], q = k[i]; return p[1] + (q[1] - p[1]) * ease((t - p[0]) / (q[0] - p[0])); } return k[k.length - 1][1]; };
       var turn = function (p, c, d) { d *= Math.PI / 180; var x = p[0] - c[0], y = p[1] - c[1], co = Math.cos(d), si = Math.sin(d); return [c[0] + x * co - y * si, c[1] + x * si + y * co]; };
-      var line = '', bob = '';
-      for (var t = 0; t <= 100.001; t += t >= 57 && t < 83 ? 0.5 : 2) {
-        t = +t.toFixed(2); if (t > 56 && t < 57) t = 57; if (t > 83 && t % 2) t += 1;
-        var m = a.move, half = Math.floor(t / 25), u = ease((t - half * 25) / 25); if (half % 2) u = 1 - u; if (t >= 100) u = 0;
-        var p = turn(T, [10, -30], track(t, [[0, 0], [58, 0], [60, 1.5], [61.5, 0], [64, 5], [68, 5], [70.5, -4], [74, -3], [79, 0], [100, 0]]));
-        p = turn(p, a.seat, m.lean * track(t, [[0, 0], [69, 0], [71, -1], [76, -.7], [81, 0], [100, 0]]));
+      var line = '', bob = '', m = a.move, last = 0, hang = 60;
+      for (var g = 0; g <= 128; g++) {
+        var t = g < 28 ? g * 2 : g < 112 ? 56 + (g - 28) * 0.5 : 98 + (g - 112) * 0.125;
+        var half = Math.min(3, Math.floor(t / 25)), u = ease((t - half * 25) / 25); if (half % 2) u = 1 - u;
+        var p = turn(T, [10, -30], track(t, [[0, 0], [58, 0], [60, 1.5], [61.5, 0], [64, 5], [68, 5], [70.5, -13], [73, -16], [86, -15], [88.5, -20], [90.5, 5], [93, 0], [100, 0]]));
+        p = turn(p, a.seat, m.lean * track(t, [[0, 0], [69, 0], [71, -1], [76, -.6], [86, -.6], [88.5, -1], [90.5, .25], [94, 0], [100, 0]]));
         p = turn(p, a.wl, m.rock * (2 * u - 1)); p[1] += m.bob * (1 - 2 * u);
-        var dy = 0.8 * Math.sin(t / 100 * Math.PI * 8 + 1) + track(t, [[0, 0], [58, 0], [60, 3], [61.5, 0], [64, 10], [68, 8], [70.5, -1], [73, 0], [100, 0]]);
-        var dx = track(t, [[0, 0], [69, 0], [71.5, -3.5], [76, -2.5], [83, 0], [100, 0]]), w = [p[0] - K[0] - dx, p[1] - K[1] - dy];
-        var rot = (Math.atan2(w[1], w[0]) - Math.atan2(v[1], v[0])) * 180 / Math.PI;
-        line += t + '%{transform:translate(' + n(dx) + 'px,' + n(dy) + 'px) rotate(' + n(rot) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / Math.hypot(v[0], v[1])).toFixed(4) + ')}';
-        bob += t + '%{transform:translate(' + n(dx) + 'px,' + n(dy) + 'px) rotate(' + n(4 * Math.sin(t / 100 * Math.PI * 8) + dx * 2) + 'deg)}';
+        // In the water, and hanging from the rod: the float goes from one to the other and back.
+        var wave = 0.8 * Math.sin(t / 100 * Math.PI * 8), dy = wave + track(t, [[0, 0], [58, 0], [60, 3], [61.5, 0], [64, 10], [69, 8], [90, 6], [92.5, 7], [94.5, -1.5], [96.5, 0], [100, 0]]);
+        var sw = t < 69 ? 0 : 0.42 * Math.exp(-Math.max(0, t - 72.5) / 7) * Math.cos(0.6 * (t - 72.5)), rh = -sw * 180 / Math.PI, rw = 4 * Math.sin(t / 100 * Math.PI * 8 + 1);
+        var up = track(t, [[0, 0], [69.3, 0], [73, 1], [88.8, 1], [92.3, 0], [100, 0]]), rot = rw + (rh - rw) * up;
+        var kh = [p[0] + hang * Math.sin(sw), p[1] + hang * Math.cos(sw)], ch = turn([kh[0] + 1, kh[1] + 8], kh, rh);
+        var c = [F[0] + (ch[0] - F[0]) * up, F[1] + dy + (ch[1] - F[1] - dy) * up - (t > 88 ? 26 * Math.sin(Math.PI * up) : 0)];
+        var k = turn([c[0] - 1, c[1] - 8], c, rot), w = [p[0] - k[0], p[1] - k[1]], ang = Math.atan2(w[1], w[0]) * 180 / Math.PI;
+        line += n(t) + '%{transform:translate(' + n(k[0] - K[0]) + 'px,' + n(k[1] - K[1]) + 'px) rotate(' + n(ang) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / LEN).toFixed(4) + ',' + n(1 - .88 * up) + ')}';
+        bob += n(t) + '%{transform:translate(' + n(c[0] - F[0]) + 'px,' + n(c[1] - F[1]) + 'px) rotate(' + n(rot) + 'deg)}';
       }
       css = '<style>@keyframes fl-' + key + '{' + line + '}@keyframes fb-' + key + '{' + bob + '}</style>';
     }
-    var y = F[1] + 2;   // where the water cuts across the float
+    var y = F[1] + 2, bx = v[0] * .27, by = v[1] * .6, co = Math.cos(-ANG), si = Math.sin(-ANG);   // y: where the water cuts across the float
     return { css: css, art:
-      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><ellipse rx="13" ry="3.600" fill="#0a1230" opacity=".45"/><path d="M-4 3.500h7.500M-2.500 6.500h5" stroke="#ff8a78" stroke-width="1.700" stroke-linecap="round" opacity=".45"/></g>' +
-      '<svg x="' + n(F[0] - 40) + '" y="' + n(y - 60) + '" width="80" height="60" viewBox="0 0 80 60" overflow="hidden"><g transform="translate(40 58)"><g class="floatbob"' + cls2 + '><rect x="-16" y="-16" width="32" height="32" fill="none"/>' + a.float + '</g></g></svg>' +
-      '<g transform="translate(' + n(K[0]) + ' ' + n(K[1]) + ')"><g class="fishline"' + cls + '><rect x="' + -R + '" y="' + -R + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="none"/><path d="M' + n(v[0]) + ' ' + n(v[1]) + 'Q' + n(v[0] * .27) + ' ' + n(v[1] * .6) + ' 0 0" stroke="#e6ecff" stroke-width="1.300" fill="none" opacity=".9"/></g></g>' +
-      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><path d="M-12.500 -.600Q0 4.600 12.500 -.600" stroke="#86a5f2" stroke-width="1.400" fill="none" stroke-linecap="round" opacity=".75"/><path d="M-6.500 .400Q0 2.400 6.500 .400" stroke="#cfdcff" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".6"/><ellipse class="biteRing" rx="13" ry="3.800" fill="none" stroke="#dfe6ff" stroke-width="1.500"/></g>' };
+      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><g class="floatwake"><ellipse rx="13" ry="3.600" fill="#0a1230" opacity=".45"/><path d="M-4 3.500h7.500M-2.500 6.500h5" stroke="#ff8a78" stroke-width="1.700" stroke-linecap="round" opacity=".45"/></g></g>' +
+      '<svg x="' + n(F[0] - 130) + '" y="' + n(y - 200) + '" width="190" height="200" viewBox="0 0 190 200" overflow="hidden"><g transform="translate(130 198)"><g class="floatbob"' + anim('fb-') + '><rect x="-22" y="-22" width="44" height="44" fill="none"/>' +
+        '<path d="M0 5V13" stroke="#e6ecff" stroke-width=".900" opacity=".9"/><path d="M0 13V18.500Q0 21.500 2.700 21.500Q5.200 21.500 5.200 18.700L3.600 19.800" stroke="#dfe6f5" stroke-width="1.300" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="drip" d="M0 23q-1.700 2.600 0 3.600q1.700 -1 0 -3.600Z" fill="#bcd0ff"/>' + a.float + '</g></g></svg>' +
+      '<g transform="translate(' + n(K[0]) + ' ' + n(K[1]) + ')"><g class="fishline"' + anim('fl-') + (key ? '' : ' transform="rotate(' + n(ANG * 180 / Math.PI) + ')"') + '><rect x="' + -R + '" y="' + -R + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="none"/><path d="M' + n(LEN) + ' 0Q' + n(bx * co - by * si) + ' ' + n(bx * si + by * co) + ' 0 0" stroke="#e6ecff"' + (key ? ' vector-effect="non-scaling-stroke" style="stroke-width:calc(1.3px*var(--s,1))"' : ' stroke-width="1.300"') + ' fill="none" opacity=".9"/></g></g>' +
+      '<g transform="translate(' + n(F[0]) + ' ' + n(y) + ')"><g class="floatwake"><path d="M-12.500 -.600Q0 4.600 12.500 -.600" stroke="#86a5f2" stroke-width="1.400" fill="none" stroke-linecap="round" opacity=".75"/><path d="M-6.500 .400Q0 2.400 6.500 .400" stroke="#cfdcff" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".6"/></g><ellipse class="biteRing" rx="13" ry="3.800" fill="none" stroke="#dfe6ff" stroke-width="1.500"/></g>' };
   }
   // A still picture of one of them, for the menu. The key keeps the gradient names apart.
   function anglerPicture(key) {
