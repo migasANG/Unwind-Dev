@@ -3321,7 +3321,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.30', BUILD = '2026.12.28-b92';
+  var VERSION = '0.9.1.31', BUILD = '2026.12.29-b93';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5306,6 +5306,28 @@
   /* The lighthouse, shared by the coast background and the intro. Its base is at (0, 0) and it stands about
      110 units tall; the stone base reaches 14 units below the ground line so it sits firmly in the hill.
      The lamp's centre is at (0, -85). Every part overlaps the one below it, so nothing floats. */
+  // The old skipper of the coast, seated and looking out over his float: captain's cap, trimmed white beard, navy coat
+  // with brass buttons. (0, 0) is the middle of his boat; his hands meet the rod at (10, -30).
+  function skipper() {
+    return '<path d="M-15 2Q-17 -24 -11 -32Q-6 -39 3 -39Q12 -38.500 14.500 -31Q17 -20 16 2Z" fill="#34509a"/><path d="M-15 2Q-17 -24 -11 -32Q-8.500 -36 -4.500 -37.800Q-9 -24 -7 2Z" fill="#26397a"/>' +
+      '<path d="M-2.500 -40.500H10.500L10.800 -34.500Q4.500 -31.500-3 -34.800Z" fill="#f4ead6"/><path d="M-2.800 -37.500Q4 -35 10.700 -37.500" stroke="#d8c8a8" stroke-width=".8" fill="none"/>' +
+      '<path d="M-3 -36L6.500 -24L5.500 2H9L10.500 -24L11.500 -35L14.300 -32L13 -20L8.500 -22L2 -20L-5.500 -34Z" fill="#26397a"/><g fill="#f0c65a"><circle cx="11.800" cy="-16" r="1.300"/><circle cx="11.800" cy="-9.500" r="1.300"/><circle cx="4" cy="-16" r="1.300"/><circle cx="4" cy="-9.500" r="1.300"/></g>' +
+      // Head: ear, cheek, nose, a contented eye, and the beard.
+      '<circle cx="3.500" cy="-49" r="9.200" fill="#f2c7a0"/><circle cx="-4.500" cy="-48.500" r="2.300" fill="#e3ad84"/><path d="M12 -51.500Q16.300 -49.500 15.200 -47.200Q13.500 -46 11.500 -47Z" fill="#efb68d"/><circle cx="8.500" cy="-46.800" r="2" fill="#ec9c80" opacity=".6"/>' +
+      '<path d="M7 -50.800Q8.700 -52.300 10.500 -50.800" stroke="#3a2a2e" stroke-width="1.200" fill="none" stroke-linecap="round"/><path d="M6.300 -53.500Q8.800 -55 11.300 -53.700" stroke="#f7f4ee" stroke-width="1.500" fill="none" stroke-linecap="round"/>' +
+      '<path d="M-5.500 -52Q-6.500 -44 -2.500 -40Q3 -35 9.500 -37.500Q14.500 -40 13.800 -45.200Q10.500 -46.200 7.500 -44.500Q2 -44 -.5 -48.500Q-2 -52.500-5.500 -52Z" fill="#f7f4ee"/><path d="M-3 -43Q2 -37.500 8.500 -39" stroke="#d5d2dc" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M8 -44.200Q11.500 -47.200 15 -44.800Q12.500 -42.800 8 -44.200Z" fill="#ffffff"/>' +
+      // The cap.
+      '<path d="M-7.500 -54Q-11.500 -61.500-5 -64.500Q4 -67.500 12.500 -63.500Q16.500 -60.500 13 -55.500Z" fill="#fbf8f0"/><path d="M-7.500 -54Q-11.500 -61.500-5 -64.500Q-1 -66-1 -66Q-6 -61-3.500 -54Z" fill="#dcd8e2"/><path d="M-7.500 -56.500Q3 -60 13.500 -56.500L13 -52.500Q3 -55.500-7 -52Z" fill="#1c2854"/><path d="M-7.300 -53.300Q3 -56.500 13.200 -53.600" stroke="#f0c65a" stroke-width="1" fill="none"/><path d="M4.500 -54.800Q13 -55.300 18.500 -51.200Q12 -51.800 5 -52.200Z" fill="#141c3c"/><circle cx="7.500" cy="-59" r="2.300" fill="#f0c65a"/><path d="M7.500 -60.600V-57.400M6 -58.300Q7.500 -56.700 9 -58.300" stroke="#8a6420" stroke-width=".7" fill="none"/>' +
+      // His sleeve, reaching to the rod.
+      '<path d="M-7.500 -33Q-12.500 -20-6.500 -15.500Q0 -13 9.800 -23.500L5.800 -29.500Q.5 -24-1.200 -25Q-.5 -34-7.500 -33Z" fill="#4568bd"/><path d="M-9.300 -21Q-7.500 -15.500-4 -15.200Q2 -15.500 9.800 -23.500" stroke="#26397a" stroke-width="1.100" fill="none" stroke-linecap="round"/><path d="M4.600 -28.600L8.900 -22.500" stroke="#f0c65a" stroke-width="1.500" stroke-linecap="round"/>';
+  }
+  // His boat, bow to the right: varnished mahogany with a cream top strake and brass. The front half covers his legs.
+  function skipperBoat(front) {
+    if (!front) return '<path d="M-72 -14Q-30 -5 6 -5Q46 -6 82 -23L70 -4H-66Z" fill="#4a2413"/><rect x="-30" y="-10" width="62" height="5" rx="2" fill="#c08a54"/>';
+    return '<path d="M-74 -14Q-32 -3.500 6 -3.500Q46 -4.500 84 -24Q80 -3 58 15H-58Q-72 7-74 -14Z" fill="#8c4526"/><path d="M-69.500 1Q-30 8 8 7.500Q44 7 74 -5Q68 6 58 15H-58Q-65.500 10.500-69.500 1Z" fill="#6d3219"/>' +
+      '<path d="M-74 -14Q-32 -3.500 6 -3.500Q46 -4.500 84 -24Q83.300 -19.500 81.500 -15.500Q46 1 6 2Q-34 2-73.200 -8Z" fill="#f3e8d2"/><path d="M-73 -7.500Q-34 2.500 6 2.500Q46 1.500 81.300 -15" stroke="#d9a94e" stroke-width="1.300" fill="none"/><path d="M-70.500 -1Q-30 8 8 7.500Q46 6.500 76 -7" stroke="#a65a34" stroke-width="1.100" fill="none"/>' +
+      '<path d="M-75 -15Q-32 -4.500 6 -4.500Q46 -5.500 85 -25" stroke="#b56a3c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 -25.500L87 -27" stroke="#f0c65a" stroke-width="2.600" stroke-linecap="round"/><circle cx="66" cy="-9" r="1.600" fill="#d9a94e"/><circle cx="-62" cy="-5.500" r="1.600" fill="#d9a94e"/>';
+  }
   function lighthouseArt() {
     return '<path d="M-17 14 V1 Q-17 -3 -13 -3 H13 Q17 -3 17 1 V14 Z" fill="#4a4f78"/><path d="M-17 2 H17" stroke="#5d6390" stroke-width="2"/>' +
       // The tower, slightly tapered, with two red bands and a little door and window.
@@ -5379,19 +5401,19 @@
       // The fisherman in his boat, gently rocking.
       '<g class="sway"><g transform="translate(470 616)">' +
       '<ellipse cy="16" rx="78" ry="8" fill="#0a1230" opacity=".7"/>' +
-      '<path d="M-70 -6 L70 -6 L54 14 L-54 14 Z" fill="#7a4b32"/><path d="M-70 -6 L70 -6 L66 0 L-66 0 Z" fill="#9a6644"/>' +
+      skipperBoat(false) +
       // The fisherman leans back a little when he strikes.
-      '<g class="lean"><path d="M-8 -6 L-8 -30 Q -8 -38 0 -38 L8 -38 Q 14 -38 14 -30 L14 -6 Z" fill="#2c3a6b"/><circle cx="3" cy="-48" r="9" fill="#f2c9a6"/><path d="M-8 -50 Q 3 -64 14 -50 Z" fill="#c8a24a"/></g>' +
+      '<g class="lean">' + skipper() + '</g>' + skipperBoat(true) +
       // Rod, line and float turn together around his hands; the clear square centres them on the hands.
       '<g transform="translate(10 -30)"><g class="rodbend"><rect x="-200" y="-200" width="400" height="400" fill="none"/>' +
-      '<path d="M0 0 L110 -66" stroke="#3a2a20" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M-9 5.4 L60 -36" stroke="#8a4a26" stroke-width="2.6" stroke-linecap="round"/><path d="M58 -34.8 L110 -66" stroke="#a9653a" stroke-width="1.6" stroke-linecap="round"/><path d="M-9 5.4 L7 -4.2" stroke="#d9b07c" stroke-width="4" stroke-linecap="round"/><circle cx="8.500" cy="-1" r="3.300" fill="#c9a24a"/><circle cx="8.500" cy="-1" r="1.300" fill="#7a5a20"/><g fill="none" stroke="#e2c06a" stroke-width="1"><circle cx="36" cy="-20" r="1.500"/><circle cx="64" cy="-37" r="1.300"/><circle cx="88" cy="-51.500" r="1.200"/></g><path d="M-6 -3.500Q-1 -6.500 3.500 -4.200Q5.500 -1.500 3 1.500Q-2 4.500-6 2.500Z" fill="#f0c29b"/><path d="M-1 -4.800L.8 1.600M1.800 -4.700L3 .6" stroke="#cf9870" stroke-width=".7" stroke-linecap="round"/>' +
       '<g class="floatdip"><path d="M110 -66 Q 140 -10 146 44" stroke="#dfe6ff" stroke-width="1" fill="none" opacity=".7"/>' +
       '<g transform="translate(146 44)"><circle r="5" fill="#fff"/><path d="M-5 -1.5 H5 M-5 1.8 H5" stroke="#d6283a" stroke-width="1.6"/></g></g>' +
       '<ellipse class="biteRing" cx="146" cy="48" rx="12" ry="3.5" fill="none" stroke="#dfe6ff" stroke-width="1.5"/></g></g>' +
       // He thinks he has a bite... and then, nothing.
-      '<g class="bubble bang" transform="translate(16 -84)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
-      '<g class="bubble huh" transform="translate(16 -84)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
-      '<g transform="translate(-52 -10)"><path d="M0 0 V-22" stroke="#3a2a20" stroke-width="2"/><rect x="-6" y="-34" width="12" height="13" rx="2" fill="#ffd27a"/><circle cy="-28" r="20" fill="url(#cLamp)"/></g>' +
+      '<g class="bubble bang" transform="translate(22 -92)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
+      '<g class="bubble huh" transform="translate(22 -92)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
+      '<g transform="translate(-52 -8)"><path d="M-8 0V-38Q-8 -46 0 -46Q5 -46 5 -41" stroke="#c9a24a" stroke-width="2.200" fill="none" stroke-linecap="round"/><circle cx="5" cy="-28" r="23" fill="url(#cLamp)"/><path d="M1.500 -36.500L5 -41L8.500 -36.500Z" fill="#c9a24a"/><rect x="0" y="-36.500" width="10" height="14" rx="2" fill="#ffd98a"/><path d="M5 -33.500Q8 -29 5 -25.500Q2 -29 5 -33.500Z" fill="#fff6d8"/><path d="M3.300 -36.500V-22.500M6.700 -36.500V-22.500" stroke="#c9a24a" stroke-width=".8"/><rect x="-1" y="-23" width="12" height="3" rx="1.200" fill="#a67f30"/></g>' +
       '</g></g>' +
       coastFish() +
       // Dark rocks along the near shore give the board a calm, deep backdrop.
@@ -8363,8 +8385,9 @@
         g.fillStyle = '#0c1030';
         round(-u2 * 2.6, -u2 * 5.6, u2 * 3.2, u2 * 4.2, u2 * 1.2);
         g.beginPath(); g.arc(-u2 * 1, -u2 * 6.6, u2 * 1.25, 0, 7); g.fill();
-        round(-u2 * 2.7, -u2 * 7.4, u2 * 3.4, u2 * 0.55, u2 * 0.25);
-        round(-u2 * 1.9, -u2 * 8.5, u2 * 1.8, u2 * 1.3, u2 * 0.4);
+        g.beginPath(); g.ellipse(-u2 * 1.35, -u2 * 5.6, u2 * 1.05, u2 * 0.85, 0, 0, 7); g.fill();
+        round(-u2 * 3, -u2 * 7.35, u2 * 2, u2 * 0.42, u2 * 0.2);
+        g.beginPath(); g.ellipse(-u2 * 0.95, -u2 * 7.75, u2 * 1.75, u2 * 0.75, -0.06, 0, 7); g.fill();
         g.strokeStyle = '#0c1030'; g.lineWidth = u2 * 0.5; g.lineCap = 'round';
         g.beginPath(); g.moveTo(-u2 * 1.6, -u2 * 4); g.lineTo(-u2 * 3.4, -u2 * 3.6); g.stroke();
         g.lineWidth = Math.max(1, u2 * 0.25);

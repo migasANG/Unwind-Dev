@@ -1,0 +1,14 @@
+// Captions as full-frame transparent pictures, in the game's font. [name, colour on scene, css position, html]
+const {chromium}=require('playwright'),fs=require('fs');const T=fs.readFileSync('/home/claude/unwind-dev/src/index.template.html','utf8'),ff=[...T.matchAll(/@font-face\{[^}]*\}/g)].map(m=>m[0]).join('');
+const W='#fff',I='#2b2350';
+// style: ink = dark text on light scenes, white = white text on dark scenes, stick = white with a dark edge on painted scenes
+const L=[['hook1','ink','left:120px;top:400px','One tap.',150],['hook2','ink','left:120px;top:600px','That’s all it takes.',76],
+['title1','ink','left:0;right:0;top:330px;text-align:center','Unwind',300],['title2','ink','left:0;right:0;top:690px;text-align:center','A cozy puzzle of arrows',72],
+['rule1','white','left:120px;top:360px','Tap an arrow.<br>Let it go.',112],['rule2','white','left:120px;top:360px','Way blocked?<br>Look again.',112],['rule3','white','left:120px;top:360px','There it is.',112],
+['winter','stick','left:110px;top:196px','Winter<br>freezes.',124],['spring','stick','left:110px;top:196px','Spring<br>blooms.',124],['summer','stick','left:110px;top:196px','Summer<br>burns.',124],['autumn','stick','left:110px;top:196px','Autumn<br>blows.',124],
+['sp1','white','left:120px;top:330px','Ghosts.',112],['sp2','white','left:120px;top:460px','Compasses.',112],['sp3','white','left:120px;top:590px','And more.',112],
+['moon1','white','left:120px;top:400px','Some nights,',92],['moon2','white','left:120px;top:512px','only the moon<br>shows the way.',92],
+['win1','ink','left:110px;top:400px','Clear<br>the board…',100],['win2','ink','left:110px;top:410px','…and it plays<br>you a song.',92],
+['end1','white','left:120px;top:120px','Unwind',210],['end2','white','left:128px;top:372px','Take your time.',66],['end3','white','left:128px;bottom:96px','<span style="background:#ffd98a;color:#2b2350;border-radius:60px;padding:14px 40px 18px;display:inline-block">Play the free demo in your browser</span>',50],['end4','white','right:120px;bottom:112px','migasang.itch.io/unwind',50]];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});for(const [n,st,pos,h,s] of L){const css=st==='ink'?`color:${I};text-shadow:0 0 30px rgba(255,255,255,.55)`:st==='white'?`color:${W};text-shadow:0 6px 26px rgba(8,6,30,.55)`:`color:${W};-webkit-text-stroke:${Math.round(s*.16)}px #33265c;paint-order:stroke fill;filter:drop-shadow(0 8px 14px rgba(20,12,50,.35))`;
+await p.setContent(`<style>${ff}body{margin:0}div{position:absolute;font:600 ${s}px/1.12 Fredoka;letter-spacing:-.005em;white-space:nowrap;${css}}</style><div style="${pos}">${h}</div>`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(60);await p.screenshot({path:`caps/${n}.png`,omitBackground:true})}await b.close()})()
