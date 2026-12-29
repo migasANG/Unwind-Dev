@@ -11,10 +11,10 @@ def high(x,a,o=2):return sosfilt(butter(o,a/(SR/2),'high',output='sos'),x)
 def fades(x,a,b):
     a,b=int(a*SR),int(b*SR);x=x.copy();x[:a]*=np.linspace(0,1,a);x[-b:]*=np.linspace(1,0,b)**2;return x
 S={}
-# --- the dog, a little higher: he is a small one
-subprocess.run(['ffmpeg','-y','-loglevel','error','-i',R+'/dog-barking-twice.wav','-af','asetrate=44100*1.09,aresample=44100,highpass=f=110','-ac','1','/tmp/dog.wav'],check=True)
-w=wave.open('/tmp/dog.wav');d=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768.;k=1/1.09
-for n,(a,b) in {'woof':(.028,.36),'woof2':(.838,1.2)}.items():S[n]=out(n,fades(d[int(a*k*SR):int(b*k*SR)],.004,.07),.9)
+# --- the dog: Miguel's recording just as it is, both barks and the air around them. Only the silence at the ends is cut.
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i',R+'/dog-barking-twice.wav','-ac','1','/tmp/dog.wav'],check=True)
+w=wave.open('/tmp/dog.wav');d=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768.
+S['woof']=out('woof',fades(d[int(.02*SR):int(1.45*SR)],.003,.25),.95,'112k')
 # --- open water: a long soft tail
 def sea(x,wet,secs=1.5,dark=1800):
     n=int(secs*SR);t=np.arange(n)/SR;ir=low(rng.normal(size=n),dark)*np.exp(-t*4.2/secs);ir[:int(.012*SR)]=0;ir/=np.sqrt((ir**2).sum())
@@ -48,4 +48,22 @@ for _ in range(40):
     s=int((.18+.85*rng.random())*SR);L=int(rng.uniform(.03,.07)*SR)
     if s+L<n:q=np.arange(L)/SR;f0=rng.uniform(260,900);bub[s:s+L]+=rng.uniform(.1,.5)*np.sin(2*np.pi*(f0*q+f0*4*q*q))*np.exp(-q*60)*np.minimum(1,q*400)
 S['plunge']=out('plunge',fades(sea(th*.8+wash+bub*.6,.2,.6,3500)[:int(1.4*SR)],.004,.3),.85,'56k')
+# --- the spirits: a dark gong, a far choir that swells and turns, glass bells falling through it, and whispers
+n=int(5.0*SR);t=np.arange(n)/SR;y=np.zeros(n)
+for f,a,dc in [(73.4,1,2.6),(110.6,.55,2.2),(173.9,.4,1.8),(241,.25,1.3),(329,.16,.9),(447,.1,.6)]:y+=.55*a*np.sin(2*np.pi*f*t+rng.uniform(0,6))*np.exp(-t/dc)*np.minimum(1,t*60)
+def voice(f0,f1,a,b,amp,glide=.5):
+    v=np.zeros(n);env=np.interp(t,[a,a+.9,b-1.1,b],[0,1,.8,0])**1.4
+    for _ in range(5):
+        f=np.interp(t,[a+(b-a)*glide-.25,a+(b-a)*glide+.25],[f0,f1])*2**(rng.normal(0,7)/1200)*(1+.006*np.sin(2*np.pi*rng.uniform(4.2,5.6)*t+rng.uniform(0,6)));ph=2*np.pi*np.cumsum(f)/SR+rng.uniform(0,6)
+        for h in range(1,9):
+            fh=f*h;v+=np.sin(ph*h)/h*(np.exp(-((fh-360)/170.)**2)+.5*np.exp(-((fh-820)/210.)**2)+.12*np.exp(-((fh-2600)/500.)**2))
+    return amp*v*env/5
+# D minor with its ninth, sinking to B flat and back up into the open fifth
+for v in [(146.8,146.8,.15,4.9,.9),(220,233.1,.3,4.9,.95),(329.6,293.7,.45,4.8,.9),(440,466.2,.6,4.7,.75),(698.5,587.3,.9,4.6,.5)]:y+=1.15*voice(*v)
+g=np.interp(t,[.6,1.6,2.6,3.6,4.4],[587,880,784,1046,698]);ph=2*np.pi*np.cumsum(g*(1+.012*np.sin(2*np.pi*5.4*t)))/SR;y+=.16*(np.sin(ph)+.2*np.sin(2*ph))*np.interp(t,[.6,1.5,3.6,4.5],[0,1,.8,0])
+for i,(w0,f) in enumerate(zip([.45,.7,.95,1.35,1.6,2.0,2.3,2.7,3.05,3.45],[1760,1396.9,1174.7,1864.7,1396.9,1174.7,2093,1760,1396.9,1174.7])):
+    k=int(w0*SR);q=t[:n-k]
+    for r,a,dc in [(1,1,.9),(2.76,.45,.45),(5.4,.2,.2)]:y[k:]+=.17*a*np.sin(2*np.pi*f*r*q)*np.exp(-q/dc)*np.minimum(1,q*400)
+br=band(rng.normal(size=n),900,3400,1);y+=.1*br*(.5+.5*np.sin(2*np.pi*1.7*t+1))*np.interp(t,[0,.8,3.8,5],[0,1,.8,0])
+S['spirits']=out('spirits',fades(np.tanh(low(sea(y,.4,2.4,3200)[:int(5.9*SR)],7000)*.9),.004,1.2),.92,'64k')
 p=R+'/../../src/game.js';s=open(p).read();s=re.sub(r"  var SAMPLES = \{[\s\S]*?\n?\s*shot: '","  var SAMPLES = { "+",\n    ".join("%s: '%s'"%kv for kv in S.items())+",\n    shot: '",s,count=1);open(p,'w').write(s);print({k:len(v) for k,v in S.items()})
