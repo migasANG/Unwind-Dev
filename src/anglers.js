@@ -15,10 +15,12 @@
     cap: { body: 329, far: 1005, torso: [0, 194, 329, 273], head: [38, 0, 233, 273], lids: [153, 123, 84, 42] },
     girl: { body: 339, far: 1039, torso: [0, 73, 339, 367], head: [18, 0, 317, 216], lids: [176, 116, 87, 45], bloom: [117, 0, 304, 178] },
     gent: { body: 306, far: 1058, torso: [0, 175, 306, 311], lip: [148, 155, 116, 41], cap: [58, 0, 229, 121], head: [68, 38, 189, 185], lids: [156, 109, 90, 45], lid: [743, 422, 203, 84], hamper: [747, 471, 192, 119] },
-    fox: { body: 361, far: 1052, torso: [0, 199, 361, 272], ear1: [117, 0, 91, 111], ear2: [256, 7, 80, 101], head: [82, 51, 277, 219], lids: [188, 139, 123, 45] },
+    fox: { body: 361, far: 1052, torso: [0, 199, 361, 272], ear1: [78, -34, 158, 160], ear2: [228, -34, 146, 160], head: [82, 51, 277, 219], lids: [188, 139, 123, 45] },
     gon: { body: 310, far: 1141, torso: [0, 153, 310, 209], head: [18, 0, 231, 204] },
     tug: { body: 291, far: 1201, torso: [0, 198, 291, 237], head: [35, 0, 211, 257], lids: [131, 108, 92, 44], pup: [883, 375, 176, 151], dog: [845, 481, 178, 142], tail: [812, 559, 46, 26] }
   };
+  // The angle of each pose in the strips of the fox's ears: below 0 is away from the middle of the head.
+  var ANGLER_EARS = [-44, -39, -34, -29, -24, -20, -16, -12.5, -9, -6, -3, 0, 3, 6, 9, 12.5, 16, 20, 24];
   var ANGLER_EYES = { cap: [[168, 147], [221, 144]], girl: [[192, 142], [246, 138]], gent: [[173, 135], [228, 131]], fox: [[206, 163], [292, 163]], tug: [[148, 133], [205, 130]] };
   var ANGLERS = (function () {
     var out = {};
@@ -30,12 +32,14 @@
       var img = function (l) { var q = b[l]; return '<image href="bg/coast-' + pic + '-' + l + '.webp" x="' + n(10 + q[0] * s) + '" y="' + n(-30 + q[1] * s) + '" width="' + n(q[2] * s) + '" height="' + n(q[3] * s) + '" preserveAspectRatio="none"/>'; };
       var P = ANGLER_PARTS[pic], part = function (l) { var q = P[l]; return '<image href="bg/coast-' + pic + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '"/>'; };
       var own = function (l) { var q = b[l], k = q[2] * s / P[l]; return 'transform="translate(' + n(10 + q[0] * s) + ' ' + n(-30 + q[1] * s) + ') scale(' + k.toFixed(5) + ')" data-y="' + n(-30 + q[1] * s) + '" data-k="' + k.toFixed(5) + '"'; };
+      // The fox's ears: a strip of poses in a window (tools/skins/ears.py). The eleventh is the ear at rest.
+      var strip = function (l) { var q = P[l], N = ANGLER_EARS.length; return '<svg x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" viewBox="0 0 ' + q[2] + ' ' + q[3] + '" overflow="hidden"><g transform="translate(' + -ANGLER_EARS.indexOf(0) * q[2] + ' 0)"><g class="ap-' + l + '" data-w="' + q[2] + '"><image href="bg/coast-' + pic + '-' + l + '.webp" width="' + q[2] * N + '" height="' + q[3] + '" preserveAspectRatio="none"/></g></g></svg>'; };
       var g = function (c, art) { return '<g class="' + c + '">' + art + '</g>'; };
       var arcs = function (d, w) { return '<path d="' + ANGLER_EYES[pic].map(d).join('') + '" fill="none" stroke="#1a0d14" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; };
       var smile = function (e) { return 'M' + (e[0] - 12) + ' ' + (e[1] + 5) + 'Q' + e[0] + ' ' + (e[1] - 15) + ' ' + (e[0] + 12) + ' ' + (e[1] + 5); }, tight = function (e, i) { var d = i ? -1 : 1; return 'M' + (e[0] - 12 * d) + ' ' + (e[1] - 11) + 'L' + (e[0] + 11 * d) + ' ' + e[1] + 'L' + (e[0] - 12 * d) + ' ' + (e[1] + 11); };
       var lids = !P.lids ? '' : '<g class="apShut" opacity="0">' + part('lids') + (pic === 'fox' ? '<g class="apTight" opacity="0">' + arcs(tight, 7) + '</g><g class="apJoy" opacity="0">' + arcs(smile, 7) + '</g>' : arcs(smile, 6)) + '</g>';
       var eyes = pic !== 'gon' ? '' : '<radialGradient id="cEye"><stop offset="0" stop-color="#7fe6ff" stop-opacity=".75"/><stop offset=".45" stop-color="#3fb6ff" stop-opacity=".28"/><stop offset="1" stop-color="#3fb6ff" stop-opacity="0"/></radialGradient><g class="apEyes" opacity="0">' + [[178, 112], [216, 109]].map(function (e) { return '<g transform="translate(' + e + ')"><circle r="44" fill="url(#cEye)"/><ellipse rx="9.500" ry="15" fill="#9ff0ff"/><ellipse rx="6" ry="11" fill="#fff"/></g>'; }).join('') + '</g>';
-      var person = '<g ' + own('body') + '><g class="apAll" data-pic="' + pic + '">' + part('torso') + g('apHd', part('head') + lids + eyes + (P.ear1 ? g('apEar1', part('ear1')) + g('apEar2', part('ear2')) : '') + (P.lip ? g('apLip', part('lip')) + g('apCap', part('cap')) : '')) + '</g></g>';
+      var person = '<g ' + own('body') + '><g class="apAll" data-pic="' + pic + '">' + part('torso') + g('apHd', part('head') + lids + eyes + (P.ear1 ? strip('ear1') + strip('ear2') : '') + (P.lip ? g('apLip', part('lip')) + g('apCap', part('cap')) : '')) + '</g></g>';
       // The open mouth of the dog, only seen while it barks.
       var mouth = '<g class="apMouth" opacity="0"><path d="M966 487C964 512 977 535 995 534C1014 533 1025 511 1020 489Z" fill="#fdf1de" stroke="#2a1420" stroke-width="4" stroke-linejoin="round"/><path d="M972 486C984 496 998 495 1004 488C1008 493 1012 493 1016 489C1019 507 1010 526 994 526C980 525 973 505 972 486Z" fill="#6a1420" stroke="#2a0b12" stroke-width="4" stroke-linejoin="round"/><path d="M981 514C986 505 1002 505 1009 512C1005 522 987 524 981 514Z" fill="#ff7683"/></g>';
       var hull = '<g class="apFar" ' + own('far') + '>' + (P.dog ? g('apTail', part('tail')) + g('apDog', part('dog') + g('apPup', part('pup') + mouth)) : '') + '<image href="bg/coast-' + pic + '-far.webp" width="' + P.far + '" height="' + n(b.far[3] / b.far[2] * P.far) + '" preserveAspectRatio="none"/>' + (P.lid ? part('hamper') + g('apLid', part('lid')) : '') + (P.bloom ? g('apBloom', part('bloom')) : '') + '</g>';

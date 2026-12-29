@@ -118,7 +118,7 @@ save('fox','torso','b',under(b,h,mask(s,[(136,224),(146,206),(275,206),(286,240)
 hd=part(b,h,1)
 e1=mask(s,[(118,106),(116,70),(124,28),(136,-4),(150,-2),(180,28),(200,51),(206,60),(202,69),(190,78),(172,85),(156,94),(146,101),(134,106),(125,109)],curve=False)
 e2=mask(s,[(257,54),(272,38),(300,17),(326,4),(338,14),(337,60),(332,92),(326,107),(318,106),(309,98),(299,87),(288,77),(272,68),(261,62)],curve=False)
-save('fox','ear1','b',part(hd,e1));save('fox','ear2','b',part(hd,e2));e=np.maximum(e1,e2)
+np.save('/tmp/foxhead.npy',hd);e=np.maximum(e1,e2);META.setdefault('fox',{}).update(ear1=[0,0,1,1],ear2=[0,0,1,1])   # the ears themselves: ears.py
 crown=mask(s,[(119,122),(127,101),(142,82),(162,68),(185,60),(205,57),(230,56),(255,58),(278,67),(298,82),(312,101),(321,124),(300,160),(130,160)]);u=under(hd,e,crown,tint(hd,e,[((248,120,44),np.ones(s[:2],np.float32))]))
 save('fox','head','b',u);noeyes('fox',hd,[(206,161),(292,161)],17.5,22)
 # --- ferryman: the hood, with its ragged edge smoothed
@@ -157,3 +157,4 @@ p=R+'/../../src/anglers.js';s=open(p).read()
 for k,v in META.items():
     s,n=re.subn(r"(    %s: \{ body: \d+, far: \d+, ).*? \}(,?\n)"%k,lambda m:m.group(1)+", ".join("%s: %s"%(a,json.dumps(b)) for a,b in v.items())+" }"+m.group(2),s);assert n==1,k
 open(p,'w').write(s)
+os.system('python3 '+R+'/ears.py')
