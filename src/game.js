@@ -3365,7 +3365,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.38', BUILD = '2026.12.29-b100';
+  var VERSION = '0.9.1.39', BUILD = '2026.12.29-b101';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5427,11 +5427,11 @@
       // The fisherman in his boat, gently rocking.
       // The water stays level; only the boat rocks, around the middle of its own waterline (the clear box centres it there).
       '<g transform="translate(470 616)">' + who.water + '</g>' +
-      '<g class="boatrock" style="' + pace + '"><g transform="translate(470 616)"><rect x="' + (who.wl[0] - 180) + '" y="' + (who.wl[1] - 210) + '" width="360" height="400" fill="none"/>' + who.far +
+      '<g class="boatrock" style="' + pace + '"><g transform="translate(470 616)"><rect x="' + (who.wl[0] - 200) + '" y="' + (who.wl[1] - 228) + '" width="400" height="430" fill="none"/>' + who.far +
       // The fisherman leans back a little when he strikes.
       // Rod, line and float turn together around his hands, and lean with him; the clear square centres them on the hands.
-      '<g class="lean"><rect x="' + (who.seat[0] - 150) + '" y="' + (who.seat[1] - 170) + '" width="300" height="340" fill="none"/><g transform="translate(10 -30)"><g class="rodbend"><rect x="-96" y="-96" width="192" height="192" fill="none"/>' +
-      '<g transform="translate(-10 30)">' + who.rod + '</g></g></g>' + who.body +
+      '<g class="lean"><rect x="' + (who.seat[0] - 170) + '" y="' + (who.seat[1] - 190) + '" width="340" height="380" fill="none"/><g transform="translate(10 -30)"><g class="rodbend"><rect x="-112" y="-112" width="224" height="224" fill="none"/>' +
+      '<g transform="translate(-10 30)">' + who.rod + '</g>' + tackle.charms + '</g></g>' + who.body +
       // He thinks he has a bite... and then, nothing.
       '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble bang"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g></g>' +
       '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble huh"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g></g></g>' + who.near +
