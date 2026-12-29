@@ -5051,7 +5051,7 @@
   function flagAt(x, y) {
     var hit = -1;
     // Things to tap in the other scenes: the guard (100), the sniper (101), the slingshot (102), whoever is fishing on the coast (105).
-    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8]].forEach(function (q) {
+    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8], [coastBody() && coastBody().closest('.boatrock').querySelector('image[href*="-far."]'), 105, 0]].forEach(function (q) {
       if (!q[0]) return; var b = q[0].getBoundingClientRect(), pw = Math.max(q[2], (52 - b.width) / 2), ph = Math.max(q[2], (52 - b.height) / 2); if (x >= b.left - pw && x <= b.right + pw && y >= b.top - ph && y <= b.bottom + ph) hit = q[1];
     });
     if (hit >= 0) return hit;
