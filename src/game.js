@@ -646,8 +646,15 @@
     });
   }
   // Focus background: everything but the background fades away until the player taps.
-  function focusBackground() {
+  // With a scene, that background is shown even when another one is playing; after runs when the player comes back.
+  function focusBackground(scene, after) {
     closeSheet();
+    var now = $('seasonBg'), extra = null;
+    if (scene && (now.hidden || now.getAttribute('data-season') !== scene)) {
+      extra = document.createElement('div'); extra.className = 'scenebg pending bgpreview'; extra.setAttribute('data-season', scene);
+      now.parentNode.insertBefore(extra, now.nextSibling); bakeScene(extra, scene);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { extra.classList.remove('pending'); }); });
+    }
     var hint = document.createElement('div');
     hint.id = 'bgFocusHint'; hint.textContent = 'Tap anywhere to come back';
     document.body.appendChild(hint); document.body.classList.add('bgfocus');
@@ -658,6 +665,8 @@
       if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // something in the scene plays instead
       if (e) { e.preventDefault(); e.stopPropagation(); }
       document.body.classList.remove('bgfocus'); hint.remove();
+      if (extra) { extra.classList.add('pending'); setTimeout(function () { extra.remove(); }, 1500); }
+      if (after) after();
       ['pointerdown', 'keydown'].forEach(function (t) { document.removeEventListener(t, back, true); });
       // Swallow the click that follows this tap, so it does not reach the board.
       var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', eat, true); };
@@ -669,13 +678,28 @@
   /* What the player has chosen to see inside a background: { coast: who is out fishing }. */
   var skins = load('unwind.skins', {});
   function skinOf(scene) { var k = skins[scene]; return ANGLERS[k] ? k : ANGLER_ORDER[0]; }
+  var FOCUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2"/></svg>';
+  // Every background that can be customised, each with a small live view of how it looks now.
+  var CUSTOM_SCENES = [{ key: 'coast', name: 'Coast', view: function () { return coastScene().replace('viewBox="0 0 1000 800"', 'viewBox="190 300 640 370"'); }, now: function () { return ANGLERS[skinOf('coast')].name; }, open: function () { coastSheet(); } }];
   function customSheet() {
     var s = sheet('<div class="row"><h2>Customise your backgrounds</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
-      '<h3 class="bgsecret">Coast</h3><p class="note">Choose who is out fishing by the lighthouse.</p>' +
-      '<div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
+      '<p class="note">Choose a background to customise.</p>' +
+      '<div class="scenes">' + CUSTOM_SCENES.map(function (c, i) { return '<button type="button" data-scene="' + i + '">' + c.view() + '<span><b>' + c.name + '</b><small>' + c.now() + '</small><i aria-hidden="true">›</i></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#skinBack').onclick = backgroundSheet;
+    s.querySelectorAll('[data-scene]').forEach(function (b) { b.onclick = CUSTOM_SCENES[+b.getAttribute('data-scene')].open; });
+  }
+  function coastSheet() {
+    var s = sheet('<div class="row"><h2>Coast</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
+      '<button class="bgfocusbtn" id="skinFocus" type="button">' + FOCUS_ICON + 'Focus background</button>' +
+      '<p class="note">Choose who is out fishing by the lighthouse.</p>' +
+      '<div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
+      '<button class="primary" id="skinBack" type="button">Back</button>');
+    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#skinBack').onclick = customSheet;
+    // Coming back returns to this menu, so the next one is a tap away.
+    s.querySelector('#skinFocus').onclick = function () { focusBackground('coast', coastSheet); };
     s.querySelectorAll('[data-skin]').forEach(function (b) {
       b.onclick = function () {
         skins.coast = b.getAttribute('data-skin'); save('unwind.skins', skins); track('skin', { coast: skins.coast });
@@ -691,10 +715,10 @@
       '<button class="bgfocusbtn" id="bgFocus" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2"/></svg>Focus background</button>' +
       '<p class="note">Hides everything but the background, so you can enjoy it. Tap anywhere to come back.</p>' +
       (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : '') +
-      '<button class="typesbtn" id="bgCustom" type="button"><span>Customise your backgrounds<small>Choose who is out fishing on the Coast</small></span><b>›</b></button>');
+      '<button class="typesbtn" id="bgCustom" type="button"><span>Customise your backgrounds<small>Change who and what you see in them</small></span><b>›</b></button>');
     s.querySelector('#bgCustom').onclick = customSheet;
     s.querySelector('#x').onclick = closeSheet;
-    s.querySelector('#bgFocus').onclick = focusBackground;
+    s.querySelector('#bgFocus').onclick = function () { focusBackground(); };
     if (pick) wireBackgrounds(s, function () { bgCycle.waiting = 0; bgCycle.gapUntil = backgroundChoice() === 'default' ? performance.now() + 1 : 0; applyBackgroundNow(); refresh(); });
   }
   function endlessOpts() {
@@ -3341,7 +3365,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.34', BUILD = '2026.12.29-b96';
+  var VERSION = '0.9.1.35', BUILD = '2026.12.29-b97';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5310,6 +5334,7 @@
   window.addEventListener('resize', function () {
     clearTimeout(bakeTimer);
     bakeTimer = setTimeout(function () { var bg = $('seasonBg'), k = bg.getAttribute('data-season'); if (!k || bg.hidden) return; var b = bg.getBoundingClientRect(); if (bg._box !== b.width + 'x' + b.height) bakeScene(bg, k); }, 180);
+    var pv = document.querySelector('.bgpreview'); if (pv) setTimeout(function () { if (pv.isConnected) bakeScene(pv, pv.getAttribute('data-season')); }, 180);
   });
   function seededRows(n, seed, make) {
     var r = E.rng32(seed), out = '';
