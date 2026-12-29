@@ -133,6 +133,7 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .sizes.bgs{grid-template-columns:repeat(3,1fr)}
 .sizes.bgs button:first-child{grid-column:1/-1}
 .bgsecret{margin:14px 0 8px;font-size:1rem}
+.skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 14px}.skins button{padding:0;height:auto;border-radius:16px;overflow:hidden;border:3px solid transparent;background:#1c2759;color:#fff;display:flex;flex-direction:column;text-align:left;cursor:pointer}.skins svg{display:block;width:100%;height:auto}.skins span{padding:7px 10px 9px;font-weight:600;font-size:.92rem;line-height:1.2}.skins small{display:block;font-weight:400;font-size:.78rem;opacity:.85;margin-top:2px}.skins button[aria-pressed=true]{border-color:#ffb93f;box-shadow:0 0 0 2px rgba(255,185,63,.35)}.skins button[aria-pressed=true] span::after{content:'✓';float:right;margin-top:-1.1em;color:#ffc93f}#bgCustom{width:100%;margin-top:14px}
 .sizes.bgs.secret{grid-template-columns:repeat(2,1fr)}.sizes.bgs.secret button:first-child{grid-column:auto}.sizes.bgs.secret button:last-child:nth-child(odd){grid-column:1/-1}
 .sizes.bgs.secret button[disabled]{height:auto;min-height:36px;padding:8px 10px;opacity:1;cursor:default;border-style:dashed;background:transparent;line-height:1.25}.sizes.bgs.secret button[disabled] svg{width:13px;height:13px;margin-right:5px;vertical-align:-1.500px}.sizes.bgs.secret button[disabled] small{display:block;margin-top:3px;font-weight:500;font-size:.72rem;opacity:.85}
 .sizes.bgs.inlevel button,.sizes.seasons.fx button{height:36px}
@@ -177,8 +178,8 @@ body.season #caption.on{left:50%;right:auto;transform:translateX(-50%);width:max
 @keyframes lean{0%,69%{transform:rotate(0)}71%{transform:rotate(-7deg)}76%{transform:rotate(-5deg)}81%,100%{transform:rotate(0)}}
 .bubble{opacity:0;transform-box:fill-box;transform-origin:30% 100%}
 .bubble.bang{animation:bang 15s ease-out infinite}.bubble.huh{animation:huh 15s ease-out infinite}
-@keyframes bang{0%,63.5%{opacity:0;transform:translate(22px,-92px) scale(.3)}65%{opacity:1;transform:translate(22px,-92px) scale(1.1)}66%,71%{opacity:1;transform:translate(22px,-92px) scale(1)}72.5%,100%{opacity:0;transform:translate(22px,-92px) scale(.9)}}
-@keyframes huh{0%,74%{opacity:0;transform:translate(22px,-92px) scale(.3)}75.5%{opacity:1;transform:translate(22px,-92px) scale(1.05)}76.5%,85%{opacity:1;transform:translate(22px,-92px) scale(1)}87%,100%{opacity:0;transform:translate(22px,-92px) scale(.9)}}
+@keyframes bang{0%,63.5%{opacity:0;transform:translate(26px,-103px) scale(.3)}65%{opacity:1;transform:translate(26px,-103px) scale(1.1)}66%,71%{opacity:1;transform:translate(26px,-103px) scale(1)}72.5%,100%{opacity:0;transform:translate(26px,-103px) scale(.9)}}
+@keyframes huh{0%,74%{opacity:0;transform:translate(26px,-103px) scale(.3)}75.5%{opacity:1;transform:translate(26px,-103px) scale(1.05)}76.5%,85%{opacity:1;transform:translate(26px,-103px) scale(1)}87%,100%{opacity:0;transform:translate(26px,-103px) scale(.9)}}
 /* Guiding Light: a dark sea, its own top bar and buttons. Sheets (tutorials, end card) open above it. */
 #guide,#guide2,#guide3{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:#060a1c;color:#eef0ff;font-family:var(--display)}
 #guide .g-top,#guide2 .g-top,#guide3 .g-top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px))}
@@ -5796,6 +5797,9 @@ window.UnwindI18n = (function () {
     'Arrows get different colours, light on dark backgrounds and dark on light ones, so arrows close together are easier to tell apart and to follow.': 'As setas ficam com cores diferentes, claras em fundos escuros e escuras em fundos claros, para ser mais fácil distinguir e seguir as que estão juntas.',
     'Outlined arrows (astigmatism)': 'Setas com contorno (astigmatismo)',
     'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.': 'Todas as setas têm um contorno de outra cor: branco em fundos escuros, quase preto em fundos claros. Ficam mais largas e mais fáceis de distinguir do fundo.',
+    'Customise your backgrounds': 'Personalizar os fundos', 'Choose who is out fishing on the Coast': 'Escolhe quem anda à pesca na Costa', 'Choose who is out fishing by the lighthouse.': 'Escolhe quem anda à pesca junto ao farol.', 'Who is out fishing': 'Quem anda à pesca',
+    'Old captain': 'Velho capitão', 'Varnished launch': 'Lancha envernizada', 'Girl in the raincoat': 'Menina da gabardina', 'Pram dinghy': 'Bote de proa quadrada', 'Gentleman angler': 'Cavalheiro pescador', 'Slim canoe': 'Canoa esguia',
+    'Little fox': 'Raposinha', 'Walnut shell': 'Casca de noz', 'Night ferryman': 'Barqueiro da noite', 'Moonlit gondola': 'Gôndola ao luar', 'Boatman and dog': 'Barqueiro e cão', 'Cabin tug': 'Rebocador com cabine',
     'Less movement': 'Menos movimento', 'Backgrounds stand still and most animations are short or skipped.': 'Os fundos ficam parados e a maioria das animações é curta ou não aparece.',
     'Everything moves. Turn this on if movement on the screen bothers you or makes you dizzy.': 'Tudo se mexe. Liga isto se o movimento no ecrã te incomoda ou te dá tonturas.',
     'Reduce the moon\u2019s shine': 'Reduzir o brilho da lua',
@@ -6813,13 +6817,33 @@ window.UnwindI18n = (function () {
     setTimeout(function () { ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, back, true); }); }, 250);
     track('background_focus', {});
   }
+  /* What the player has chosen to see inside a background: { coast: who is out fishing }. */
+  var skins = load('unwind.skins', {});
+  function skinOf(scene) { var k = skins[scene]; return ANGLERS[k] ? k : ANGLER_ORDER[0]; }
+  function customSheet() {
+    var s = sheet('<div class="row"><h2>Customise your backgrounds</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
+      '<h3 class="bgsecret">Coast</h3><p class="note">Choose who is out fishing by the lighthouse.</p>' +
+      '<div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
+      '<button class="primary" id="skinBack" type="button">Back</button>');
+    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#skinBack').onclick = backgroundSheet;
+    s.querySelectorAll('[data-skin]').forEach(function (b) {
+      b.onclick = function () {
+        skins.coast = b.getAttribute('data-skin'); save('unwind.skins', skins); track('skin', { coast: skins.coast });
+        s.querySelectorAll('[data-skin]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        var bg = $('seasonBg'); if (!bg.hidden && bg.getAttribute('data-season') === 'coast') bakeScene(bg, 'coast');
+      };
+    });
+  }
   function backgroundSheet() {
     // Focusing works everywhere; choosing a background only where the backgrounds rotate.
     var pick = rotating();
     var s = sheet('<div class="row"><h2>Background</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
       '<button class="bgfocusbtn" id="bgFocus" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2"/></svg>Focus background</button>' +
       '<p class="note">Hides everything but the background, so you can enjoy it. Tap anywhere to come back.</p>' +
-      (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : ''));
+      (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : '') +
+      '<button class="typesbtn" id="bgCustom" type="button"><span>Customise your backgrounds<small>Choose who is out fishing on the Coast</small></span><b>›</b></button>');
+    s.querySelector('#bgCustom').onclick = customSheet;
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#bgFocus').onclick = focusBackground;
     if (pick) wireBackgrounds(s, function () { bgCycle.waiting = 0; bgCycle.gapUntil = backgroundChoice() === 'default' ? performance.now() + 1 : 0; applyBackgroundNow(); refresh(); });
@@ -9468,7 +9492,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.31', BUILD = '2026.12.29-b93';
+  var VERSION = '0.9.1.32', BUILD = '2026.12.29-b94';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11453,28 +11477,6 @@ window.UnwindI18n = (function () {
   /* The lighthouse, shared by the coast background and the intro. Its base is at (0, 0) and it stands about
      110 units tall; the stone base reaches 14 units below the ground line so it sits firmly in the hill.
      The lamp's centre is at (0, -85). Every part overlaps the one below it, so nothing floats. */
-  // The old skipper of the coast, seated and looking out over his float: captain's cap, trimmed white beard, navy coat
-  // with brass buttons. (0, 0) is the middle of his boat; his hands meet the rod at (10, -30).
-  function skipper() {
-    return '<path d="M-15 2Q-17 -24 -11 -32Q-6 -39 3 -39Q12 -38.500 14.500 -31Q17 -20 16 2Z" fill="#34509a"/><path d="M-15 2Q-17 -24 -11 -32Q-8.500 -36 -4.500 -37.800Q-9 -24 -7 2Z" fill="#26397a"/>' +
-      '<path d="M-2.500 -40.500H10.500L10.800 -34.500Q4.500 -31.500-3 -34.800Z" fill="#f4ead6"/><path d="M-2.800 -37.500Q4 -35 10.700 -37.500" stroke="#d8c8a8" stroke-width=".8" fill="none"/>' +
-      '<path d="M-3 -36L6.500 -24L5.500 2H9L10.500 -24L11.500 -35L14.300 -32L13 -20L8.500 -22L2 -20L-5.500 -34Z" fill="#26397a"/><g fill="#f0c65a"><circle cx="11.800" cy="-16" r="1.300"/><circle cx="11.800" cy="-9.500" r="1.300"/><circle cx="4" cy="-16" r="1.300"/><circle cx="4" cy="-9.500" r="1.300"/></g>' +
-      // Head: ear, cheek, nose, a contented eye, and the beard.
-      '<circle cx="3.500" cy="-49" r="9.200" fill="#f2c7a0"/><circle cx="-4.500" cy="-48.500" r="2.300" fill="#e3ad84"/><path d="M12 -51.500Q16.300 -49.500 15.200 -47.200Q13.500 -46 11.500 -47Z" fill="#efb68d"/><circle cx="8.500" cy="-46.800" r="2" fill="#ec9c80" opacity=".6"/>' +
-      '<path d="M7 -50.800Q8.700 -52.300 10.500 -50.800" stroke="#3a2a2e" stroke-width="1.200" fill="none" stroke-linecap="round"/><path d="M6.300 -53.500Q8.800 -55 11.300 -53.700" stroke="#f7f4ee" stroke-width="1.500" fill="none" stroke-linecap="round"/>' +
-      '<path d="M-5.500 -52Q-6.500 -44 -2.500 -40Q3 -35 9.500 -37.500Q14.500 -40 13.800 -45.200Q10.500 -46.200 7.500 -44.500Q2 -44 -.5 -48.500Q-2 -52.500-5.500 -52Z" fill="#f7f4ee"/><path d="M-3 -43Q2 -37.500 8.500 -39" stroke="#d5d2dc" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M8 -44.200Q11.500 -47.200 15 -44.800Q12.500 -42.800 8 -44.200Z" fill="#ffffff"/>' +
-      // The cap.
-      '<path d="M-7.500 -54Q-11.500 -61.500-5 -64.500Q4 -67.500 12.500 -63.500Q16.500 -60.500 13 -55.500Z" fill="#fbf8f0"/><path d="M-7.500 -54Q-11.500 -61.500-5 -64.500Q-1 -66-1 -66Q-6 -61-3.500 -54Z" fill="#dcd8e2"/><path d="M-7.500 -56.500Q3 -60 13.500 -56.500L13 -52.500Q3 -55.500-7 -52Z" fill="#1c2854"/><path d="M-7.300 -53.300Q3 -56.500 13.200 -53.600" stroke="#f0c65a" stroke-width="1" fill="none"/><path d="M4.500 -54.800Q13 -55.300 18.500 -51.200Q12 -51.800 5 -52.200Z" fill="#141c3c"/><circle cx="7.500" cy="-59" r="2.300" fill="#f0c65a"/><path d="M7.500 -60.600V-57.400M6 -58.300Q7.500 -56.700 9 -58.300" stroke="#8a6420" stroke-width=".7" fill="none"/>' +
-      // His sleeve, reaching to the rod.
-      '<path d="M-7.500 -33Q-12.500 -20-6.500 -15.500Q0 -13 9.800 -23.500L5.800 -29.500Q.5 -24-1.200 -25Q-.5 -34-7.500 -33Z" fill="#4568bd"/><path d="M-9.300 -21Q-7.500 -15.500-4 -15.200Q2 -15.500 9.800 -23.500" stroke="#26397a" stroke-width="1.100" fill="none" stroke-linecap="round"/><path d="M4.600 -28.600L8.900 -22.500" stroke="#f0c65a" stroke-width="1.500" stroke-linecap="round"/>';
-  }
-  // His boat, bow to the right: varnished mahogany with a cream top strake and brass. The front half covers his legs.
-  function skipperBoat(front) {
-    if (!front) return '<path d="M-72 -14Q-30 -5 6 -5Q46 -6 82 -23L70 -4H-66Z" fill="#4a2413"/><rect x="-30" y="-10" width="62" height="5" rx="2" fill="#c08a54"/>';
-    return '<path d="M-74 -14Q-32 -3.500 6 -3.500Q46 -4.500 84 -24Q80 -3 58 15H-58Q-72 7-74 -14Z" fill="#8c4526"/><path d="M-69.500 1Q-30 8 8 7.500Q44 7 74 -5Q68 6 58 15H-58Q-65.500 10.500-69.500 1Z" fill="#6d3219"/>' +
-      '<path d="M-74 -14Q-32 -3.500 6 -3.500Q46 -4.500 84 -24Q83.300 -19.500 81.500 -15.500Q46 1 6 2Q-34 2-73.200 -8Z" fill="#f3e8d2"/><path d="M-73 -7.500Q-34 2.500 6 2.500Q46 1.500 81.300 -15" stroke="#d9a94e" stroke-width="1.300" fill="none"/><path d="M-70.500 -1Q-30 8 8 7.500Q46 6.500 76 -7" stroke="#a65a34" stroke-width="1.100" fill="none"/>' +
-      '<path d="M-75 -15Q-32 -4.500 6 -4.500Q46 -5.500 85 -25" stroke="#b56a3c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 -25.500L87 -27" stroke="#f0c65a" stroke-width="2.600" stroke-linecap="round"/><circle cx="66" cy="-9" r="1.600" fill="#d9a94e"/><circle cx="-62" cy="-5.500" r="1.600" fill="#d9a94e"/>';
-  }
   function lighthouseArt() {
     return '<path d="M-17 14 V1 Q-17 -3 -13 -3 H13 Q17 -3 17 1 V14 Z" fill="#4a4f78"/><path d="M-17 2 H17" stroke="#5d6390" stroke-width="2"/>' +
       // The tower, slightly tapered, with two red bands and a little door and window.
@@ -11515,6 +11517,7 @@ window.UnwindI18n = (function () {
       '<path d="M0 420Q250 330 520 410T1000 380V460H0Z" fill="#7cc98a"/><rect y="420" width="1000" height="380" fill="url(#pitG)"/>' + mown + '<ellipse cx="500" cy="540" rx="190" ry="40" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>');
   }
   function coastScene() {
+    var who = ANGLERS[skinOf('coast')];
     var stars = '', r = E.rng32(1234);
     for (var i = 0; i < 70; i++) {
       var sx = Math.round(r() * 1000), sy = Math.round(r() * 430), sr = (0.8 + r() * 1.8).toFixed(1);
@@ -11547,20 +11550,20 @@ window.UnwindI18n = (function () {
       '<path d="M712 470 C730 456 744 452 760 452 C776 452 792 455 812 466 L812 480 L712 480 Z" fill="#141b3c"/>' +
       // The fisherman in his boat, gently rocking.
       '<g class="sway"><g transform="translate(470 616)">' +
-      '<ellipse cy="16" rx="78" ry="8" fill="#0a1230" opacity=".7"/>' +
-      skipperBoat(false) +
+      '<ellipse cy="16" rx="86" ry="8" fill="#0a1230" opacity=".7"/>' +
+      who.far +
       // The fisherman leans back a little when he strikes.
-      '<g class="lean">' + skipper() + '</g>' + skipperBoat(true) +
+      '<g class="lean">' + who.body + '</g>' + who.near +
       // Rod, line and float turn together around his hands; the clear square centres them on the hands.
       '<g transform="translate(10 -30)"><g class="rodbend"><rect x="-200" y="-200" width="400" height="400" fill="none"/>' +
-      '<path d="M-9 5.4 L60 -36" stroke="#8a4a26" stroke-width="2.6" stroke-linecap="round"/><path d="M58 -34.8 L110 -66" stroke="#a9653a" stroke-width="1.6" stroke-linecap="round"/><path d="M-9 5.4 L7 -4.2" stroke="#d9b07c" stroke-width="4" stroke-linecap="round"/><circle cx="8.500" cy="-1" r="3.300" fill="#c9a24a"/><circle cx="8.500" cy="-1" r="1.300" fill="#7a5a20"/><g fill="none" stroke="#e2c06a" stroke-width="1"><circle cx="36" cy="-20" r="1.500"/><circle cx="64" cy="-37" r="1.300"/><circle cx="88" cy="-51.500" r="1.200"/></g><path d="M-6 -3.500Q-1 -6.500 3.500 -4.200Q5.500 -1.500 3 1.500Q-2 4.500-6 2.500Z" fill="#f0c29b"/><path d="M-1 -4.800L.8 1.600M1.800 -4.700L3 .6" stroke="#cf9870" stroke-width=".7" stroke-linecap="round"/>' +
+      anglerRod(who) +
       '<g class="floatdip"><path d="M110 -66 Q 140 -10 146 44" stroke="#dfe6ff" stroke-width="1" fill="none" opacity=".7"/>' +
       '<g transform="translate(146 44)"><circle r="5" fill="#fff"/><path d="M-5 -1.5 H5 M-5 1.8 H5" stroke="#d6283a" stroke-width="1.6"/></g></g>' +
       '<ellipse class="biteRing" cx="146" cy="48" rx="12" ry="3.5" fill="none" stroke="#dfe6ff" stroke-width="1.5"/></g></g>' +
       // He thinks he has a bite... and then, nothing.
-      '<g class="bubble bang" transform="translate(22 -92)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
-      '<g class="bubble huh" transform="translate(22 -92)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
-      '<g transform="translate(-52 -8)"><path d="M-8 0V-38Q-8 -46 0 -46Q5 -46 5 -41" stroke="#c9a24a" stroke-width="2.200" fill="none" stroke-linecap="round"/><circle cx="5" cy="-28" r="23" fill="url(#cLamp)"/><path d="M1.500 -36.500L5 -41L8.500 -36.500Z" fill="#c9a24a"/><rect x="0" y="-36.500" width="10" height="14" rx="2" fill="#ffd98a"/><path d="M5 -33.500Q8 -29 5 -25.500Q2 -29 5 -33.500Z" fill="#fff6d8"/><path d="M3.300 -36.500V-22.500M6.700 -36.500V-22.500" stroke="#c9a24a" stroke-width=".8"/><rect x="-1" y="-23" width="12" height="3" rx="1.200" fill="#a67f30"/></g>' +
+      '<g class="bubble bang" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g>' +
+      '<g class="bubble huh" transform="translate(26 -103)"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g>' +
+      who.lamp +
       '</g></g>' +
       coastFish() +
       // Dark rocks along the near shore give the board a calm, deep backdrop.
@@ -12268,6 +12271,112 @@ window.UnwindI18n = (function () {
       o += photoSheet('prise', 20, W, H, r, function (x, y, a) { return C(x, y + top, 1.5 + a * 1.8, '#dfffa0', 'opacity="' + f(0.25 + a * 0.5) + '"'); }, '--g:90;animation-duration:64s');
     }
     return '<svg viewBox="0 ' + top + ' ' + W + ' ' + H + '" preserveAspectRatio="xM' + (port ? 'in' : 'id') + 'YMax slice"' + (port ? ' data-pan="1"' : '') + ' aria-hidden="true"><defs>' + defs + '</defs>' + o + '</svg>';
+  }
+  /* Who is out fishing on the coast. Each one is drawn round (0, 0), the middle of the boat, with the waterline near y = 14 and
+     the hands on the rod at (10, -30). Parts: far (behind the person), body (leans back on a strike), near (hull and
+     anything in front), lamp, rod colours and the skin or paw of the hand. */
+  var ANGLERS = (function () {
+    var P = function (d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + (x ? ' ' + x : '') + '/>'; },
+      L = function (d, c, w, x) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 1.2) + '" stroke-linecap="round" stroke-linejoin="round"' + (x ? ' ' + x : '') + '/>'; },
+      C = function (x, y, r, f, e) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (e ? ' ' + e : '') + '/>'; },
+      E = function (x, y, a, b, f, e) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '"' + (e ? ' ' + e : '') + '/>'; },
+      B = function (x, y, w, h, r, f) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"/>'; },
+      glow = function (x, y, r) { return C(x, y, r || 24, 'url(#cLamp)'); }, INK = '#3a2a2e';
+    // A little bigger than life, grown from the hands so the rod always fits.
+    var big = function (k, s) { return '<g transform="translate(10 -30) scale(' + k + ') translate(-10 30)">' + s + '</g>'; };
+    // Shoulders and chest, turned three quarters to the right, and the near arm bent to the rod.
+    var chest = function (c, d) { return P('M-16 4Q-18.500 -18 -13.500 -28Q-9.500 -36.500 -1 -38.500H8Q15 -36.500 17 -28Q19 -16 17.500 4Z', c) + P('M-16 4Q-18.500 -18 -13.500 -28Q-10.500 -34.500 -5 -37.300Q-10 -22-8 4Z', d); };
+    var arm = function (c, d, cuff) { return P('M-8.500 -33.500Q-15 -21-9 -15.500Q-2 -11.500 9.500 -22.500L4.800 -29.800Q-1 -24.500-2.500 -25.500Q-1 -34.500-8.500 -33.500Z', c) + L('M-12 -21Q-9.500 -15-5 -15Q1.500 -15 9.500 -22.500', d, 1.2) + L('M4.200 -29L9 -22.200', cuff, 3); };
+    // A round face, three quarters to the right.
+    var face = function (s, d, blush) { return C(-6, -49.500, 2.700, d) + C(-5.700, -49.500, 1.300, s) + P('M-6.500 -52Q-6.500 -62 4 -62Q15 -62 15 -51Q15 -39.500 5.500 -39Q-6 -39-6.500 -52Z', s) + E(.8, -45.800, 2.500, 1.700, blush, 'opacity=".6"') + E(12.300, -45.800, 1.900, 1.600, blush, 'opacity=".6"'); };
+    var nose = function (d) { return P('M8.500 -49.500Q12.300 -47.800 10.700 -45.800Q9 -45 7.600 -46.200Z', d); };
+    var eyes = function () { return C(4, -50.300, 1.350, INK) + C(11.300, -50.300, 1.250, INK) + C(4.450, -50.800, .45, '#fff') + C(11.700, -50.800, .4, '#fff'); };
+    var happy = function () { return L('M2.200 -49.800Q4 -51.800 5.800 -49.800M9.800 -49.800Q11.400 -51.600 13 -49.800', INK, 1.300); };
+    var out = {};
+
+    // 1. The captain: a proper full beard, a crisp cap, epaulettes and brass. A varnished launch with a brass bow rail.
+    out.captain = { name: 'Old captain', boat: 'Varnished launch', skin: '#f0c29b', rod: ['#8a4a26', '#a9653a'], reel: '#d9a94e',
+      far: P('M-70 -17Q-30 -6 10 -6Q50 -8 86 -27L72 -4H-66Z', '#4a2413') + B(-34, -13, 14, 9, 3, '#a02f3a') + B(-32, -10, 66, 5, 2, '#c08a54'),
+      body: big(1.14, chest('#35529f', '#25397c') + P('M-4 -41H11.500L12 -34Q4 -30.500-4.500 -34.500Z', '#f4ead6') + L('M-4.300 -37.500Q4 -34.500 11.800 -37.500', '#d8c8a8', .8) +
+        P('M-4.500 -36L6 -22L5.500 4H10L11.500 -22L12.500 -36L16 -31L15 -19L10.500 -21L3 -18.500L-6.500 -33Z', '#25397c') + ['5,-13', '5,-6', '13,-13', '13,-6'].map(function (q) { q = q.split(','); return C(q[0], q[1], 1.500, '#f0c65a'); }).join('') +
+        face('#f2c7a0', '#e3ad84', '#ec8f78') +
+        P('M-7 -51.500Q-9 -41-4 -35.500Q2 -29.500 8 -31Q15.500 -33.500 16.300 -45Q16 -49 14.800 -50Q14.500 -45.500 11 -45.800Q8 -47.500 4.500 -45.500Q-1.500 -44-3 -48.500Q-4 -52.500-7 -51.500Z', '#fbf9f4') + P('M-7 -51.500Q-9 -41-4 -35.500Q0 -31.500 4 -30.800Q-3 -38-4.300 -50.500Z', '#dcd9e4') + L('M2 -38Q5 -34.500 8.500 -35.500M9.500 -39.500Q12.500 -38 13 -41', '#d3cfdc', .9) +
+        P('M9 -46.200Q5.500 -48.500 1.500 -44.500Q5 -41.800 9 -44.200Q12.500 -42.300 15.300 -44.800Q12.500 -48.300 9 -46.200Z', '#ffffff') + L('M7.200 -41.700Q9 -40.700 10.800 -41.700', '#c98a78', 1) + nose('#eab088') + happy() + L('M1.500 -53.300Q4 -55.200 6.300 -53.700M9.500 -53.900Q11.700 -55 13.700 -53.300', '#fbf9f4', 1.700) +
+        P('M-8 -56Q-14 -64-6.500 -68.500Q4 -73 15.500 -67.500Q20.500 -63.500 15.500 -56.500Z', '#fdfbf5') + P('M-8 -56Q-14 -64-6.500 -68.500Q-3 -70-2 -70.200Q-7.500 -64-4 -56Z', '#dcd8e4') + P('M-8 -59.500Q4 -63.500 16 -59.500L15.500 -54.500Q4 -58-7.500 -54Z', '#1c2854') + L('M-7.700 -55.300Q4 -59 15.700 -55.600', '#f0c65a', 1.200) + P('M-1 -56.500Q10 -58.500 18.500 -53.500Q9 -52.800-1 -54Z', '#131a38') + L('M1 -55.300Q9 -56.500 15.500 -53.900', '#4a5a96', .7) +
+        C(5.500, -62.800, 2.900, '#f0c65a') + L('M5.500 -64.700V-60.800M3.700 -62Q5.500 -59.800 7.300 -62M4.500 -63.700H6.500', '#7a5718', .8) +
+        arm('#4667bb', '#22336c', '#f0c65a') + P('M-13.500 -31Q-9 -36.500-3.500 -34.500Q-5 -31-8 -30Z', '#f0c65a') + L('M-13 -30L-13.500 -27.500M-11 -29.700L-11 -27.200M-9 -29.500L-8.700 -27.300', '#f0c65a', 1)),
+      near: P('M-72 -18Q-30 -5 10 -5Q50 -7 88 -28Q86 -3 60 16H-58Q-70 14-70 2Z', '#94492a') + P('M-70 1Q-20 9 14 8Q50 6 79 -8Q72 6 60 16H-58Q-70 14-70 1Z', '#6d3219') + L('M-70.500 -5Q-26 4 12 3.500Q50 2 83 -14M-70 1.500Q-22 10 14 9Q50 7 78 -6', '#b56a3c', 1.100) +
+        P('M-72 -18Q-30 -5 10 -5Q50 -7 88 -28L86.500 -21Q50 -1.500 10 0Q-30 0-71.300 -11.500Z', '#f5ead4') + L('M-73 -18.500Q-30 -5.500 10 -5.500Q50 -7.500 89 -29', '#c07a48', 3) + L('M50 -10V-20M64 -15V-26M78 -23V-34M50 -20Q66 -24 80 -35', '#e2b85c', 1.500) + L('M-71 -11Q-30 .5 10 .5Q50 -1 86 -20.500', '#d9a94e', 1.100) + [-46, -34, -22].map(function (x) { return C(x, 5.500, 2.700, '#d9a94e') + C(x, 5.500, 1.700, '#ffe3a0'); }).join(''),
+      lamp: L('M-62 -14V-50Q-62 -60-52 -60Q-45 -60-45 -54', '#d9a94e', 2.400) + L('M-62 -40Q-56 -42-54 -50', '#d9a94e', 1.300) + glow(-45, -40, 27) + P('M-49.500 -49.500L-45 -54.500L-40.500 -49.500Z', '#d9a94e') + B(-50.500, -49.500, 11, 15, 2, '#ffdf98') + P('M-45 -46Q-41.500 -41-45 -37Q-48.500 -41-45 -46Z', '#fff8e0') + L('M-47.500 -49.500V-34.500M-42.500 -49.500V-34.500', '#d9a94e', .9) + B(-51.500, -35, 13, 3, 1.200, '#b0842f') };
+
+    // 2. The girl in the yellow raincoat. A blunt little pram dinghy, a lantern on a driftwood branch and a bucket.
+    out.raincoat = { name: 'Girl in the raincoat', boat: 'Pram dinghy', skin: '#f3c9a6', rod: ['#6b5138', '#8a6a48'], reel: '#e5544b',
+      far: P('M-64 -20Q0 -2 68 -22L60 -2H-56Z', '#123f46') + B(-28, -11, 60, 5, 2, '#d6a56b'),
+      body: big(1.12, P('M-6 -52Q-17 -46-15 -30Q-14 -19-7 -17Q-6 -30 0 -40Z', '#c9502e') + L('M-10 -42Q-13 -32-10 -22M-6.500 -42Q-9 -32-7 -23', '#a83f22', .9) + chest('#ffc93f', '#e3a423') + L('M8.500 -34Q10 -16 9 3', '#d9981c', 1.100) + [-26, -17, -8].map(function (y) { return B(4.500, y, 7, 2.200, 1.100, '#7a4a20'); }).join('') +
+        face('#f8d5b6', '#ecb996', '#f08a78') + P('M-7.500 -55Q-9 -45-5 -41Q-2 -44-1.500 -50Q4 -52.500 7 -57Q11 -53 15.500 -52.500Q15 -61 4 -62Q-6 -62-7.500 -55Z', '#dc6238') + nose('#f0bb97') + eyes() + L('M2 -53.300Q4 -54.500 5.800 -53.500M9.700 -53.600Q11.500 -54.400 13 -53.200', '#b04a26', 1) + L('M5.800 -43.500Q8.500 -41.300 11 -43.600', INK, 1.200) + [[1.800, -47.700], [3.300, -47], [12, -47.800]].map(function (q) { return C(q[0], q[1], .5, '#cf8a64'); }).join('') +
+        P('M-6.500 -40.500Q4 -35 13.500 -40L15 -34.500Q4 -29-8.500 -35Z', '#ffd65e') + P('M-15 -53Q-9 -54-7.500 -58Q-6 -71 4 -71Q14.500 -71 16 -58.500Q18 -55 23.500 -54.500Q14 -50.500 4 -55Q-7 -51-15 -53Z', '#ffc93f') + P('M-7.500 -58Q-6 -71 4 -71Q-2 -66-2.500 -57Z', '#e3a423') + L('M-7.500 -58.500Q4 -62 16 -58.800', '#d9981c', 1.700) + arm('#ffd65e', '#cf8f18', '#e3a423')),
+      near: P('M-68 -22L-60 -21Q0 -2 62 -23L73 -23Q70 10 42 17H-36Q-64 12-68 -22Z', '#21868b') + P('M-64 -4Q-40 9 4 9Q44 9 69 -5Q63 13 42 17H-36Q-58 13-64 -4Z', '#165f66') + P('M-68 -22L-60 -21Q0 -2 62 -23L73 -23L72 -15L62 -14Q0 6-60 -13L-66.800 -14Z', '#f8f0de') + L('M-58 -15.500Q-52 -9-46 -12Q-40 -5-34 -8.500Q-28 -2-22 -5.500Q-16 0-10 -3Q-3 1 4 -3Q11 1 17 -3.500Q23 0 29 -5.500Q35 -2 40 -8Q46 -5 51 -11.500Q56 -9 61 -15.500', '#ffb93f', 1.500) + L('M-69 -23L-60 -22Q0 -3 62 -24L74 -24', '#d6a56b', 3) + [[-40, 3], [44, 2]].map(function (q) { return [0, 72, 144, 216, 288].map(function (a) { return C((q[0] + 2.700 * Math.cos(a / 57.300)).toFixed(1), (q[1] + 2.700 * Math.sin(a / 57.300)).toFixed(1), 1.900, '#fff'); }).join('') + C(q[0], q[1], 1.600, '#ffc93f'); }).join('') +
+        P('M43 -30H57L55 -15H45Z', '#c7d0dc') + P('M43 -30H47.500L48 -15H45Z', '#97a3b5') + P('M49 -31Q46 -41 52 -45Q50 -39 55 -42Q57 -36 53 -31Z', '#5f9fd0') + E(50, -30, 7, 1.700, '#7f8ca0'),
+      lamp: L('M-56 -14Q-60 -30-53 -42Q-48 -52-36 -54M-54.500 -40Q-62 -46-63 -53M-46 -51.500Q-46 -58-41 -61', '#8a6a48', 3) + P('M-63 -53Q-69 -54-69 -60Q-62 -60-63 -53ZM-41 -61Q-42 -67-36 -69Q-34 -63-41 -61Z', '#7fb35a') + L('M-36 -54V-47', '#d8c8a8', 1) + glow(-36, -38, 24) + E(-36, -46.500, 4, 1.700, '#7a4a20') + P('M-41.500 -45Q-45 -38-41 -31H-31Q-27 -38-30.500 -45Z', '#ffe2a0', 'opacity=".92"') + C(-36, -37, 3.300, '#fff6d8') + B(-42, -32, 12, 3, 1.400, '#7a4a20') };
+
+    // 3. The gentleman angler. A slim canoe curling up at both ends, a wicker creel and a carriage lamp on a wrought-iron crook.
+    out.gentleman = { name: 'Gentleman angler', boat: 'Slim canoe', skin: '#f0c39c', rod: ['#3f2a1c', '#5a3d28'], reel: '#dfe3ea',
+      far: P('M-90 -30Q-50 -4 0 -5Q50 -4 94 -32L70 -2H-66Z', '#1d3a2c') + B(-28, -10, 58, 5, 2, '#caa06a'),
+      body: big(1.12, chest('#f5eee2', '#d9cebb') + P('M-7.500 -36.500Q-10.500 -20-9.500 4H5L7 -22L1 -37.500Z', '#83613f') + P('M12 -37L9 -22L8.500 4H17Q18.500 -18 16 -31Z', '#96724c') + L('M-6 -27H3M-8 -17H5M-9 -7H5M11 -26H16.500M9.500 -16H17.500M9 -6H17.500M-2 -33V3M13.500 -33V3', '#6a4d31', .7) + [-15, -8].map(function (y) { return C(6.800, y, 1.200, '#f0c65a'); }).join('') + L('M9.500 -8Q12 -4 15.500 -7', '#f0c65a', .9) +
+        face('#f2c7a0', '#dda97f', '#ec9478') + P('M-.5 -39.500L6 -36.300L0 -32.500ZM12.500 -39.500L6 -36.300L12.300 -32.500Z', '#b5323e') + C(6, -36.200, 1.700, '#86222c') + P('M-7 -56Q-9 -47-5.500 -44.500Q-3 -47-2.700 -55Z', '#7a4c2a') + nose('#e8b088') + eyes() + L('M1.700 -53.600Q4 -55.300 6 -54M9.700 -54.200Q11.700 -55.200 13.300 -53.700', '#7a4c2a', 1.500) + P('M9 -45.300Q5 -47.300 1 -43.200Q.5 -41.500 2.300 -42Q6 -41.300 9 -43.300Q12 -41.500 14.700 -42.500Q16 -43.500 14.800 -44Q12.500 -47 9 -45.300Z', '#7a4c2a') + L('M6.500 -41Q8.700 -39.800 11 -41.200', '#b5705a', 1) +
+        P('M-9.500 -55.500Q-13 -65-2 -68Q11 -71 16.500 -61Q22 -60 23.500 -55.500Q14 -57.500 6 -56.500Q-3 -55.500-9.500 -55.500Z', '#9a764e') + P('M9 -58Q18 -61.500 23.500 -55.500Q14 -57.500 5 -56.300Z', '#7d5d3b') + L('M-5 -66.500L-3.500 -56M3 -68.700L4.500 -57M10.500 -66.500L9 -58M-10 -61.500Q3 -65.500 16.500 -61', '#6a4d31', .8) + C(2.500, -69, 1.500, '#7d5d3b') + arm('#fcf7ee', '#c9bda8', '#d9cebb') + L('M-7.500 -21L-1.500 -28', '#83613f', 1.800)),
+      near: P('M-98 -44Q-100 -36-93 -31Q-52 -3.500 0 -3.500Q52 -3.500 97 -33Q104 -38 102 -46Q110 -36 101 -27Q88 -2 60 13H-58Q-86 -2-97 -25Q-106 -36-98 -44Z', '#2f6f4e') + P('M-88 -9Q-40 8 0 8Q46 8 90 -10Q78 6 60 13H-58Q-78 5-88 -9Z', '#205039') + L('M-98 -44Q-100 -36-93 -31Q-52 -4 0 -4Q52 -4 97 -33Q104 -38 102 -46', '#d8a761', 2.800) + L('M-94 -23Q-50 2 0 2Q52 2 97 -24', '#f0dcae', 1.300) + P('M-84 -20L-78 -12L-72 -14L-78 -23ZM84 -21L79 -13L73 -14L78 -24Z', '#f0dcae') +
+        P('M34 -21Q34 -25 38 -25H56Q60 -25 60 -21L58 -7H36Z', '#c99a5c') + L('M35 -19H59.500M35.500 -14.500H59M36 -10H58.500M41 -25V-7M47 -25V-7M53 -25V-7', '#9a6f3a', .9) + P('M33 -27H61V-23H33Z', '#8a5f30') + B(45, -25.500, 4, 5, 1, '#5e3e1c'),
+      lamp: L('M-58 -10V-48Q-58 -62-46 -62Q-37 -61-38 -53Q-40 -48-45 -51M-58 -34Q-50 -36-49 -44', '#2a2430', 2.300) + L('M-38.500 -53V-49', '#2a2430', 1.300) + glow(-38.500, -37, 25) + P('M-45 -44L-38.500 -50L-32 -44Z', '#2a2430') + P('M-44.500 -44H-32.500L-34.500 -29H-42.500Z', '#ffdc92') + C(-38.500, -36, 3, '#fff6d8') + L('M-44.500 -44L-42.500 -29H-34.500L-32.500 -44M-38.500 -44V-29', '#2a2430', 1.100) + P('M-41 -29H-36L-38.500 -25Z', '#2a2430') };
+
+    // 5. The fox, in half a walnut shell, with fireflies in a jar on a twig.
+    out.fox = { name: 'Little fox', boat: 'Walnut shell', skin: '#5a3226', rod: ['#6b4a2c', '#86613a'], reel: '#c0392b',
+      far: P('M-62 -13Q0 -1 66 -15L56 2H-54Z', '#5e3c20') + P('M-13 -5Q-40 -4-45 -23Q-48 -40-35 -51Q-32 -46-28 -43Q-26 -47-23 -48Q-14 -36-19 -26Q-22 -19-10 -16Z', '#e6782e') + P('M-35 -51Q-45.500 -43-45.500 -30Q-41 -36-37 -34Q-35 -39-30 -37Q-28 -42-23 -48Q-26 -47-28 -43Q-32 -46-35 -51Z', '#fff3e2') + L('M-39 -22Q-35 -12-24 -10', '#c25f1f', 1.300),
+      body: big(1.1, chest('#3f6e57', '#2c5241') + L('M-10 -22Q4 -17 17.500 -22M-12 -10Q4 -5 18 -10', '#5b8c73', 1.500) +
+        // Ears, then the face: broad cheeks with a white ruff, a short muzzle and a smile.
+        P('M-11 -58Q-12.500 -72-9 -77Q0 -73 4 -64Z', '#e6782e') + P('M8 -64Q14 -73 22 -76Q24 -69 20 -57Z', '#e6782e') + P('M-8 -62Q-9 -70-7.500 -73Q-2 -70 0 -64Z', '#4a2a22') + P('M12.500 -64Q16 -70 20.500 -72.500Q21 -67 18.500 -60.500Z', '#4a2a22') +
+        P('M-12.500 -54Q-12 -66 5.500 -66.500Q22.500 -66 22 -54Q21.500 -48.500 25 -45.500Q18 -44.500 15 -40.500Q10 -36 6.500 -36Q2 -36-3 -40.500Q-7 -44.500-15 -45Q-11.500 -48.500-12.500 -54Z', '#ee8a3c') + P('M-15 -45Q-11.500 -48-11.500 -51.500Q-4 -53.500 3 -46.500Q6 -49.500 9.500 -46.500Q15 -53.500 21.500 -51.500Q21.700 -48 25 -45.500Q18 -44.500 15 -40.500Q10 -36 6.500 -36Q2 -36-3 -40.500Q-7 -44.500-15 -45Z', '#fff5e6') + P('M2 -66.300Q6 -58 9 -66.300Z', '#f7a55a') +
+        P('M3.700 -45.800Q6.500 -47.800 9.300 -45.800Q8.500 -43 6.500 -42.700Q4.500 -43 3.700 -45.800Z', '#2a1a1e') + C(5.500, -45.700, .6, '#8a7a80') + L('M6.500 -42.700V-41.300M2.500 -41.500Q4.500 -39.300 6.500 -41.300Q8.500 -39.300 10.500 -41.500', '#2a1a1e', 1) +
+        E(-2, -52.500, 1.700, 2.200, '#2a1a1e') + E(14, -52.500, 1.700, 2.200, '#2a1a1e') + C(-1.400, -53.300, .7, '#fff') + C(14.600, -53.300, .7, '#fff') + E(-7, -47.500, 2.300, 1.400, '#f29a86', 'opacity=".7"') + E(19, -47.500, 2, 1.400, '#f29a86', 'opacity=".7"') +
+        P('M-8 -40Q5 -31 19 -39.500L20 -33Q6 -25.500-9 -33.500Z', '#d8433c') + L('M-5 -36.500L-4 -32M1 -34L1.500 -30M8 -33.300L8 -29.200M14 -35L14.700 -31', '#fff3e2', 1.300) + P('M-7 -35Q-13 -28-11 -17L-4.500 -18Q-6 -27-1 -32Z', '#b8332d') + L('M-10.500 -20L-5 -21M-10.700 -17L-9.500 -14.500M-7.500 -17.500L-6.800 -15', '#fff3e2', 1.200) + arm('#4d8068', '#25443a', '#5b8c73')),
+      near: P('M-66 -11Q-68 -17-60 -17Q0 -1 64 -18Q72 -18 70 -11Q58 20 4 20Q-54 20-66 -11Z', '#a9713c') + P('M-62 0Q-20 12 6 11Q40 11 65 -1Q50 20 4 20Q-46 20-62 0Z', '#85542a') + L('M-54 -8Q-50 0-43 -1Q-37 -3-35 5Q-33 12-25 10M-28 -1Q-22 6-15 3Q-8 0-5 8Q-3 14 5 13M10 2Q16 9 23 5Q29 1 33 7Q36 11 42 8M44 -4Q47 2 53 -1Q58 -5 60 -9M-14 13Q-8 17 0 16.500', '#6d4320', 1.500) + L('M-61 -14.500Q0 1 65 -15.500', '#d9a566', 4) + L('M-59 -16Q0 -.5 63 -17', '#f0c78c', 1.100),
+      lamp: L('M-55 -12Q-58 -34-52 -50Q-49 -58-43 -60', '#7a5a36', 2.700) + L('M-54.500 -42Q-60 -46-64 -46M-52 -51Q-56 -57-55 -62', '#7a5a36', 1.700) + P('M-64 -46Q-72 -48-73 -55Q-64 -55-64 -46ZM-55 -62Q-60 -68-56 -74Q-50 -68-55 -62ZM-43 -60Q-38 -67-31 -65Q-34 -58-43 -60Z', '#86b85c') + L('M-43 -60V-53', '#d8c8a8', 1) + glow(-43, -41, 25) + B(-47, -54, 8, 3, 1, '#c99a5c') + P('M-47 -51H-39Q-35 -48-35 -43V-35Q-35 -32-38 -32H-48Q-51 -32-51 -35V-43Q-51 -48-47 -51Z', '#cfe8ff', 'opacity=".32"') + L('M-47 -51Q-51 -48-51 -43V-35Q-51 -32-48 -32H-38Q-35 -32-35 -35V-43Q-35 -48-39 -51', '#dff0ff', 1, 'opacity=".8"') + '<g class="twinkle">' + C(-46, -44, 1.700, '#fff2a8') + C(-40, -37, 1.800, '#fff2a8') + '</g><g class="twinkle b">' + C(-41, -45, 1.400, '#ffe27a') + C(-46, -36, 1.500, '#ffe27a') + '</g>' };
+
+    // 7. The night ferryman: a starry cloak, a kind face in warm lantern light, a long boat with curled ends.
+    out.ferryman = { name: 'Night ferryman', boat: 'Moonlit gondola', skin: '#e9b78c', rod: ['#3b2f5c', '#5a4a86'], reel: '#f0c65a',
+      far: P('M-84 -20Q-40 -5 0 -5Q46 -5 90 -24L70 -2H-66Z', '#151238') + B(-28, -10, 58, 5, 2, '#5a4a86'),
+      body: big(1.13, P('M-20 5Q-20 -20-13 -31Q-8 -38 2 -39Q14 -38 18 -29Q22 -16 21 5Z', '#4a3f8c') + P('M-20 5Q-20 -20-13 -31Q-9 -36.500-4 -38Q-12 -20-10 5Z', '#7a5f9c') + L('M-19.500 3Q-19.500 -20-13 -31', '#ffc98a', 1.500) + [[-3, -10, 1.600], [2, -20, 1.100], [13, -14, 1.500], [15, -4, 1], [5, -3, 1.100], [-14, -8, 1], [-13, -19, 1.200]].map(function (q) { var x = q[0], y = q[1], r = q[2]; return P('M' + x + ' ' + (y - 2 * r) + 'L' + (x + .5 * r) + ' ' + (y - .5 * r) + 'L' + (x + 2 * r) + ' ' + y + 'L' + (x + .5 * r) + ' ' + (y + .5 * r) + 'L' + x + ' ' + (y + 2 * r) + 'L' + (x - .5 * r) + ' ' + (y + .5 * r) + 'L' + (x - 2 * r) + ' ' + y + 'L' + (x - .5 * r) + ' ' + (y - .5 * r) + 'Z', '#ffe3a0'); }).join('') +
+        // The hood, the face inside it and a moon for a clasp.
+        P('M-13 -42Q-17 -62-3 -70Q8 -76 11 -72Q9 -69 13 -66Q21 -58 18 -44Q14 -36 5 -36Q-8 -35-13 -42Z', '#4a3f8c') + P('M-13 -42Q-17 -62-3 -70Q-9 -56-6 -40Q-10 -39-13 -42Z', '#7a5f9c') + L('M-13 -43Q-17 -61-3.500 -69.700', '#ffc98a', 1.400) + P('M-5 -49Q-5 -62 5.500 -62Q17 -61.500 16.500 -49Q15.500 -39.500 6 -39Q-4.500 -39-5 -49Z', '#241d52') +
+        P('M-3 -49.500Q-3 -59 6 -59Q15 -59 14.800 -49.500Q14 -41 6.300 -40.500Q-2 -40.500-3 -49.500Z', '#eec197') + P('M-3 -49.500Q-3 -57 3 -58.700Q-.5 -51 1.500 -42Q-2.500 -44-3 -49.500Z', '#ffd9a8') + nose('#dca27a') + happy() + E(1, -45.500, 2.200, 1.500, '#ef8f70', 'opacity=".6"') + E(12.500, -45.500, 1.700, 1.400, '#ef8f70', 'opacity=".6"') + L('M5.500 -43.500Q8 -41.300 10.700 -43.600', INK, 1.200) + P('M-2 -55Q3 -53 6 -58Q9 -53.500 14 -55Q12 -60 6 -60Q0 -60-2 -55Z', '#b9b4d6') +
+        P('M8.500 -37.500A4 4 0 1 1 4.500 -33A3.200 3.200 0 0 0 8.500 -37.500Z', '#f0c65a') + arm('#5c50a4', '#2c2560', '#f0c65a')),
+      near: P('M-98 -52Q-108 -50-106 -40Q-104 -20-88 -6Q-74 14-56 16H58Q84 12 98 -14Q108 -34 104 -52Q100 -64 90 -60Q84 -56 89 -51Q95 -52 95 -44Q95 -28 80 -20Q46 -5 0 -5Q-48 -5-82 -20Q-97 -29-96 -42Q-95 -46-91 -45Q-89 -51-98 -52Z', '#41379a') + P('M-88 -6Q-46 8 0 8Q52 8 94 -8Q80 13 58 16H-56Q-74 14-88 -6Z', '#2d2670') + L('M-96 -42Q-97 -29-82 -20Q-48 -5.500 0 -5.500Q46 -5.500 80 -20Q95 -28 95 -44', '#f0c65a', 2.300) + L('M-90 -12Q-46 1.500 0 1.500Q50 1.500 92 -14', '#8f80dc', 1.200) + P('M66 -9A8 8 0 1 0 76 -1A6.600 6.600 0 0 1 66 -9Z', '#ffe3a0', 'transform="rotate(20 68 -2)"') + [[-52, 2], [-36, 7], [40, 7], [54, 1]].map(function (q) { return C(q[0], q[1], 1.200, '#ffe3a0'); }).join(''),
+      lamp: L('M-92 -46Q-84 -64-68 -62Q-60 -61-60 -56', '#f0c65a', 2.200) + glow(-60, -40, 34) + B(-64, -56, 8, 3, 1.200, '#8a4a2a') + E(-60, -41.500, 11.500, 12.500, '#ffb45c') + E(-60, -41.500, 5, 12.500, '#ffd695') + L('M-70.500 -46.500Q-60 -44-49.500 -46.500M-71.500 -41.500Q-60 -39-48.500 -41.500M-70.500 -36.500Q-60 -34-49.500 -36.500', '#e08f3a', .9) + B(-64, -30, 8, 3, 1.200, '#8a4a2a') + L('M-60 -27V-20M-62 -20H-58', '#d8433c', 1.600) };
+
+    // 8. The boatman and his dog, in a little tug with a lit cabin; the lantern hangs from the cabin roof.
+    out.boatman = { name: 'Boatman and dog', boat: 'Cabin tug', skin: '#e8b48c', rod: ['#8a4a26', '#a9653a'], reel: '#e5544b',
+      far: P('M-78 -16Q-20 -8 20 -10Q60 -14 86 -30L70 -4H-70Z', '#3a2a22') + P('M-74 -12V-52H-34V-8Z', '#fbf4e6') + P('M-74 -12V-52H-67V-10Z', '#ded3bf') + L('M-67 -20H-34', '#ded3bf', 1) + P('M-80 -52Q-56 -66-27 -52Z', '#e5544b') + B(-81, -53.500, 55, 4, 2, '#b93a33') + glow(-50, -37, 22) + B(-62, -46, 22, 17, 3.500, '#caa06a') + B(-60, -44, 18, 13, 2, '#ffdc92') + L('M-51 -44V-31M-60 -37.500H-42', '#caa06a', 1.400) + B(-66, -74, 8, 17, 1.500, '#2d4a7c') + B(-67, -76, 10, 4, 1.500, '#f0c65a') + L('M-62 -80Q-57 -85-62 -91Q-67 -97-61 -103', '#dfe6ff', 2.600, 'opacity=".3"'),
+      body: big(1.14, chest('#f1e7d4', '#d3c5ab') + L('M-13 -24Q3 -19 17.500 -24M-15 -4Q3 1 17.500 -4', '#ddcfb4', 1.300, 'stroke-dasharray="2.500 2"') + P('M-6.500 -21Q4 -17 15 -21L16.500 4H-8.500Z', '#2f5a96') + P('M-6 -36.500L-1.500 -37.800L1.500 -20L-3 -20.500ZM11.500 -37.500L15 -35.500L14 -20L10 -19.500Z', '#2f5a96') + C(-.7, -19, 1.500, '#f0c65a') + C(12, -18.700, 1.500, '#f0c65a') + B(2, -14, 8.500, 7, 1.500, '#24477a') +
+        face('#ecbc94', '#d79c72', '#e8806a') + P('M-4.500 -41Q4 -36.500 12.500 -40.500L13.500 -35Q4 -31-6 -35.500Z', '#e2d5bc') +
+        P('M-7 -53Q-8.500 -42-3.500 -37.500Q4 -32.500 10.500 -36Q16 -40 15.700 -51Q14 -51.500 13.700 -47Q11.500 -46.500 9 -47.200Q5 -46.700 1 -46Q-3 -47-3.200 -53Z', '#b5562a') + P('M-7 -53Q-8.500 -42-3.500 -37.500Q-1.500 -36 .5 -35.300Q-4 -42-4.300 -53Z', '#94431f') + P('M9 -46.500Q5 -48.300 1.500 -45Q5 -42.500 9 -44.500Q12.500 -42.800 15 -45.200Q12.500 -48 9 -46.500Z', '#cb6a38') + L('M6.300 -42Q8.700 -40 11.200 -42.200', '#fff3e2', 1.500) + nose('#dca27a') + eyes() + L('M1.500 -53.500Q4 -55.300 6.200 -53.800M9.600 -54Q11.600 -55.200 13.600 -53.500', '#94431f', 1.600) +
+        P('M-8.500 -57Q-9.500 -73 4 -73.500Q17.500 -73 17 -57.500Z', '#c8433b') + P('M-8.500 -57Q-9.500 -70-1 -72.700Q-5.500 -66-4.500 -57Z', '#a2322c') + L('M1 -72.500V-61M6 -73V-61M11 -71.500V-61', '#a2322c', .9) + P('M-10 -54.500Q4 -60 18.500 -55L18 -61Q4 -65.500-9.700 -60.500Z', '#dd5a50') + L('M-6 -56.500V-60.700M-1 -57.800V-62M4 -58.300V-62.500M9 -58V-62.200M14 -56.800V-61', '#b93a33', 1) + arm('#f8f0e0', '#c3b496', '#ddcfb4')),
+      near: '<g transform="translate(54 -14)">' + P('M-13 6Q-15 -12-5 -17Q7 -17 9 6Z', '#fff5e6') + P('M-13 6Q-15 -12-5 -17Q-9 -6-6 6Z', '#e2cfb2') + P('M-9 -6Q-14 -4-12.500 4H-6Q-5 -4-9 -6Z', '#b5733c') + E(0, -23, 10.500, 9.500, '#fff5e6') + P('M-10.500 -24Q-10 -33 0 -32.500Q-2 -26-4.500 -21Q-8 -20-10.500 -24Z', '#b5733c') + P('M-8 -30Q-17 -30-16.500 -17Q-13 -13-10 -18Q-9.500 -24-6 -27Z', '#8f552a') + P('M6 -31Q14 -31 14 -20Q12 -16.500 9.500 -20Q9.500 -26 5 -28.500Z', '#8f552a') + E(4, -19.500, 4.700, 3.400, '#fffaf2') + E(4.600, -21.500, 2, 1.500, '#2a1a1e') + L('M4.500 -20V-18.500M1.700 -18.200Q3.200 -16.800 4.500 -18.400Q6 -16.800 7.500 -18.200', '#2a1a1e', .9) + P('M3.300 -17.300H6.200Q6.500 -14 4.700 -13.700Q3 -14 3.300 -17.300Z', '#f07a7a') + C(-1.500, -24.500, 1.300, '#2a1a1e') + C(7.500, -24.500, 1.200, '#2a1a1e') + L('M-9 -13.500Q0 -10 8 -13.500', '#e5544b', 2.500) + C(.5, -10.500, 1.700, '#f0c65a') + '</g>' +
+        P('M-82 -18Q-20 -7 20 -9Q60 -13 92 -34Q92 -2 66 17H-64Q-82 10-82 -18Z', '#33548c') + P('M-79 3Q-20 11 20 10Q58 8 86 -6Q79 10 66 17H-64Q-76 12-79 3Z', '#c8433b') + L('M-80 2Q-20 10.500 20 9.500Q58 7.500 87 -7', '#fbf4e6', 1.700) + L('M-83 -18.500Q-20 -7.500 20 -9.500Q60 -13.500 93 -35', '#caa06a', 4) + L('M-82 -9Q-20 1 20 -.5Q60 -4 91 -22', '#253f6e', 1.200) + P('M-24 -2.500A7.500 7.500 0 1 0 -9 -2.500A7.500 7.500 0 1 0 -24 -2.500ZM-20.300 -2.500A3.800 3.800 0 1 1 -12.700 -2.500A3.800 3.800 0 1 1 -20.300 -2.500Z', '#fff', 'transform="translate(0 5)" fill-rule="evenodd"') + L('M-22.300 -.5A5.700 5.700 0 0 1 -18.500 -2.800M-10.700 -.5A5.700 5.700 0 0 0 -14.500 -2.800M-22.300 5A5.700 5.700 0 0 0 -18.500 7.700M-10.700 5A5.700 5.700 0 0 1 -14.500 7.700', '#e5544b', 3.600) + [44, 58].map(function (x, i) { return C(x, -i * 5, 3.300, '#f0c65a') + C(x, -i * 5, 2.200, '#ffe9b0'); }).join(''),
+      lamp: L('M-28 -51.500V-46', '#7a5718', 1.500) + glow(-28, -36, 24) + P('M-32.500 -42L-28 -46.500L-23.500 -42Z', '#d9a94e') + B(-32.500, -42, 9, 11, 1.500, '#ffdf98') + C(-28, -36.500, 2.400, '#fff8e0') + B(-33.500, -31.500, 11, 2.600, 1, '#b0842f') };
+    return out;
+  })();
+  var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman'];
+  function anglerRod(a) {
+    var c = a.rod, s = a.skin;
+    return '<path d="M-9 5.400L60 -36" stroke="' + c[0] + '" stroke-width="2.700" stroke-linecap="round"/><path d="M58 -34.800L110 -66" stroke="' + c[1] + '" stroke-width="1.600" stroke-linecap="round"/><path d="M-9 5.400L7 -4.200" stroke="#d9b07c" stroke-width="4" stroke-linecap="round"/><circle cx="9" cy="-.500" r="3.500" fill="' + a.reel + '"/><circle cx="9" cy="-.500" r="1.400" fill="#3a2a20"/><g fill="none" stroke="#e2c06a" stroke-width="1"><circle cx="36" cy="-20" r="1.500"/><circle cx="64" cy="-37" r="1.300"/><circle cx="88" cy="-51.500" r="1.200"/></g>' +
+      '<path d="M-7 -4Q-1.500 -7.500 4 -4.700Q6.500 -1.500 3.500 2Q-2 5.500-7 3Z" fill="' + s + '"/><path d="M-1 -5.500L1 2M2.200 -5.200L3.500 .8" stroke="#000" stroke-opacity=".22" stroke-width=".800" stroke-linecap="round"/>';
+  }
+  // A still picture of one of them, for the menu. id keeps the gradient names apart.
+  function anglerPicture(key) {
+    var a = ANGLERS[key], g = 'ag-' + key;
+    return '<svg viewBox="-112 -112 280 152" aria-hidden="true"><defs><radialGradient id="' + g + '"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect x="-112" y="-112" width="280" height="152" fill="#1c2759"/><rect x="-112" y="-112" width="280" height="66" fill="#263168"/><path d="M-112 -14Q-40 -18 28 -14T168 -14M-112 26Q-40 22 28 26T168 26" fill="none" stroke="#b8c6ff" stroke-width="1.500" opacity=".2"/><ellipse cy="16" rx="88" ry="8" fill="#0a1230" opacity=".6"/>' +
+      (a.far + a.body + a.near + '<g transform="translate(10 -30)">' + anglerRod(a) + '<path d="M110 -66Q140 -10 146 44" stroke="#dfe6ff" stroke-width="1" fill="none" opacity=".7"/><circle cx="146" cy="44" r="5" fill="#fff"/><path d="M141.500 42.500H150.500M141.500 45.800H150.500" stroke="#d6283a" stroke-width="1.600"/></g>' + a.lamp).replace(/url\(#cLamp\)/g, 'url(#' + g + ')') + '</svg>';
   }
 
   function seasonScene(season) {

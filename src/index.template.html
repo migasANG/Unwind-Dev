@@ -131,6 +131,7 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint){op
 .sizes.bgs{grid-template-columns:repeat(3,1fr)}
 .sizes.bgs button:first-child{grid-column:1/-1}
 .bgsecret{margin:14px 0 8px;font-size:1rem}
+.skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 14px}.skins button{padding:0;height:auto;border-radius:16px;overflow:hidden;border:3px solid transparent;background:#1c2759;color:#fff;display:flex;flex-direction:column;text-align:left;cursor:pointer}.skins svg{display:block;width:100%;height:auto}.skins span{padding:7px 10px 9px;font-weight:600;font-size:.92rem;line-height:1.2}.skins small{display:block;font-weight:400;font-size:.78rem;opacity:.85;margin-top:2px}.skins button[aria-pressed=true]{border-color:#ffb93f;box-shadow:0 0 0 2px rgba(255,185,63,.35)}.skins button[aria-pressed=true] span::after{content:'✓';float:right;margin-top:-1.1em;color:#ffc93f}#bgCustom{width:100%;margin-top:14px}
 .sizes.bgs.secret{grid-template-columns:repeat(2,1fr)}.sizes.bgs.secret button:first-child{grid-column:auto}.sizes.bgs.secret button:last-child:nth-child(odd){grid-column:1/-1}
 .sizes.bgs.secret button[disabled]{height:auto;min-height:36px;padding:8px 10px;opacity:1;cursor:default;border-style:dashed;background:transparent;line-height:1.25}.sizes.bgs.secret button[disabled] svg{width:13px;height:13px;margin-right:5px;vertical-align:-1.500px}.sizes.bgs.secret button[disabled] small{display:block;margin-top:3px;font-weight:500;font-size:.72rem;opacity:.85}
 .sizes.bgs.inlevel button,.sizes.seasons.fx button{height:36px}
@@ -175,8 +176,8 @@ body.season #caption.on{left:50%;right:auto;transform:translateX(-50%);width:max
 @keyframes lean{0%,69%{transform:rotate(0)}71%{transform:rotate(-7deg)}76%{transform:rotate(-5deg)}81%,100%{transform:rotate(0)}}
 .bubble{opacity:0;transform-box:fill-box;transform-origin:30% 100%}
 .bubble.bang{animation:bang 15s ease-out infinite}.bubble.huh{animation:huh 15s ease-out infinite}
-@keyframes bang{0%,63.5%{opacity:0;transform:translate(22px,-92px) scale(.3)}65%{opacity:1;transform:translate(22px,-92px) scale(1.1)}66%,71%{opacity:1;transform:translate(22px,-92px) scale(1)}72.5%,100%{opacity:0;transform:translate(22px,-92px) scale(.9)}}
-@keyframes huh{0%,74%{opacity:0;transform:translate(22px,-92px) scale(.3)}75.5%{opacity:1;transform:translate(22px,-92px) scale(1.05)}76.5%,85%{opacity:1;transform:translate(22px,-92px) scale(1)}87%,100%{opacity:0;transform:translate(22px,-92px) scale(.9)}}
+@keyframes bang{0%,63.5%{opacity:0;transform:translate(26px,-103px) scale(.3)}65%{opacity:1;transform:translate(26px,-103px) scale(1.1)}66%,71%{opacity:1;transform:translate(26px,-103px) scale(1)}72.5%,100%{opacity:0;transform:translate(26px,-103px) scale(.9)}}
+@keyframes huh{0%,74%{opacity:0;transform:translate(26px,-103px) scale(.3)}75.5%{opacity:1;transform:translate(26px,-103px) scale(1.05)}76.5%,85%{opacity:1;transform:translate(26px,-103px) scale(1)}87%,100%{opacity:0;transform:translate(26px,-103px) scale(.9)}}
 /* Guiding Light: a dark sea, its own top bar and buttons. Sheets (tutorials, end card) open above it. */
 #guide,#guide2,#guide3{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:#060a1c;color:#eef0ff;font-family:var(--display)}
 #guide .g-top,#guide2 .g-top,#guide3 .g-top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px))}
