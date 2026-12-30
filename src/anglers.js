@@ -19,6 +19,13 @@
     gon: { body: 310, far: 1141, torso: [0, 153, 310, 209], head: [18, 0, 231, 204] },
     tug: { body: 291, far: 1201, torso: [0, 198, 291, 237], head: [35, 0, 211, 257], lids: [131, 108, 92, 44], pup: [883, 375, 176, 151], dog: [845, 481, 178, 142], tail: [812, 559, 46, 26] }
   };
+  // The four newer ones (tools/skins/cutnew.py): every part of a picture as [x, y, width, height] in the pixels of that picture.
+  var ANGLER_CUT = {
+    pir: { flag: [850, 74, 893, 434], charm: [2271, 598, 187, 298], rod: [1673, 433, 935, 671], torso: [1228, 949, 570, 650], head: [1122, 566, 534, 497], lids: [1510, 798, 59, 82], wing: [803, 1075, 251, 238], parrot: [706, 1035, 436, 480], poll: [858, 792, 318, 284], plid: [1022, 932, 64, 83], far: [35, 32, 2243, 1882], near: [1184, 1392, 671, 262], float: [98, 23, 874, 1111] },
+    wiz: { charm: [1991, 477, 92, 298], charm1: [2233, 334, 111, 286], charm2: [2395, 252, 91, 250], rod: [1481, 143, 1178, 906], torso: [783, 844, 802, 595], head: [725, 257, 805, 796], lids: [1162, 642, 158, 103], owl: [447, 1035, 390, 338], hoot: [557, 895, 266, 218], olid: [656, 968, 143, 81], far: [28, 101, 2243, 1711], near: [758, 1332, 892, 247], float: [44, 22, 742, 762] },
+    ali: { rod: [1060, 254, 699, 436], torso: [706, 378, 479, 387], head: [770, 77, 277, 389], lids: [863, 278, 184, 119], far: [25, 15, 1695, 1086], near: [684, 676, 493, 161], float: [25, 21, 685, 552] },
+    ice: { rod1: [1101, 742, 344, 249], kid1: [817, 841, 420, 361], head1: [811, 567, 399, 348], lids1: [998, 735, 125, 61], float1: [1363, 1214, 94, 119], rod2: [1558, 748, 333, 262], kid2: [1729, 849, 433, 354], head2: [1764, 588, 372, 348], lids2: [1845, 755, 121, 57], float2: [1575, 1220, 96, 119], far: [44, 37, 3091, 1603], lip: [1274, 1316, 483, 41] }
+  };
   // The angle of each pose in the strips of the fox's ears: below 0 is away from the middle of the head.
   var ANGLER_EARS = [-44, -39, -34, -29, -24, -20, -16, -12.5, -9, -6, -3, 0, 3, 6, 9, 12.5, 16, 20, 24];
   var ANGLER_EYES = { cap: [[168, 147], [221, 144]], girl: [[192, 142], [246, 138]], gent: [[173, 135], [228, 131]], fox: [[206, 163], [292, 163]], tug: [[148, 133], [205, 130]] };
@@ -66,31 +73,132 @@
     add('boatman', 'tug', 'Boatman and dog', 'Cabin tug', .46, 98, -72, 200, [-49, -118], [-53, 38], [18, .4, .7, 5], 48, .45, [-237, -37, 32]);
     return out;
   })();
-  var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman'];
+  /* The four newer ones. ox, oy, k place the picture in the scene: x = ox + k * pixel. hand: the fist that holds the rod;
+     tip: the end of the rod; neck: where the head turns; ring: where the float hangs, wl: where the water cuts it (float pixels). */
+  var ANGLER_NEW = {
+    pirate: { pic: 'pir', name: 'Pirate', boat: 'Treasure ship', k: .082, ox: -116.5, oy: -132.2, hand: [1722, 1030], tip: [2572, 482], neck: [1488, 1017], head: [1480, 590], seat: [1500, 1500], move: [16, .6, .9, 5], drift: 13, glow: .85,
+      fl: { k: .034, ring: [526, 30], wl: 1040 }, mid: 1160, half: 906, wy: 1862, lamps: [[380, 720, 27, .8], [280, 1280, 17, .4], [554, 1290, 17, .4]], eyes: [[1541, 842]], charms: [['charm', 2361, 600]] },
+    wizard: { pic: 'wiz', name: 'Wizard', boat: 'Enchanted boat', k: .078, ox: -101, oy: -117.6, hand: [1500, 977], tip: [2618, 184], neck: [1203, 934], head: [1230, 290], seat: [1200, 1400], move: [17, .65, 1, 5], drift: 16, glow: .4,
+      fl: { k: .054, ring: [455, 30], wl: 742 }, mid: 1040, half: 900, wy: 1772, lamps: [[525, 630, 27, .7], [405, 1590, 18, .6], [1655, 1590, 18, .6]], eyes: [[1195, 702], [1290, 688]], charms: [['charm', 2033, 488], ['charm1', 2287, 347], ['charm2', 2440, 262]] },
+    alien: { pic: 'ali', name: 'Alien', boat: 'Flying saucer', k: .094, ox: -92, oy: -307, hand: [1120, 590], tip: [1727, 300], neck: [918, 445], head: [900, 90], seat: [900, 700], move: [15, 1.3, 3.2, 4], drift: 6, glow: .6,
+      fl: { k: .064, ring: [370, 10], wl: 520 }, mid: 900, half: 480, lamps: [], eyes: [[918, 338], [1004, 350, 20]], charms: [] },
+    igloo: { pic: 'ice', name: 'Igloo', boat: 'Ice floe', k: .105, ox: -137, oy: -146.5, hand: [1150, 950], tip: [1415, 770], neck: [1055, 890], head: [1040, 540], seat: [1500, 1200], move: [17, .22, .7, 0], drift: 0, glow: 0,
+      fl: { k: .105, ring: [0, 0], wl: 80 }, mid: 1590, half: 1500, lamps: [[430, 470, 34, .85], [725, 1065, 26, .7], [1480, 820, 38, .3]], charms: [] }
+  };
+  // The two children on the ice: hand, tip of the rod, ring of the float, neck, eyes; the second one is half a round behind.
+  var ICE_KIDS = [{ hand: [1150, 950], tip: [1415, 774], ring: [1410, 1222], neck: [1055, 890], eyes: [[1020, 768], [1100, 766]], side: 1 }, { hand: [1810, 945], tip: [1582, 778], ring: [1623, 1228], neck: [1910, 895], eyes: [[1865, 785], [1945, 785]], side: -1 }];
+  function newAngler(key, lift) {
+    var c = ANGLER_NEW[key], cut = ANGLER_CUT[c.pic], k = c.k, ox = c.ox, oy = lift === undefined ? c.oy : -lift - 1090 * k, n = function (v) { return +v.toFixed(2); };
+    var X = function (x) { return n(ox + x * k); }, Y = function (y) { return n(oy + y * k); }, T = 'transform="translate(' + ox + ' ' + n(oy) + ') scale(' + k + ')"';
+    var im = function (l) { var q = cut[l]; return '<image href="bg/coast-' + c.pic + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; };
+    var g = function (cls, art, more) { return '<g class="' + cls + '"' + (more || '') + '>' + art + '</g>'; };
+    var smile = function (eyes, W, s) { return '<path d="' + eyes.map(function (e) { var w = e[2] || W; return 'M' + (e[0] - w) + ' ' + (e[1] + w * .4) + 'Q' + e[0] + ' ' + (e[1] - w * 1.25) + ' ' + (e[0] + w) + ' ' + (e[1] + w * .4); }).join('') + '" fill="none" stroke="#1a0d14" stroke-width="' + s + '" stroke-linecap="round"/>'; };
+    var lamp = function (q, o, r) { return '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="' + n(q[2] * (r || 1)) + '" fill="url(#cLamp)" opacity="' + o + '"/>'; };
+    // Something small that turns to look about now and then, around a point: [x, y], degrees, seconds.
+    var look = function (at, a, t, art) { return '<g class="anlook" style="--x:' + at[0] + 'px;--y:' + at[1] + 'px;--a:' + a + 'deg;animation-duration:' + t + 's">' + art + '</g>'; };
+    var hand = [X(c.hand[0]), Y(c.hand[1])], tip = [n((c.tip[0] - c.hand[0]) * k), n((c.tip[1] - c.hand[1]) * k)], own = ' data-ox="' + ox + '" data-oy="' + n(oy) + '" data-k="' + k + '"';
+    var out = { name: c.name, boat: c.boat, hand: hand, tip: tip, seat: [X(c.seat[0]), Y(c.seat[1])], move: { t: c.move[0], rock: c.move[1], bob: c.move[2], lean: c.move[3] }, say: [X(c.head[0]) + 6, Y(c.head[1]) - 19], glow: c.glow, reel: 0, box: [400, 430], fit: [1, 0, 0] };
+    var f = c.fl, q = cut.float, wx = X(c.mid), w = n(c.half * k), wy = c.wy ? Y(c.wy) : 22;
+    if (q) {
+      out.wlf = n((f.wl - f.ring[1]) * f.k); out.fw = n(q[2] * f.k); out.fh = n((q[1] + q[3] - f.ring[1]) * f.k); out.fl = [n(hand[0] + tip[0] + c.drift), 23];
+      out.float = '<image href="bg/coast-' + c.pic + '-float.webp" x="' + n((q[0] - f.ring[0]) * f.k) + '" y="' + n((q[1] - f.ring[1]) * f.k) + '" width="' + out.fw + '" height="' + n(q[3] * f.k) + '" preserveAspectRatio="none"/>';
+    }
+    out.charms = c.charms.map(function (h) { var b = cut[h[0]]; return { at: [n((h[1] - c.hand[0]) * k), n((h[2] - c.hand[1]) * k)], art: '<image href="bg/coast-' + c.pic + '-' + h[0] + '.webp" x="' + n((b[0] - h[1]) * k) + '" y="' + n((b[1] - h[2]) * k) + '" width="' + n(b[2] * k) + '" height="' + n(b[3] * k) + '" preserveAspectRatio="none"/>' + (key === 'pirate' ? '<circle cy="15" r="14" fill="url(#cLamp)" opacity=".7"/>' : ''), len: Math.ceil((b[1] + b[3] - h[2]) * k) + 8 }; });
+    out.wl = [wx, wy];
+    out.front = '<path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800A' + n(w + 12) + ' 6.500 0 0 1 ' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'Z" fill="#142463" opacity=".72"/><path d="M' + n(wx - w - 9) + ' ' + n(wy - 2.4) + 'q' + n(w * .5) + ' 3.400 ' + n(w + 9) + ' 1.200t' + n(w + 9) + ' -.800" fill="none" stroke="#86a5f2" stroke-width="1.300" stroke-linecap="round" opacity=".55"/>';
+    out.water = '<ellipse cx="' + wx + '" cy="' + n(wy - .5) + '" rx="' + n(w + 15) + '" ry="5" fill="none" stroke="#86a5f2" stroke-width="2" opacity=".5"/><ellipse cx="' + wx + '" cy="' + wy + '" rx="' + w + '" ry="4" fill="#0a1230" opacity=".7"/><path d="M' + n(wx - 50) + ' ' + n(wy + 6) + 'h38M' + n(wx + 6) + ' ' + n(wy + 9) + 'h26" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".5"/>';
+    var back = c.lamps.map(function (l, i) { return lamp(l, l[3], i ? 1 : 1.15); }).join(''), shine = c.lamps.map(function (l, i) { return '<g class="twinkle' + ['', ' b', ' c'][i % 3] + '">' + lamp(l, .45, .75) + '</g>'; }).join('');
+    var person = function (extra) { return '<g ' + T + '><g class="apAll" data-pic="' + c.pic + '">' + im('torso') + g('apHd', im('head') + g('apShut', im('lids') + smile(c.eyes, key === 'alien' ? 34 : 24, key === 'alien' ? 14 : 12), ' opacity="0"') + (extra || '')) + '</g></g>'; };
+    out.rod = '<g ' + T + '>' + (cut.rod ? im('rod') : '') + '</g>'; out.near = '<g class="apNear">' + (cut.near ? '<g ' + T + '>' + im('near') + '</g>' : '') + '</g>';
+    if (key === 'pirate') {
+      // The flag: fourteen strips, each a moment behind the one before it, swinging more the further they are from the mast.
+      var F = cut.flag, N = 14, flag = '';
+      for (var i = 0; i < N; i++) { var u = i / (N - 1), x = F[0] + F[2] * i / N, ww = F[2] / N + 1.5; flag += '<g class="anflag" style="--a:' + n(24 * Math.pow(u, 1.1)) + 'px;animation-delay:' + n(-3 + i * .1) + 's"><svg x="' + n(x) + '" y="' + F[1] + '" width="' + n(ww) + '" height="' + F[3] + '" viewBox="' + n(x) + ' ' + F[1] + ' ' + n(ww) + ' ' + F[3] + '" overflow="hidden">' + im('flag') + '</svg></g>'; }
+      var bird = g('apBird', '<g transform="translate(2210 0) scale(-1 1)">' + g('apWing2', im('wing'), ' opacity="0"') + '</g>' + im('parrot') + g('apWing', im('wing')) + look([1052, 1066], -9, 9, g('apPoll', im('poll') + g('apPlid', im('plid') + smile([[1053, 975]], 20, 9), ' opacity="0"'))));
+      out.far = '<g class="apBack">' + back + '</g><g class="apFar"' + own + ' ' + T + '>' + g('apFlag', flag) + im('far') + bird + '</g>' + shine;
+      out.body = person(); out.fit = [.92, 0, 2];
+    } else if (key === 'wizard') {
+      var gem = function (x, y, r, cl) { return '<g class="twinkle' + cl + '"><circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + r + '" fill="url(#cGem)"/></g>'; };
+      out.far = '<radialGradient id="cGem"><stop offset="0" stop-color="#e2b3ff" stop-opacity=".85"/><stop offset=".5" stop-color="#a45cff" stop-opacity=".35"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient><g class="apBack">' + back + '</g><g class="apFar"' + own + ' ' + T + '>' + im('far') + g('apOwl', im('owl') + look([692, 1092], 13, 11, g('apHoot', im('hoot') + g('apOlid', im('olid') + smile([[690, 1008], [768, 1006]], 20, 9), ' opacity="0"')))) + '</g>' + shine + gem(526, 632, 15, ' b') + gem(432, 1072, 12, '') + gem(2125, 1170, 13, ' c');
+      out.body = person(); out.near = '<g class="apNear"><g ' + T + '>' + im('near') + '</g>' + gem(1130, 1553, 17, ' b') + '</g>'; out.fit = [.98, 0, 1];
+    } else if (key === 'alien') {
+      var m = X(900), top = Y(1040), L = 22 - top, W = 47, rings = '';
+      for (var j = 0; j < 4; j++) rings += '<g class="anring" style="--h:' + n(L) + 'px;animation-delay:' + n(-j * 1.1) + 's"><ellipse rx="' + W + '" ry="7" fill="none" stroke="#b6fff0" stroke-width="1.600"/></g>';
+      var beam = '<linearGradient id="cUfo" x2="0" y2="1"><stop offset="0" stop-color="#9dffd8" stop-opacity=".62"/><stop offset="1" stop-color="#4fc3e8" stop-opacity=".05"/></linearGradient><radialGradient id="cGreen"><stop offset="0" stop-color="#eaffc0" stop-opacity=".95"/><stop offset=".4" stop-color="#8dff4a" stop-opacity=".45"/><stop offset="1" stop-color="#5de02a" stop-opacity="0"/></radialGradient><g class="anbeam"><path d="M' + n(m - 23) + ' ' + top + 'L' + n(m - W) + ' 22Q' + m + ' 31 ' + n(m + W) + ' 22L' + n(m + 23) + ' ' + top + 'Z" fill="url(#cUfo)"/></g><g transform="translate(' + m + ' ' + n(top + 4) + ')">' + rings + '</g>';
+      var green = function (x, y, r, i) { return '<g class="anblink" style="animation-delay:' + n(-i * .5) + 's"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#cGreen)"/></g>'; };
+      out.far = '<g class="apBack">' + beam + '</g><g class="apFar"' + own + ' ' + T + '>' + im('far') + '</g>';
+      out.body = person(green(808, 117, 78, 0) + green(1002, 119, 78, 2));
+      out.near = '<g class="apNear"><g ' + T + '>' + im('near') + [[293, 766], [689, 806], [1273, 862], [1574, 902]].map(function (e, i) { return green(e[0], e[1], 130, i); }).join('') + '</g>' + lamp([900, 1035, 26], .5) + '</g>';
+      // Everything hangs in the air: it sways about the middle of the saucer, and only its light touches the sea.
+      out.wl = [m, Y(700)]; out.box = [400, 2 * (22 - Y(700)) + 90]; out.front = ''; out.hang = Math.max(52, (out.fl[1] - (hand[1] + tip[1])) - out.wlf - 84);
+      out.water = '<ellipse cx="' + m + '" cy="23" rx="' + (W + 11) + '" ry="7.500" fill="none" stroke="#86a5f2" stroke-width="1.600" opacity=".4"/><ellipse cx="' + m + '" cy="23" rx="' + W + '" ry="6" fill="#6fe3e0" opacity=".16"/><ellipse cx="' + m + '" cy="23" rx="' + (W - 14) + '" ry="4" fill="none" stroke="#9fe9ff" stroke-width="1.300" opacity=".45"/>'; out.fit = [.86, 6, 4];
+    } else {
+      var puff = [0, 1, 2, 3].map(function (i) { return '<g transform="translate(' + X(1272) + ' ' + Y(52) + ')"><g class="ansmoke" style="animation-delay:' + n(-i * 1.5) + 's"><path d="M-6 2.500C-9 1-8.500-3-5-3C-4.500-7 2-7.500 3-4.500C7-5.200 9-1 6 1.500C5 4.500 1 4.800 0 3.200C-1.500 4.800-5 4.500-6 2.500Z" fill="' + (i % 2 ? '#dbe2f6' : '#c4cdea') + '"/></g></g>'; }).join('');
+      out.far = '<g class="apBack">' + back + puff + '</g><g class="apFar"' + own + ' ' + T + '>' + im('far') + '</g>' + shine;
+      out.body = '<g ' + T + '><g class="apAll" data-pic="ice">' + ICE_KIDS.map(function (d, i) { i++; return g('apKid' + i, g('ig-r' + i, im('rod' + i)) + im('kid' + i) + g('ig-h' + i, g('apHd' + i, im('head' + i) + g('apShut' + i, im('lids' + i) + smile(d.eyes, 21, 9), ' opacity="0"')))); }).join('') + '</g>' +
+        // The floats sit in the hole: whatever is below its water is not seen.
+        '<svg x="1200" y="500" width="640" height="822" viewBox="1200 500 640 822" overflow="hidden">' + ICE_KIDS.map(function (d, i) { var cx = d.ring[0], cy = d.ring[1] + 74, q = cut['float' + (i + 1)]; return '<g transform="translate(' + cx + ' ' + (cy + 8) + ')"><g class="floatwake"' + (i ? ' style="animation-delay:calc(var(--fc,15s)*-.5)"' : '') + '><ellipse rx="76" ry="15" fill="none" stroke="#9cc6ff" stroke-width="6" opacity=".55"/></g></g>' + g('ig-f' + (i + 1), '<circle cx="' + cx + '" cy="' + cy + '" r="40" fill="#dc3b24" stroke="#3b1512" stroke-width="5"/>' + im('float' + (i + 1))); }).join('') + '</svg>' +
+        ICE_KIDS.map(function (d, i) { var w = [d.tip[0] - d.ring[0], d.tip[1] - d.ring[1]], l = Math.hypot(w[0], w[1]); return '<g class="ig-l' + (i + 1) + '" transform="translate(' + d.ring + ') rotate(' + n(Math.atan2(w[1], w[0]) * 180 / Math.PI) + ')"><path d="M0 0H' + n(l) + '" stroke="#1d1a2c" stroke-width="5.500"/></g>'; }).join('') + im('lip') + '</g>';
+      out.rod = ''; out.fl = [wx, 23]; out.fw = out.fh = out.wlf = 10; out.kids = true; out.fit = [.8, -2, 0];
+      var a = X(95), b = X(3070);
+      out.water = '<ellipse cx="' + wx + '" cy="17" rx="172" ry="17" fill="none" stroke="#86a5f2" stroke-width="1.600" opacity=".42"/><ellipse cx="' + wx + '" cy="17" rx="160" ry="14" fill="#0a1230" opacity=".5"/>';
+      out.front = '<path d="M' + a + ' 9Q' + n(a + 62) + ' 24 ' + n(wx - 10) + ' 25.500T' + b + ' 14" stroke="#86a5f2" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".7"/><path d="M' + n(wx - 105) + ' 33h50M' + n(wx - 20) + ' 38h44M' + n(wx + 70) + ' 32h36" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".4"/>';
+    }
+    return out;
+  }
+  /* The children fish in turns, each with a rod of their own: a nibble, a pull that brings up nothing, and the float goes back in.
+     The line runs from the tip of the rod to the float wherever both are, so its movement is worked out from theirs. */
+  function iceTackle() {
+    var n = function (v) { return +v.toFixed(2); }, soft = function (x) { return x * x * (3 - 2 * x); };
+    var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * soft((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return k[k.length - 1][1]; };
+    var turn = function (at, d, x, y) { return '{transform:translate(' + n(at[0] + (x || 0)) + 'px,' + n(at[1] + (y || 0)) + 'px) rotate(' + n(d) + 'deg) translate(' + -at[0] + 'px,' + -at[1] + 'px)}'; }, css = '';
+    ICE_KIDS.forEach(function (d, i) {
+      var rod = '', head = '', flo = '', line = '', s = d.side, w0 = [d.tip[0] - d.ring[0], d.tip[1] - d.ring[1]], len = Math.hypot(w0[0], w0[1]); i++;
+      for (var t = 0; t <= 100; t++) {
+        var a = s * (track(t, [[0, 0], [58, 0], [60, 2.5], [62, 0], [64.5, 7], [68, 7], [71, -17], [74, -14], [86, -14], [89, 3], [92, 1.5], [95, 0], [100, 0]]) + .8 * Math.sin(t / 100 * Math.PI * 6) * (t < 56 ? 1 : 0)), r = a * Math.PI / 180;
+        var v = [d.tip[0] - d.hand[0], d.tip[1] - d.hand[1]], p = [d.hand[0] + v[0] * Math.cos(r) - v[1] * Math.sin(r), d.hand[1] + v[0] * Math.sin(r) + v[1] * Math.cos(r)];
+        var up = track(t, [[0, 0], [69, 0], [73, 1], [86, 1], [90, 0], [100, 0]]), dip = 4 * Math.sin(t / 100 * Math.PI * 10) + track(t, [[0, 0], [58, 0], [60, 14], [62, 0], [64.5, 46], [69, 40], [71, 0], [88, 0], [91, 40], [94, -8], [97, 0], [100, 0]]);
+        var sw = t < 70 || t > 90 ? 0 : 34 * Math.exp(-(t - 70) / 9) * Math.cos((t - 72) * .75), x = d.ring[0] + (p[0] + sw - d.ring[0]) * up, y = d.ring[1] + dip + (p[1] + 235 - d.ring[1]) * up, w = [p[0] - x, p[1] - y];
+        rod += t + '%' + turn(d.hand, a); flo += t + '%' + turn(d.ring, -sw * .25 + 3 * Math.sin(t / 100 * Math.PI * 8) * (1 - up), x - d.ring[0], y - d.ring[1]);
+        line += t + '%{transform:translate(' + n(x) + 'px,' + n(y) + 'px) rotate(' + n(Math.atan2(w[1], w[0]) * 180 / Math.PI) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / len).toFixed(4) + ',1)}';
+        head += t + '%' + turn(d.neck, s * track(t, [[0, 0], [14, 0], [18, -6], [30, -6], [34, 0], [56, 0], [60, 4], [68, 6], [71, -8], [75, -6], [78, 5], [86, 5], [92, 0], [100, 0]]));
+      }
+      [['r', rod], ['f', flo], ['l', line], ['h', head]].forEach(function (q) { css += '@keyframes ig' + q[0] + i + '{' + q[1] + '}.boatrock .ig-' + q[0] + i + '{animation:ig' + q[0] + i + ' var(--fc,17s) linear infinite' + (i > 1 ? ' calc(var(--fc,17s)*-.5)' : '') + '}'; });
+    });
+    return '<style>' + css + '</style>';
+  }
+  // The saucer flies as high as the picture allows: on a wide, low screen it comes down a little, so that it never leaves it.
+  var ufoAt = null, ufo = null;
+  function ufoLift() { var w = window.innerWidth || 1000, h = window.innerHeight || 800, u = w / h > 1.25 ? 1000 / w : 800 / h; return Math.round(Math.max(70, Math.min(205, 616 - 104 - (800 - (w / h > 1.25 ? 1000 * h / w : 800)) - 64 * u))); }
+  ['pirate', 'wizard', 'igloo'].forEach(function (k) { ANGLERS[k] = newAngler(k); });
+  Object.defineProperty(ANGLERS, 'alien', { get: function () { var l = ufoLift(); if (l !== ufoAt) { ufoAt = l; ufo = newAngler('alien', l); } return ufo; } });
+  var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman', 'pirate', 'wizard', 'igloo', 'alien'];
   /* The float and the line. The float sits in the water by itself: it bobs and dips on a bite. On the strike it is pulled out,
      swings from the tip of the rod with its empty hook while they look at it, and is cast back in. The line hangs between
      the float and the rod's tip, wherever the rocking, the lean and the bend have taken it, so its movement is worked out from
      theirs (the same round, the same steps as in the stylesheet). */
   var BEND = [[0, 0], [58, 0], [60, 1.5], [61.5, 0], [64, 5], [68, 5], [70.5, -13], [73, -16], [86, -15], [88.5, -20], [90.5, 5], [93, 0], [100, 0]], LEANS = [[0, 0], [69, 0], [71, -1], [76, -.6], [86, -.6], [88.5, -1], [90.5, .25], [94, 0], [100, 0]];
   function anglerTackle(a, key) {
+    if (a.kids) return { css: key ? iceTackle() : '', charms: '', art: '' };
+    var hand = a.hand || [10, -30];
     // F: where the water cuts the float. K: its ring, where the line is tied.
-    var n = function (v) { return +v.toFixed(2); }, F = a.fl, T = [10 + a.tip[0], -30 + a.tip[1]], K = [F[0], F[1] - a.wlf], v = [T[0] - K[0], T[1] - K[1]];
+    var n = function (v) { return +v.toFixed(2); }, F = a.fl, T = [hand[0] + a.tip[0], hand[1] + a.tip[1]], K = [F[0], F[1] - a.wlf], v = [T[0] - K[0], T[1] - K[1]];
     var LEN = Math.hypot(v[0], v[1]), ANG = Math.atan2(v[1], v[0]), R = Math.ceil(LEN) + 4, css = '', H = a.fh, dip = a.wlf * .8;
     var anim = function (p) { return key ? ' style="animation-name:' + p + key + '"' : ''; };
     if (key) {
       var ease = function (x) { x = Math.max(0, Math.min(1, x)); var lo = 0, hi = 1, m = x; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; var q = 3 * (1 - m) * (1 - m) * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m * m * m; if (q < x) lo = m; else hi = m; } return 3 * (1 - m) * m * m + m * m * m; };
       var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) { var p = k[i - 1], q = k[i]; return p[1] + (q[1] - p[1]) * ease((t - p[0]) / (q[0] - p[0])); } return k[k.length - 1][1]; };
       var turn = function (p, c, d) { d *= Math.PI / 180; var x = p[0] - c[0], y = p[1] - c[1], co = Math.cos(d), si = Math.sin(d); return [c[0] + x * co - y * si, c[1] + x * si + y * co]; };
-      var line = '', bob = '', m = a.move, last = 0, hang = Math.min(52, a.reel || 92 - H), sways = a.charms.map(function () { return ''; }), lag = 0, spin = 0, was = null;
+      var line = '', bob = '', m = a.move, last = 0, hang = a.hang || Math.min(52, a.reel || 92 - H), still = Math.min(1, 52 / hang), sways = a.charms.map(function () { return ''; }), lag = 0, spin = 0, was = null;
       for (var g = 0; g <= 128; g++) {
         var t = g < 28 ? g * 2 : g < 112 ? 56 + (g - 28) * 0.5 : 98 + (g - 112) * 0.125;
         var half = Math.min(3, Math.floor(t / 25)), u = ease((t - half * 25) / 25); if (half % 2) u = 1 - u;
-        var p = turn(T, [10, -30], track(t, BEND));
+        var p = turn(T, hand, track(t, BEND));
         p = turn(p, a.seat, m.lean * track(t, LEANS));
         p = turn(p, a.wl, m.rock * (2 * u - 1)); p[1] += m.bob * (1 - 2 * u);
         // In the water, and hanging from the rod: the float goes from one to the other and back.
         var wave = 0.8 * Math.sin(t / 100 * Math.PI * 8), dy = wave + track(t, [[0, 0], [58, 0], [60, 3], [61.5, 0], [64, dip], [69, dip * .85], [90, 5], [92.5, dip * .6], [94.5, -1.5], [96.5, 0], [100, 0]]);
-        var sw = t < 69 ? 0 : 0.42 * Math.exp(-Math.max(0, t - 72.5) / 7) * Math.cos(0.6 * (t - 72.5)), rh = -sw * 180 / Math.PI, rw = 4 * Math.sin(t / 100 * Math.PI * 8 + 1);
+        var sw = t < 69 ? 0 : 0.42 * still * Math.exp(-Math.max(0, t - 72.5) / 7) * Math.cos(0.6 * (t - 72.5)), rh = -sw * 180 / Math.PI, rw = 4 * Math.sin(t / 100 * Math.PI * 8 + 1);
         var up = track(t, [[0, 0], [69.3, 0], [73, 1], [88.8, 1], [92.3, 0], [100, 0]]), rot = rw + (rh - rw) * up;
         var kh = [p[0] + hang * Math.sin(sw), p[1] + hang * Math.cos(sw)];
         // It turns about its ring in the air, and about the waterline in the sea.
@@ -119,8 +227,8 @@
   }
   // A still picture of one of them, for the menu. The key keeps the gradient names apart.
   function anglerPicture(key) {
-    var a = ANGLERS[key], g = 'ag-' + key;
+    var a = key === 'alien' ? newAngler('alien', 44) : ANGLERS[key], g = 'ag-' + key, h = a.hand || [10, -30], z = a.fit || [1, 0, 0];
     return '<svg viewBox="-138 -122 292 158" aria-hidden="true"><defs><radialGradient id="' + g + '"><stop offset="0" stop-color="#ffc46a" stop-opacity=".8"/><stop offset="1" stop-color="#ffc46a" stop-opacity="0"/></radialGradient><linearGradient id="' + g + 's" x2="0" y2="1"><stop offset="0" stop-color="#0c2170"/><stop offset="1" stop-color="#2344b4"/></linearGradient></defs>' +
-      '<rect x="-138" y="-122" width="292" height="158" fill="url(#' + g + 's)"/><path d="M-138 -36Q-112 -56-92 -46Q-70 -64-48 -46Q-20 -58 4 -44Q34 -60 56 -44Q84 -62 108 -44Q130 -56 154 -46V-6H-138Z" fill="#133184"/><rect x="-138" y="-14" width="292" height="50" fill="#1b3c9f"/><path d="M-120 -4H-70M60 -2H120M-90 31H-20M70 29H130" stroke="#5b7ad6" stroke-width="1.400" stroke-linecap="round" opacity=".6"/>' +
-      (a.water + a.far + a.rod + '<g transform="translate(10 -30)">' + anglerTackle(a).charms + '</g>' + a.body + a.near + a.front + anglerTackle(a).art).replace(/url\(#cLamp\)/g, 'url(#' + g + ')') + '</svg>';
+      '<rect x="-138" y="-122" width="292" height="158" fill="url(#' + g + 's)"/><path d="M-138 -36Q-112 -56-92 -46Q-70 -64-48 -46Q-20 -58 4 -44Q34 -60 56 -44Q84 -62 108 -44Q130 -56 154 -46V-6H-138Z" fill="#133184"/><rect x="-138" y="-14" width="292" height="50" fill="#1b3c9f"/><path d="M-120 -4H-70M60 -2H120M-90 31H-20M70 29H130" stroke="#5b7ad6" stroke-width="1.400" stroke-linecap="round" opacity=".6"/><g transform="translate(' + z[1] + ' ' + z[2] + ') scale(' + z[0] + ')">' +
+      (a.water + a.far + a.rod + '<g transform="translate(' + h[0] + ' ' + h[1] + ')">' + anglerTackle(a).charms + '</g>' + a.body + a.near + a.front + anglerTackle(a).art).replace(/url\(#cLamp\)/g, 'url(#' + g + ')').replace(/(url\(#|id=")(cGem|cUfo|cGreen)/g, '$1' + g + '$2') + '</g></svg>';
   }

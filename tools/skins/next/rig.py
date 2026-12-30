@@ -1,5 +1,5 @@
 import cv2,numpy as np
-im=cv2.imread('pirate3.png',-1);H,W=im.shape[:2];T=440;K=.75;SH=60;TY=-580
+im=cv2.imread('pirate3.png',-1);H,W=im.shape[:2];T=680;K=1.;SH=60;TY=-850
 o=np.zeros((H+T,W,4),np.float32)   # premultiplied
 def M(*ps):
     m=np.zeros((H,W),np.uint8)
@@ -11,6 +11,12 @@ def put(s,x,y):
 def cutp(m):i=im.copy();i[...,3]=(i[...,3]*m);return i
 B=lambda x,y:((x-860)/2.458+380,y/2.458+740)
 par=[B(*q) for q in[(1690,100),(1600,84),(1530,104),(1478,160),(1436,228),(1396,318),(1336,393),(1330,440),(1342,464),(1400,480),(1436,480),(1405,536),(1335,566),(1265,606),(1205,656),(1146,706),(1086,786),(1036,846),(956,896),(910,945)]]
+# the parrot in green: only his red feathers change
+hv=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2HSV).astype(np.float32);reg=M(par+[(402,1124),(470,1134),(560,1134),(600,1118),(660,1122),(716,1112),(742,1040),(745,985),(806,965),(806,900),(770,870),(764,840),(745,810),(700,775)])
+lim=np.full((H,W),8.,np.float32);lim[930:1090,440:690]=17.
+red=np.clip((lim-np.minimum(hv[...,0],180-hv[...,0]))/3,0,1)*np.clip((hv[...,1]-110)/60,0,1)*reg
+g=hv.copy();g[...,0]=62+np.clip((hv[...,2]-120)/9,-4,8)*-1;g[...,1]=np.clip(hv[...,1]*.86,0,255);g[...,2]=hv[...,2]*.8
+g=cv2.cvtColor(np.clip(g,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR);red=red[...,None];im[...,:3]=(im[...,:3]*(1-red)+g*red).astype(np.uint8)
 base=cutp(1-M([(0,0),(772,0),(772,470),(752,530),(728,590),(716,640),(712,772)]+par+[(396,1098),(360,1094),(243,1094),(243,1036),(0,1036)]))
 # mast: one long post made of its own wood, with the cap on top
 seg=im[228:372,244:350].copy();seg[:,96:]=(24,12,30,255);seg=cv2.resize(seg,None,fx=1,fy=2.2,interpolation=cv2.INTER_CUBIC);top=int(K*372+TY)-112
@@ -32,7 +38,7 @@ d=s[ys:ys+110,xs:xs+110].astype(np.float32);d[...,:3]*=d[...,3:]/255;d=c+d*(1-np
 cv2.polylines(s,[(np.array([(604,800),(600,856),(572,928),(546,982)],float)*16).astype(np.int32)],False,(20,10,28,255),7,cv2.LINE_AA,4)
 # no old lamp light on it, and no old post showing between sail and yards
 a=M(sail);ka=np.zeros((H,W),np.float32);ka[CAPB[0]:CAPB[0]+110,CAPB[1]:CAPB[1]+110]=np.clip(c[...,3]/255,0,1);s[...,3]=(np.where(hole,255,s[...,3])*np.maximum(a,ka)).astype(np.uint8)
-A=np.float32([[K,0,300*(1-K)],[0,K,0]]);put(cv2.warpAffine(pre(s),A,(W,int(H*K)),flags=cv2.INTER_AREA),0,TY)
+A=np.float32([[K,0,300*(1-K)],[0,K,0]]);put(cv2.warpAffine(pre(s),A,(W,int(H*K)+4),flags=cv2.INTER_AREA),0,TY)
 put(pre(base),0,0)
 a=np.clip(o[...,3:],0,255);q=np.where(a>1,o[...,:3]*255/np.maximum(a,1),0);r=np.clip(np.dstack([q,a]),0,255).astype(np.uint8)
 n,l,st,_=cv2.connectedComponentsWithStats((r[...,3]>40).astype(np.uint8))
