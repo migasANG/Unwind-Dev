@@ -117,7 +117,7 @@
       // His steamer: the lantern, the hook of the crane and the flag move a little in the wind, and the funnel smokes.
       var swing = function (at, a, t, art, cls) { return g(cls || '', '<g class="answing" style="--x:' + at[0] + 'px;--y:' + at[1] + 'px;--a:' + a + 'deg;animation-duration:' + t + 's">' + art + '</g>'); };
       out.far = '<g class="apBack">' + back + smoke(475, 660, 1) + '</g><g class="apFar"' + own + ' ' + T + '>' + swing([890, 700], 1.6, 5.2, im('flag'), 'apFlag') + im('far') + swing([1150, 410], 5, 4.4, '<circle cx="1146" cy="588" r="250" fill="url(#cLamp)" opacity=".9"/>' + im('lamp') + '<circle cx="1146" cy="588" r="190" fill="url(#cLamp)" opacity=".5"/>') + swing([144, 965], 6, 3.8, im('hook'), 'apHook') + g('apWheel', im('wheel')) + '</g>' + shine;
-      out.body = person(); out.box = [400, 520]; out.fit = [.7, 0, 1];
+      out.body = person(); out.box = [400, 520]; out.fit = [.62, 0, 3];
     } else if (key === 'pirate') {
       // The flag: fourteen strips, each a moment behind the one before it, swinging more the further they are from the mast.
       var F = cut.flag, N = 14, flag = '';
