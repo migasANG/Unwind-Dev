@@ -64,6 +64,8 @@ f=load('coast-cap-far.webp');s=f.shape
 hexa=mask(s,[(115,203),(155,221),(155,293),(143,303),(115,322),(87,303),(73,290),(73,218)],curve=False)
 r,g,bl=f[...,0],f[...,1],f[...,2];gold=np.clip((r-bl-62)/60,0,1);lum=(r*.35+g*.5+bl*.15);w=hexa*(1-gold)
 blue=np.stack([lum*.42,lum*1.02,lum*2.55+14],-1);w=w[...,None];f[...,:3]=f[...,:3]*(1-w)+np.clip(blue,0,255)*w
+# The wheel ends at the waterline with the rest of the hull: nothing shows under the sea.
+f[..., 3]*=np.clip((643-np.arange(f.shape[0]))/2.,0,1)[:,None]
 Image.fromarray(np.clip(f,0,255).astype(np.uint8)).save(OUT+'coast-cap-far.webp',quality=90,method=6,alpha_quality=92)
 # --- girl: hat and face turn; the hair and the coat stay behind them
 b=load('coast-girl-body.webp');s=b.shape

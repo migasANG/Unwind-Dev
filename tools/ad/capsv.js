@@ -1,0 +1,14 @@
+// Captions as full-frame transparent pictures, in the game's font. [name, colour on scene, css position, html]
+const {chromium}=require('playwright'),fs=require('fs');const T=fs.readFileSync('/home/claude/unwind-dev/src/index.template.html','utf8'),ff=[...T.matchAll(/@font-face\{[^}]*\}/g)].map(m=>m[0]).join('');
+const W='#fff',I='#2b2350';
+// style: ink = dark text on light scenes, white = white text on dark scenes, stick = white with a dark edge on painted scenes
+const pill=t=>`<span style="background:#ffd98a;color:#2b2350;border-radius:70px;padding:12px 44px 18px;display:inline-block;text-shadow:none">${t}</span>`;
+const X='left:84px;top:236px';
+const L=[['a1','stick','left:0;right:0;top:240px;text-align:center','Take a deep breath,<br>and relax with',84],['a2','stick','left:0;right:0;top:432px;text-align:center','Unwind',250],['a3','stick','left:0;right:0;top:740px;text-align:center','a cozy arrow puzzle',78],
+['b1','ink',X,'Every board is a<br>tangle of arrows.',104],['b2','ink',X,'Tap one, and it<br>glides away.',104],['b3','ink',X,'Something in the way?<br>Try another.',92],
+['c1','stick','left:84px;top:222px','Play at your<br>own pace.',104],['c2','stick',X,'No rush.',140],['c3','white',X,'Stay as long<br>as you like.',100],
+['d1','white',X,'Some arrows<br>are special.',112],['d2','white',X,'This one counts down<br>as you play.',94],['d3','white',X,'Too late! Red card.',104],['d4','white','left:84px;top:380px','Now it won’t move.',74],['d5','white',X,'And that’s just<br>one of many.',108],
+['w1','ink',X,'When you clear<br>a board…',108],['w2','ink',X,'…you can press<br>“Play my tune”…',94],['w3','ink',X,'…and hear a song made<br>from how you played.',88],
+['e1','white','left:80px;top:236px','Unwind',168],['e2','white','left:80px;top:560px',pill('Coming soon to Steam'),78],['e3','white','left:86px;top:730px','Play the free demo today',66],['e4','white','left:86px;top:812px;color:#ffd98a','migasang.itch.io/unwind',62],['e5','white','left:86px;top:950px','Join our Discord',66],['e6','white','left:86px;top:1036px;color:#cfd6ff','For the latest news, and to tell us what<br>you think. Find the links on our page.',46]];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});for(const [n,st,pos,h,s] of L){const css=st==='ink'?`color:${I};text-shadow:0 0 30px rgba(255,255,255,.55)`:st==='white'?`color:${W};text-shadow:0 6px 26px rgba(8,6,30,.55)`:`color:${W};-webkit-text-stroke:${Math.round(s*.16)}px #33265c;paint-order:stroke fill;filter:drop-shadow(0 8px 14px rgba(20,12,50,.35))`;
+await p.setContent(`<style>${ff}body{margin:0}div{position:absolute;font:600 ${s}px/1.12 Fredoka;letter-spacing:-.005em;white-space:nowrap;${css}}</style><div style="${pos}">${h}</div>`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(60);await p.screenshot({path:`capsv/${n}.png`,omitBackground:true})}await b.close()})()
