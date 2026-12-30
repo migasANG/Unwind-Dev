@@ -3381,7 +3381,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.49', BUILD = '2026.12.30-b111';
+  var VERSION = '0.9.1.50', BUILD = '2026.12.30-b112';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3951,7 +3951,12 @@
   function setCaption(text, style) {
     var cap = $('caption'), lvl = current && current.level, watch = !style && !!text && !!lvl && (text === lvl.caption || text === HARD_FIRST) && levelDemos().length > 0;
     cap.removeAttribute('data-goto'); cap.classList.remove('goto');
+    var same = cap.getAttribute('data-say') === text; cap.setAttribute('data-say', text || '');
     cap.textContent = text; cap.classList.toggle('on', !!text); cap.classList.toggle('watchable', watch);
+    // A small button makes the message small; it stays small, also in the next levels, until it is tapped open again.
+    cap.classList.toggle('hasmin', !!text && !style);
+    if (text && !style) { var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'capmin'; mb.setAttribute('aria-label', 'Make this message small'); mb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg>'; cap.appendChild(mb); }
+    captionSize(!same && !!text && !style);
     placeBoardMap();
     if (watch) captionTipSoon(); else hideCaptionTip();
     cap.classList.toggle('icewarn', style === 'ice'); cap.classList.toggle('goldwarn', style === 'gold');
@@ -3961,6 +3966,17 @@
       f.style.left = (4 + i * 10) + '%'; f.style.animationDelay = (-i * 0.53) + 's'; f.style.fontSize = (11 + (i * 7) % 8) + 'px';
       cap.appendChild(f);
     }
+  }
+  // Small: a tab at the edge of the screen that lights up when there is something new to read.
+  function captionSize(news) {
+    var cap = $('caption'), small = !!playPrefs.capMin && cap.classList.contains('hasmin');
+    cap.classList.toggle('min', small); cap.classList.remove('news');
+    if (small) { cap.setAttribute('role', 'button'); cap.setAttribute('aria-label', 'Show the message'); if (news) { void cap.offsetWidth; cap.classList.add('news'); } }
+    else { cap.removeAttribute('role'); cap.removeAttribute('aria-label'); }
+  }
+  function captionMin(small) {
+    playPrefs.capMin = small; save('unwind.play', playPrefs); track('caption_small', { small: small });
+    if (small) hideCaptionTip(); captionSize(false); placeBoardMap();
   }
   function drawTimer() {
     var secs = Math.ceil(timeLeft / 1000);
@@ -4080,7 +4096,7 @@
     $('bgButton').hidden = !!current.scene;
     var chips = E.effectsOf(current.level).length, up = vh < 620 && !chips;
     document.body.classList.toggle('bgup', up && !current.scene);
-    if (up) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = (viewTop - 10 - 42) + 'px'; if (current.coop && vw < 760) viewTop += 34; }   // short screens: up in the header, beside the settings
+    if (up) { $('seasonBadge').style.top = viewTop + 'px'; var gear = document.querySelector('.right button'), gr = gear && gear.getBoundingClientRect(); $('bgButton').style.top = (gr && gr.height ? Math.round(gr.top + (gr.height - 38) / 2) : viewTop - 52) + 'px'; if (current.coop && vw < 760) viewTop += 34; }   // short screens: up in the header, beside the settings
     else if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += chips > 3 && vw < 340 ? 76 : 44; }
     else { $('bgButton').style.top = viewTop + 'px'; viewTop += 44; }
     viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - (vh < 620 ? 46 : current.coop ? 72 : 58);
@@ -8302,7 +8318,9 @@
     capTipTimer = setTimeout(function tryTip() {
       var cap = $('caption');
       if (!cap.classList.contains('watchable') || ended || !current) return;
-      if (scrH() < 740) return;   // it would cover the board
+      if (scrH() < 740 || cap.classList.contains('min')) return;
+      // Never over the arrows: where there is no room for it, it waits for a level with a smaller board.
+      if (!current.level || cap.getBoundingClientRect().top - 92 < oy + cs * current.level.h) return;
       if ($('sheetHost').firstChild || !$('intro').hidden || !$('loading').hidden) { capTipTimer = setTimeout(tryTip, 700); return; }
       showCaptionTip(poemBack ? { text: 'Tap this message to go back to an earlier line, or to watch how it works again.', key: 'poemBackTip' } : null);
     }, 1400);
@@ -8314,7 +8332,7 @@
       document.body.appendChild(tip);
     }
     tip.setAttribute('data-key', opt && opt.key || 'captionTip');
-    tip.innerHTML = '<p><b>Tip</b> ' + (opt && opt.text || 'Tap this message any time to watch the video again.') + '</p><button type="button">Got it</button>';
+    tip.innerHTML = '<p><b>Tip</b> ' + (opt && opt.text || 'Tap this message any time to watch the video again, or tap – to make it small.') + '</p><button type="button">Got it</button>';
     tip.querySelector('button').onclick = function (ev) { ev.stopPropagation(); dismissCaptionTip(); };
     window.UnwindI18n && window.UnwindI18n.flush && window.UnwindI18n.flush();
     var r = $('caption').getBoundingClientRect();
@@ -8329,7 +8347,9 @@
     hideCaptionTip();
   }
   // Tapping a level's explanation plays its demo again.
-  $('caption').addEventListener('click', function () {
+  $('caption').addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('.capmin')) { captionMin(true); return; }
+    if ($('caption').classList.contains('min') && !$('caption').classList.contains('goto')) { captionMin(false); return; }
     if ($('capTip') && !$('capTip').hidden) dismissCaptionTip();
     var go = $('caption').getAttribute('data-goto');
     if (go !== null && current && current.coop) { coopSwitch(+go); return; }
