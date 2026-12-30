@@ -776,7 +776,7 @@ window.UnwindI18n = (function () {
     'Customise your backgrounds': 'Personalizar os fundos', 'Change who and what you see in them': 'Muda quem e o que aparece neles', 'Choose a background to customise.': 'Escolhe um fundo para personalizar.', 'Choose who is out fishing by the lighthouse.': 'Escolhe quem anda à pesca junto ao farol.', 'Who is out fishing': 'Quem anda à pesca',
     'Old captain': 'Velho capitão', 'Varnished launch': 'Lancha envernizada', 'Girl in the raincoat': 'Menina da gabardina', 'Pram dinghy': 'Bote de proa quadrada', 'Gentleman angler': 'Cavalheiro pescador', 'Slim canoe': 'Canoa esguia',
     'Little fox': 'Raposinha', 'Walnut shell': 'Casca de noz', 'Night ferryman': 'Barqueiro da noite', 'Moonlit gondola': 'Gôndola ao luar', 'Boatman and dog': 'Barqueiro e cão', 'Cabin tug': 'Rebocador com cabine',
-    'Pirate': 'Pirata', 'Treasure ship': 'Navio do tesouro', 'Wizard': 'Feiticeiro', 'Enchanted boat': 'Barco encantado', 'Igloo': 'Iglu', 'Ice floe': 'Placa de gelo', 'Alien': 'Extraterrestre', 'Flying saucer': 'Disco voador',
+    'Harbour steamer': 'Vapor do porto', 'Pirate': 'Pirata', 'Treasure ship': 'Navio do tesouro', 'Wizard': 'Feiticeiro', 'Enchanted boat': 'Barco encantado', 'Igloo': 'Iglu', 'Ice floe': 'Placa de gelo', 'Alien': 'Extraterrestre', 'Flying saucer': 'Disco voador',
     'Less movement': 'Menos movimento', 'Backgrounds stand still and most animations are short or skipped.': 'Os fundos ficam parados e a maioria das animações é curta ou não aparece.',
     'Everything moves. Turn this on if movement on the screen bothers you or makes you dizzy.': 'Tudo se mexe. Liga isto se o movimento no ecrã te incomoda ou te dá tonturas.',
     'Reduce the moon\u2019s shine': 'Reduzir o brilho da lua',

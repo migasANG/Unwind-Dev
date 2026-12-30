@@ -3381,7 +3381,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.50', BUILD = '2026.12.30-b112';
+  var VERSION = '0.9.1.51', BUILD = '2026.12.30-b113';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5290,7 +5290,7 @@
     pir: function () { playSample('squawk', 0.95, 0.3); [110, 98, 110, 98, 82.41].forEach(function (f, i) { loud(3.4, slideNote, 4, f * 1.5, f * 1.1, 2.45 + i * 0.24, 0.17, 0.09, 'sawtooth', 700); }); for (var i = 0; i < 15; i++) loud(3.2, pluck, 2, [2093, 2637, 3136, 2349.3, 2793.8][i % 5], 1.95 + i * 0.105, 0.03, 0.28); },
     wiz: function () { [523.25, 659.25, 783.99, 1174.66].forEach(function (f, i) { loud(3.6, pluck, 2, f, 0.45 + i * 0.4, 0.07, 0.9); }); playSample('hoot', 1, 2.35); [[2.15, 0], [2.85, 1], [3.55, 2]].forEach(function (b) { loud(3, rushNote, 4, 700, 3200, b[0], 0.4, 0.03, 1.2); [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { loud(3, pluck, 2, f * [1, 1.125, 1.25][b[1]], b[0] + 0.1 + i * 0.06, 0.035, 0.7); }); }); },
     ali: function () { playSample('ufo', 1, 0.25); playSample('plunge', 0.3, 0.75); playSample('plunge', 0.75, 4.42); [880, 1174.66, 987.77].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, 4.85 + i * 0.15, 0.11, 0.035, 'sine', 4000); }); },
-    ice: function () { playSample('plunge', 0.4, 0.35); playSample('plunge', 0.5, 1.55); playSample('plunge', 0.4, 2.35); playSample('plunge', 0.55, 3.55); [659.25, 783.99, 880, 1046.5, 880, 1046.5, 1318.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 0.7 + i * 0.17 + (i > 3 ? 1.35 : 0), 0.06, 0.6); }); [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 3.95 + i * 0.1, 0.05, 0.8); }); }
+    ice: function () { [1.74, 1.96, 3.7, 3.9, 4.1].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.09, 'sawtooth', 1100); }); playSample('plunge', 0.4, 0.35); playSample('plunge', 0.5, 1.55); playSample('plunge', 0.4, 2.35); playSample('plunge', 0.55, 3.55); [659.25, 783.99, 880, 1046.5, 880, 1046.5, 1318.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 0.7 + i * 0.17 + (i > 3 ? 1.35 : 0), 0.06, 0.6); }); [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 3.95 + i * 0.1, 0.05, 0.8); }); }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
@@ -5308,6 +5308,8 @@
     // The four newer ones keep their own pixels; extra drawings for them use one common size. P: from picture pixels to that.
     var fresh = !!ANGLER_CUT[pic], ox = +far.getAttribute('data-ox'), oy = +far.getAttribute('data-oy'), ok = +far.getAttribute('data-k'), P = function (x, y) { return [(ox + x * ok) / .18, (oy + y * ok) / .18]; };
     if (fresh) { place = 'scale(.18)'; sea = 22 / .18; }
+    // The whale was drawn beside the captain's first boat, in the measures of that boat: she keeps them, a little further out.
+    if (pic === 'cap') { place = 'translate(-105.83 -94.17) scale(.18)'; sea = (22 + 94.17) / .18; }
     // Extra drawings, in the boat's own picture pixels: behind the boat, just behind the person, or in front of it all.
     var add = function (html, where) { var g = document.createElementNS(NS, 'g'); g.setAttribute('transform', place); g.innerHTML = html; var at = where === 'back' ? boat.querySelector('.apBack') : where === 'mid' ? far : near; at.parentNode.insertBefore(g, where === 'back' ? at : at.nextSibling); made.push(g); return g; };
     var many = function (n, f) { var o = ''; for (var i = 0; i < n; i++) o += f(i); return o; };
@@ -5324,7 +5326,7 @@
       el.animate(fr, { duration: len * 1000, delay: from * 1000 });
     };
     var show = function (el, f) { if (!el) return; var fr = [], N = Math.ceil(LEN * 30); for (var i = 0; i <= N; i++) fr.push({ opacity: +f(LEN * i / N).toFixed(3) }); el.animate(fr, { duration: LEN * 1000 }); };
-    var O = [0, 0], hands = { pir: [1722, 1030], wiz: [1500, 977], ali: [1120, 590] }[pic] || [292, 273], NECK = { pir: [1488, 1017], wiz: [1203, 934], ali: [918, 445], cap: [190, 236], girl: [200, 208], gent: [180, 212], fox: [238, 250], gon: [150, 184], tug: [165, 240] }[pic];
+    var O = [0, 0], hands = { cap: [1477, 1312], pir: [1722, 1030], wiz: [1500, 977], ali: [1120, 590] }[pic] || [292, 273], NECK = { pir: [1488, 1017], wiz: [1203, 934], ali: [918, 445], cap: [1260, 1267], girl: [200, 208], gent: [180, 212], fox: [238, 250], gon: [150, 184], tug: [165, 240] }[pic];
     var head = function (f) { play(q('apHd'), NECK, f); }, frame = function (f) { play(q('apAll'), hands, f); }, shut = function (f) { show(q('apShut'), f); };
     var glow = function (a, b, c) { return '<defs><radialGradient id="' + id + 'g"><stop offset="0" stop-color="' + a + '"/><stop offset=".35" stop-color="' + b + '" stop-opacity=".7"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>'; };
     var above = function (html) { return '<clipPath id="' + id + 'w"><path d="M-900-3000H2400V' + sea + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w)">' + html + '</g>'; };
@@ -5349,6 +5351,10 @@
       show(W.querySelector('.weye'), function (t) { return 1 - bump(T(t), 1.36, 1.42, 2.75, 2.82); }); show(W.querySelector('.wshut'), function (t) { return bump(T(t), 1.36, 1.42, 2.75, 2.82); });
       [].slice.call(W.querySelectorAll('.drop')).slice(16).forEach(function (p, i) { p.classList.remove('drop'); var r = E.rng32(i * 41 + 3), a = (r() - .5) * 2, v = 170 + r() * 190, h = 60 + r() * 70, s = .75 + r() * .6; play(p, O, function (t, u) { return [a * 40, 868 + a * v * u, 30 - 4 * h * u * (1 - u) + 470 * u * u, s, s, Math.min(1, u * 8, (1 - u) * 5)]; }, 2.17 + i * .085, 1.05); });
       splash(W, 1080, .83, 8, 150, 90); splash(W, 1090, 4.55, 10, 190, 120);
+      // His wheel spins, the hook swings, and the flag shakes off the water.
+      play(q('apWheel'), [930, 1354], function (t) { return [key(T(t), [[0, 0], [.5, 0], [1.1, 34], [1.7, 20], [2.6, -300], [3.6, -360], [5, -360]])]; });
+      play(q('apHook'), [144, 965], function (t) { return [ring(T(t), 1.2, 16, .9, .62)]; });
+      play(q('apFlag'), [890, 700], function (t) { return [ring(T(t), 1.7, 5, .7, .3)]; });
       // He turns to look, gets a good soaking, and laughs about it.
       head(function (t) { t = T(t); return [key(t, [[0, 0], [.35, 0], [.8, 9], [1.35, 5], [1.65, -10], [2.05, 7], [2.45, -6], [3.4, -6], [3.8, 8], [4.4, 7], [5, 0]]) + 2.6 * sin(t * 17) * bump(t, 2.4, 2.55, 3.1, 3.4), 0, 3 * sin(t * 17 + 1) * bump(t, 2.4, 2.55, 3.1, 3.4)]; });
       frame(function (t) { t = T(t); return [key(t, [[0, 0], [.5, 0], [.95, 2.5], [1.4, 2], [1.7, -4.5], [2.2, 1], [2.6, -2], [3.4, -2], [3.9, 2], [5, 0]]), 0, 0, 1, 1 + .02 * sin(t * 17) * bump(t, 2.4, 2.55, 3.1, 3.4)]; });
@@ -5490,14 +5496,19 @@
       shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, 3.3, 3.35, 3.4, 3.46) + bump(t, 4.75, 4.81, 5.3, 5.37); });
     } else if (pic === 'ice') {
       // Two fish leap out of the hole, one from each side, right past the hooks. The children think it is wonderful.
-      var hole = P(1510, 1290), hy = hole[1], fishy = function (b, f) { return '<g class="fish" opacity="0"><path d="M-58 0C-78-14-100-34-112-36C-104-14-104 14-112 36C-100 34-78 14-58 0ZM-10-30Q8-60 36-48L24-22ZM-6 26Q6 50 28 43L20 20Z" fill="' + f + '" stroke="#1c2448" stroke-width="7" stroke-linejoin="round"/><path d="M-72 0Q-20-44 40-30 74-20 80 0 74 20 40 30-20 44-72 0Z" fill="' + b + '" stroke="#1c2448" stroke-width="7" stroke-linejoin="round"/><path d="M-50 9Q0 36 42 23 68 14 74 5 20 14-50 9Z" fill="#f3fbff"/><circle cx="52" cy="-7" r="9" fill="#1c2448"/><circle cx="55" cy="-10" r="3.500" fill="#fff"/></g>'; };
+      var hole = P(1335, 1440), hy = hole[1], fishy = function (b, f) { return '<g class="fish" opacity="0"><path d="M-58 0C-78-14-100-34-112-36C-104-14-104 14-112 36C-100 34-78 14-58 0ZM-10-30Q8-60 36-48L24-22ZM-6 26Q6 50 28 43L20 20Z" fill="' + f + '" stroke="#1c2448" stroke-width="7" stroke-linejoin="round"/><path d="M-72 0Q-20-44 40-30 74-20 80 0 74 20 40 30-20 44-72 0Z" fill="' + b + '" stroke="#1c2448" stroke-width="7" stroke-linejoin="round"/><path d="M-50 9Q0 36 42 23 68 14 74 5 20 14-50 9Z" fill="#f3fbff"/><circle cx="52" cy="-7" r="9" fill="#1c2448"/><circle cx="55" cy="-10" r="3.500" fill="#fff"/></g>'; };
       var J = add('<clipPath id="' + id + 'w"><path d="M-900-2400H2400V' + (hy + 12) + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w)">' + fishy('#8fd3ff', '#ff9d3b') + fishy('#ffd26a', '#ff7f5c') + '</g>' + many(32, function () { return DROP; }) + many(4, function () { return RING; }) + many(12, function () { return '<circle class="flake" r="9" fill="#fff" opacity="0"/>'; }), 'front');
       [[.45, -1], [2.45, 1]].forEach(function (b, i) { var wide = 210, H1 = 330; play(J.querySelectorAll('.fish')[i], O, function (t, u) { var y = hy + 60 - 4 * H1 * u * (1 - u), dx = wide * -b[1], a = Math.atan2(-4 * H1 * (1 - 2 * u), Math.abs(dx)) * 57.3; return [(b[1] > 0 ? -1 : 1) * a + 8 * sin(u * 24), hole[0] + b[1] * wide / 2 + dx * u, y, .74 * -b[1], .74, 1]; }, b[0], 1.15); });
       [[.5, -1, 7, 80, 70], [1.55, 1, 9, 120, 100], [2.5, 1, 7, 80, 70], [3.55, -1, 9, 120, 100]].forEach(function (e) { splash(J, hole[0] + e[1] * 95, e[0], e[2], e[3], e[4], hy); });
-      J.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, b = P(k ? 1910 : 1050, 600), w = (r() - .5) * 230, h = 40 + r() * 70; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + 190 * u * u, .5 + r() * 0 + (i % 3) * .2, .5 + (i % 3) * .2, Math.min(1, u * 9, (1 - u) * 4)]; }, 3.75 + (i % 6) * .05, .95); });
+      J.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, b = P(k ? 1635 : 975, 800), w = (r() - .5) * 230, h = 40 + r() * 70; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + 190 * u * u, .5 + r() * 0 + (i % 3) * .2, .5 + (i % 3) * .2, Math.min(1, u * 9, (1 - u) * 4)]; }, 3.75 + (i % 6) * .05, .95); });
       var glee = function (t) { return bump(t, 3.6, 3.75, 4.3, 4.7); };
+      // The seal follows both fish with her nose, and claps for them.
+      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.45, 0], [.85, 13], [1.3, 9], [1.65, -5], [2.4, -2], [2.85, 13], [3.3, 9], [3.6, -4], [4.9, 0]]) + 4 * sin(t * 15) * glee(t), 0, -6 * Math.abs(sin(t * 7.5)) * glee(t)]; });
+      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 3.6) * 7.5)) * glee(t) + .7 * Math.abs(sin((t - 1.7) * 9)) * bump(t, 1.7, 1.8, 2.1, 2.3); return [0, 0, -16 * h, 1 - .02 * h, 1 + .05 * h]; });
+      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .8, 1, 2, 2.3) + bump(t, 2.8, 3, 4.4, 4.8))]; });
+      show(q('apSeall'), function (t) { return bump(t, 3.64, 3.7, 4.5, 4.58) + bump(t, 1.72, 1.76, 2, 2.06); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1055, 890] : [1910, 895], bt = n === 1 ? [1040, 1200] : [1950, 1190], hop = function (t) { return Math.abs(sin((t - 3.6 + n * .06) * 7.5)) * glee(t); };
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - 3.6 + n * .06) * 7.5)) * glee(t); };
         play(q('apHd' + n), nk, function (t) { return [s * key(t, [[0, 0], [.4, 0], [.75, -13], [1.2, -9], [1.6, 7], [2.1, 4], [2.45, 3], [2.8, -13], [3.2, -9], [3.55, 7], [3.8, -7], [4.4, -6], [4.9, 0]]) + 5 * sin(t * 15 + n) * glee(t), 0, -8 * hop(t)]; });
         play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.5, 0], [.8, -2.5], [1.5, 0], [2.5, 0], [2.8, -2.5], [3.5, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .045 * hop(t) + .02 * bump(t, .6, .8, 1.1, 1.4) + .02 * bump(t, 2.6, 2.8, 3.1, 3.4)]; });
         show(q('apShut' + n), function (t) { return bump(t, 3.62, 3.68, 4.5, 4.58) + bump(t, n === 1 ? 1.62 : 1.7, 1.75, 1.95, 2.02); });
