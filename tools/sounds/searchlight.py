@@ -94,7 +94,7 @@ AMPS=SRC+'/amps/pelennor2170_NAM_models/';HEAD={}
 def amp(x,which,gain): # through a real amplifier and its loudspeaker
     f={'left':'Phillipe P Bug6262-Crunch-NoDrive-Cab-ESR0,004','right':'Phillipe P Bug333-Crunch-NoDrive-Cab-ESR0,005','lead':'Phillipe P Bug1990-Lead-NoDrive-Cab-ESR0,011','clean':'Phillipe P JVM-CL-GR-NoDrive-Cab-ESR0,007','warm':'Phillipe P Bug333-Clean-Cab-ESR0,007'}[which]
     A=HEAD.setdefault(which,None) or nam.Amp(AMPS+f+'.nam');HEAD[which]=A;return A(np.r_[x*gain,np.zeros(400)])[:len(x)]
-def sing(T,L,v,late=0.,vb=22,g='green'):
+def sing(T,L,v,late=0.,vb=11,g='green'):
     # A tune the way a guitarist plays it: small steps are hammered on and pulled off without picking again, long notes are pushed up to from below and sing.
     # L: [(step, midi, sixteenths)], one after the other.
     i=0
@@ -106,8 +106,7 @@ def sing(T,L,v,late=0.,vb=22,g='green'):
         for k,(q,m,dd) in enumerate(G):
             w=(q-st)*S16;up=np.clip((t-w)/.016,0,1);prev=G[k-1][1] if k else m;c+=(m-prev)*100*up*up*(3-2*up);am+=np.where(t>w,(.35 if k else 0)*np.exp(-(t-w)/.06),0)
             if dd>3.4:
-                if k==0 and q%4==2: c+=np.where(t<.2,-200*(1-np.clip((t-.05)/.13,0,1)**.8),0)*(t<.2)
-                elif k==0: c-=40*np.exp(-t/.04)
+                if k==0: c-=28*np.exp(-t/.04)
                 z=np.clip((t-w-.26)/.35,0,1);c+=vb*z*np.sin(2*np.pi*5.1*(t-w)+.3*np.sin(t*2))
         c+=(m0-b-off(fl,b))*100;y=np.interp(np.cumsum(2**(c/1200)),np.arange(len(x)),x,right=0.);f=int(.06*SR);y[-f:]*=np.linspace(1,0,f)**1.5;y[:40]*=np.linspace(0,1,40);ref=np.sqrt((y[:int(.09*SR)]**2).mean())+1e-9;y=y/ref*am
         e=np.sqrt(np.maximum(np.convolve(y**2,np.ones(2205)/2205,'same'),1e-6));y=y*(np.maximum(e,.05)**-.35);T.put(y*.1*v*rng.normal(1,.03),max(0,st*S16+late+rng.normal(0,.003)));i=j
@@ -150,10 +149,11 @@ def part(name):
             H('crash',o,.8);H('snare',o+2,.8);H('snare',o+6,.9);H('snare',o+7,.6);H('crash',o+8,1.);H('crash2',o+8,.9);H('snare',o+8,.95)
             for q,m,d in((0,74,1.8),(2,77,1.8),(4,79,3.4),(8,74,22)): pluck(ld,'green','ord',m,o+q,d,1.,scoop=60 if d>3 else 15,vib=26 if d>6 else 0,rel=.3);pluck(l2,'green','ord',m-5 if m!=77 else 72,o+q,d,.8,vib=22 if d>6 else 0,rel=.3)
             continue
-        if name=='A1': # they hold back: half the speed of the beat, one heavy chord a bar and an answer at the end of it
+        if name in('A1','A2'): # they hold back: half the speed of the beat, one heavy chord a bar and an answer at the end of it
             chord5(L,Rr,R,o,5.4 if not odd else 7.2,.92);bass(B,R-12,o,5.6,1.)
             for q in((10,11) if not odd else (11,)): chug(L,Rr,R,o+q,.8);bass(B,R-12,o+q,.85,.8)
             if k<7: [chord5(L,Rr,R+u,o+q,1.8,.85) for q,u in(((12,3),(14,5)) if home and not odd else ((12,0),(14,{46:0,45:-2}.get(R,3))))];[bass(B,R-12+u,o+q,1.8,.9) for q,u in(((12,3),(14,5)) if home and not odd else ((12,0),(14,{46:0,45:-2}.get(R,3))))]
+            if name=='A2' and home and odd: chord5(L,Rr,R+5,o+8,2.6,.8);bass(B,R-12+5,o+8,2.6,.85) # the second time they lean on it a little more
             H('crash' if k==0 else 'loose',o,.75 if k==0 else .7);[H('loose' if q%8==0 else 'half',o+q,.62 if q%8==0 else .5) for q in(4,8,12)];[H('closed',o+q,.3) for q in(2,6,10,14)]
             H('kick',o,.95);H('kick',o+(6 if not odd else 3),.6);H('kick',o+10,.8);H('snare',o+8,.88,.007)
             if odd: H('kick',o+14,.55)
@@ -165,15 +165,14 @@ def part(name):
             op,mu=sh;full=name=='A3'
             if k==3: op=[(0,0,4.4),(10,3,1.8),(12,5,1.8),(14,3,1.7)] # the tune holds its A here: keep out of its way
             for q,u,d in op: chord5(L,Rr,R+u,o+q,d,1.);bass(B,R-12+u,o+q,d,1.)
-            for i,q in enumerate(mu): chug(L,Rr,R,o+q,.95 if i%2==0 else .8);bass(B,R-12,o+q,.85,.85 if i%2==0 else .7)
+            for i,q in enumerate(mu[-1:]): chug(L,Rr,R,o+q,.75);bass(B,R-12,o+q,.85,.7)
             if k in(0,4): H('crash' if k==0 else 'crash2',o,.85)
-            cy='bell' if full else 'half';[H(cy if full or q else 'loose',o+q,(.6 if full else .72)*(1 if q%8 else .92)) for q in(0,4,8,12) if not(q==0 and k in(0,4))]
-            if full: [H('ride',o+q,.35) for q in(2,6,10,14)];[H('chik',o+q,.5) for q in(4,12)]
-            else: [H('closed',o+q,.42) for q in(2,6,10,14)]
+            cy='half';[H(cy if full or q else 'loose',o+q,(.6 if full else .72)*(1 if q%8 else .92)) for q in(0,4,8,12) if not(q==0 and k in(0,4))]
+            [H('closed',o+q,.42) for q in(2,6,10,14)]
             kick=[(0,1.),(6,.8),(7,.6),(10,.85)] if not odd else [(0,1.),(6,.65),(8,.75),(10,.9)]
-            if full and k==6: kick=[(0,1.)]+[(q,.75 if q%2==0 else .62) for q in(8,9,10,11,13,14,15)]
+            if False: kick=[(0,1.)]+[(q,.75 if q%2==0 else .62) for q in(8,9,10,11,13,14,15)]
             for q,v in kick: H('kick',o+q,v)
-            H('snare' ,o+4,.9,.006);H('rim' if full else 'snare',o+12,.97,.006);[H('ghost',o+q,.2) for q in((9,) if odd else (9,15))]
+            H('snare' ,o+4,.9,.006);H('snare',o+12,.92,.006);[H('ghost',o+q,.2) for q in((9,) if odd else (9,15))]
             if k==3 and not full: [H('snare',o+q,v) for q,v in((14,.6),(15,.75))]
             if k==7: # (only the second time through: the third one ends)
                 for q,n,v in((8,'snare',.6),(9,'snare',.7),(10,'t1',.8),(11,'t1',.7),(13,'t1',.8),(14,'t2',.9),(15,'t2',.8)): H(n,o+q,v)
@@ -197,16 +196,16 @@ def part(name):
         for q,m,d in((6,65,1.6),(8,67,1.8),(10,68,1.6),(12,69,3.8)): sax(sx,m-12,7*16+q,d,.6)
     elif A:
         T1=[(k*16+q,m,d,CA[k]) for k,q,m,d in notes(MA) if not(end and k==7)];sing(ld,[x[:3] for x in T1],1.,.004)
-        if name=='A3': sing(l2,[(q,below(m,c),d) for q,m,d,c in T1],.95,.009,18)
+        if name=='A3': sing(l2,[(q,below(m,c),d) for q,m,d,c in T1],.95,.009,9)
         if name=='A2':
             sing(ld,[(7*16+q,m,d) for q,m,d in((4,69,2),(6,72,2),(8,74,4),(12,76,2),(14,73,2))],1.)
     else:
         for k,q,m,d in notes(MB): sax(sx,m,k*16+q,d*.95,1.)
     # ---- the desk
-    pk=lambda x:x/(np.abs(x).max()+1e-9);g={'A1':.10,'A2':.2,'B':.08,'A3':.22}[name];gl=fx(amp(pk(L.x[0]),'left',g),HighpassFilter(92),*WALL)[0];gr=fx(amp(pk(Rr.x[0]),'right',g*1.05),HighpassFilter(92),*WALL)[0]
+    pk=lambda x:x/(np.abs(x).max()+1e-9);g={'A1':.10,'A2':.11,'B':.08,'A3':.13}[name];gl=fx(amp(pk(L.x[0]),'left',g),HighpassFilter(92),*WALL)[0];gr=fx(amp(pk(Rr.x[0]),'right',g*1.05),HighpassFilter(92),*WALL)[0]
     gl/=np.sqrt((gl**2).mean())+1e-9;gr/=np.sqrt((gr**2).mean())+1e-9;gt=np.vstack([gl+.1*gr,gr+.1*gl])*.1;gt=gt+air(gt,.5,.01,4200)*.09
     low=fx(B.x,HighpassFilter(32),LowpassFilter(300),Compressor(-26,3,12,140))[0];mid=fx(amp(pk(B.x[0]),'warm',.3),HighpassFilter(170),LowpassFilter(2600))[0];bs=low/(np.sqrt((low**2).mean())+1e-9)+.42*mid/(np.sqrt((mid**2).mean())+1e-9)
-    side=lambda y,pan:np.vstack([y*(1-pan*.6),y*(1+pan*.6)]);lead=lambda x,pan:side(fx(amp(pk(x),'lead',.16),HighpassFilter(200),PeakFilter(650,5,.7),PeakFilter(1900,-2,1.),PeakFilter(3400,-9,.7),LowpassFilter(5200),Compressor(-20,2,12,160))[0],pan) if np.abs(x).max()>0 else np.zeros((2,len(x)))
+    side=lambda y,pan:np.vstack([y*(1-pan*.6),y*(1+pan*.6)]);lead=lambda x,pan:side(fx(amp(pk(fx(x,LowpassFilter(1900),PeakFilter(480,2.5,.7))[0]),'right',.05),HighpassFilter(180),PeakFilter(700,4,.7),PeakFilter(3200,-8,.7),LowpassFilter(4600),Compressor(-20,1.8,14,180))[0],pan) if np.abs(x).max()>0 else np.zeros((2,len(x)))
     two=name=='A3';le=lead(ld.x[0],-.45 if two else .06)+(lead(l2.x[0],.45)*.86 if two else 0);le=le+air(le,1.7,.045,4200,300)*.24
     neck=fx(cl.x.mean(0),LowpassFilter(1500),LowpassFilter(2600),PeakFilter(480,3,.7))[0];cc=fx(amp(pk(neck),'warm',.22),HighpassFilter(110),PeakFilter(800,3,.7),PeakFilter(3300,-5,.8),LowpassFilter(5500))[0];cc=np.vstack([cc,cc]);cc=cc+air(cc,1.9,.03,4600,220)*(.3 if A else .42)
     s1=fx(sx.x,HighpassFilter(120),PeakFilter(700,1.5,.8),HighShelfFilter(6000,-2),Compressor(-22,2,14,160))[0];s1=side(s1,-.05);s1=s1+air(s1,1.6,.03,4800,220)*.26
@@ -215,7 +214,7 @@ def part(name):
     return m
 # How loud each player is, on average over a part (dB).
 WALL=[PeakFilter(240,-1.5,.9),PeakFilter(720,3.5,.7),PeakFilter(3300,-7.5,.75),LowpassFilter(6000)] # rounder and less glassy than the microphone heard it
-LEVEL={'A1':dict(drums=-19,bass=-22.5,guitars=-24.5,clean=-20,sax=-31),'A2':dict(drums=-18,bass=-22,guitars=-21.5,lead=-20.5),'B':dict(drums=-19.5,bass=-22,guitars=-25.5,clean=-23.5,sax=-19.5),'A3':dict(drums=-17.5,bass=-22,guitars=-21.5,lead=-19.5)}
+LEVEL={'A1':dict(drums=-19,bass=-22.5,guitars=-24.5,clean=-20,sax=-31),'A2':dict(drums=-19,bass=-22.3,guitars=-23.8,lead=-20.3),'B':dict(drums=-19.5,bass=-22,guitars=-25.5,clean=-23.5,sax=-19.5),'A3':dict(drums=-18.5,bass=-22,guitars=-22.8,lead=-19.8)}
 def rms(x): q=x[:,:int(8*BAR*SR)];return 20*np.log10(np.sqrt((q**2).mean())+1e-9)
 def ceiling(x,top=.86): # only the very highest peaks are held back, gently and ahead of time
     from scipy.ndimage import maximum_filter1d,uniform_filter1d

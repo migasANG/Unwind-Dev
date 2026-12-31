@@ -3564,7 +3564,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.61', BUILD = '2026.12.31-b123';
+  var VERSION = '0.9.1.62', BUILD = '2026.12.31-b124';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5218,7 +5218,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pflow,.pduck,.pglint,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pflow,.pduck,.pglint,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.flive,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -5479,9 +5479,11 @@
     tug: function () { playTrack('dog', 0.95); },
     pir: function () { playSample('squawk', 0.95, 0.3); [110, 98, 110, 98, 82.41].forEach(function (f, i) { loud(3.4, slideNote, 4, f * 1.5, f * 1.1, 2.45 + i * 0.24, 0.17, 0.09, 'sawtooth', 700); }); for (var i = 0; i < 15; i++) loud(3.2, pluck, 2, [2093, 2637, 3136, 2349.3, 2793.8][i % 5], 1.95 + i * 0.105, 0.03, 0.28); },
     wiz: function () { [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5].forEach(function (f, i) { loud(3.6, pluck, 2, f, 0.4 + i * 0.12, 0.045, 1.1); }); playSample('hoot', 1, 2.2); [2.0, 2.65, 3.3, 3.95, 4.65, 4.85, 5.05].forEach(function (b, i) { loud(3, slideNote, 4, 500 + i * 40, 1500 + i * 60, b - 0.42, 0.38, 0.022, 'sine', 5000); var big = i === 5 ? 1.7 : 1; loud(3.2, slideNote, 4, 150, 48, b, 0.38, 0.12 * big, 'sine', 500); loud(3, rushNote, 4, 2400, 500, b, 0.45, 0.07 * big, 0.7); for (var c = 0; c < 9; c++) loud(3, pluck, 2, 1800 + (c * 733 % 1500), b + 0.35 + c * 0.075, 0.014, 0.06); [1046.5, 1318.5, 1568].forEach(function (f, n) { loud(3, pluck, 2, f * [1, 1.125, 1.25, 1.125, 1, 1.5, 1.25][i], b + 0.06 + n * 0.06, 0.028, 0.8); }); }); },
-    ali: function () {
-      [659.25, 783.99, 987.77, 1174.66, 1318.5, 1567.98].forEach(function (f, i) { loud(3.2, pluck, 2, f, 0.06 + i * 0.1, 0.03, 0.35); }); playSample('ufo', 1, 0.55); playSample('plunge', 0.35, 1.12);
-      [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, 3.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, 5.32); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, 5.68 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
+    ali: function (T) {
+      [659.25, 783.99, 987.77, 1174.66, 1318.5, 1567.98].forEach(function (f, i) { loud(3.2, pluck, 2, f, 0.06 + i * 0.1, 0.03, 0.35); }); playSample('plunge', 0.35, 1.12);
+      // The hum is 4.6 seconds long; a few of them overlap until the fish is back in the water.
+      var span = Math.max(0, T.wet - 4.65), n = Math.round(span / 2.8); for (var h = 0; h <= n; h++) playSample('ufo', h ? 0.8 : 1, 0.55 + (n ? h * span / n : 0));
+      [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, T.top + 0.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, T.wet - 0.1); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, T.wet + 0.26 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
     },
     ice: function () {
       playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
@@ -5499,8 +5501,10 @@
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.2 }[pic];
-    track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](); buzz(12);
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.2 }[pic], pull = null;
+    // The UFO is never in the same hurry twice: when the fish is up, when it is let down, and when it is back in the water.
+    if (pic === 'ali') { var up9 = 1.25 + 3.7 + Math.random() * 1.3; pull = { top: up9, down: up9 + 1.5, wet: up9 + 1.5 + 2.3 + Math.random() * 1.1 }; LEN = pull.wet + 1.3; }
+    track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](pull); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
     if (reduced) { anglerUntil = now + 1500; return; }
@@ -5761,29 +5765,41 @@
     } else if (pic === 'ali') {
       // Every lamp of the ship lights up, one after the other. The beam comes on, full of rising rings and little stars, and lifts a fish out of
       // the sea in a bubble of its own water. He scans it, a hologram shows him what he has got, and the beam sets it down again. The fish stays level.
-      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(96, gap * .3), DOWN = 4.45, WET = 5.42, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
+      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(96, gap * .3), TOP = pull.top, DOWN = pull.down, WET = pull.wet, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
       var STAR = '<path d="M0-20C2-5 5-2 20 0C5 2 2 5 0 20C-2 5-5 2-20 0C-5-2-2-5 0-20Z" fill="COL"/>', star = function (c, cls) { return '<g class="' + cls + '" opacity="0">' + STAR.replace('COL', c) + '</g>'; }, half = function (y) { return 104 + 158 * Math.max(0, y - foot[1]) / gap; };
       var cone2 = function (a, b, fill, o) { return '<path d="M' + (bx - a) + ' ' + foot[1] + 'L' + (bx - b) + ' ' + low + 'Q' + bx + ' ' + (low + b * .19) + ' ' + (bx + b) + ' ' + low + 'L' + (bx + a) + ' ' + foot[1] + 'Z" fill="' + fill + '" opacity="' + o + '"/>'; };
       var V = add('<defs><linearGradient id="' + id + 'l" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf" stop-opacity=".85"/><stop offset="1" stop-color="#ffc35e" stop-opacity=".2"/></linearGradient><radialGradient id="' + id + 's"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc45c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb23e" stop-opacity="0"/></radialGradient></defs>' +
         '<g class="pool" opacity="0"><ellipse cx="' + bx + '" cy="' + low + '" rx="390" ry="58" fill="url(#' + id + 's)"/></g><g class="ray" opacity="0">' + cone2(104, 262, 'url(#' + id + 'l)', .8) + cone2(58, 150, 'url(#' + id + 'l)', .75) +
         '<path d="M' + (bx - 104) + ' ' + foot[1] + 'L' + (bx - 262) + ' ' + low + 'M' + (bx + 104) + ' ' + foot[1] + 'L' + (bx + 262) + ' ' + low + '" stroke="#fff2c4" stroke-width="6" stroke-linecap="round" opacity=".75"/></g>' +
         many(3, function () { return '<ellipse class="wave" opacity="0" rx="100" ry="15" fill="none" stroke="#9fd0ff" stroke-width="5"/>'; }) + many(7, function (i) { return '<ellipse class="hoop" opacity="0" rx="100" ry="15" fill="none" stroke="' + (i % 2 ? '#8ff0ff' : '#fff3c0') + '" stroke-width="6"/>'; }), 'back');
-      /* The pull is worked out, not drawn: the beam wants the fish somewhere, and everything hangs on springs. The water does not want to let go; then it lets go
-         all at once. Half way up the beam loses its grip, the fish slips, is caught again with a jerk, shoots past its place and settles, never quite still. The
-         bubble is jelly: it flattens when it is jerked up and grows long when it falls, the water in it sloshes, and the fish wriggles hardest when it is
-         frightened. sim: 60 values a second. y: how high (0 the sea, 1 the top), x: aside, j: the jelly, a: the tilt of the fish, w: of the water, s1, s2: the
-         swimming (how far, how hard), g: the grip of the beam, h: how far the rings have come. */
+      // was: the moment in the first, shorter version of this act that belongs to t, for everything that only accompanies the pull. then: the other way round.
+      var was = function (t) { return t < 1.2 ? t : t < TOP ? 1.2 + (t - 1.2) / (TOP - 1.2) * 1.8 : t < DOWN ? 3 + (t - TOP) / (DOWN - TOP) * 1.45 : t < WET ? 4.45 + (t - DOWN) / (WET - DOWN) * .97 : t - WET + 5.42; };
+      /* The pull. The beam has a strength of its own, and it is a different one every time: it hurries, it dawdles, and on the way up it loses its grip two or
+         three times, so that the fish sinks back a little before it goes on. On the way down it only lets go more and less quickly. sim: 60 values a second.
+         y: how high (0 the sea, 1 the top), x: aside, j: the jelly of the bubble, a: the tilt of the fish, w: of the water in it, s1, s2: the swimming (how far,
+         how hard), g: the grip of the beam, h: how far the rings have come. */
       var sim = (function () {
-        var o = { y: [], x: [], j: [], a: [], w: [], s1: [], s2: [], g: [], h: [] }, dt = 1 / 60, U = -200 / (low - hi), spring = function (f, z, p0) { var v = 0, p = p0 || 0, w = 2 * PI * f; return function (to, kick) { v += (kick || 0) + (w * w * (to - p) - 2 * z * w * v) * dt; p += v * dt; return p; }; };
-        var Y = spring(2.3, .3, U), X = spring(.85, .16), J = spring(2.7, .1), A = spring(1.35, .2), W = spring(1.5, .07), G = spring(3, .4), rings = 0, sp = 0, y0 = U, v0 = 0, x0 = 0, vx0 = 0;
-        var way = [[0, U], [.98, U], [1.24, .02], [1.6, .1], [1.7, .34], [1.98, .6], [2.16, .66], [2.3, .4], [2.42, .42], [2.62, .82], [2.86, 1.03], [3.1, 1], [DOWN - .04, 1], [DOWN + .1, 1.05], [4.84, .52], [4.98, .62], [WET, -.04], [WET + .4, U]], push = [[1.62, 5.5, -5], [2.18, -2, 7], [2.42, 6, -9], [2.95, -4, 4], [3.62, 1.5, 3], [DOWN + .08, -3, -4], [4.9, 5, 6]];
+        var o = { y: [], x: [], j: [], a: [], w: [], s1: [], s2: [], g: [], h: [] }, dt = 1 / 60, U = -200 / (low - hi), ran = function (a, b) { return a + (b - a) * Math.random(); }, spring = function (f, z) { var v = 0, p = 0, w = 2 * PI * f; return function (to) { v += (w * w * (to - p) - 2 * z * w * v) * dt; p += v * dt; return p; }; };
+        // A trip of so many seconds: uneven speeds, softened, that add up to exactly the whole way. slips: how often it goes back a little.
+        var trip = function (secs, slips, least, most) {
+          var N = Math.round(secs * 60), v = [], i, k, at = [], c = 1, y;
+          for (i = 0; i < slips; i++) at.push((i + ran(.35, .85)) / (slips + .35) * secs);
+          var knots = [], t = 0, last = 1; while (t < secs + .7) { var s = last > 1 ? ran(least, .85) : ran(.9, most); knots.push([t, s]); last = s; t += ran(.35, .75); }
+          var sl = at.map(function (a) { return [a, ran(.34, .5), ran(.17, .3)]; });
+          for (i = 0; i < N; i++) { var tt = i * dt; for (k = 1; k < knots.length - 1 && knots[k][0] < tt; k++) ; v.push([knots[k - 1][1] + (knots[k][1] - knots[k - 1][1]) * ease((tt - knots[k - 1][0]) / (knots[k][0] - knots[k - 1][0])), sl.reduce(function (m, q) { return Math.max(m, bump(tt, q[0] - .1, q[0] + .2, q[0] + q[1], q[0] + q[1] + .34)); }, 0), sl.reduce(function (m, q) { return tt >= q[0] - .1 && tt < q[0] + q[1] + .34 ? q[2] : m; }, .2)]); }
+          var run = function () { y = [0]; for (i = 0; i < N; i++) { var e = ease(i * dt / .35) * ease((secs - i * dt) / .5); y.push(y[i] + (v[i][0] * c * (1 - v[i][1]) * e - v[i][2] * v[i][1]) * dt); } return y[N]; };
+          var full = run(); c = 0; var back = run(); c = (1 - back) / (full - back); run(); return { y: y, slip: v.map(function (q) { return q[1]; }) };
+        };
+        var A = 1.25, upT = trip(TOP - A, 2 + (Math.random() < .5 ? 1 : 0), .3, 1.75), dnT = trip(WET - DOWN, 0, .28, 1.9), J = spring(2.1, .16), R = spring(1.1, .3), W = spring(1.2, .1), p1 = ran(0, 6), p2 = ran(0, 6), y0 = U, v0 = 0, rings = 0, sp = 0, x0 = 0, vx0 = 0;
         for (var i = 0, t = 0; t < LEN + .2; i++, t = i * dt) {
-          var air = bump(t, 1.5, 1.8, WET - .25, WET - .02), calm = bump(t, 2.7, 3.1, DOWN, DOWN + .1), kx = 0, kj = 0; push.forEach(function (p) { if (i === Math.round(p[0] * 60)) { kx = p[1] * 46; kj = p[2] * .32; } });
-          var y = Y(key(t, way) + calm * (.028 * sin(t * 2.6 + .4) + .018 * sin(t * 4.7 + 1.9) + .01 * sin(t * 7.9))), v = (y - y0) / dt, acc = (v - v0) / dt; y0 = y; v0 = v;
-          var x = X(air * (20 * sin(t * 1.9 + .6) + 13 * sin(t * 3.3 + 2) + 6 * sin(t * 6.1)), kx * air), vx = (x - x0) / dt, ax = vx - vx0; x0 = x; vx0 = vx;
-          var fear = .5 + 1.1 * bump(t, 1.2, 1.4, 1.7, 2.1) + 1.2 * bump(t, 2.14, 2.24, 2.6, 2.95) + .9 * bump(t, DOWN, DOWN + .15, WET, WET + .1); sp += dt * (15 + 13 * fear + 5 * sin(t * 2.3));
-          var grip = G(1 - .75 * bump(t, 2.12, 2.18, 2.34, 2.44) - .5 * bump(t, DOWN + .16, DOWN + .24, 4.82, 4.92)); rings += dt * (.42 + .5 * Math.max(-.6, Math.min(1.6, v)));
-          o.y.push(y); o.x.push(x); var jl = J(Math.max(-.12, Math.min(.12, acc * .005)) * air, kj * .6); o.j.push(.2 * Math.tanh(jl / .2)); o.a.push(Math.max(-9, Math.min(9, A(air * (vx * .035 + 3 * sin(t * 2.7) - Math.max(-4, Math.min(4, v * 2))))))); o.w.push(W(0, -ax * 1.1)); o.s1.push(sp); o.s2.push(.5 + .35 * fear); o.g.push(grip); o.h.push(rings);
+          var y, slip = 0, k;
+          if (t < A) y = U * (1 - ease((t - .85) / (A - .85)));
+          else if (t < TOP) { k = Math.min(upT.y.length - 1, Math.round((t - A) * 60)); y = upT.y[k]; slip = upT.slip[Math.min(k, upT.slip.length - 1)]; }
+          else if (t < DOWN) y = 1; else if (t < WET) { k = Math.min(dnT.y.length - 1, Math.round((t - DOWN) * 60)); y = 1 - dnT.y[k]; } else y = U * ease((t - WET) / .45);
+          var air = bump(t, A + .1, A + .7, WET - .5, WET - .05); y += .014 * bump(t, TOP - .3, TOP + .3, DOWN - .2, DOWN + .3) * (sin(t * 2.1 + p1) + .6 * sin(t * 3.7 + p2));
+          var v = (y - y0) / dt, acc = i ? (v - v0) / dt : 0; y0 = y; v0 = v; var x = air * (17 * sin(t * 1.15 + p1) + 9 * sin(t * 2.3 + p2) + 3 * sin(t * 4.1)), vx = (x - x0) / dt, ax = vx - vx0; x0 = x; vx0 = vx;
+          sp += dt * (13 + 14 * slip + 4 * sin(t * 1.9 + p2)); rings += dt * (.3 + .55 * Math.max(-.5, Math.min(1.4, v)));
+          var jl = J(Math.max(-.09, Math.min(.09, acc * .02)) * air); o.y.push(y); o.x.push(x); o.j.push(.16 * Math.tanh(jl / .16)); o.a.push(R(air * (vx * .05 + 2.5 * sin(t * 1.7 + p2) + 4 * slip))); o.w.push(14 * Math.tanh(W(-ax * 5) / 14)); o.s1.push(sp); o.s2.push(.75 + .5 * slip); o.g.push(1 - .5 * slip); o.h.push(rings);
         }
         return function (k, t) { var f = Math.max(0, Math.min(o[k].length - 1.001, t * 60)), n = Math.floor(f); f -= n; return o[k][n] + (o[k][n + 1] - o[k][n]) * f; };
       })();
@@ -5798,26 +5814,26 @@
       var TINY = .35;
       var fsh = G2.querySelector('.fish'); play(fsh, O, function (t) { var j = sim('j', t) * .3; return [sim('a', t), bx + sim('x', t) * 1.12, fy(t) + 3 * sin(sim('s1', t) * .5), TINY * (1 + j), TINY * (1 - j), t > .95 && t < WET + .4 ? 1 : 0]; });
       play(G2.querySelector('.ftail'), [112, 107], function (t) { var w = sin(sim('s1', t)), h = sim('s2', t); return [8 * w * h, 0, 0, 1 - .34 * h * (.5 + .5 * w), 1 + .05 * w]; }); play(G2.querySelector('.ffin'), [256, 122], function (t) { return [22 * sin(sim('s1', t) * .83) * sim('s2', t)]; }); play(G2.querySelector('.slosh'), O, function (t) { return [sim('w', t), 0, 6 * sim('j', t)]; });
-      G2.querySelectorAll('.fbub').forEach(function (f) { play(f, O, function (t) { var w = sim('j', t) + .018 * sin(t * 6.5), v = bump(t, 1.24, 1.6, 9, 9.1) * (t > WET - .06 ? 1 + (t - WET + .06) * 2.5 : 1); return [2.5 * sin(t * 1.7), bx + sim('x', t), fy(t), Math.max(.01, TINY * v * (1 + w)), Math.max(.01, TINY * v * (1 - w)), t > WET - .06 ? Math.max(0, 1 - (t - WET + .06) * 8) : wet(t)]; }); });
+      G2.querySelectorAll('.fbub').forEach(function (f) { play(f, O, function (t) { var w = sim('j', t) + .018 * sin(t * 6.5), v = ease((t - 1.24) / .36) * (t > WET - .06 ? 1 + (t - WET + .06) * 2.5 : 1); return [2 * sin(t * 1.3), bx + sim('x', t), fy(t), Math.max(.01, TINY * v * (1 + w)), Math.max(.01, TINY * v * (1 - w)), t > WET - .06 ? Math.max(0, 1 - (t - WET + .06) * 8) : wet(t)]; }); });
       // The scanner goes down over the fish and up again.
-      play(G2.querySelector('.scan'), O, function (t) { return [0, 0, key(t, [[0, -150], [3.05, -150], [3.65, 160], [4.25, -150]]), 1, 1, bump(t, 3.05, 3.15, 4.15, 4.25)]; });
-      [].slice.call(G2.querySelectorAll('.mote')).forEach(function (p, i) { var r = E.rng32(i * 29 + 5), a = (r() - .5) * 1.7, ph = r() * 6, s = .8 + r() * .8, len = 1.5 + r() * .7, at = .75 + r() * 3.1; play(p, O, function (t, u) { var y = low - 20 - (gap - 60) * u; return [0, bx + a * half(y) + 10 * sin(t * 4 + ph), y, s * (.7 + .3 * sin(t * 13 + ph)), s * (.7 + .3 * sin(t * 13 + ph)), Math.min(1, u * 6, (1 - u) * 5)]; }, at, len); });
-      [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, 5.72, .85); });
-      splash(G2, bx, 1.2, 6, 70, 50); splash(G2, bx, 1.62, 9, 110, 90); splash(G2, bx, WET - .04, 10, 120, 80); splash(G2, bx, WET + .16, 6, 70, 40);
+      play(G2.querySelector('.scan'), O, function (t) { return [0, 0, key(was(t), [[0, -150], [3.05, -150], [3.65, 160], [4.25, -150]]), 1, 1, bump(was(t), 3.05, 3.15, 4.15, 4.25)]; });
+      [].slice.call(G2.querySelectorAll('.mote')).forEach(function (p, i) { var r = E.rng32(i * 29 + 5), a = (r() - .5) * 1.7, ph = r() * 6, s = .8 + r() * .8, len = 1.5 + r() * .7, at = .75 + r() * (DOWN - 1.2); play(p, O, function (t, u) { var y = low - 20 - (gap - 60) * u; return [0, bx + a * half(y) + 10 * sin(t * 4 + ph), y, s * (.7 + .3 * sin(t * 13 + ph)), s * (.7 + .3 * sin(t * 13 + ph)), Math.min(1, u * 6, (1 - u) * 5)]; }, at, len); });
+      [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, WET + .3, .85); });
+      splash(G2, bx, 1.22, 9, 90, 70); splash(G2, bx, WET - .04, 10, 120, 80); splash(G2, bx, WET + .16, 6, 70, 40);
       // The hologram over his dashboard: the same fish, drawn in light.
       var hb = P(1040, 500), H = add('<defs><linearGradient id="' + id + 'h" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ff" stop-opacity=".34"/><stop offset="1" stop-color="#7ff5ff" stop-opacity=".04"/></linearGradient></defs><g class="holo" opacity="0"><path d="M-10 0L-74-86H74L10 0Z" fill="url(#' + id + 'h)"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="#1a6fd0" opacity=".34"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="none" stroke="#8ff6ff" stroke-width="5"/><g transform="translate(0 -122)" fill="none" stroke="#d8fdff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 0C-16-24 20-26 44 0C20 24-16 22-30 0L-52-17V17Z" fill="#7ff5ff" fill-opacity=".35"/><circle cx="25" cy="-4" r="3" fill="#d8fdff"/></g><path d="M-62-86H-34M-24-86H20M30-86H58" stroke="#8ff6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>', 'mid');
-      play(H.querySelector('.holo'), O, function (t) { var v = bump(t, 3.2, 3.4, 4.7, 4.9); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
+      play(H.querySelector('.holo'), O, function (t) { var v = bump(was(t), 3.2, 3.4, 4.7, 4.85); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
       // The engine roars while it pulls, and the lantern swings about.
-      play(q('apJet'), O, function (t) { var v = on(t); return [0, 0, 0, 1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(t, 5.7, 5.8, 6.1, 6.4), 1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(t, 5.7, 5.8, 6.1, 6.4)]; });
+      play(q('apJet'), O, function (t) { var v = on(t); return [0, 0, 0, 1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(was(t), 5.7, 5.8, 6.1, 6.4), 1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(was(t), 5.7, 5.8, 6.1, 6.4)]; });
       play(q('apLamp'), [487, 130], function (t) { return [ring(t, .5, 13, 1.1, .9) + ring(t, WET, -16, .95, .5)]; });
       // All the ship's own lamps, in the order the power runs: up the pipe, round the lantern, along the hull and into the belly. [x, y, wide, tall, colour]
       var CY = ['#eaffff', '#3fd2ff'], AM = ['#fffbe0', '#ffc04a'], LP = [[582, 438, 62, 44, CY], [662, 451, 38, 44, CY], [588, 354, 40, 66, CY], [593, 178, 42, 66, CY], [457, 118, 46, 46, CY], [400, 206, 38, 40, CY], [482, 289, 44, 44, CY], [487, 212, 130, 130, AM], [622, 574, 110, 74, AM], [800, 618, 66, 46, CY], [868, 618, 66, 46, CY], [934, 618, 66, 46, CY], [1040, 630, 112, 112, AM], [1163, 618, 98, 98, AM], [815, 738, 190, 66, AM]];
       var LG = add('<defs>' + [CY, AM].map(function (c, i) { return '<radialGradient id="' + id + 'n' + i + '"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".35" stop-color="' + c[1] + '" stop-opacity=".8"/><stop offset="1" stop-color="' + c[1] + '" stop-opacity="0"/></radialGradient>'; }).join('') + '</defs>' + LP.map(function (e) { var p = P(e[0], e[1]), k = P(1, 0)[0] - P(0, 0)[0]; return '<ellipse class="lite" cx="' + p[0] + '" cy="' + p[1] + '" rx="' + (e[2] * k).toFixed(1) + '" ry="' + (e[3] * k).toFixed(1) + '" fill="url(#' + id + 'n' + (e[4] === CY ? 0 : 1) + ')" opacity="0"/>'; }).join('') + many(4, function () { return star('#fff', 'glint'); }), 'front');
-      LG.querySelectorAll('.lite').forEach(function (l, i) { show(l, function (t) { var first = bump(t, .05 + i * .045, .1 + i * .045, .16 + i * .045, .42 + i * .045), run = on(t) * Math.pow(Math.max(0, sin(t * 5.2 - i * .55)), 4) * .95, end = t > 5.6 ? Math.pow(Math.max(0, sin((t - 5.6) * 14 - i * .6)), 2) * bump(t, 5.62, 5.72, 6.2, 6.5) : 0; return Math.min(1, first + run + end); }); });
-      [[540, 372, .5], [1108, 520, 1.7], [372, 356, 2.9], [742, 170, 5.75]].forEach(function (g, i) { var p = P(g[0], g[1]), e = LG.querySelectorAll('.glint')[i]; play(e, O, function (t, u) { var v = sin(PI * u); return [0, p[0], p[1], 1.7 * v + .01, 1.7 * v + .01, v]; }, g[2], .7); });
-      head(function (t) { return [key(t, [[0, 0], [.4, 6], [1, 11], [2.4, 7], [2.95, 12], [3.4, 11], [3.7, -5], [4.3, -3], [4.7, 11], [5.4, 11], [6, 0]]) + 3 * sin(t * 18) * bump(t, 5.6, 5.7, 6.1, 6.3)]; });
-      frame(function (t) { return [key(t, [[0, 0], [.6, 2], [2.9, 2.5], [3.7, 0], [4.7, 2.5], [6, 0]]) + .03 * sim('x', t), 0, 22 * sim('j', t)]; }); // the ship feels every jerk
-      shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, 3.9, 3.95, 4, 4.06) + bump(t, 5.55, 5.61, 6.2, 6.27); });
+      LG.querySelectorAll('.lite').forEach(function (l, i) { show(l, function (t) { var first = bump(t, .05 + i * .045, .1 + i * .045, .16 + i * .045, .42 + i * .045), run = on(t) * Math.pow(Math.max(0, sin(t * 5.2 - i * .55)), 4) * .95, end = t > WET + .18 ? Math.pow(Math.max(0, sin((t - WET - .18) * 14 - i * .6)), 2) * bump(was(t), 5.62, 5.72, 6.2, 6.5) : 0; return Math.min(1, first + run + end); }); });
+      [[540, 372, .5], [1108, 520, 1.7], [372, 356, 2.9], [742, 170, WET + .33]].forEach(function (g, i) { var p = P(g[0], g[1]), e = LG.querySelectorAll('.glint')[i]; play(e, O, function (t, u) { var v = sin(PI * u); return [0, p[0], p[1], 1.7 * v + .01, 1.7 * v + .01, v]; }, g[2], .7); });
+      head(function (t) { return [key(was(t), [[0, 0], [.4, 6], [1, 11], [2.4, 7], [2.95, 12], [3.4, 11], [3.7, -5], [4.3, -3], [4.7, 11], [5.4, 11], [6, 0]]) + 3 * sin(t * 18) * bump(was(t), 5.6, 5.7, 6.1, 6.3)]; });
+      frame(function (t) { return [key(was(t), [[0, 0], [.6, 2], [2.9, 2.5], [3.7, 0], [4.7, 2.5], [6, 0]]) + .03 * sim('x', t), 0, 16 * sim('j', t)]; }); // the ship feels every jerk
+      shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, TOP - .8, TOP - .75, TOP - .7, TOP - .64) + bump(t, DOWN + 1, DOWN + 1.05, DOWN + 1.1, DOWN + 1.16) + bump(was(t), 5.55, 5.61, 6.2, 6.27); });
     } else if (pic === 'ice') {
       // A fish leaps out of the hole, right past the hooks, and the explorer penguin shoots up after it: too high. He bumps his head on the arch of
       // the igloo, comes down on the snow and sits there, dazed, with stars around his head. Then he shakes it off, waves a little shyly, and hops back in.
@@ -5825,9 +5841,9 @@
       var STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
       // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever is in it.
       var inHole = function (n, w, h, hy, html) { return '<clipPath id="' + id + 'w' + n + '"><path d="M-900-3000H2400V' + hy + 'H' + (hx + w) + 'A' + w + ' ' + h + ' 0 0 1 ' + (hx - w) + ' ' + hy + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w' + n + ')">' + html + '</g>'; };
-      // He is between the igloo and the children: behind their rods and lines.
-      var J = add(inHole(2, 228, 62, P(0, 1382)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'mid');
       var K = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 176) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
+      // He is in front of the children and their rods, with nothing across him; only the splashes and the snow (K) come before him.
+      var J = add(inHole(2, 228, 62, P(0, 1382)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
       var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 2.95, 3.15, 4.3, 4.6); };
       // Where he is: [turn, across, down, wide, tall].
       var at2 = function (t) {
@@ -5855,7 +5871,7 @@
       K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : 6.6) + b * .055, .3); });
       splash(K, hx - 86, .4, 8, 110, 90, hy); splash(K, hx + 4, UP + .05, 18, 270, 230, hy); splash(K, hx + 96, 1.42, 6, 90, 70, hy); splash(K, hx, IN - .04, 14, 260, 190, hy);
       // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
-      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + (r() - .5) * 230, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 60 : -60), restY + 226 * SZ] : P(k ? 1635 : 975, 800), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
+      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + (r() - .5) * 230, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 60 : -60), restY + 226 * SZ] : P(k ? 1733 : 883, 800), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
       // The seal watches all of it, and has to laugh.
       play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [5.3, 8], [5.85, 6], [6.1, 10], [6.45, -5], [7, 0]]) + 4 * sin(t * 15) * fun(t), 0, -5 * Math.abs(sin(t * 7.5)) * fun(t)]; });
       play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
@@ -5989,7 +6005,7 @@
         root.appendChild(c.els[0].cloneNode(true)); made.appendChild(root); return;
       }
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      c.els.forEach(function (el) { var r = el.getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+      c.els.forEach(function (el) { var r = (el.querySelector('.bx') || el).getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
       if (x0 === Infinity) return;
       x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; x1 = Math.ceil(x1) + 1; y1 = Math.ceil(y1) + 1;
       var a = new DOMPoint(x0, y0).matrixTransform(inv), b = new DOMPoint(x1, y1).matrixTransform(inv);

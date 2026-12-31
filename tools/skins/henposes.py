@@ -1,10 +1,10 @@
-# The hens of Fowl Play in every pose they need, on one long strip each: standing, bending down to the ground step by step, looking up and down, the head
-# going forward and back as she walks, and the wing lifting. She bends like a real neck does (the drawing is bent along a spine, not cut), so her body stays
-# where it is and nothing tips over.   python3 tools/skins/henposes.py      writes src/bg/farm-hen3-<brown|white>.webp and prints the measures
+# The hens of Fowl Play, bending their necks: many small steps from looking up, by standing, all the way down to the ground, one under the other on a strip
+# for each hen, so that the movement is smooth. She bends like a real neck does (the drawing is bent along a spine, not cut), so her body stays where it is.
+#   python3 tools/skins/henposes.py      writes src/bg/farm-hen4-<brown|white>.webp and prints the measures
 import os,sys,numpy as np,cv2,skia
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import cuthens as C
-Z=3.;W,H=690,560;OX,OY=24,34          # one frame, in the drawing's own measures (the same as HENS in src/event-scenes.js), and where its 0,0 is in it
-SC=.46                                  # how large the frames are saved
+Z=3.;W,H=664,505;OX,OY=8,24          # one frame, in the drawing's own measures (the same as HENS in src/event-scenes.js), and where its 0,0 is in it
+SC=.33                                  # how large the frames are saved
 AX=np.array([262.,292.]);DIR=np.array([400.,146.])-AX;DIR/=np.hypot(*DIR);NOR=np.array([-DIR[1],DIR[0]]) # the spine: from the middle of the body to the head
 HIP=np.array([279.,424.])
 def rot(p,c,a): a=np.radians(a);d=p-c;return np.stack([c[0]+d[...,0]*np.cos(a)-d[...,1]*np.sin(a),c[1]+d[...,0]*np.sin(a)+d[...,1]*np.cos(a)],-1)
@@ -28,9 +28,10 @@ def draw(cv,img,f,step=10):
 REST=dict(theta=0)
 DOWN=dict(theta=86,stretch=.5,tilt=15,drop=14,nod=0)
 mix=lambda t:{k:v*t for k,v in DOWN.items()}
-POSES=[('rest',{},0)]+[('down%d'%i,mix(t),0) for i,t in enumerate((.10,.27,.48,.70,.86,.95,1.02))]+[('up',dict(theta=-7,nod=-3),0),('low',dict(theta=8,nod=2),0),('high',dict(theta=-12,nod=-6),0),('fwd1',dict(theta=2,fwd=7),0),('fwd2',dict(theta=3,fwd=13),0),('back',dict(theta=-2,fwd=-8),0),('wing1',dict(tilt=-3),10),('wing2',dict(tilt=-5),20),('wing3',dict(tilt=-3),-6)]
+UP=4;STEPS=19 # frames 0..3 look up, 4 stands, 5..23 go down
+POSES=[('up%d'%k,dict(theta=-3.2*k,nod=-1.6*k),0) for k in range(UP,0,-1)]+[('rest',{},0)]+[('down%d'%k,mix(1.02*k/STEPS),0) for k in range(1,STEPS+1)]
 def main():
-    v={'side':C.cut('side')};col0,a=v['side'];g=C.G;h,w=a.shape;yy,xx=np.mgrid[0:h,0:w].astype(np.float32);low=np.clip((yy-g['belly'])/3,0,1);OUT=os.path.dirname(os.path.abspath(__file__))+'/../../src/bg/farm-hen3-'
+    v={'side':C.cut('side')};col0,a=v['side'];g=C.G;h,w=a.shape;yy,xx=np.mgrid[0:h,0:w].astype(np.float32);low=np.clip((yy-g['belly'])/3,0,1);OUT=os.path.dirname(os.path.abspath(__file__))+'/../../src/bg/farm-hen4-'
     for who in('brown','white'):
         col=C.white(col0,a,'side') if who=='white' else col0;WG=C.poly(g['wing'],h,w,1.1)*a;ring=cv2.dilate((WG>.02).astype(np.uint8),np.ones((23,23),np.uint8));valid=cv2.erode((a>.99).astype(np.uint8),np.ones((41,41),np.uint8))>0;under=C.fill(col,ring.astype(np.float32),valid);m=cv2.GaussianBlur((WG>.02).astype(np.float32),(0,0),1.5);m=np.clip(m*1.6,0,1)[...,None]
         bare=image(col*(1-m)+under*m,a*(1-low));wing=image(col,WG);sh=np.array(g['shoulder'])/Z;K=2.;fr=[]
@@ -40,7 +41,7 @@ def main():
             draw(cv,bare,f);draw(cv,wing,stiff)
             b=np.frombuffer(S.makeImageSnapshot().tobytes(),np.uint8).reshape(int(H*K),int(W*K),4).astype(np.float32)
             fr.append(cv2.resize(b,(round(W*SC),round(H*SC)),interpolation=cv2.INTER_AREA))
-        strip=np.hstack(fr);A=strip[...,3:]/255;rgb=np.where(A>0,strip[...,:3]/np.maximum(A,1e-3),0);o=np.dstack([rgb,strip[...,3:]]);o=np.clip(o,0,255).round().astype(np.uint8)
+        strip=np.vstack(fr);A=strip[...,3:]/255;rgb=np.where(A>0,strip[...,:3]/np.maximum(A,1e-3),0);o=np.dstack([rgb,strip[...,3:]]);o=np.clip(o,0,255).round().astype(np.uint8)
         order=S.imageInfo().colorType();o=o if order==skia.kBGRA_8888_ColorType else o[...,[2,1,0,3]]
         cv2.imwrite(OUT+who+'.webp',o,[cv2.IMWRITE_WEBP_QUALITY,82]);print(who,o.shape,os.path.getsize(OUT+who+'.webp'));bg=np.full(o.shape[:2]+(3,),(70,170,110),np.float32);t=o[...,3:]/255.;cv2.imwrite('/tmp/v/hp-%s.png'%who,bg*(1-t)+o[...,:3]*t)
     print({'n':len(POSES),'names':[p[0] for p in POSES],'frame':[W,H],'at':[OX,OY]})
