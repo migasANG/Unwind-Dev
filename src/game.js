@@ -216,14 +216,13 @@
   // waiting: when the rotation moved on, until the new background is really on screen. The old song plays on until then and
   // the new one starts with its picture. Another tap on Next Theme in the meantime simply moves on once more.
   var bgCycle = { i: 0, gapUntil: 0, endAt: 0, waiting: 0 };
-  // The background that was on screen when the game was closed. It waits behind the menu next time, and the first game
-  // with a rotation carries on from it.
+  // The background that was on screen when the game was closed. It waits behind the menu next time.
   var cycleFrom = null, bgNotes = false;
   function noteBackground() { if (!bgNotes || !current) return; var k = activeScene || String(CHAPTERS.indexOf(colors)); if (k === '-1' || k === progress.lastBg) return; progress.lastBg = k; save('unwind.progress2', progress); }
   function showLastBackground() {
     var b = progress.lastBg, pal = b && (SEASONS[b] || CHAPTERS[+b]), scene = SEASONS[b] ? b : null; bgNotes = true;
     if (!pal) { noteBackground(); return; }
-    cycleFrom = b; if (pal === colors && (activeScene || null) === scene) return;
+    if (pal === colors && (activeScene || null) === scene) return;
     applyChapter(pal, sunFor(pal)); applySeason(scene); layout();
   }
   function cycleWaiting() { return !!bgCycle.waiting && performance.now() - bgCycle.waiting < 8000; }
@@ -260,7 +259,14 @@
       if (wantedTheme() === playingTheme) { musicBar = 0; nextBarAt = ac.currentTime + 0.05; }
     }
   }
-  function resetCycle() { var from = CYCLE.indexOf(cycleFrom), q = from >= 0 && secretState(CYCLE[from]); cycleFrom = null; bgCycle.i = from >= 0 && (!q || q.open) ? from : 0; bgCycle.gapUntil = 0; bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy'); playingTheme = -1; bgCycle.endAt = performance.now() + M.patternSeconds((SEASONS[CYCLE[bgCycle.i]] || CHAPTERS[+CYCLE[bgCycle.i]]).music) * 1000; setTimeout(fetchAhead, 600); }
+  // A game with a rotation carries on from the background on screen (when the game starts: from the one that was there last
+  // time). If its song is playing already it simply plays on; only a different background brings a different song.
+  function resetCycle() {
+    var from = CYCLE.indexOf(cycleFrom || activeScene || String(CHAPTERS.indexOf(colors))), q = from >= 0 && secretState(CYCLE[from]); cycleFrom = null;
+    bgCycle.i = from >= 0 && (!q || q.open) ? from : 0; bgCycle.gapUntil = 0; bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy');
+    if (playingTheme >= 0) musicBar %= M.patternBars(playingTheme);
+    bgCycle.endAt = performance.now() + M.patternSeconds((SEASONS[CYCLE[bgCycle.i]] || CHAPTERS[+CYCLE[bgCycle.i]]).music) * 1000; setTimeout(fetchAhead, 600);
+  }
   function cycleTick() {
     if (!cycleOn()) return;
     var now = performance.now();
@@ -269,6 +275,8 @@
       return;
     }
     var songDriven = ac && ac.state === 'running' && audioPrefs.music && audioPrefs.theme === 'auto' && playingTheme === wantedTheme();
+    // Behind the first menu nothing moves on by the clock alone.
+    if (!started && !songDriven) { bgCycle.endAt = now + cycleSeconds() * 1000; return; }
     // The scene gets ready just before the song's last bar is over, so the fade fills the whole gap.
     var finished = songDriven ? musicBar >= M.patternBars(playingTheme) && ac.currentTime >= nextBarAt - 0.25 : now >= bgCycle.endAt;
     if (!finished) return;
@@ -527,6 +535,46 @@
     else if (o.k === 'poem') { if (POEMS[i]) return openPoem(undefined, i); }
     var l = progress.last || { set: 'calm', index: 0 }; openLevel(SETS[l.set] ? l.set : 'calm', Math.min(l.index || 0, (SETS[l.set] || SETS.calm).length - 1));
   }
+  /* The last game is set up behind the main menu while the player looks around, so Continue only has to close the menu.
+     Most games open in a blink and are there at once. Linked boards and big maps are made in the worker first (making).
+     Guiding Light has a screen of its own, and a finished poem starts over: those open when Continue is pressed, as before. */
+  var making = null, behindMenu = false, preloaded = false;
+  function openBehind(fn, plan) {
+    behindMenu = loadingSync = true; heldPlan = plan || null;
+    try { fn(); return true; } catch (e) { try { console.error('preload', e); } catch (e2) {} return false; } finally { behindMenu = loadingSync = false; heldPlan = null; }
+  }
+  function preloadPlan() {
+    var o = progress.lastGame || {}, i = o.i;
+    if (o.k === 'board') {
+      if (o.id !== undefined) BOARDING.forEach(function (b, n) { if ((b.special || b.title) === o.id) i = n; });
+      var b = BOARDING[i]; if (!b || b.guide2 !== undefined || b.guide3) return null;
+      return b.special ? {} : { fn: 'coopRoom', args: [7001 + i * 131, b.spec] };
+    }
+    if (o.k === 'challenge') { var c = CHALLENGES[i]; return !c ? null : c.room ? { fn: 'coopRoom', args: [c.room.seed, c.room.spec] } : {}; }
+    if (o.k === 'poem') return !POEMS[i] || poemProgress(POEMS[i].id).finished ? null : {};
+    if (o.k === 'daily') return {};
+    if (o.k !== 'open') return null;
+    var plan = endlessPlan();
+    if ((plan.o.boards || 1) > 1) return { plan: plan, fn: 'coopRoom', args: [plan.seed, boardsSpec(plan)] };
+    return plan.scale >= 3 ? { plan: plan, fn: 'endlessBoard', args: [plan.n, plan.o, plan.seed] } : { plan: plan };
+  }
+  function preloadLater(p) {
+    making = p;
+    work(p.fn, p.args, function (made) {
+      if (made && p.fn === 'coopRoom') storeRoom(JSON.stringify(p.args), made);
+      p.made = made; preloadReady(p);
+    }, true);
+  }
+  function preloadReady(p) {
+    if (making !== p) return;
+    // The opening film is never disturbed.
+    if (!p.wanted && introMusic) { setTimeout(function () { preloadReady(p); }, 400); return; }
+    making = null;
+    var open = function () { if (p.fn === 'endlessBoard') { rememberGame({ k: 'open' }); fireSprites(); startEndless(p.plan, p.made); } else resumeGame(); };
+    if (p.wanted) { resumeLater = false; if (!p.made) { hideLoading(); resumeGame(); return; } heldPlan = p.plan || null; loadingSync = true; try { open(); } finally { loadingSync = false; heldPlan = null; hideLoading(); } return; }
+    if (started || !p.made) return;
+    if (openBehind(open, p.plan)) { preloaded = true; resumeLater = false; }
+  }
   function resumeName() {
     var o = progress.lastGame || {}, c = CHALLENGES[o.i];
     if (DEMO && (o.k === 'board' || o.k === 'poem' || (o.k === 'challenge' && !demoChallengeOk(o.i)))) return null;
@@ -552,7 +600,6 @@
   // Where the sun (or moon) stands at each time of day, so it rises and sets when the background changes.
   var SUN_AT = [64, 40, 17, 66, 28];
   function sunFor(ch) { var i = CHAPTERS.indexOf(ch); return i < 0 ? 34 : SUN_AT[i]; }
-  function timeChapter() { var h = new Date().getHours(); return h < 6 ? 4 : h < 10 ? 0 : h < 14 ? 1 : h < 18 ? 2 : h < 21 ? 3 : 4; }
   // Open water keeps the usual sky unless the player picks another background.
   var BACKGROUNDS = [['default', 'Default'], ['0', 'Dawn'], ['1', 'Morning'], ['2', 'Noon'], ['3', 'Dusk'], ['4', 'Night'], ['coast', 'Coast'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn']];
   // Listed under their own heading: the other paintings of each season, and the challenges' own scenes (not in the demo).
@@ -835,7 +882,9 @@
     if (DEMO) { o = { hard: false, timed: false }; if (progress.endlessOpts && progress.endlessOpts.background) o.background = progress.endlessOpts.background; progress.endlessOpts = o; }
     return o;
   }
+  var heldPlan = null;   // a game that was planned (and made) ahead
   function endlessPlan() {
+    if (heldPlan) { var held = heldPlan; heldPlan = null; return held; }
     var o = Object.assign({}, endlessOpts()), scale = o.scale || 1, picked = effectChoice();
     if ((o.boards || 1) > 1) { scale = Math.min(5, scale); o.scale = scale; }
     // Random uses a random number of effects (1 to 4) for each board.
@@ -876,12 +925,13 @@
   }
   // Big maps build on a loading screen: try several boards, keep the best, and only reveal it once it is ready to draw.
   // Open Waters on 2 or 4 linked boards, played alone. Lives follow Open Waters: none on Normal, 2 shared on Hard.
+  function boardsSpec(plan) { var o = plan.o; return Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1, hostages: o.boards > 2 ? 3 : 2, atLeast: o.hard ? 5 : 0 }); }
   function openEndlessBoards(plan) {
-    var o = plan.o, spec = Object.assign(E.endlessSpec(plan.n, o), { n: o.boards, lives: o.hard ? 2 : null, off: o.off || {}, portals: o.boards > 2 ? 2 : 1, couriers: o.boards > 2 ? 2 : 1, envelopes: o.boards > 2 ? 2 : 1, hostages: o.boards > 2 ? 3 : 2, atLeast: o.hard ? 5 : 0 });
+    var o = plan.o, spec = boardsSpec(plan);
     withLoading(function () {
       if (o.effects.indexOf('summer') >= 0) fireSprites();
       openCoopRoom(function () {
-        var room = E.coopRoom(plan.seed, spec), total = 0;
+        var room = buildRoom(plan.seed, spec), total = 0;
         room.title = 'Open Waters ' + (plan.n + 1); room.endless = plan.key; room.moon = !!o.moon; room.caption = 'Open Waters on ' + spec.n + ' boards. You play every one of them.';
         // Each board rolls its own season effects, from its own seed.
         room.boards.forEach(function (l) { l.effects = o.effects.slice(); l.big = spec.big; total += E.timeLimitFor(l.solution.length) * (plan.scale > 1 ? 1.3 : 1); });
@@ -891,17 +941,30 @@
       }, BOARD_NAMES);
     });
   }
-  // Big maps are made in a background worker, so the loading screen never freezes. Without one, they are made right here.
-  var grower = null;
-  function growBoard(n, o, seed, cb) {
-    var here = function () { grower = false; cb(E.endlessBoard(n, o, seed)); };
+  // Big maps and linked boards are made in a background worker, so nothing freezes meanwhile. Without one they are made right
+  // here, or, if it can wait (idle), not at all: then cb gets nothing.
+  var grower = null, growJobs = {}, growId = 0;
+  function work(fn, args, cb, idle) {
+    var here = function () { cb(idle ? null : E[fn].apply(null, args)); };
     if (grower === false || !window.Worker || !E.source) { here(); return; }
     try {
-      if (!grower) grower = new Worker(URL.createObjectURL(new Blob(['var E=(' + E.source.toString() + ')();onmessage=function(m){postMessage(E.endlessBoard(m.data[0],m.data[1],m.data[2]))};'], { type: 'text/javascript' })));
-      grower.onmessage = function (m) { grower.onmessage = grower.onerror = null; cb(m.data); };
-      grower.onerror = function (ev) { if (ev.preventDefault) ev.preventDefault(); here(); };
-      grower.postMessage([n, JSON.parse(JSON.stringify(o)), seed]);
-    } catch (e) { here(); }
+      if (!grower) {
+        grower = new Worker(URL.createObjectURL(new Blob(['var E=(' + E.source.toString() + ')();onmessage=function(m){var d=m.data;postMessage([d[0],E[d[1]].apply(null,d[2])])};'], { type: 'text/javascript' })));
+        grower.onmessage = function (m) { var job = growJobs[m.data[0]]; delete growJobs[m.data[0]]; if (job) job.cb(m.data[1]); };
+        grower.onerror = function (ev) { if (ev.preventDefault) ev.preventDefault(); var all = growJobs; growJobs = {}; grower = false; Object.keys(all).forEach(function (k) { all[k].here(); }); };
+      }
+      var id = ++growId, plain = JSON.parse(JSON.stringify(args)); growJobs[id] = { cb: cb, here: here }; grower.postMessage([id, fn, plain]);
+    } catch (e) { delete growJobs[growId]; grower = false; here(); }
+  }
+  function growBoard(n, o, seed, cb) { work('endlessBoard', [n, o, seed], cb); }
+  // The last two rooms stay in store as they were made, so starting one of them again takes no time.
+  var rooms = [], roomKey = null;
+  function roomInStore(key) { return rooms.filter(function (x) { return x[0] === key; })[0]; }
+  function storeRoom(key, room) { rooms.push([key, room]); if (rooms.length > 2) rooms.shift(); }
+  function buildRoom(seed, spec) {
+    var key = roomKey = JSON.stringify([seed, spec]), hit = roomInStore(key);
+    try { if (!hit && window.structuredClone) { storeRoom(key, E.coopRoom(seed, spec)); hit = roomInStore(key); } if (hit) return structuredClone(hit[1]); } catch (e) {}
+    return E.coopRoom(seed, spec);
   }
   function openEndless(ready) {
     rememberGame({ k: 'open' });
@@ -971,12 +1034,12 @@
   // make() builds a fresh room, so Restart and Play again can rebuild it from the start.
   function openCoopRoom(make, names) {
     if (coop && coop.online && !(names && names.keepOnline)) { netSend({ t: 'leave' }); netClose(); }
-    var room = make();
+    roomKey = null; var room = make(), key = roomKey;
     // Open Waters rooms roll fresh fire, ice, wind and flowers every game, like a single Open Waters board.
     if (room.endless) room.boards.forEach(function (l) { l.seed = Math.floor(Math.random() * 1e9); });
     room.names = names || room.names || COOP_NAMES;
     coopZoomK = 1; coopFocus = -1;
-    coop = { room: room, make: make, n: room.boards.length, idx: 0, lives: room.lives === null ? null : room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [], drops: [] }; }) };
+    coop = { room: room, make: make, key: key, n: room.boards.length, idx: 0, lives: room.lives === null ? null : room.lives || 12, burners: [], effects: [], poemDone: 0, boards: room.boards.map(function (l) { return { level: l, state: null, fx: null, queue: [], drops: [] }; }) };
     numberLocks(room.boards);
     var twinBase = 0;
     // Twin pairs are lettered across the whole room (board 1 A, B; board 2 C…), every board now, not just the first.
@@ -1172,9 +1235,9 @@
       return;
     }
     withLoading(function () {
-      openCoopRoom(function () { var room = E.coopRoom(7001 + i * 131, b.spec); room.title = b.title || 'Boarding Up ' + (i + 1); room.boarding = i; room.caption = b.caption; room.boards.forEach(function (l) { l.caption = b.caption; }); return room; }, BOARD_NAMES);
+      openCoopRoom(function () { var room = buildRoom(7001 + i * 131, b.spec); room.title = b.title || 'Boarding Up ' + (i + 1); room.boarding = i; room.caption = b.caption; room.boards.forEach(function (l) { l.caption = b.caption; }); return room; }, BOARD_NAMES);
       setCaption(b.caption);
-    });
+    }, '', !!roomInStore(JSON.stringify([7001 + i * 131, b.spec])));
   }
 
   /* ---------- Boarding Up specials: Matchday (a football), Fowl Play (birds and a slingshot) and The Poem ---------- */
@@ -1808,7 +1871,8 @@
     L.lives = null; L.hints = 1;
     L.caption = line === 1 && !(progress.tutorials && progress.tutorials.poemBackTip) ? 'Line 2 of ' + n + ': tap this message to go back to line 1.' : 'Line ' + (line + 1) + ' of ' + n + ': push the letters into their slots.';
     save('unwind.progress2', progress);
-    begin({ id: P.id, mode: 'poem', poem: idx, line: line, n: n, lines: room.boards.map(function (B) { return B.line; }), level: L, title: P.title + ' · Line ' + (line + 1) + ' of ' + n, chapter: CHAPTERS[timeChapter()], sunY: 40 });
+    if (!rotating()) resetCycle();
+    begin({ id: P.id, mode: 'poem', poem: idx, line: line, n: n, lines: room.boards.map(function (B) { return B.line; }), level: L, title: P.title + ' · Line ' + (line + 1) + ' of ' + n, chapter: backgroundPalette(), sunY: 34, background: true });
     state.safe = false; poemUndo = []; trips = []; propAnims = []; specialFx = []; aim = null; specialBusy = 0; ballHiddenUntil = 0;
     boardLayer = null; refresh();
   }
@@ -2279,7 +2343,7 @@
       // A challenge on several linked boards: the same room every time, from its seed.
       withLoading(function () {
         openCoopRoom(function () {
-          var room = E.coopRoom(c.room.seed, Object.assign({}, c.room.spec));
+          var room = buildRoom(c.room.seed, Object.assign({}, c.room.spec));
           room.solution = c.room.solution; room.chId = 'ch-' + (i + 1); if (c.goal === 'snipe') room.scene = 'prison'; if (c.goal === 'golden') room.scene = 'fair';
           if (firstOfGoal(i)) room.film = CHALLENGE_FILMS[c.goal];
           // Placed hostages: [board, arrow, count].
@@ -2294,12 +2358,13 @@
         if (c.goal === 'snipe') coop.boards.forEach(function (B) { if (B.state) B.state.safe = false; });
         setCaption(g.caption);
         refresh();
-      });
+      }, '', !!roomInStore(JSON.stringify([c.room.seed, c.room.spec])));
       return;
     }
     // Challenges use Hard lives (2 lives) with unlimited hints. Levels 1 and 2 are 1x, level 3 is 2x.
     var lvl = E.prepare(JSON.parse(JSON.stringify({ w: c.w, h: c.h, big: !!c.big, mirrors: c.mirrors || [], flowers: null, arrows: c.arrows, lives: c.goal === 'moon' ? 3 : 2, hints: UNLIMITED_HINTS, timeLimit: null, season: null, caption: g.caption })));
-    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'moon' ? CHAPTERS[4] : c.goal === 'golden' ? SEASONS.fair : CHAPTERS[timeChapter()], sunY: 40, scene: c.goal === 'golden' ? 'fair' : null });
+    var own = c.goal === 'moon' || c.goal === 'golden'; if (!own && !rotating()) resetCycle();
+    begin({ id: 'ch-' + (i + 1), mode: 'challenge', index: i, goal: c.goal, level: lvl, title: g.name + ' ' + n, chapter: c.goal === 'moon' ? CHAPTERS[4] : c.goal === 'golden' ? SEASONS.fair : backgroundPalette(), sunY: 40, background: !own, scene: c.goal === 'golden' ? 'fair' : null });
     state.safe = c.goal === 'golden'; state.keepIce = c.goal === 'thaw';
     (c.frozen || []).forEach(function (id) { state.frozen[id] = 9999; });
     boardLayer = null; refresh();
@@ -2376,11 +2441,11 @@
     }
   };
   function openCoopTutorial(key) { markTut(key); openCoopRoom(COOP_TUTORIALS[key], ['Ana', 'Bruno']); }
-  function coopRestart() { if (current && current.mode === 'challenge') { openChallenge(current.index); return; } var make = coop.make, names = coop.room.names, you = coop.you; withLoading(function () { openCoopRoom(make, names); if (you) { coop.you = you; coopSwitch(you); } }); }
+  function coopRestart() { if (current && current.mode === 'challenge') { openChallenge(current.index); return; } var make = coop.make, names = coop.room.names, you = coop.you; withLoading(function () { openCoopRoom(make, names); if (you) { coop.you = you; coopSwitch(you); } }, '', !!coop.key && !!roomInStore(coop.key)); }
   // Building boards can take a moment, so a loading card shows first. Its spinner runs on the compositor, so it keeps turning.
   var loadingSync = false, loadingHold = false;
-  function withLoading(fn, text) {
-    if (loadingSync) { fn(); return; }
+  function withLoading(fn, text, ready) {
+    if (loadingSync || ready) { fn(); return; }
     var el = $('loading');
     el.querySelector('p').textContent = text || 'Loading boards…';
     el.hidden = false; el.classList.remove('out');
@@ -3477,7 +3542,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.54', BUILD = '2026.12.31-b116';
+  var VERSION = '0.9.1.55', BUILD = '2026.12.31-b117';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -3970,7 +4035,7 @@
     current = c; cam = null; boardLayer = null;
     duck(false); stopJingle();
     tuneBase = c.mode === 'levels' ? c.index : 3;
-    closeSheet();
+    if (!behindMenu) closeSheet();
     // Open water rolls fresh, unpredictable events for every game, including restarts.
     if (c.mode === 'endless') c.level.seed = Math.floor(Math.random() * 1e9);
     E.resetBoard(c.level);
@@ -3998,7 +4063,7 @@
     $('timer').classList.remove('low');
     applyChapter(c.chapter, c.mode === 'levels' ? c.sunY : sunFor(c.chapter));
     applySeason(c.scene || (c.background ? (SEASONS[shownBackground()] ? shownBackground() : null) : c.level.season));
-    $('where').textContent = c.mode === 'endless' || c.mode === 'daily' || c.coop || c.scene || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
+    $('where').textContent = c.mode === 'endless' || c.background || c.coop || c.scene || c.level.season ? c.title : c.title + ' · ' + c.chapter.name;
     if (c.level.flowers && c.level.flowers.length) sendBee(0, performance.now() + 900);
     var rec = progress.records && progress.records[bestKey(c)];
     if (rec) $('where').textContent += ' · Best ' + recordText(rec);
@@ -4086,6 +4151,7 @@
   }
   // With either aid on, the big sun or moon of a dark scene steps back, so light arrows do not cross a pale disc.
   function clearView() { document.body.classList.toggle('dimsun', isDark(colors) && !!(playPrefs.colours || playPrefs.rim || (playPrefs.dimMoon && current && current.goal === 'moon'))); }
+  var skyShown = null;
   function applyChapter(ch, sunY) {
     var r = document.documentElement.style;
     r.setProperty('--ink', ch.ink); r.setProperty('--twin', ch.twin); r.setProperty('--compass', ch.compass);
@@ -4096,6 +4162,9 @@
     // Level marks: the pale moon only reads on dark cards, so light themes get a deeper blue and a deeper gold.
     var darkCard = isDark(ch);
     r.setProperty('--mark-moon', darkCard ? '#9fd8ff' : '#2f86d6'); r.setProperty('--mark-star', darkCard ? '#ffc21f' : '#f0a000');
+    // The same sky again: nothing to fade.
+    if (skyShown === ch) { colors = ch; clearView(); return; }
+    skyShown = ch;
     // Crossfade two gradient layers, since gradients themselves cannot transition.
     var show = $('sky2').style.opacity === '1' ? $('sky') : $('sky2'), hide = show.id === 'sky' ? $('sky2') : $('sky');
     show.style.background = 'linear-gradient(180deg,' + ch.a + ',' + ch.b + ')';
@@ -5378,22 +5447,31 @@
   // The same notes as elsewhere in the game, but loud enough to be heard over the music: at is where the volume stands.
   function loud(times, note, at) { var a = [].slice.call(arguments, 3); a[at] *= times; note.apply(null, a); }
   var ANGLER_SOUNDS = {
-    cap: function () { playSample('plunge', 0.45, 0.6); playSample('whale', 0.85, 0.45); playSample('spout', 0.8, 2.0); [392, 493.88, 587.33, 783.99].forEach(function (f, i) { loud(3, pluck, 2, f, 3.2 + i * 0.13, 0.05, 0.7); }); playSample('plunge', 0.6, 4.6); playSample('plunge', 0.95, 6.15); },
+    cap: function () { playSample('plunge', 0.45, 0.6); playSample('whale', 0.85, 0.45); playSample('spout', 0.8, 2.0); [392, 493.88, 587.33, 783.99].forEach(function (f, i) { loud(3, pluck, 2, f, 3.2 + i * 0.13, 0.05, 0.7); }); playSample('plunge', 0.6, 4.75); },
     girl: function () { loud(3.6, rushNote, 4, 900, 2600, 0.3, 0.5, 0.03, 1.5); [523.25, 659.25, 783.99, 987.77, 1046.5, 880, 783.99, 987.77, 1174.66, 1318.5].forEach(function (f, i) { loud(3.6, pluck, 2, f, 0.42 + i * 0.27, 0.065, 1.1); }); },
     gent: function () { [392, 493.88, 587.33].forEach(function (f, i) { loud(4.4, pluck, 2, f, 0.1 + i * 0.12, 0.08, 0.5); }); [1.35, 1.52, 1.69].forEach(function (w) { loud(4.4, pluck, 2, 196, w, 0.07, 0.08); }); loud(4.4, slideNote, 4, 300, 900, 1.98, 0.3, 0.06, 'sine'); loud(4.4, pluck, 2, 164.81, 3.02, 0.1, 0.12); loud(4.4, rushNote, 4, 1500, 500, 3.3, 0.4, 0.12); [783.99, 659.25].forEach(function (f, i) { loud(4.4, pluck, 2, f, 3.65 + i * 0.16, 0.05, 0.4); }); },
-    fox: function () { [1.02, 2.02].forEach(function (w) { loud(4.8, slideNote, 4, 900, 1500, w, 0.09, 0.035, 'sine', 4000); }); for (var i = 0; i < 9; i++) loud(4.8, pluck, 2, 1567.98 + (i % 3) * 180, 0.15 + i * 0.3, 0.018, 0.25); loud(4.8, slideNote, 4, 330, 560, 3.0, 0.42, 0.05); loud(4.8, rushNote, 4, 1500, 3400, 3.5, 0.22, 0.16, 0.7); loud(4.8, slideNote, 4, 900, 420, 3.5, 0.16, 0.07); [659.25, 783.99, 987.77, 1174.66, 1318.5, 1567.98, 1174.66, 1318.5, 1567.98, 1760].forEach(function (f, i) { loud(4.8, pluck, 2, f, 4.5 + i * 0.09, 0.03, 0.6); }); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { loud(4.8, pluck, 2, f, 5.72 + i * 0.07, 0.045, 1.3); }); loud(4.8, slideNote, 4, 800, 1250, 5.95, 0.12, 0.035, 'sine', 4000); loud(4.8, slideNote, 4, 900, 1400, 6.15, 0.12, 0.035, 'sine', 4000); },
+    fox: function () { [1.02, 2.02].forEach(function (w) { loud(4.8, slideNote, 4, 900, 1500, w, 0.09, 0.035, 'sine', 4000); }); for (var i = 0; i < 9; i++) loud(4.8, pluck, 2, 1567.98 + (i % 3) * 180, 0.15 + i * 0.3, 0.018, 0.25); loud(4.8, slideNote, 4, 330, 560, 3.0, 0.42, 0.05); loud(4.8, rushNote, 4, 1500, 3400, 3.5, 0.22, 0.16, 0.7); loud(4.8, slideNote, 4, 900, 420, 3.5, 0.16, 0.07); [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 987.77, 880, 783.99, 880, 1046.5, 1174.66, 1318.5].forEach(function (f, i) { loud(4.8, pluck, 2, f, 4.52 + i * 0.105, 0.024 + i * 0.001, 0.7); }); [783.99, 987.77, 1174.66, 1318.5, 1567.98].forEach(function (f, i) { loud(4.8, pluck, 2, f, 5.92 + i * 0.09, 0.03, 0.9); }); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { loud(4.8, pluck, 2, f, 6.48 + i * 0.05, 0.045, 1.5); }); loud(4.8, slideNote, 4, 800, 1250, 6.75, 0.12, 0.035, 'sine', 4000); loud(4.8, slideNote, 4, 900, 1400, 6.95, 0.12, 0.035, 'sine', 4000); [1567.98, 1318.5, 1046.5, 783.99].forEach(function (f, i) { loud(4.8, pluck, 2, f, 7.55 + i * 0.16, 0.02, 0.9); }); },
     gon: function () { playSample('spirits', 0.62, 0); },
     tug: function () { playSample('woof', 1.25, 0.3); [174.61, 146.83, 174.61, 146.83, 174.61, 130.81].forEach(function (f, i) { loud(3, pluck, 2, f, 0.95 + i * 0.2, 0.07, 0.22); }); },
     pir: function () { playSample('squawk', 0.95, 0.3); [110, 98, 110, 98, 82.41].forEach(function (f, i) { loud(3.4, slideNote, 4, f * 1.5, f * 1.1, 2.45 + i * 0.24, 0.17, 0.09, 'sawtooth', 700); }); for (var i = 0; i < 15; i++) loud(3.2, pluck, 2, [2093, 2637, 3136, 2349.3, 2793.8][i % 5], 1.95 + i * 0.105, 0.03, 0.28); },
     wiz: function () { [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5].forEach(function (f, i) { loud(3.6, pluck, 2, f, 0.4 + i * 0.12, 0.045, 1.1); }); playSample('hoot', 1, 2.2); [2.0, 2.65, 3.3, 3.95, 4.65, 4.85, 5.05].forEach(function (b, i) { loud(3, slideNote, 4, 500 + i * 40, 1500 + i * 60, b - 0.42, 0.38, 0.022, 'sine', 5000); var big = i === 5 ? 1.7 : 1; loud(3.2, slideNote, 4, 150, 48, b, 0.38, 0.12 * big, 'sine', 500); loud(3, rushNote, 4, 2400, 500, b, 0.45, 0.07 * big, 0.7); for (var c = 0; c < 9; c++) loud(3, pluck, 2, 1800 + (c * 733 % 1500), b + 0.35 + c * 0.075, 0.014, 0.06); [1046.5, 1318.5, 1568].forEach(function (f, n) { loud(3, pluck, 2, f * [1, 1.125, 1.25, 1.125, 1, 1.5, 1.25][i], b + 0.06 + n * 0.06, 0.028, 0.8); }); }); },
     ali: function () { playSample('ufo', 1, 0.25); playSample('plunge', 0.3, 0.75); playSample('plunge', 0.75, 4.42); [880, 1174.66, 987.77].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, 4.85 + i * 0.15, 0.11, 0.035, 'sine', 4000); }); },
-    ice: function () { playSample('plunge', 0.4, 0.36); playSample('plunge', 0.45, 1.5); for (var i = 0; i < 6; i++) loud(3.4, slideNote, 4, 300 + i * 40, 520 + i * 60, 1.58 + i * 0.08, 0.06, 0.03, 'sine', 3000); playSample('plunge', 0.9, 2.05); loud(3.4, slideNote, 4, 420, 1250, 2.2, 0.5, 0.035, 'sine', 4000); loud(3.4, pluck, 2, 130.81, 3.2, 0.09, 0.18); [3.3, 4.4, 4.62, 4.84].forEach(function (w, i) { loud(3.2, slideNote, 4, i % 2 ? 760 : 680, i % 2 ? 520 : 560, w, 0.13, 0.07, 'sawtooth', 1700); }); loud(3.4, slideNote, 4, 700, 260, 4.08, 0.16, 0.06, 'sine', 2000); [4.5, 4.72, 5.0, 5.2].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.06, 'sawtooth', 1100); }); [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 4.35 + i * 0.12, 0.05, 0.8); }); playSample('plunge', 0.95, 6.5); }
+    ice: function () {
+      playSample('plunge', 0.4, 0.44); playSample('plunge', 0.45, 1.46);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1.7 : 3.62) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      playSample('plunge', 0.9, 2.16); loud(3.4, slideNote, 4, 420, 1250, 2.26, 0.5, 0.035, 'sine', 4000);
+      loud(3.4, pluck, 2, 392, 2.86, 0.07, 0.12); loud(3.2, slideNote, 4, 760, 520, 2.9, 0.12, 0.06, 'sawtooth', 1700); loud(3.4, slideNote, 4, 1150, 380, 3.02, 0.4, 0.03, 'sine', 4000);
+      playSample('plunge', 0.9, 3.3); playSample('plunge', 0.55, 3.94); loud(3.4, pluck, 2, 130.81, 4.32, 0.09, 0.18); loud(3.4, pluck, 2, 146.83, 4.36, 0.07, 0.18);
+      loud(3.4, slideNote, 4, 520, 1050, 4.72, 0.22, 0.03, 'sine', 4000); loud(3.4, slideNote, 4, 700, 230, 5.12, 0.18, 0.07, 'sine', 2000);
+      [5.68, 5.84, 6.0].forEach(function (w, i) { loud(3.2, slideNote, 4, i % 2 ? 760 : 680, i % 2 ? 520 : 560, w, 0.13, 0.06, 'sawtooth', 1700); }); [5.36, 5.56, 5.92, 6.1].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.06, 'sawtooth', 1100); });
+      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 5.22 + i * 0.12, 0.05, 0.8); }); playSample('plunge', 0.8, 6.5);
+    }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 6.9, girl: 5.4, gent: 4.6, fox: 7.4, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 5.8, ice: 7.2 }[pic];
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 5.8, ice: 7.3 }[pic];
     track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
@@ -5433,23 +5511,12 @@
       [].slice.call(g.querySelectorAll('.drop')).slice(0, n).forEach(function (p, i) { var a = (i / (n - 1) - .5) * 2, r = E.rng32(i * 19 + 7), h = high * (.55 + r() * .45) * (1 - a * a * .4), s = .7 + r() * .6; p.classList.remove('drop'); play(p, O, function (t, u) { return [a * 60 * u, x + a * wide * u, y0 - 4 * h * u * (1 - u), s, s, Math.min(1, (1 - u) * 5)]; }, at, .75); });
       var e = g.querySelector('.rng'); if (e) { e.classList.remove('rng'); play(e, O, function (t, u) { var v = .25 + 1.3 * (1 - Math.pow(1 - u, 2)); return [0, x, y0, v, v, (1 - u) * .9]; }, at, 1.1); }
     };
-    // A fish with some life in it: shaded, scaled, with fins that move. c: back, side, belly, fins, fin edge, marks.
-    var fishArt = function (n, c, extra) {
-      var u = id + 'f' + n;
-      return '<g class="fish" opacity="0"><defs><linearGradient id="' + u + 'b" x2="0" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".52" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient><linearGradient id="' + u + 'n" x1="1" x2="0"><stop offset="0" stop-color="' + c[3] + '"/><stop offset="1" stop-color="' + c[4] + '"/></linearGradient><clipPath id="' + u + 'c"><path d="M-82 0C-56-44 4-70 60-38C92-20 104-2 99 8C86 36 30 60-22 45C-50 37-68 18-82 0Z"/></clipPath></defs>' +
-        '<g class="ftail"><path d="M-72 0C-94-18-116-52-150-64C-160-66-164-58-158-48C-146-28-140-14-136 0C-140 14-146 30-158 50C-164 60-160 68-150 66C-116 54-94 20-72 0Z" fill="url(#' + u + 'n)" stroke="#1b1a48" stroke-width="6.500" stroke-linejoin="round"/><path d="M-88-4C-108-20-126-38-146-50M-92 0C-108-4-120-6-132-4M-88 5C-108 20-126 40-146 52M-90-2C-110-14-124-22-142-30M-90 3C-110 14-124 24-142 32" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".5"/></g>' +
-        '<path d="M-40-36C-30-78 6-104 46-96C40-82 48-66 62-40Z" fill="url(#' + u + 'n)" stroke="#1b1a48" stroke-width="6.500" stroke-linejoin="round"/><path d="M-24-42C-18-64-4-80 16-88M-4-48C2-66 14-80 32-90M18-48C22-64 30-76 42-88" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".5"/>' +
-        '<path d="M-30 42C-32 62-46 74-58 78C-56 60-54 48-50 34Z" fill="url(#' + u + 'n)" stroke="#1b1a48" stroke-width="5.500" stroke-linejoin="round"/>' +
-        '<path d="M-82 0C-56-44 4-70 60-38C92-20 104-2 99 8C86 36 30 60-22 45C-50 37-68 18-82 0Z" fill="url(#' + u + 'b)"/><g clip-path="url(#' + u + 'c)"><path d="' + [-62, -44, -26, -8, 10].map(function (x, i) { return [-30, -10, 10, 30].map(function (y, j) { var a = x + (j % 2 ? 9 : 0); return 'M' + a + ' ' + (y - 9) + 'Q' + (a - 13) + ' ' + y + ' ' + a + ' ' + (y + 9); }).join(''); }).join('') + '" fill="none" stroke="' + c[5] + '" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M-90 26Q0 62 104 18V70H-90Z" fill="#fff" opacity=".35"/><path d="M-60-22C-34-50 14-60 52-40C70-32 82-22 88-12C64-30 34-38 6-36C-20-34-42-28-60-22Z" fill="#fff" opacity=".42"/><path d="M34-48Q18-4 36 48" fill="none" stroke="' + c[5] + '" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>' + (extra || '') +
-        '<path d="M-82 0C-56-44 4-70 60-38C92-20 104-2 99 8C86 36 30 60-22 45C-50 37-68 18-82 0Z" fill="none" stroke="#1b1a48" stroke-width="6.500" stroke-linejoin="round"/>' +
-        '<g class="ffin"><path d="M20 12C2 14-22 30-24 46C-6 50 18 40 30 24Z" fill="url(#' + u + 'n)" stroke="#1b1a48" stroke-width="5" stroke-linejoin="round"/><path d="M16 18C4 22-8 32-14 42M22 22C14 28 6 36 0 42" fill="none" stroke="#fff" stroke-width="2.300" stroke-linecap="round" opacity=".55"/></g>' +
-        '<ellipse cx="52" cy="20" rx="11" ry="7" fill="#ff8fa8" opacity=".6"/><circle cx="62" cy="-10" r="16" fill="#fff" stroke="#1b1a48" stroke-width="4"/><circle cx="65" cy="-9" r="10.500" fill="#1b1a48"/><circle cx="69" cy="-14" r="4.200" fill="#fff"/><circle cx="61" cy="-4" r="2" fill="#fff" opacity=".8"/><path d="M96 9Q86 20 74 18" fill="none" stroke="#1b1a48" stroke-width="4.500" stroke-linecap="round"/></g>';
-    };
-    // Its tail beats and its fin flaps, from one moment to another; hard says how wildly.
-    var swim = function (f, from, len, hard) { play(f.querySelector('.ftail'), [-74, 0], function (t) { var w = sin(t * 26); return [7 * w * hard, 0, 0, 1 - .3 * hard * (.5 + .5 * w), 1 + .06 * w]; }, from, len); play(f.querySelector('.ffin'), [26, 16], function (t) { return [24 * sin(t * 21) * hard, 0, 0, 1, 1]; }, from, len); };
+    // A painted fish, swimming to the right around (0, 0) and size units long; its tail beats and its fin flaps, from one moment to another. hard says how wildly.
+    var fishArt = function (who, size) { return '<g class="fish" opacity="0"><g transform="scale(' + (size / 346).toFixed(4) + ') translate(-206 -107)"><g class="ftail">' + actPic(who, 'tail') + '</g>' + actPic(who, 'body') + '<g class="ffin">' + actPic(who, 'fin') + '</g></g></g>'; };
+    var swim = function (f, from, len, hard) { play(f.querySelector('.ftail'), [112, 107], function (t) { var w = sin(t * 26); return [6 * w * hard, 0, 0, 1 - .34 * hard * (.5 + .5 * w), 1 + .05 * w]; }, from, len); play(f.querySelector('.ffin'), [256, 122], function (t) { return [20 * sin(t * 21) * hard, 0, 0, 1, 1]; }, from, len); };
     if (pic === 'cap') {
       // An old friend: a whale comes up in the open water in front of him, blows a fountain that
-      // lands on his cap, waves a fin, and dives with her tail in the air. WX: where she comes up, clear of the bow and the float.
+      // lands on his cap, gives him a nod, and sinks back down. WX: where she comes up, clear of the bow and the float.
       var WX = 1462;
       var W = add('<defs><linearGradient id="' + id + 'b" x2="0" y2="1"><stop offset="0" stop-color="#7db4f5"/><stop offset=".55" stop-color="#4b83d8"/><stop offset="1" stop-color="#2f5db0"/></linearGradient></defs>' + above(
         '<g class="whale"><g class="spout"><path d="M-13 0C-15-70-20-120-34-160C-52-206-98-214-122-176C-128-226-84-262-42-246C-28-280 28-280 42-246C84-262 128-226 122-176C98-214 52-206 34-160C20-120 15-70 13 0Z" fill="#dff3ff" stroke="#7db9ee" stroke-width="6" stroke-linejoin="round"/><path d="M-3-20C-4-90-10-150-24-200M8-60C10-120 18-160 34-196" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>' +
@@ -5457,27 +5524,23 @@
         '<path d="M-207 172C-160 210-96 206-62 164" fill="none" stroke="#152255" stroke-width="8" stroke-linecap="round"/><path d="M-120 28C-80 6-20 6 40 22" fill="none" stroke="#c3deff" stroke-width="10" stroke-linecap="round" opacity=".75"/>' +
         '<ellipse cx="-38" cy="172" rx="24" ry="14" fill="#ff9fb0" opacity=".65"/><g class="weye"><ellipse cx="-66" cy="124" rx="17" ry="21" fill="#0f1738"/><circle cx="-72" cy="115" r="7" fill="#fff"/></g><path class="wshut" d="M-88 130Q-66 104-44 130" fill="none" stroke="#0f1738" stroke-width="9" stroke-linecap="round" opacity="0"/>' +
         '<path d="M84 26C132 48 172 98 188 168" fill="none" stroke="#a9d0ff" stroke-width="9" stroke-linecap="round" opacity=".45"/><g fill="#2f5db0" opacity=".45"><circle cx="70" cy="70" r="8"/><circle cx="104" cy="96" r="6"/><circle cx="84" cy="118" r="5"/><circle cx="134" cy="142" r="7"/></g>' +
-        '<g class="wfin"><path d="M58 400C24 330 14 262 40 236C86 238 148 318 160 400Z" fill="url(#' + id + 'b)" stroke="#152255" stroke-width="9" stroke-linejoin="round"/><path d="M50 262C76 276 106 316 122 362" fill="none" stroke="#a9d0ff" stroke-width="8" stroke-linecap="round" opacity=".6"/></g></g>' +
-        '<g class="wtail" opacity="0"><path d="M-30 340C-22 210-24 140-34 92C-86 104-160 76-190 8C-128-16-52-8 0 40C52-8 128-16 190 8C160 76 86 104 34 92C24 140 22 210 30 340Z" fill="url(#' + id + 'b)" stroke="#152255" stroke-width="9" stroke-linejoin="round"/><path d="M-160 14C-110 6-50 16-10 62M160 14C120 8 70 14 34 40" fill="none" stroke="#c3deff" stroke-width="8" stroke-linecap="round" opacity=".7"/></g>') + many(56, function () { return DROP; }) + RING + RING + RING, 'back');
+        '</g>') + many(48, function () { return DROP; }) + RING + RING, 'back');
       // Her rise is slow, and she waits a moment before she blows: T(t) is where the story has got to at t seconds.
       var T = function (t) { return t < .25 ? t : t < 1.4 ? .25 + (t - .25) / 1.15 : t < 1.9 ? 1.25 + (t - 1.4) * .2 : t - .55; };
-      var up = function (t) { return key(T(t), [[0, 440], [.25, 440], [1.25, -14], [1.55, 0], [3.35, 0], [3.6, -18], [4.5, 450]]) + 5 * sin(t * 3.4) * bump(t, 1.35, 1.8, 3.75, 4.15); };
-      play(W.querySelector('.whale'), [0, 330], function (t) { return [key(T(t), [[0, 8], [1.2, -3], [1.7, 0], [3.4, 0], [4.4, 13]]), WX, 244 + up(t), 1, 1]; });
+      var up = function (t) { return key(T(t), [[0, 440], [.25, 440], [1.25, -14], [1.55, 0], [2.95, 0], [3.2, 16], [3.5, -14], [3.7, -12], [4.6, 450]]) + 5 * sin(t * 3.4) * bump(t, 1.35, 1.8, 3.75, 4.15); };
+      play(W.querySelector('.whale'), [0, 330], function (t) { return [key(T(t), [[0, 8], [1.2, -3], [1.7, 0], [2.95, 0], [3.2, -7], [3.45, 2], [3.7, 0], [4.5, 9]]), WX, 244 + up(t), 1, 1]; });
       play(W.querySelector('.spout'), [0, 0], function (t) { var o = key(T(t), [[0, 0], [1.42, 0], [1.72, 1.12], [1.95, .98], [2.7, 1], [3.1, 0]]); return [1.5 * sin(t * 9), 0, 2, .35 + .65 * Math.min(1, o) + .03 * sin(t * 21), Math.max(.001, o * (1 + .04 * sin(t * 17))), o > .02 ? 1 : 0]; });
       show(W.querySelector('.weye'), function (t) { return 1 - bump(T(t), 1.36, 1.42, 2.75, 2.82); }); show(W.querySelector('.wshut'), function (t) { return bump(T(t), 1.36, 1.42, 2.75, 2.82); });
       // The water comes down in an arc, most of it on the captain.
-      [].slice.call(W.querySelectorAll('.drop')).slice(30).forEach(function (p, i) { p.classList.remove('drop'); var r = E.rng32(i * 41 + 3), him = i % 4 !== 3, dx = him ? -(560 + r() * 330) : (r() - .4) * 420, h = 150 + r() * 120, fall = him ? 10 + r() * 60 : 420, s = .8 + r() * .7; play(p, O, function (t, u) { return [him ? 50 * (1 - 2 * u) : 0, WX - 10 + dx * u, 20 - 4 * h * u * (1 - u) + fall * u * u, s, s, Math.min(1, u * 8, (1 - u) * 6)]; }, 2.12 + i * .055, him ? .95 : 1.15); });
-      // She waves goodbye, rolls over, and the last thing to go is her tail.
-      play(W.querySelector('.wfin'), [110, 400], function (t) { return [key(t, [[0, 40], [2.9, 40], [3.2, -14], [4.05, -14], [4.35, 40]]) + 15 * sin(t * 15) * bump(t, 3.15, 3.3, 3.95, 4.1), 0, key(t, [[0, 190], [2.9, 190], [3.2, 0], [4.05, 0], [4.35, 190]])]; });
-      play(W.querySelector('.wtail'), [0, 340], function (t) { return [key(t, [[0, 10], [4.95, 10], [5.5, -3], [6, 2], [6.3, -8]]) + 5 * sin(t * 8) * bump(t, 5.2, 5.4, 5.9, 6.1), WX + 40, key(t, [[0, sea + 40], [4.9, sea + 40], [5.45, sea - 262], [5.95, sea - 250], [6.32, sea + 60], [6.9, sea + 60]]) - 340 + 340, 1, 1, t > 4.85 && t < 6.4 ? 1 : 0]; });
-      splash(W, WX, .8, 9, 260, 110); splash(W, WX, 4.72, 9, 260, 110); splash(W, WX + 40, 6.22, 12, 330, 210);
+      [].slice.call(W.querySelectorAll('.drop')).slice(22).forEach(function (p, i) { p.classList.remove('drop'); var r = E.rng32(i * 41 + 3), him = i % 4 !== 3, dx = him ? -(560 + r() * 330) : (r() - .4) * 420, h = 150 + r() * 120, fall = him ? 10 + r() * 60 : 420, s = .8 + r() * .7; play(p, O, function (t, u) { return [him ? 50 * (1 - 2 * u) : 0, WX - 10 + dx * u, 20 - 4 * h * u * (1 - u) + fall * u * u, s, s, Math.min(1, u * 8, (1 - u) * 6)]; }, 2.12 + i * .055, him ? .95 : 1.15); });
+      splash(W, WX, .8, 9, 260, 110); splash(W, WX, 4.85, 9, 260, 110);
       // His wheel spins, the hook swings, and the flag shakes off the water.
       play(q('apWheel'), [930, 1354], function (t) { return [key(T(t), [[0, 0], [.5, 0], [1.1, 34], [1.7, 20], [2.6, -300], [3.6, -360], [5, -360]])]; });
       play(q('apHook'), [144, 965], function (t) { return [ring(T(t), 1.2, 16, .9, .62)]; });
       play(q('apFlag'), [890, 700], function (t) { return [ring(T(t), 1.7, 5, .7, .3)]; });
       // He turns to look, gets a good soaking, and laughs about it.
-      head(function (t) { t = T(t); return [key(t, [[0, 0], [.35, 0], [.8, 9], [1.35, 5], [1.65, -10], [2.05, 7], [2.45, -6], [3.3, -6], [3.7, 8], [4.6, 9], [5.4, 10], [6.2, 0]]) + 2.6 * sin(t * 17) * bump(t, 2.4, 2.55, 3.1, 3.4), 0, 3 * sin(t * 17 + 1) * bump(t, 2.4, 2.55, 3.1, 3.4)]; });
-      frame(function (t) { t = T(t); return [key(t, [[0, 0], [.5, 0], [.95, 2.5], [1.4, 2], [1.7, -4.5], [2.2, 1], [2.6, -2], [3.4, -2], [3.9, 2], [5, 0]]), 0, 0, 1, 1 + .02 * sin(t * 17) * bump(t, 2.4, 2.55, 3.1, 3.4)]; });
+      head(function (t) { t = T(t); return [key(t, [[0, 0], [.35, 0], [.8, 9], [1.35, 5], [1.65, -10], [2.05, 7], [2.45, -6], [3.1, -6], [3.4, 9], [3.65, 5], [4.3, 7], [5.1, 0]]) + 2.6 * sin(t * 17) * bump(t, 2.4, 2.55, 3.1, 3.4), 0, 3 * sin(t * 17 + 1) * bump(t, 2.4, 2.55, 3.1, 3.4)]; });
+      frame(function (t) { t = T(t); return [key(t, [[0, 0], [.5, 0], [.95, 2.5], [1.4, 2], [1.7, -4.5], [2.2, 1], [2.6, -2], [3.4, -2], [3.9, 2], [4.9, 0]]), 0, 0, 1, 1 + .02 * sin(t * 17) * bump(t, 2.4, 2.55, 3.1, 3.4)]; });
       shut(function (t) { t = T(t); return bump(t, 1.68, 1.74, 3.3, 3.36); });
     } else if (pic === 'girl') {
       // The big flower takes a breath and opens. Its petals dance once and a half around her, then leave with the wind.
@@ -5512,17 +5575,39 @@
       play(q('apLip'), [212, 176], function (t) { var a = bump(t, 3.45, 3.55, 4.05, 4.25) + .8 * bump(t, 1.38, 1.44, 1.8, 1.9); return [7 * sin(t * 27) * a, 0, 0, 1 + .06 * a, 1 + .06 * a]; });
       shut(function (t) { return bump(t, .36, .42, .92, .98) + bump(t, 3.72, 3.77, 3.86, 3.91); });
     } else if (pic === 'fox') {
-      // A firefly slips out of the jar and settles on one ear, then the other, then the nose... until the sneeze. It goes home to tell
-      // the others, and the whole jar comes out to dance around the fox and to draw a heart in the night sky.
+      // A firefly slips out of the jar and settles on one ear, then the other, then the nose... until the sneeze. It goes home and
+      // calls the others, and they follow it out in one long ribbon, around the fox, up between his ears, and up both sides of a heart.
       var B = add(glow('#fffbd0', '#ffd84a', '#ffb52e') + '<circle class="halo" cx="300" cy="300" r="230" fill="url(#' + id + 'g)" opacity="0"/>', 'back');
-      show(B.querySelector('.halo'), function (t) { return .75 * bump(t, 0, .25, .5, 1) + .95 * bump(t, 4.35, 4.6, 6.2, 7.2) * (.85 + .15 * sin(t * 11)); });
-      var stop = [[0, 300, 318], [.18, 300, 300], [.6, 420, 60], [.95, 552, 104], [1.34, 552, 104], [1.62, 650, 10], [1.95, 738, 112], [2.34, 738, 112], [2.6, 830, 190], [2.86, 760, 285], [3.05, 676, 300], [3.5, 676, 300], [3.78, 900, 60], [4.1, 640, -40], [4.4, 360, 120], [4.62, 300, 300], [5.3, 300, 312]];
+      show(B.querySelector('.halo'), function (t) { return .75 * bump(t, 0, .25, .5, 1) + .95 * bump(t, 4.2, 4.5, 5.2, 6) * (.85 + .15 * sin(t * 11)) + .6 * bump(t, 7.9, 8.3, 8.4, 8.75); });
+      var stop = [[0, 300, 318], [.18, 300, 300], [.6, 420, 60], [.95, 552, 104], [1.34, 552, 104], [1.62, 650, 10], [1.95, 738, 112], [2.34, 738, 112], [2.6, 830, 190], [2.86, 760, 285], [3.05, 676, 300], [3.5, 676, 300], [3.78, 900, 60], [4.08, 660, -40], [4.36, 372, 96], [4.62, 262, 236], [4.9, 330, 330]];
       var pos = function (t, k) { for (var i = 1; i < stop.length - 1; i++) if (t < stop[i][0]) break; var a = stop[Math.max(0, i - 2)], b = stop[i - 1], c = stop[i], d = stop[Math.min(stop.length - 1, i + 1)], u = Math.max(0, Math.min(1, (t - b[0]) / (c[0] - b[0]))); var m1 = (c[k] - a[k]) / Math.max(.01, c[0] - a[0]) * (c[0] - b[0]), m2 = (d[k] - b[k]) / Math.max(.01, d[0] - b[0]) * (c[0] - b[0]); if (b[k] === c[k]) return b[k]; if (a[k] === b[k] && a !== b) m1 = 0; if (c[k] === d[k]) m2 = 0; return (2 * u * u * u - 3 * u * u + 1) * b[k] + (u * u * u - 2 * u * u + u) * m1 + (3 * u * u - 2 * u * u * u) * c[k] + (u * u * u - u * u) * m2; };
       var rest = function (t) { return bump(t, .85, .98, 1.3, 1.38) + bump(t, 1.86, 1.98, 2.3, 2.38) + bump(t, 2.95, 3.08, 3.46, 3.5); };
+      // The way they go: out of the jar, behind his ears, across his chest, behind him again and up to the foot of the heart. Every point: [x, y, in front of him].
+      var HC = [575, -218], HK = 13.8, way = [], WAY = [[300, 312], [262, 236], [250, 150], [330, 62], [480, 34], [640, 40], [800, 78], [905, 170], [885, 310], [730, 414], [520, 424], [345, 362], [256, 226], [300, 118], [430, 96], [532, 88], [575, 52], [HC[0], HC[1] + 17 * HK]], half = [];
+      var walk = function (x, y, f, list) { var l = list[list.length - 1]; list.push([x, y, f, l ? l[3] + Math.hypot(x - l[0], y - l[1]) : 0]); };
+      for (var w1 = 0; w1 < WAY.length - 1; w1++) for (var w2 = 0; w2 < 14; w2++) { var u1 = w2 / 14, pa = WAY[Math.max(0, w1 - 1)], pb = WAY[w1], pc = WAY[w1 + 1], pd = WAY[Math.min(WAY.length - 1, w1 + 2)], sp = function (k) { return .5 * (2 * pb[k] + (pc[k] - pa[k]) * u1 + (2 * pa[k] - 5 * pb[k] + 4 * pc[k] - pd[k]) * u1 * u1 + (3 * pb[k] - pa[k] - 3 * pc[k] + pd[k]) * u1 * u1 * u1); }; walk(sp(0), sp(1), w1 < 2 || w1 > 6 && w1 < 12 ? 1 : 0, way); }
+      walk(HC[0], HC[1] + 17 * HK, 0, way);
+      for (var h1 = 0; h1 <= 60; h1++) { var ha = PI * (1 - h1 / 60); walk(16 * HK * Math.pow(sin(ha), 3), -HK * (13 * cos(ha) - 5 * cos(2 * ha) - 2 * cos(3 * ha) - cos(4 * ha)), 1, half); }
+      var LW = way[way.length - 1][3], LH = half[60][3];
+      var along = function (list, d) { var lo = 0, hi = list.length - 1; if (d <= 0) return list[0]; if (d >= list[hi][3]) return list[hi]; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (list[m][3] <= d) lo = m; else hi = m; } var a = list[lo], b = list[hi], u = (d - a[3]) / (b[3] - a[3] || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2], d]; };
+      // How far along one of them is, t seconds after leaving, if it is to stop at `to`: a gentle start, one steady pace, a soft landing.
+      var PACE = 1580, gone = function (t, to) { if (t <= 0) return 0; var x = PACE * (t - .16 * (1 - Math.exp(-t / .16))), c = 230; return x < to - c ? x : to - c * Math.exp(-(x - to + c) / c); };
+      // side: which half of the heart, and which strand of the ribbon; the two strands wind around each other on the way.
+      var place2 = function (d, side) {
+        if (d >= LW) { var q3 = along(half, d - LW); return [HC[0] + side * q3[0], HC[1] + q3[1], 1, 1]; }
+        var a = along(way, d), b = along(way, d + 6), n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, wind = side * 27 * sin(d / 88) * Math.min(1, d / 160, (LW - d) / 260); return [a[0] - (b[1] - a[1]) / n * wind, a[1] + (b[0] - a[0]) / n * wind, a[2], a[2] ? 1.12 : .82];
+      };
+      var GO = 4.5, HOLD = 7.35;
+      // The first firefly: its own errand until the jar, then at the head of the ribbon, up to the top of the heart, and home when all is over.
+      var lead = function (t) {
+        if (t < 4.36) return [pos(t, 1), pos(t, 2), 1, 1];
+        var g = place2(gone(t - GO + .06, LW + LH), 1), w = ease((t - 4.36) / .3); g = [pos(t, 1) + (g[0] - pos(t, 1)) * w, pos(t, 2) + (g[1] - pos(t, 2)) * w, t < 4.7 ? 1 : g[2], g[3]];
+        if (t > HOLD) { var z = ease((t - HOLD) / 1.05); g[0] += (300 - g[0]) * z - 240 * sin(PI * z); g[1] += (300 - g[1]) * z; } return g;
+      };
       var G = add('<g class="bug"><circle r="62" fill="url(#' + id + 'g)"/><g class="wing"><ellipse cx="-13" cy="-15" rx="8" ry="16" transform="rotate(-32 -13 -15)" fill="#fff" opacity=".85"/><ellipse cx="13" cy="-15" rx="8" ry="16" transform="rotate(32 13 -15)" fill="#fff" opacity=".85"/></g><ellipse rx="10" ry="14" fill="#5a3517" stroke="#2b1608" stroke-width="3"/><ellipse cy="7" rx="9" ry="9" fill="#fff3a0"/></g>' +
         '<g class="puff"><path d="M-20 0C-34-6-34-26-16-28C-10-46 18-46 22-28C42-30 46-4 28 0C22 14-12 14-20 0Z" fill="#f3f8ff" opacity=".9"/></g><g class="puff"><path d="M-20 0C-34-6-34-26-16-28C-10-46 18-46 22-28C42-30 46-4 28 0C22 14-12 14-20 0Z" fill="#f3f8ff" opacity=".9"/></g>' +
         many(9, function (i) { return '<g class="lf"><path d="M0 36Q-30 8 0-36Q30 8 0 36Z" fill="' + ['#7fae45', '#e2a740', '#6b973a'][i % 3] + '" stroke="#33491c" stroke-width="4" stroke-linejoin="round"/><path d="M0 46V-20M0 14l11-10M0 2l-10-10" stroke="#33491c" stroke-width="3.500" fill="none" stroke-linecap="round"/></g>'; }), 'front');
-      play(G.querySelector('.bug'), O, function (t) { var f = 1 - rest(t); return [12 * sin(t * 7) * f, pos(t, 1) + 9 * sin(t * 11) * f, pos(t, 2) + 9 * cos(t * 13) * f, .95, .95, bump(t, .04, .16, 4.55, 4.66) * (.86 + .14 * sin(t * 16))]; });
+      play(G.querySelector('.bug'), O, function (t) { var f = 1 - rest(t); return [12 * sin(t * 7) * f, lead(t)[0] + 9 * sin(t * 11) * f, lead(t)[1] + 9 * cos(t * 13) * f, .95, .95, bump(t, .04, .16, 8.35, 8.5) * (.86 + .14 * sin(t * 16)) * (lead(t)[2] ? 1 : 0)]; });
       play(G.querySelector('.wing'), O, function (t) { return [0, 0, 0, 1 - (.45 * Math.abs(sin(t * 40))) * (1 - rest(t)), 1]; });
       // Ears: each one listens for the firefly, sinks under it, and flicks it off.
       var hear = function (t) { return bump(t, .05, .4, 2.7, 3); };
@@ -5532,25 +5617,33 @@
         el.animate(fr, { duration: LEN * 1000 });
       };
       // Below 0 the ear turns out, above 0 it leans in.
-      ear('ap-ear1', function (t) { return key(t, [[0, 0], [.3, -13], [.7, -7], [.92, 0], [1.02, 11], [1.24, 14], [1.34, -34], [1.5, 6], [1.66, -5], [1.82, 0], [2.02, 8], [2.4, 7], [2.7, 0], [3.05, -14], [3.46, -44], [3.58, 24], [3.78, -14], [3.96, 7], [4.12, -3], [4.26, 0], [4.45, -10], [4.6, 3], [4.75, 8], [5.1, -6], [5.35, 9], [5.6, 2], [6.1, 8], [6.25, -10], [6.4, 6], [6.9, 0]]) + 6 * sin(t * 44) * bump(t, 1, 1.06, 1.18, 1.26); });
-      ear('ap-ear2', function (t) { return key(t, [[0, 0], [.35, 11], [.9, 12], [1.4, 5], [1.7, -6], [1.94, 0], [2.03, 11], [2.24, 14], [2.34, -34], [2.5, 6], [2.66, -5], [2.8, 0], [3.05, -14], [3.46, -44], [3.6, 24], [3.8, -14], [3.98, 7], [4.14, -3], [4.28, 0], [4.55, -10], [4.7, 3], [4.85, 8], [5.2, -6], [5.45, 9], [5.7, 2], [6.2, 8], [6.35, -10], [6.5, 6], [7, 0]]) + 6 * sin(t * 44) * bump(t, 2, 2.06, 2.18, 2.26); });
-      head(function (t) { return [key(t, [[0, 0], [.35, -5], [.95, -6], [1.3, -4], [1.42, -8], [1.7, 0], [2.02, 6], [2.3, 5], [2.42, 9], [2.75, 2], [3.05, -2], [3.48, -13], [3.57, 14], [3.8, 5], [4.1, 0], [4.4, -8], [4.62, -3], [4.8, 6], [5.05, -11], [5.4, 7], [5.75, -12], [6.6, -11], [7.2, 0]]) + 2.2 * sin(t * 13) * bump(t, 5.8, 6, 6.4, 6.7) + 1.2 * sin(t * 38) * bump(t, 3.15, 3.4, 3.46, 3.5), 0, key(t, [[3, 0], [3.48, -5], [3.57, 9], [3.85, 0]])]; });
-      frame(function (t) { return [key(t, [[0, 0], [3, 0], [3.48, -3], [3.6, 1.2], [3.95, 0], [4.7, 0], [5.05, -2.5], [5.4, 2], [5.75, -2.5], [6.5, -2], [7.2, 0]]), 0, 0, 1, .035 * Math.abs(sin(t * 6.5)) * bump(t, 4.7, 4.9, 6.3, 6.7) + key(t, [[0, 1], [3, 1], [3.48, 1.04], [3.58, .95], [3.8, 1.015], [4, 1]])]; });
-      show(q('apTight'), function (t) { return bump(t, 3.2, 3.25, 3.86, 3.92); }); show(q('apJoy'), function (t) { return bump(t, 5.7, 5.76, 6.75, 6.82); }); show(q('apShut'), function (t) { return bump(t, 3.2, 3.25, 3.86, 3.92) + bump(t, 5.7, 5.76, 6.75, 6.82); });
+      ear('ap-ear1', function (t) { return key(t, [[0, 0], [.3, -13], [.7, -7], [.92, 0], [1.02, 11], [1.24, 14], [1.34, -34], [1.5, 6], [1.66, -5], [1.82, 0], [2.02, 8], [2.4, 7], [2.7, 0], [3.05, -14], [3.46, -44], [3.58, 24], [3.78, -14], [3.96, 7], [4.12, -3], [4.26, 0], [4.5, -9], [4.9, -4], [5.1, 8], [5.5, 2], [5.85, -12], [6.2, -18], [6.8, -14], [7.0, -20], [7.2, -13], [7.9, -6], [8.6, 0]]) + 6 * sin(t * 44) * bump(t, 1, 1.06, 1.18, 1.26); });
+      ear('ap-ear2', function (t) { return key(t, [[0, 0], [.35, 11], [.9, 12], [1.4, 5], [1.7, -6], [1.94, 0], [2.03, 11], [2.24, 14], [2.34, -34], [2.5, 6], [2.66, -5], [2.8, 0], [3.05, -14], [3.46, -44], [3.6, 24], [3.8, -14], [3.98, 7], [4.14, -3], [4.28, 0], [4.7, 6], [5.0, -8], [5.4, -4], [5.6, 6], [5.9, -12], [6.25, -18], [6.9, -14], [7.1, -20], [7.3, -13], [8, -6], [8.7, 0]]) + 6 * sin(t * 44) * bump(t, 2, 2.06, 2.18, 2.26); });
+      head(function (t) { return [key(t, [[0, 0], [.35, -5], [.95, -6], [1.3, -4], [1.42, -8], [1.7, 0], [2.02, 6], [2.3, 5], [2.42, 9], [2.75, 2], [3.05, -2], [3.48, -13], [3.57, 14], [3.8, 5], [4.1, 0], [4.4, -8], [4.7, -10], [5.1, 7], [5.45, 9], [5.75, -4], [5.95, -8], [6.3, -11], [7.5, -9], [8.1, -5], [8.7, 0]]) + 2.2 * sin(t * 9) * bump(t, 6.5, 6.7, 7.4, 7.8) + 1.2 * sin(t * 38) * bump(t, 3.15, 3.4, 3.46, 3.5), 0, key(t, [[3, 0], [3.48, -5], [3.57, 9], [3.85, 0]])]; });
+      frame(function (t) { return [key(t, [[0, 0], [3, 0], [3.48, -3], [3.6, 1.2], [3.95, 0], [4.5, 0], [4.8, -2], [5.3, 2], [5.9, -2.5], [7.4, -2], [8.5, 0]]), 0, 0, 1, .03 * Math.abs(sin(t * 4.5)) * bump(t, 6.4, 6.6, 7.3, 7.7) + key(t, [[0, 1], [3, 1], [3.48, 1.04], [3.58, .95], [3.8, 1.015], [4, 1]])]; });
+      show(q('apTight'), function (t) { return bump(t, 3.2, 3.25, 3.86, 3.92); }); show(q('apJoy'), function (t) { return bump(t, 6.5, 6.56, 7.85, 7.92); }); show(q('apShut'), function (t) { return bump(t, 3.2, 3.25, 3.86, 3.92) + bump(t, 6.5, 6.56, 7.85, 7.92); });
       G.querySelectorAll('.puff').forEach(function (p, i) { play(p, O, function (t, u) { var v = .5 + 1.5 * Math.sqrt(u); return [i ? 20 : -12, 720 + 210 * Math.sqrt(u) + i * 30, 345 + (i ? 46 : -14) * u, v, v, (1 - u) * .85]; }, 3.52 + i * .05, .7); });
       G.querySelectorAll('.lf').forEach(function (p, i) { var r = E.rng32(i * 31 + 9), x = [150, 215, 290, 340, 400, 60, 110, 250, 370][i], y = [60, 45, 20, 70, 85, 250, 110, 80, 60][i], w = 30 + r() * 130, ph = r() * 6, s = .65 + r() * .3; play(p, O, function (t, u) { return [cos(u * 9 + ph) * 60 + ph * 30, x + w * u + sin(u * 9 + ph) * 48, y + 520 * u * (.45 + .55 * u), s * (.55 + .45 * Math.abs(cos(u * 8 + ph))), s, Math.min(1, u * 9, (1 - u) * 4)]; }, 3.55 + (i % 4) * .06, 1.55); });
-      // The swarm: out of the jar, twice round his head, into the heart, and away.
-      var MANY = 30, HC = [575, -215], S = add(many(MANY, function (i) { return '<g class="ff" opacity="0"><circle r="44" fill="url(#' + id + 'g)"/><circle r="8.500" fill="#fffbd8"/></g>'; }) + many(10, function () { return '<path class="ffs" d="M0-24C3-7 7-3 24 0C7 3 3 7 0 24C-3 7-7 3-24 0C-7-3-3-7 0-24Z" fill="#fff3b0" opacity="0"/>'; }), 'front');
-      S.querySelectorAll('.ff').forEach(function (p, i) {
-        var a = i / MANY * 2 * PI, r = E.rng32(i * 37 + 11); a += .24 * sin(2 * a); var go = 4.5 + i * .022, ph = r() * 6.3, far2 = 1 + r() * .25, hx = HC[0] + 13.5 * 16 * Math.pow(sin(a), 3), hy = HC[1] - 13.5 * (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)), bye = r() * 6.3;
-        play(p, O, function (t) {
-          var u = ease((t - go) / .35), th = ph * .15 + (t - go) * 6.2 + i * .21, cx = 575 + 300 * far2 * cos(th), cy = 90 + 110 * sin(th) - 70 * ease((t - go) / .9), w = ease((t - 5.3 - i * .012) / .55), z = ease((t - 6.45) / .85), beat = 1 + .06 * sin(t * 9) * w;
-          var x = 300 + (cx - 300) * u, y = 300 + (cy - 300) * u; x += (HC[0] + (hx - HC[0]) * beat - x) * w; y += (HC[1] + (hy - HC[1]) * beat - y) * w;
-          x += (cos(bye) * 260 + 30 * sin(t * 9 + ph)) * z; y += (sin(bye) * 150 - 130) * z; var s = (.72 + .2 * (i % 3) / 2) * (1 + .22 * sin(t * 12 + ph));
-          return [0, x + 6 * sin(t * 10 + ph) * (1 - w * .7), y + 6 * cos(t * 11 + ph) * (1 - w * .7), s, s, Math.min(1, u * 4) * (1 - z) * (t < go ? 0 : 1)];
+      // The others: thirty of them, two by two. Each one is drawn twice, behind the fox and in front of him, and seen where it is.
+      var MANY = 30, ff = function () { return many(MANY, function () { return '<g class="ff" opacity="0"><circle r="44" fill="url(#' + id + 'g)"/><circle r="8.500" fill="#fffbd8"/></g>'; }); };
+      // The line they leave in the air: each half of the heart is drawn as they climb it.
+      var line = function (side) { return '<path class="hl" d="M' + half.map(function (e) { return (HC[0] + side * e[0]).toFixed(1) + ' ' + (HC[1] + e[1]).toFixed(1); }).join('L') + '" fill="none" stroke="#ffd45c" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + LH.toFixed(0) + ' 2000" opacity="0"/>'; };
+      var S0 = add(ff() + '<g class="bug2"><circle r="62" fill="url(#' + id + 'g)"/><circle r="10" fill="#fffbd8"/></g>', 'mid'), S = add(line(1) + line(-1) + ff() + many(12, function () { return '<path class="ffs" d="M0-24C3-7 7-3 24 0C7 3 3 7 0 24C-3 7-7 3-24 0C-7-3-3-7 0-24Z" fill="#fff3b0" opacity="0"/>'; }), 'front');
+      play(S0.querySelector('.bug2'), O, function (t) { var g = lead(t); return [0, g[0], g[1], .8, .8, t > 4.6 && !g[2] ? 1 : 0]; });
+      S.querySelectorAll('.hl').forEach(function (l) { var N = 90, fr = []; for (var i = 0; i <= N; i++) { var t = LEN * i / N, d = Math.max(0, gone(t - GO + .06, LW + LH) - LW); fr.push({ strokeDashoffset: (LH - d).toFixed(1) + 'px', opacity: d < 2 ? 0 : +(.34 * (1 - ease((t - HOLD) / .5)) * (1 + .25 * sin(t * 9) * ease((t - 6.6) / .3))).toFixed(3) }); } l.animate(fr, { duration: LEN * 1000 }); });
+      [S0, S].forEach(function (layer, front) {
+        layer.querySelectorAll('.ff').forEach(function (p, i) {
+          var side = i % 2 ? 1 : -1, k = i >> 1, r = E.rng32(i * 37 + 11), ph = r() * 6.3, stop2 = LW + LH * (1 - (k + 1) / (MANY / 2 + .2)), go = GO + .04 + k * .043, s0 = .72 + .2 * (i % 3) / 2, up2 = (stop2 - LW) / LH, dr = r();
+          play(p, O, function (t) {
+            var d = gone(t - go, stop2), g = place2(d, side), w = ease((d - LW) / 60), beat = 1 + .055 * sin((t - 6.7) * 7) * ease((t - 6.7) / .3), z = Math.max(0, Math.min(1, (t - HOLD - .3 * (1 - up2) - .12 * dr) / 1.05)), s = s0 * g[3] * (1 + .2 * sin(t * 12 + ph));
+            var x = HC[0] + (g[0] - HC[0]) * (1 + (beat - 1) * w), y = HC[1] + (g[1] - HC[1]) * (1 + (beat - 1) * w);
+            // At the end the heart comes loose and drifts up and away, like the seeds of a dandelion.
+            x += side * (40 + 150 * dr) * z * z + 34 * sin(z * 7 + ph) * z; y -= (90 + 190 * dr) * z * z - 20 * sin(PI * z);
+            return [0, x + 4 * sin(t * 10 + ph), y + 4 * cos(t * 11 + ph), s, s, t < go || (g[2] ? 1 : 0) !== front ? 0 : Math.min(1, (t - go) * 7) * (1 - ease(z * 1.1)) * (front ? 1 : .85)];
+          });
         });
       });
-      S.querySelectorAll('.ffs').forEach(function (p, i) { var r = E.rng32(i * 19 + 3), x = HC[0] + (r() - .5) * 330, y = HC[1] - 10 + (r() - .5) * 230; play(p, O, function (t, u) { var v = Math.max(.01, (.5 + (i % 3) * .2) * sin(PI * u)); return [u * 80, x, y - 20 * u, v, v, 1]; }, 5.75 + i * .07, .5); });
+      S.querySelectorAll('.ffs').forEach(function (p, i) { var r = E.rng32(i * 19 + 3), x = HC[0] + (r() - .5) * 400, y = HC[1] - 10 + (r() - .5) * 280; play(p, O, function (t, u) { var v = Math.max(.01, (.5 + (i % 3) * .2) * sin(PI * u)); return [u * 80, x, y - 20 * u, v, v, 1]; }, 6.45 + i * .085, .5); });
     } else if (pic === 'gon') {
       // Eyes open in the dark of the hood, the lantern turns cold, and the spirits of the lake rise past him.
       var C = add(glow('#d6fbff', '#58cfff', '#2f7dff') + '<circle class="halo" cx="324" cy="215" r="290" fill="url(#' + id + 'g)" opacity="0"/>', 'back');
@@ -5644,12 +5737,11 @@
       var foot = P(900, 1040), low = sea, hi = foot[1] + 74, bx = foot[0], on = function (t) { return bump(t, .2, .7, 4.05, 4.4); };
       var V = add('<linearGradient id="' + id + 'l" x2="0" y2="1"><stop offset="0" stop-color="#d9ffe6" stop-opacity=".85"/><stop offset="1" stop-color="#7ff0ff" stop-opacity=".25"/></linearGradient><path class="ray" d="M' + (bx - 128) + ' ' + foot[1] + 'L' + (bx - 262) + ' ' + low + 'Q' + bx + ' ' + (low + 50) + ' ' + (bx + 262) + ' ' + low + 'L' + (bx + 128) + ' ' + foot[1] + 'Z" fill="url(#' + id + 'l)" opacity="0"/>', 'back');
       show(V.querySelector('.ray'), function (t) { return on(t) * (.72 + .18 * sin(t * 15)); });
-      // It comes up in a bubble of its own sea, which bursts when he lets go. Its spots shine: there are few like it on this planet.
-      var G2 = add(halo2('#7dfff0') + above('<g class="fbub" opacity="0"><circle r="168" fill="url(#' + id + 'a)"/></g>' + fishArt(1, ['#4a2fc9', '#2f9bea', '#8ff7e2', '#ff7fd0', '#ffd27a', '#2b2a8f'], '<g class="fspots"><g fill="#bffff2" opacity=".45"><circle cx="-54" cy="2" r="12"/><circle cx="-26" cy="-8" r="13"/><circle cx="4" cy="-12" r="14"/></g><g fill="#f2fffb"><circle cx="-54" cy="2" r="5.500"/><circle cx="-26" cy="-8" r="6.500"/><circle cx="4" cy="-12" r="7"/></g></g>') + '<g class="fbub b2" opacity="0"><circle r="150" fill="#9fe9ff" opacity=".16"/><circle r="150" fill="none" stroke="#d9fbff" stroke-width="7" opacity=".9"/><path d="M-112-62A128 128 0 0 1-30-124" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".85"/><circle cx="-124" cy="-26" r="8" fill="#fff" opacity=".8"/><path d="M118 58A132 132 0 0 1 50 122" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/></g>') + many(56, function () { return DROP; }) + RING + RING, 'front');
+      // It comes up in a bubble of its own sea, which bursts when he lets go.
+      var G2 = add(halo2('#7dfff0') + above('<g class="fbub" opacity="0"><circle r="168" fill="url(#' + id + 'a)"/></g>' + fishArt('fish-gold', 226) + '<g class="fbub b2" opacity="0"><circle r="150" fill="#9fe9ff" opacity=".16"/><circle r="150" fill="none" stroke="#d9fbff" stroke-width="7" opacity=".9"/><path d="M-112-62A128 128 0 0 1-30-124" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".85"/><circle cx="-124" cy="-26" r="8" fill="#fff" opacity=".8"/><path d="M118 58A132 132 0 0 1 50 122" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/></g>') + many(56, function () { return DROP; }) + RING + RING, 'front');
       var fx = function (t) { return bx + 34 * sin(t * 2.2) * bump(t, .9, 1.4, 2.6, 3); }, fy = function (t) { return key(t, [[0, low + 190], [.7, low + 190], [2.9, hi + 40], [4.12, hi + 40]]) + 7 * sin(t * 5); };
       play(G2.querySelector('.fish'), O, function (t) { var d = Math.max(0, t - 4.12); return [d ? key(d, [[0, -10], [.42, 84]]) : 10 * sin(t * 2.6) + 6 * sin(t * 17) * bump(t, 2.9, 3, 3.9, 4.1), d ? bx : fx(t), d ? hi + 40 + (low + 190 - hi) * Math.min(1.2, Math.pow(d / .46, 2)) : fy(t), 1.06 * (d ? 1 : key(t, [[0, 1], [3.2, 1], [3.5, -1], [3.95, -1], [4.12, 1]])), 1.06, t < .65 || t > 4.75 ? 0 : 1]; });
       swim(G2, 0, LEN, 1);
-      show(G2.querySelector('.fspots'), function (t) { return .55 + .45 * sin(t * 8); });
       G2.querySelectorAll('.fbub').forEach(function (f, i) { play(f, O, function (t) { var w = .035 * sin(t * 7), v = bump(t, .9, 1.25, 9, 9.1) * (t > 4.06 ? 1 + (t - 4.06) * 4 : 1); return [i ? 6 * sin(t * 2) : 0, fx(t), fy(t), Math.max(.01, v * (1 + w)), Math.max(.01, v * (1 - w)), t < .85 ? 0 : t > 4.06 ? Math.max(0, 1 - (t - 4.06) * 9) : 1]; }); });
       [].slice.call(G2.querySelectorAll('.drop')).slice(38).forEach(function (p, i) { p.classList.remove('drop'); var a = i / 18 * 2 * PI, r = E.rng32(i * 11 + 2), v = 120 + r() * 130; play(p, O, function (t, u) { return [a * 57, bx + cos(a) * (140 + v * u), hi + 40 + sin(a) * (140 + v * u) + 260 * u * u, .7, .7, Math.min(1, (1 - u) * 3)]; }, 4.08, .7); });
       splash(G2, bx, .9, 7, 110, 60); splash(G2, bx, 4.5, 12, 190, 150);
@@ -5661,64 +5753,58 @@
       frame(function (t) { return [key(t, [[0, 0], [.5, 2], [2.9, 2.5], [3.5, 0], [4.1, 3], [5.2, 0]])]; });
       shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, 3.3, 3.35, 3.4, 3.46) + bump(t, 4.75, 4.81, 5.3, 5.37); });
     } else if (pic === 'ice') {
-      // A fish leaps out of the hole, right past the hooks. The one who was after it is not far behind: a penguin shoots out,
-      // turns a somersault with his catch, lands by the seal, swallows it whole, takes a bow, and dives back in.
-      var hole = P(1335, 1440), hy = hole[1], land = P(1772, 1522), G0 = 'stroke="#141a3e" stroke-width="6.500" stroke-linejoin="round"';
-      var small = fishArt(3, ['#ff8f3a', '#ffb648', '#fff0c0', '#ff6f5c', '#ffd27a', '#b8561c']);
-      var peng = function (n) {
-        var u = id + 'p' + n, wing = function (c) { return '<g class="' + c + '"><path d="M0-10C-26 2-50 44-52 92C-52 106-40 108-32 98C-14 78 6 44 14 12Z" fill="url(#' + u + 'b)" ' + G0 + '/><path d="M-8 6C-24 24-36 50-40 78" fill="none" stroke="#7f97e6" stroke-width="5" stroke-linecap="round" opacity=".7"/></g>'; };
-        return '<g class="peng" opacity="0"><defs><linearGradient id="' + u + 'b" x2=".9" y2="1"><stop offset="0" stop-color="#5068c0"/><stop offset=".45" stop-color="#2c3a82"/><stop offset="1" stop-color="#171d4a"/></linearGradient><linearGradient id="' + u + 'w" x2=".6" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c6d6f6"/></linearGradient><linearGradient id="' + u + 'o" x2="0" y2="1"><stop offset="0" stop-color="#ffc24a"/><stop offset="1" stop-color="#ef7a22"/></linearGradient></defs>' +
-          '<path d="M66 78C92 84 108 100 112 116C92 118 70 110 56 98Z" fill="#171d4a" ' + G0 + '/>' +
-          '<g class="pft"><path d="M-66 108C-74 92-52 84-34 88C-16 90-8 104-14 114C-30 122-56 120-66 108Z" fill="url(#' + u + 'o)" ' + G0 + '/><path d="M14 114C8 102 18 88 38 88C58 86 74 96 66 110C54 120 30 122 14 114Z" fill="url(#' + u + 'o)" ' + G0 + '/><path d="M-50 104V112M-34 104V114M32 104V114M50 104V112" stroke="#a8481c" stroke-width="4.500" stroke-linecap="round"/></g>' +
-          '<g transform="translate(74 -26) scale(-1 1)">' + wing('pwr') + '</g>' +
-          '<path d="M-8-128C-16-140-30-146-36-142C-30-134-26-128-22-122M6-126C6-142-2-152-10-154C-10-142-8-134-6-124" fill="#2c3a82" ' + G0 + '/>' +
-          '<path d="M-2-128C54-128 80-92 82-40C96 30 88 98 0 104C-88 98-96 30-82-40C-80-92-58-128-2-128Z" fill="url(#' + u + 'b)"/>' +
-          '<path d="M-16-66C-28-100-70-98-74-58C-76-42-70-32-64-22C-78 26-66 86-10 92C50 88 64 30 50-20C58-34 60-50 54-64C42-96 0-98-16-66Z" fill="url(#' + u + 'w)"/>' +
-          '<path d="M-66-20C-52-8-34-4-12-4C16-4 38-10 50-20C52-10 54-2 54 6C30 18-46 20-70 6C-70-4-68-12-66-20Z" fill="#ffd45e" opacity=".55"/>' +
-          '<path d="M34-112C62-96 72-66 74-34C80 0 80 34 72 60" fill="none" stroke="#8fa6f2" stroke-width="7" stroke-linecap="round" opacity=".55"/>' +
-          '<path d="M-2-128C54-128 80-92 82-40C96 30 88 98 0 104C-88 98-96 30-82-40C-80-92-58-128-2-128Z" fill="none" ' + G0 + '/>' +
-          '<ellipse cx="-62" cy="-30" rx="12" ry="8" fill="#ff8fa8" opacity=".75"/><ellipse cx="32" cy="-30" rx="13" ry="8" fill="#ff8fa8" opacity=".75"/>' +
-          '<g class="peye"><ellipse cx="-50" cy="-56" rx="10.500" ry="13" fill="#141a3e"/><ellipse cx="18" cy="-56" rx="10.500" ry="13" fill="#141a3e"/><circle cx="-53" cy="-61" r="4.500" fill="#fff"/><circle cx="15" cy="-61" r="4.500" fill="#fff"/></g><g class="phap" opacity="0" fill="none" stroke="#141a3e" stroke-width="6.500" stroke-linecap="round"><path d="M-62-52Q-50-68-39-52M7-52Q18-68 30-52"/></g>' +
-          '<g class="pcatch" transform="translate(-40 -14) rotate(-20) scale(-.46 .46)">' + small.replace(/opacity="0"/, '') .replace(/url\(#([a-z0-9]+)f3/g, 'url(#$1f3').replace(/id="[^"]*"/g, '') + '</g>' +
-          '<path d="M-44-40C-34-52-10-52 2-40C-8-28-18-20-26-18C-32-22-40-30-44-40Z" fill="url(#' + u + 'o)" ' + G0.replace('6.500', '5') + '/><path d="M-40-38C-28-34-12-34-2-38" fill="none" stroke="#a8481c" stroke-width="3.500" stroke-linecap="round"/>' + wing('pwl').replace('<g ', '<g transform="translate(-76 -26)"><g ') + '</g></g>';
+      // A fish leaps out of the hole, right past the hooks. On its second leap somebody is waiting for it: a penguin shoots up out of the
+      // water, spinning, snaps it out of the air and dives back in with it. Then he comes up again, leans on the edge of the ice, swallows
+      // his supper whole, and the children cannot stop laughing. He stays in the hole all the while, clear of the children and the seal.
+      var hole = P(1335, 1440), hx = hole[0], hy = hole[1], SZ = .66, OUT = 2.2, CATCH = 2.86, DIVE = 3.46, UP = 3.98, SLAP = 4.32, TOSS = 4.72, GULP = 5.16, LEAVE = 6.36, GONE = 6.74;
+      var wing = function (x, flip) { return '<g transform="translate(' + x + ' 216) scale(' + flip + ' 1)"><g class="pw"><g transform="translate(-204 -76)">' + actPic('peng', 'wing') + '</g></g></g>'; }, foot2 = function (x) { return '<g transform="translate(' + x + ' 4)">' + actPic('peng', 'foot') + '</g>'; };
+      var mid2 = function (html) { return '<g transform="scale(' + SZ + ') translate(-200 -250)">' + html + '</g>'; };
+      // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever stands there.
+      var inHole = function (n, w, h, hy, html) { return '<clipPath id="' + id + 'w' + n + '"><path d="M-900-3000H2400V' + hy + 'H' + (hx + w) + 'A' + w + ' ' + h + ' 0 0 1 ' + (hx - w) + ' ' + hy + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w' + n + ')">' + html + '</g>'; };
+      var bird = function () { return '<g class="peng" opacity="0">' + mid2('<g class="pfeet">' + foot2(-52) + foot2(48) + '</g><g class="pwings">' + wing(296, -1) + '</g>' + actPic('peng', 'body') + '<g class="pwings">' + wing(108, 1) + '</g>' +
+          '<g class="phead">' + actPic('peng', 'head') + '<g class="popen" opacity="0">' + actPic('peng', 'open') + '</g><g class="phap" opacity="0">' + actPic('peng', 'happy') + '</g><g class="pcatch" opacity="0"><g transform="translate(182 150) scale(-1 1)">' + fishArt('fish-char', 214).replace(' opacity="0"', '') + '</g>' + actPic('peng', 'beak') + '</g></g>') + '</g>'; };
+      var J = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 176) + '</g>' + bird() + '<g class="leap2">' + fishArt('fish-char', 176) + '</g>') + inHole(2, 228, 62, P(0, 1382)[1], bird()) +
+        '<g class="parms" opacity="0">' + mid2(wing(296, -1) + wing(108, 1)) + '</g><g class="toss">' + fishArt('fish-char', 214 * SZ) + '</g>' + many(80, function () { return DROP; }) + many(4, function () { return RING; }) + many(22, function () { return '<circle class="flake" r="9" fill="#fff" opacity="0"/>'; }) + many(16, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }), 'front');
+      var one = function (c) { return J.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, cheer = function (t) { return bump(t, 5.2, 5.36, 6.25, 6.5); };
+      // Where the penguin is: [turn, across, down, wide, tall].
+      var rest2 = hy - 1, at2 = function (t) {
+        if (t < DIVE + .2) { var u = Math.max(0, (t - OUT) / (DIVE - OUT)), s = .1 * sin(PI * Math.min(1, u * 2)); return [-360 * (1 - ease(u / .5)) - 176 * ease((u - .56) / .4), hx - 8, hy + 200 - 4 * 730 * u * (1 - u), 1 - s, 1 + s]; }
+        var g = bump(t, GULP - .02, GULP + .06, GULP + .12, GULP + .34), h = Math.abs(sin((t - 5.24) * 7.5)) * cheer(t);
+        return [5 * sin((t - 5.24) * 7.5) * cheer(t), hx - 8, key(t, [[UP, rest2 + 210], [UP + .24, rest2 - 22], [UP + .42, rest2 + 5], [UP + .56, rest2], [LEAVE - .28, rest2], [LEAVE - .06, rest2 - 16], [GONE, rest2 + 230]]) + 3 * sin(t * 3.2) - 9 * h, 1 + .05 * g, 1 - .07 * g + .03 * h];
       };
-      var inHole = function (html) { return '<clipPath id="' + id + 'w"><path d="M-900-3000H2400V' + hy + 'H' + (hole[0] + 226) + 'A226 50 0 0 1 ' + (hole[0] - 226) + ' ' + hy + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w)">' + html + '</g>'; };
-      var J = add('<ellipse class="pshadow" rx="96" ry="17" fill="#3d5fb8" opacity="0"/>' + inHole(small + peng(1)) + peng(2) + '<g class="toss">' + small.replace(/id="[^"]*"/g, '') + '</g>' + many(70, function () { return DROP; }) + many(5, function () { return RING; }) + many(20, function () { return '<circle class="flake" r="9" fill="#fff" opacity="0"/>'; }) + many(9, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }), 'front');
-      // The fish: up on one side, over, and down on the other.
-      var F1 = J.querySelector('.fish'); play(F1, O, function (t, u) { var y = hy + 95 - 4 * 390 * u * (1 - u), a = Math.atan2(-4 * 390 * (1 - 2 * u), 230) * 57.3; return [a + 7 * sin(u * 26), hole[0] - 115 + 230 * u, y, .84, .84, 1]; }, .4, 1.25); swim(F1, .4, 1.25, 1.2);
-      J.querySelectorAll('.bubb').forEach(function (p, i) { var x = hole[0] + (((i * 37) % 100) / 100 - .5) * 230; play(p, O, function (t, u) { var v = .3 + u * (.7 + (i % 3) * .25); return [0, x, hy + 8 - 16 * u, v, v, u < .85 ? .9 : 0]; }, 1.55 + i * .07, .32); });
-      splash(J, hole[0] - 105, .46, 8, 110, 90, hy); splash(J, hole[0] + 105, 1.55, 9, 120, 100, hy); splash(J, hole[0] + 10, 2.2, 22, 300, 300, hy); splash(J, hole[0], 6.62, 22, 290, 260, hy);
-      // Where the penguin is: [turn, across, down, wide, tall]. Two of him, one cut off by the edge of the hole and one in front of it all.
-      var OUT = 2.12, DOWN = 3.2, GO = 5.72, IN = 6.72, home = land[1] - 112, cheer = function (t) { return bump(t, 4.35, 4.5, 5.35, 5.6); };
-      var at2 = function (t) {
-        if (t < DOWN) { var u = Math.max(0, (t - OUT) / (DOWN - OUT)), y0 = hy + 190; return [-370 * ease(u * 1.08) + 10 * (u >= 1 ? 1 : ease(u)), hole[0] + (land[0] - hole[0]) * Math.pow(u, 1.15), y0 + (home - y0) * u - 4 * 740 * u * (1 - u), 1 - .1 * sin(PI * Math.min(1, u * 2)), 1 + .12 * sin(PI * Math.min(1, u * 2))]; }
-        if (t < GO) { var d = t - DOWN, sq = .24 * Math.exp(-d * 7) * cos(d * 22), g = bump(t, 4.05, 4.15, 4.2, 4.35), bow = bump(t, 5.02, 5.2, 5.4, 5.6), cr = bump(t, 5.55, 5.7, 5.72, 5.9), hopp = Math.abs(sin((t - 4.35) * 10)) * bump(t, 4.35, 4.45, 4.95, 5.05); return [8 * sin(t * 10) * bump(t, 3.45, 3.6, 3.7, 3.85) + 7 * sin(t * 10) * bump(t, 4.35, 4.5, 4.95, 5.05) - 17 * bow, land[0], home - 26 * hopp + 112 * (sq + .16 * cr + .05 * bow) - 8 * g, 1 + sq * .8 + .1 * cr - .05 * g, 1 - sq - .16 * cr - .05 * bow + .09 * g]; }
-        var v = Math.min(1, (t - GO) / (IN - GO)); return [-198 * ease(v * 1.1), land[0] + (hole[0] - land[0]) * v, home + (hy + 210 - home) * v * v - 4 * 430 * v * (1 - v), 1 - .06 * sin(PI * v), 1 + .1 * sin(PI * v)];
-      };
-      J.querySelectorAll('.peng').forEach(function (p, i) {
-        var there = i ? function (t) { return t >= 2.6 && t < 6.3; } : function (t) { return t < 2.72 || t > 6.18; };   // both, for a moment, so he never fades
-        play(p, O, function (t) { var q2 = at2(t); q2.push(t < OUT || t > IN ? 0 : there(t) ? 1 : 0); return q2; });
-        var flap = function (t) { return key(t, [[0, 10], [2.1, 10], [2.35, 74], [3.1, 62], [3.3, 20], [3.5, 34], [4, 12], [4.4, 40], [5, 40], [5.2, 4], [5.5, 12], [5.72, 78], [6.7, 30]]) + 24 * sin(t * 30) * (bump(t, 2.3, 2.4, 3.05, 3.2) + bump(t, 4.35, 4.45, 4.95, 5.05)); };
-        play(p.querySelector('.pwl'), O, function (t) { return [flap(t)]; }); play(p.querySelector('.pwr'), O, function (t) { return [flap(t + .02)]; });
-        show(p.querySelector('.phap'), function (t) { return bump(t, 4.12, 4.16, 5.55, 5.6); }); show(p.querySelector('.peye'), function (t) { return 1 - bump(t, 4.12, 4.16, 5.55, 5.6); });
-        show(p.querySelector('.pcatch'), function (t) { return t < 3.6 ? 1 : 0; });
-      });
-      // He throws it up, and it goes down whole.
-      play(J.querySelector('.toss'), O, function (t, u) { return [-24 + 114 * ease(u * 1.5), land[0] - 34 + 8 * sin(PI * u), home - 26 - 4 * 190 * u * (1 - u) - 14 * u, -.5 * (1 - .75 * ease((u - .82) / .18)), .5 * (1 - .75 * ease((u - .82) / .18)), u < .985 ? 1 : 0]; }, 3.6, .5); J.querySelector('.toss .fish').setAttribute('opacity', 1);
-      play(J.querySelector('.pshadow'), O, function (t) { var q2 = at2(t), h = Math.min(1, Math.max(0, (home - q2[2]) / 420)); return [0, q2[1], land[1] + 2, 1 - .5 * h, 1 - .5 * h, t > 2.8 && t < 6.1 ? .42 * (1 - h) * (t < 3.2 ? ease((t - 2.8) / .3) : t > 5.8 ? 1 - ease((t - 5.8) / .3) : 1) : 0]; });
-      // Snow flies where he lands, and off the children's hoods when they jump for joy.
-      J.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), at = i < 8, k = i % 2, b = at ? [land[0], land[1] - 4] : P(k ? 1635 : 975, 800), w = at ? (i / 7 - .5) * 330 : (r() - .5) * 230, h = 40 + r() * 70; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + (at ? 0 : 190 * u * u), .5 + (i % 3) * .2, .5 + (i % 3) * .2, Math.min(1, u * 9, (1 - u) * 4)]; }, at ? 3.2 : 4.45 + (i % 6) * .05, at ? .6 : .95); });
+      all('peng', function (g, i) { play(g, O, function (t) { var q2 = at2(t); q2.push((i ? t > UP && t < GONE : t > OUT && t < DIVE + .02) ? 1 : 0); return q2; }); });
+      play(one('parms'), O, function (t) { var q2 = at2(t); q2.push(t > SLAP - .1 && t < LEAVE - .06 ? 1 : 0); return q2; });
+      all('pwings', function (w) { show(w, function (t) { return t > SLAP - .1 && t < LEAVE - .06 ? 0 : 1; }); });
+      // His wings: beating on the way up, tight against him as he dives, thrown up as he comes out, then down on the ice. One of them waves goodbye.
+      var flap = function (t, left) { return key(t, [[0, 30], [OUT, 30], [OUT + .3, 96], [CATCH + .02, 88], [CATCH + .16, 24], [DIVE, 4], [UP, 6], [UP + .2, 128], [SLAP - .08, 132], [SLAP, 16], [SLAP + .08, 25], [TOSS - .1, 24], [TOSS + .06, 32], [GULP, 24], [LEAVE - .3, 24], [LEAVE - .06, 122], [GONE, 60]]) + 30 * sin(t * 34) * bump(t, OUT + .15, OUT + .3, CATCH - .06, CATCH + .06) + (left ? 0 : (100 + 20 * sin(t * 16)) * bump(t, 5.5, 5.68, 6.02, 6.2)); };
+      all('pw', function (w, i) { play(w, O, function (t) { return [flap(t, i % 2 === 1)]; }); });
+      all('phead', function (g) { play(g, [200, 190], function (t) { return [key(t, [[0, 0], [CATCH - .12, 0], [CATCH - .02, 12], [CATCH + .1, -4], [DIVE, 0], [UP + .3, 0], [SLAP + .12, -5], [TOSS - .12, 7], [TOSS + .06, -9], [GULP - .02, -6], [GULP + .08, 6], [GULP + .3, 0], [LEAVE, 0]]) + 6 * sin((t - 5.24) * 7.5 + .6) * cheer(t), 0, 10 * bump(t, GULP - .02, GULP + .05, GULP + .1, GULP + .28)]; }); });
+      var held = function (t) { return t > CATCH && t < TOSS ? 1 : 0; };
+      all('pcatch', function (g) { show(g, held); play(g.querySelector('.fish'), O, function (t) { return [5 * sin(t * 31) * bump(t, CATCH, CATCH + .05, 4.3, 4.6)]; }); swim(g.querySelector('.fish'), 0, LEN, 1); }); all('popen', function (g) { show(g, function (t) { return held(t) || t > CATCH - .3 && t <= CATCH || t >= TOSS && t < GULP + .02 || bump(t, 5.66, 5.7, 6.0, 6.06) ? 1 : 0; }); }); all('phap', function (g) { show(g, function (t) { return bump(t, GULP + .06, GULP + .1, 5.62, 5.66) + bump(t, 6.04, 6.08, 6.3, 6.34); }); });
+      // The fish: up on one side, over, and down on the other. Then back the other way, but not all the way.
+      var F1 = one('leap1').firstChild, F2 = one('leap2').firstChild, beak = [hx - 8 + SZ * -18, 0]; beak[1] = at2(CATCH)[2] + SZ * -100 * 1.08;
+      play(F1, O, function (t, u) { var h = 520; return [Math.atan2(-4 * h * (1 - 2 * u), 300) * 57.3 + 7 * sin(u * 26), hx - 112 + 224 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .4, 1.3); swim(F1, .4, 1.3, 1.2);
+      play(F2, O, function (t, u) { var v = u * .62, top = (hy + 215 - beak[1]) / (4 * .62 * .38), a = Math.atan2(-4 * top * (1 - 2 * v), 300) * 57.3; return [-Math.min(85, Math.max(-85, a)) * (1 - ease((u - .72) / .28)) + 7 * sin(u * 22), hx + 118 + (beak[0] - hx - 118) * u, hy + 215 - 4 * top * v * (1 - v), -(1 - .197 * ease((u - .6) / .4)), 1 - .197 * ease((u - .6) / .4), 1]; }, CATCH - .92, .92); swim(F2, CATCH - .92, .92, 1.2);
+      // Up it goes, and down whole, head first.
+      play(one('toss').firstChild, O, function (t, u) { var p0 = [hx - 8 - 18 * SZ, rest2 - 100 * SZ], w = ease((u - .74) / .26); return [-(10 + 72 * ease(u * 1.6)) , p0[0] + 6 * sin(PI * u), p0[1] - 4 * 150 * u * (1 - u) - 8 * w, -(1 - .72 * w), 1 - .5 * w, u < .97 ? 1 : 0]; }, TOSS, GULP - TOSS); swim(one('toss').firstChild, TOSS, GULP - TOSS, 1.3);
+      // Bubbles before he comes, and after he has gone.
+      J.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 8, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 8 ? 1.68 : 3.62) + b * .055, .3); });
+      splash(J, hx - 86, .5, 8, 110, 90, hy); splash(J, hx + 86, 1.5, 9, 120, 100, hy); splash(J, hx - 4, 2.26, 24, 300, 300, hy); splash(J, hx - 4, 3.38, 22, 290, 260, hy); splash(J, hx - 4, 4.02, 12, 210, 110, hy + 12);
+      // Snow flies where his wings land on the ice, and off the children's hoods when they jump for joy.
+      J.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), at = i < 10, k = i % 2, b = at ? [hx - 8 + (k ? 104 : -104), hy + 74] : P(k ? 1635 : 975, 800), w = at ? (r() - .5) * 170 : (r() - .5) * 230, h = 30 + r() * (at ? 44 : 70); play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + (at ? 0 : 190 * u * u), .5 + (i % 3) * .2, .5 + (i % 3) * .2, Math.min(1, u * 9, (1 - u) * 4)]; }, at ? SLAP : 5.3 + (i % 6) * .05, at ? .6 : .95); });
       // The seal cannot believe her eyes, then claps for him.
-      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.4, 0], [.8, 12], [1.3, 8], [1.6, -4], [2.1, 0], [2.6, 17], [2.95, 13], [3.25, -9], [3.6, -5], [3.85, 11], [4.15, -4], [5.2, -3], [5.95, 12], [6.7, -5], [7.2, 0]]) + 4 * sin(t * 15) * cheer(t), 4 * bump(t, 3.18, 3.26, 3.5, 3.8), -6 * Math.abs(sin(t * 7.5)) * cheer(t)]; });
-      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 4.35) * 7.5)) * cheer(t) + .8 * Math.abs(sin((t - 3.22) * 12)) * bump(t, 3.2, 3.24, 3.4, 3.5); return [0, 0, -16 * h, 1 - .02 * h, 1 + .05 * h]; });
-      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .8, 1, 1.6, 1.9) + bump(t, 2.4, 2.6, 3.1, 3.3) + bump(t, 4.1, 4.3, 5.6, 6))]; });
-      show(q('apSeall'), function (t) { return bump(t, 4.38, 4.44, 5.4, 5.48) + bump(t, 1.72, 1.76, 1.84, 1.9); });
+      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.4, 0], [.85, 12], [1.35, 6], [1.7, -4], [2.2, 0], [2.7, 17], [2.95, 15], [3.4, -7], [3.8, -3], [4.2, 5], [4.75, 2], [4.95, 9], [5.2, -3], [6.2, -3], [6.7, -6], [7.3, 0]]) + 4 * sin(t * 15) * cheer(t), 0, -6 * Math.abs(sin(t * 7.5)) * cheer(t)]; });
+      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 5.24) * 7.5)) * cheer(t); return [0, 0, -16 * h, 1 - .02 * h, 1 + .05 * h]; });
+      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .8, 1, 1.6, 1.9) + bump(t, 2.5, 2.7, 3.2, 3.5) + bump(t, 5, 5.2, 6.3, 6.6))]; });
+      show(q('apSeall'), function (t) { return bump(t, 5.26, 5.32, 6.24, 6.32) + bump(t, 1.86, 1.9, 1.98, 2.04); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - 4.35 + n * .06) * 7.5)) * cheer(t); };
-        var look2 = n === 1 ? [[0, 0], [.35, 0], [.75, -13], [1.2, -8], [1.55, 7], [2.1, 8], [2.4, -10], [2.7, -16], [3.2, 4], [3.7, 2], [3.9, -5], [4.3, 2], [5.4, 3], [6.05, -9], [6.6, 7], [7.2, 0]] : [[0, 0], [.35, 0], [.75, 13], [1.2, 8], [1.55, -7], [2.1, -8], [2.4, 10], [2.7, 15], [3.15, 16], [3.7, 14], [3.9, 11], [4.3, 13], [5.4, 13], [6.05, 9], [6.6, -7], [7.2, 0]];
-        play(q('apHd' + n), nk, function (t) { return [key(t, look2) + 4.5 * sin(t * 15 + n) * cheer(t), 0, -8 * hop(t)]; });
-        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.45, 0], [.8, -2.5], [1.6, 0], [2.1, 1.5], [2.3, -4], [2.9, -2], [3.4, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .045 * hop(t) + .02 * bump(t, .6, .8, 1.1, 1.4) - .03 * bump(t, 2.1, 2.2, 2.3, 2.5)]; });
-        show(q('apShut' + n), function (t) { return bump(t, 4.4, 4.46, 5.4, 5.48) + bump(t, n === 1 ? 1.75 : 1.8, 1.84, 1.88, 1.96) + bump(t, 2.18, 2.22, 2.32, 2.38); });
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - 5.24 + n * .06) * 7.5)) * cheer(t); };
+        // Up after the fish, up after the penguin, down where they went, and straight at him when he comes up.
+        var look2 = [[0, 0], [.35, 0], [.8, -12], [1.25, -7], [1.6, 7], [2.15, 8], [2.5, -10], [2.9, -16], [3.2, -8], [3.5, 9], [3.9, 9], [4.2, 3], [4.7, 5], [4.92, -4], [5.2, 4], [6.2, 5], [6.75, 8], [7.3, 0]];
+        play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .05, look2) + 4 * sin(t * 15 + n) * cheer(t), 0, -8 * hop(t)]; });
+        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.45, 0], [.85, -2.5], [1.6, 0], [2.15, 1.5], [2.4, -4], [3, -3], [3.5, 1], [4.2, 1.5], [5.1, 1.5], [6.6, 1], [7.2, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .045 * hop(t) + .02 * bump(t, .6, .8, 1.1, 1.4) - .03 * bump(t, 2.22, 2.32, 2.42, 2.62)]; });
+        show(q('apJoy' + n), function (t) { return bump(t, 5.16 + n * .05, 5.24 + n * .05, 6.5, 6.6); });
+        show(q('apShut' + n), function (t) { return bump(t, n === 1 ? 1.8 : 1.86, 1.9, 1.94, 2.02) + bump(t, 2.28, 2.32, 2.42, 2.48) + bump(t, 3.42, 3.46, 3.56, 3.62) + bump(t, 4.5 + n * .05, 4.54 + n * .05, 4.6 + n * .05, 4.66 + n * .05); });
       });
     } else {
       // The dog has something to say, and the boatman finds it very funny.
@@ -7515,7 +7601,7 @@
   };
   function startMenu() {
     var last = progress.last || { set: 'calm', index: 0 }, info = SET_INFO[last.set] || SET_INFO.calm;
-    var where = resumeLater ? resumeName() : started && $('where').textContent ? $('where').textContent : (info.label || 'Calm') + ' · Level ' + ((last.index || 0) + 1 + (info.offset || 0));
+    var where = resumeLater || (preloaded && !started) ? resumeName() : started && $('where').textContent ? $('where').textContent : (info.label || 'Calm') + ' · Level ' + ((last.index || 0) + 1 + (info.offset || 0));
     var html = '<div class="stitle"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M6 30H40V12H70" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 4L72 12L62 20" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 30H112" stroke="' + colors.twins[0] + '" stroke-width="6" stroke-linecap="round"/><path d="M104 22L113 30L104 38" stroke="' + colors.twins[0] + '" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Unwind</h1><p>A cozy arrow puzzle on the lake</p></div>' +
       '<button class="primary" id="begin"><b>Continue</b><span>' + where + '</span></button>' +
       (current && current.coop && coop && coop.online && !ended ? '<button class="lleave smleave" data-go="leave">Leave online game</button>' : '') +
@@ -7533,8 +7619,10 @@
     var go = function (what) {
       audio(); closeSheet(); holdTutorials = false;
       var first = !started; started = true;
+      if (what === 'play' && making) { making.wanted = true; var ld = $('loading'); ld.querySelector('p').textContent = 'Loading boards…'; ld.hidden = false; ld.classList.remove('out'); return; }
+      making = null;
       if (what === 'play' && resumeLater) { resumeLater = false; resumeGame(); return; }
-      if (what === 'play') { if (!first) return; maybeTutorials(); introStart = performance.now(); if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900); }
+      if (what === 'play') { if (!first) return; maybeTutorials(); introStart = performance.now(); prepareIntro(current.level); if (current.level.flowers && current.level.flowers.length) sendBee(state.launches, performance.now() + 900); }
       else if (what === 'levels') levelsSheet();
       else if (what === 'open') levelsSheet('endless');
       else if (what === 'online') { onlineBack = startMenu; onlineOrigin = startMenu; onlineSheet('home'); }
@@ -8705,6 +8793,8 @@
         window.UnwindI18n.setLang(b.getAttribute('data-lang'));
         s.querySelectorAll('[data-lang]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
         layout();
+        // A game made of words is waiting behind the menu: its words change too.
+        if (preloaded && !started && (current.mode === 'poem' || special())) openBehind(resumeGame);
         track('language', { lang: b.getAttribute('data-lang') });
       };
     });
@@ -9379,6 +9469,7 @@
     dbgHint: function () { return { mode: current.mode, coop: !!current.coop, rc: roomChallenge(), left: hintsLeft, ended: ended, busy: busy(), goal: current.goal, online: coop && coop.online, hidden: $('bHint').hidden }; },
     open: function (set, i) { openLevel(set, i); },
     challenge: function (i) { openChallenge(i); },
+    ahead: function () { return { making: !!making, preloaded: preloaded, later: resumeLater, started: started, where: $('where').textContent, label: ($('begin') || {}).textContent, loading: !$('loading').hidden && !$('loading').classList.contains('out'), state: state }; },
     perfectMove: function () {
       var l = current.level, cp = function () { return { removed: state.removed.slice(), launches: state.launches, lives: null, history: [], snaps: [], frozen: {}, burning: {}, ghostFlip: state.ghostFlip || 0, arrowsRef: l.arrows, props: [] }; };
       var ms = E.legalMoves(l, state);
@@ -9449,11 +9540,18 @@
   track('session_start', {});
   var last = progress.last || { set: 'calm', index: 0 };
   holdTutorials = true;
-  // A numbered level waits behind the menu; Continue then opens the real last game, if that was of another kind.
-  var lastGame = progress.lastGame;
-  openLevel(SETS[last.set] ? last.set : 'calm', Math.min(last.index || 0, (SETS[last.set] || SETS.calm).length - 1));
-  if (lastGame && lastGame.k && lastGame.k !== 'level') { rememberGame(lastGame); resumeLater = !!resumeName(); }
-  showLastBackground();
+  // The last game waits behind the menu, with the background it had. What takes time to make follows a little later,
+  // and until then a numbered level stands in for it.
+  var lastGame = progress.lastGame, ahead = null; cycleFrom = progress.lastBg || null;
+  if (lastGame && lastGame.k && lastGame.k !== 'level' && resumeName()) { resumeLater = true; try { ahead = preloadPlan(); } catch (e) {} }
+  if (ahead && !ahead.fn && openBehind(resumeGame, ahead.plan)) { preloaded = true; resumeLater = false; bgNotes = true; noteBackground(); }
+  else {
+    openLevel(SETS[last.set] ? last.set : 'calm', Math.min(last.index || 0, (SETS[last.set] || SETS.calm).length - 1));
+    if (resumeLater) rememberGame(lastGame);
+    showLastBackground();
+    if (ahead && ahead.fn) preloadLater(ahead);
+  }
+  cycleFrom = null;
   // Browsers, especially on phones, only allow sound after a tap, so the first tap starts the music.
   (function () {
     startMenu();
