@@ -61,6 +61,18 @@ def fans():
         y=hall(voices(shelf(y),.3),.24);f=int(2.2*SR);y[-f:]*=np.linspace(1,0,f)**1.4;return level(y,.5,.17)
     P=[('hey',hey(1)),('hey2',hey(5)),('whoa',cry(C+'surprise_1_1.wav',0,2.7,.3)),('whoa2',cry(C+'surprise_1_1.wav',0,2.5,.3,rate=.88)),('yeah',cry(C+'cheerShort_1_1.wav',0,2.6,.25)),('cheer',cry(C+'cheer_1_1.wav',0,4.6,.3,fade=1.6)),('goal',goal()),('claps',clap(2)),('claps2',clap(9))]
     pack('fans',P,'64k')
+def calm(x,much=.75,swing=.5): # a held note without its wavering: the loudness is evened out, and the pitch wobble is halved
+    w=int(.05*SR);e=np.sqrt(np.convolve(x**2,np.hanning(w)/np.hanning(w).sum(),'same'))+1e-6;slow=np.sqrt(np.convolve(x**2,np.hanning(w*9)/np.hanning(w*9).sum(),'same'))+1e-6;a,b=int(.12*SR),len(x)-int(.2*SR);ref=np.median(e[a:b]);g=np.ones(len(x));g[a:b]=(ref/e[a:b])**much;g=np.convolve(np.pad(g,w,'edge'),np.hanning(w)/np.hanning(w).sum(),'same')[w:-w];return x*np.clip(g,.4,2.2)
+def eq(x,pts): # a drawn tone curve: [Hz, dB] points
+    X=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/SR);h=np.interp(np.log2(np.maximum(f,20)),[np.log2(a) for a,_ in pts],[b for _,b in pts]);return np.fft.irfft(X*10**(h/20),len(x))
+def amp(x,drive=9.): # a guitar plugged into a warm amplifier: the strings push the valves together, and a 12-inch speaker rounds it off
+    x=eq(x/np.abs(x).max(),[(20,-40),(70,-18),(120,-3),(400,0),(1200,4),(5000,2),(9000,-12),(16000,-40)]);n=len(x);X=np.fft.rfft(x);u=np.fft.irfft(np.r_[X,np.zeros(3*(n//2))],4*(n//2)*2)*4 # four times finer, so that no false tones fold back
+    y=np.tanh(drive*u+.25)-np.tanh(.25);y=np.tanh(1.6*y);Y=np.fft.rfft(y);y=np.fft.irfft(Y[:n//2+1],2*(n//2))/4
+    return eq(y,[(20,-60),(60,-20),(95,-2),(140,1),(400,-2),(900,-1),(2200,3),(3300,1),(4600,-8),(6500,-26),(16000,-60)])
+def power(want,secs):
+    d={midi(os.path.basename(f)):f for f in glob.glob(I+'power-chords-di/*_2.wav')};o=[]
+    for m in want: x=amp(start(read(d[m])))[:int(secs*SR)];x=x.copy();n=int(.6*SR);x[-n:]*=np.linspace(1,0,n)**1.5;o.append((m,level(x,.35,.15)))
+    return o
 def dr2(n,secs,to=.2,win=.08): x=start(read(I+n+'.wav'))[:int(secs*SR)];k=int(secs*.5*SR);k=min(k,len(x)//2);x=x.copy();x[-k:]*=np.linspace(1,0,k)**2;return level(x,win,to)
 G=lambda n:[f for f in glob.glob(I+n+'/*_1.wav')]
 JOBS={
@@ -68,9 +80,20 @@ JOBS={
  'solo':lambda:pack('solo',cello([36,41,45,48,51,54,57,60,63,66,69,72],3.7),'56k'),
  'upright':lambda:pack('upright',pick(glob.glob(I+'meatbass/*_1.wav'),[27,30,33,36,39,42,45,48,51],1.7,to=.2,win=.3),'56k'),
  'kawai':lambda:pack('kawai',pick(glob.glob(I+'upright-piano-kw/*_1.wav'),[36,42,48,54,60,63,69,72,75,81,84],3.0,win=.3,to=.14,tail=.4),'56k'),
- 'flute':lambda:pack('flute',pick(G('vsco-flute'),[60,64,69,72,76,81,84],2.35,win=.6,to=.14,tail=.16),'64k'),
+ 'flute':lambda:pack('flute',[(m,level(soft(calm(x),4200),.6,.14)) for m,x in pick(G('vsco-flute'),[60,64,69,72,76,81],2.35,win=.6,to=.14,tail=.16)],'64k'),
+ # the marching band of Matchday and the rock band of Counter-Snipe
+ 'tpt':lambda:pack('tpt',pick(glob.glob(I+'vsco-trumpet/*_2.wav'),[53,57,60,63,67,70,74,77,81],2.0,win=.4,to=.15,tail=.14),'56k'),
+ 'alto':lambda:pack('alto',pick(glob.glob(I+'weresax/*_2.wav'),[49,53,57,61,65,69,73,77],2.0,win=.4,to=.15,tail=.14),'56k'),
+ 'tenor':lambda:pack('tenor',pick(glob.glob(I+'vcsl-tenor-sax/*.wav'),[48,52,56,60,64,68,72,76],1.9,win=.4,to=.15,tail=.14),'56k'),
+ 'bone':lambda:pack('bone',pick(glob.glob(I+'vsco-trombone/*_2.wav'),[41,46,50,53,60,63],1.8,win=.4,to=.15,tail=.14),'56k'),
+ 'sousa':lambda:pack('sousa',pick(glob.glob(I+'war-tuba/*.wav'),[29,32,35,38,41,44,47],1.1,win=.3,to=.2,tail=.2),'56k'),
+ 'drive':lambda:pack('drive',pick(glob.glob(I+'fp-eguitar-dist/*.wav'),[55,59,64,71,77],2.4,win=.3,to=.15,tail=.25),'56k'),
+ 'power':lambda:pack('power',power([40,42,44,46,48,50],2.4),'64k'),
+ 'strings':lambda:pack('strings',[(m,level(soft(longer(x,4.4,.5),3800),1.,.14)) for m,x in pick(glob.glob(I+'vsco-cellos/*_1.wav'),[43,50,53,57,60,64,67],2.4,win=.8,to=.14,tail=.02)],'48k'),
+ 'jazzbox':lambda:pack('jazzbox',pick(glob.glob(I+'fp-eguitar-jazz/*.wav'),[40,45,50,55,59,64,71,77],2.3,win=.25,to=.15),'56k'),
+ 'ebass':lambda:pack('ebass',pick(glob.glob(I+'growlybass/*_1.wav'),[28,33,36,39,42,45,51],1.4,win=.3,to=.2),'56k'),
+ 'rockkit':lambda:pack('rockkit',[('kick',dr2('big-rusty-drums/kick_2_1',.45,.26)),('snare',dr2('big-rusty-drums/snare_2_1',.42,.22)),('snare2',dr2('big-rusty-drums/snare_2_2',.42,.22)),('ghost',dr2('big-rusty-drums/snare_1_1',.25,.14)),('hat',dr2('big-rusty-drums/hihatClosed_2_1',.16,.13)),('hat2',dr2('big-rusty-drums/hihatClosed_2_2',.16,.13)),('open',dr2('big-rusty-drums/hihatOpen_2_1',.7,.14)),('ride',dr2('virtuosity-drums/ride_2_1',1.2,.13)),('bell',dr2('virtuosity-drums/rideBell_2_1',1.2,.13)),('crash',dr2('big-rusty-drums/crash_2_1',1.9,.17,.2)),('tom1',dr2('big-rusty-drums/tomHigh_2_1',.6,.22)),('tom2',dr2('big-rusty-drums/tomLow_2_1',.8,.24)),('stick',dr2('big-rusty-drums/crossstick_2_1',.2,.16))],'64k'),
  'folkharp':lambda:pack('folkharp',pick(G('vcsl-folk-harp'),[48,52,56,60,64,68,72,76,80,84],1.75,win=.2,to=.15),'56k'),
- 'archtop':lambda:pack('archtop',pick(glob.glob(I+'shiny-guitar/*_2.wav'),[40,45,48,51,54,57,60,63,66,69,72,75],2.2,win=.25,to=.16),'56k'),
  'brushes':lambda:pack('brushes',[('kick',dr2('swirly-drums/kick_2_1',.5,.24)),('snare',dr2('swirly-drums/snare_2_1',.4)),('soft',dr2('swirly-drums/snare_1_1',.3,.14)),('hat',dr2('swirly-drums/hihatPedal_2_1',.22,.12)),('ride',dr2('swirly-drums/ride_2_1',1.3,.13)),('ride2',dr2('swirly-drums/ride_1_1',.9,.11)),('stir',dr2('swirly-drums/brushStir_1_1',.7,.1,.3)),('low',dr2('swirly-drums/tomLow_2_1',.9,.22)),('mid',dr2('swirly-drums/tomMid_2_1',.7,.2)),('bongo',dr2('vcsl-hand-percussion/darbukaTek_2_1',.3,.16)),('bongo2',dr2('vcsl-hand-percussion/darbukaDoum_2_1',.5,.2)),('slap',dr2('vcsl-hand-percussion/cajonSlap_2_1',.3,.18))],'64k'),
  'fans':fans,
 }

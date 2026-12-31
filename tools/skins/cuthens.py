@@ -4,8 +4,8 @@ import cv2,numpy as np,os,json
 R=os.path.dirname(os.path.abspath(__file__));I=cv2.imread(R+'/next/hens/source.png')[:,:,:3];Z=3;OUT=R+'/../../src/bg/farm-hen-'
 BOX={'brown':(20,52,336,360),'white':(28,396,340,704)}
 # Measured in the enlarged cut-outs: the edge of the wing (just outside its outline), its shoulder, where the head turns, and the line of the neck.
-G={'brown':dict(wing=[(196,470),(206,436),(236,416),(330,398),(420,378),(500,371),(560,373),(612,393),(656,432),(684,484),(689,530),(676,582),(646,632),(604,668),(560,694),(500,716),(430,724),(370,714),(328,690),(306,656),(300,640),(256,630),(224,602),(212,566),(222,536),(206,512)],shoulder=(600,470),neck=(690,430),line=[(430,392),(560,350),(700,470),(800,486),(930,492)]),
-   'white':dict(wing=[(218,496),(222,472),(238,456),(300,424),(400,390),(470,370),(540,364),(602,376),(654,411),(686,468),(693,516),(682,578),(655,630),(604,671),(540,702),(470,723),(420,727),(376,719),(338,692),(330,661),(298,652),(256,625),(237,584),(245,553),(226,528)],shoulder=(600,465),neck=(690,420),line=[(430,384),(560,342),(700,456),(800,470),(930,474)])}
+G={'brown':dict(wing=[(196,470),(206,436),(236,416),(330,398),(420,378),(500,371),(560,373),(612,393),(656,432),(684,484),(689,530),(676,582),(646,632),(604,668),(560,694),(500,716),(430,724),(370,714),(328,690),(306,656),(300,640),(256,630),(224,602),(212,566),(222,536),(206,512)],shoulder=(600,470),neck=(690,430),line=[(430,392),(560,350),(700,470),(800,486),(930,492)],legs=(396,462,556,622),belly=794,toes=44,part=529),
+   'white':dict(wing=[(218,496),(222,472),(238,456),(300,424),(400,390),(470,370),(540,364),(602,376),(654,411),(686,468),(693,516),(682,578),(655,630),(604,671),(540,702),(470,723),(420,727),(376,719),(338,692),(330,661),(298,652),(256,625),(237,584),(245,553),(226,528)],shoulder=(600,465),neck=(690,420),line=[(430,384),(560,342),(700,456),(800,470),(930,474)],legs=(392,458,544,610),belly=797,toes=44,part=519)}
 def flood(back,seeds):
     h,w=back.shape;k=back.astype(np.uint8).copy();ff=np.zeros((h+2,w+2),np.uint8)
     for p in seeds:
@@ -44,14 +44,17 @@ if __name__=='__main__':
         ring=cv2.dilate((W>.02).astype(np.uint8),np.ones((17,17),np.uint8));valid=cv2.erode((a>.99).astype(np.uint8),np.ones((25,25),np.uint8))>0;under=fill(col,ring.astype(np.float32),valid);m=cv2.GaussianBlur((W>.02).astype(np.float32),(0,0),1.5);m=np.clip(m*1.6,0,1)[...,None];body=col*(1-m)+under*m
         # the head: everything over the line of the neck, fading out below it
         l=np.array(g['line'],np.float32);yl=np.interp(np.arange(w),l[:,0],l[:,1]);yl=np.convolve(np.pad(yl,40,'edge'),np.ones(81)/81,'valid');u=(yl[None]-np.arange(h)[:,None]);u=np.where((np.arange(w)[None]>g['line'][0][0]),u,-99);head=np.clip(u/46+1,0,1);head=head*head*(3-2*head)*a
-        full=np.clip(u/46,0,1);rest=a*(1-full) # the body goes on a little under the head
-        meta[who]=dict(body=save(who+'-body',body,rest,.72),head=save(who+'-head',body,head,.72),wing=save(who+'-wing',col,W,.72),shoulder=[round(v/Z,2) for v in g['shoulder']],neck=[round(v/Z,2) for v in g['neck']],size=[w/Z,h/Z])
-        def comp(rw,rh,bg):
-            o=np.full((h,w,3),bg,np.float32)
-            for c,al,p,r in((body,rest,None,0),(body,head,g['neck'],rh),(col,W,g['shoulder'],rw)):
-                c=np.dstack([c*al[...,None],al*255])
-                if p: c=cv2.warpAffine(c,cv2.getRotationMatrix2D(p,r,1),(w,h))
-                o=o*(1-c[...,3:]/255)+c[...,:3]
+        full=np.clip((u-24)/46,0,1);rest=a*(1-full) # the body goes on a little under the head
+        # the legs stand by themselves, so that she can bend down to the ground; each goes on a little way up behind her belly
+        lx=g['legs'];by=g['belly'];yy,xx=np.mgrid[0:h,0:w].astype(np.float32);low=np.clip((yy-by)/3,0,1)*((xx>lx[0]-60)&(xx<lx[3]+100));rest=rest*(1-low);legs=[]
+        for n,(x0,x1) in enumerate(((lx[0],lx[1]),(lx[2],lx[3]))):
+            c=col.copy();la=a*low;cutx=np.where(yy<by+g['toes'],(lx[1]+lx[2])/2,g['part']);la=la*(np.clip(cutx-xx+.5,0,1) if n==0 else np.clip(xx-cutx+.5,0,1));up=int(by+9);c[up-34:up]=c[up:up+1];ua=np.zeros_like(la);ua[up-34:up]=a[up:up+1]*((xx[0]>x0-8)&(xx[0]<x1+8));la=np.maximum(np.where(yy<up,0,la),ua);legs.append((c,la))
+        meta[who]=dict(body=save(who+'-body',body,rest,.72),head=save(who+'-head',body,head,.72),wing=save(who+'-wing',col,W,.72),leg1=save(who+'-leg1',*legs[0],.72),leg2=save(who+'-leg2',*legs[1],.72),shoulder=[round(v/Z,2) for v in g['shoulder']],neck=[round(v/Z,2) for v in g['neck']],size=[w/Z,h/Z])
+        mid=g['mid']=(600,556) if who=='brown' else (596,560)
+        def comp(rb,rh,rw,l1=0,l2=0,dx=0,dy=0,bg=(70,170,110)): # body tips about the hip, the head and the wing on it
+            H2=h+60;o=np.full((H2,w+260,3),bg,np.float32);M=lambda p,r:np.vstack([cv2.getRotationMatrix2D(p,r,1),[0,0,1]]);B=np.array([[1,0,dx*Z],[0,1,dy*Z],[0,0,1.]])@M(mid,-rb)
+            for c,al,m in((legs[1][0],legs[1][1],M(((lx[2]+lx[3])/2,by-20),l2)),(legs[0][0],legs[0][1],M(((lx[0]+lx[1])/2,by-20),l1)),(body,rest,B),(body,head,B@M(g['neck'],-rh)),(col,W,B@M(g['shoulder'],-rw))):
+                c=cv2.warpAffine(np.dstack([c*al[...,None],al*255]).astype(np.float32),m[:2],(w+260,H2));o=o*(1-c[...,3:]/255)+c[...,:3]
             return o
-        prev.append(np.hstack([comp(0,0,(70,170,110)),comp(-9,-4,(70,170,110)),comp(7,4,(70,170,110))]))
-    w=max(q.shape[1] for q in prev);cv2.imwrite('/tmp/v/m.png',cv2.resize(np.vstack([np.pad(q,((0,0),(0,w-q.shape[1]),(0,0))) for q in prev]),None,fx=.66,fy=.66,interpolation=cv2.INTER_AREA));print(json.dumps(meta))
+        prev.append(np.hstack([comp(0,0,0),comp(34,1,0,0,0,-1,7),comp(66,2,4,0,0,-3,16),comp(71,8,-4,0,0,-2,18)]))
+    w=max(q.shape[1] for q in prev);cv2.imwrite('/tmp/v/m.png',cv2.resize(np.vstack([np.pad(q,((0,0),(0,w-q.shape[1]),(0,0))) for q in prev]),None,fx=.42,fy=.42,interpolation=cv2.INTER_AREA));print(json.dumps(meta))

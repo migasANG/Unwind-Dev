@@ -9,23 +9,21 @@ const blurs=[1,2,4,7,12].map((s,i)=>`<filter id="b${i+1}" x="-50%" y="-50%" widt
 const soft=(d,c,o,b=2,x='')=>`<path d="${d}" fill="${c}" opacity="${o}" filter="url(#b${b})" ${x}/>`,ln=(d,c,w,o=1,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}" ${x}/>`;
 /* ---- the fish: 412 x 214, facing right, its middle at (206,107) ---- */
 const FISH={
- char:{ink:'#16204e',back:['#1f6fd0','#2f9be8','#8fd8f4'],belly:['#ffb27a','#ff8450'],fin:['#ffa75c','#f0643a'],finD:'#b8372c',shade:'#14357f',spot:'#d8f3ff',iris:'#ffd25c',warm:'#ffcf8a',cool:'#d9f6ff'},
- gold:{ink:'#3a1640',back:['#e2431f','#ff8a26','#ffc34a'],belly:['#ffe9b8','#ffd07c'],fin:['#ff9a3c','#e0452e'],finD:'#a52a3a',shade:'#8a1f3c',spot:'#fff0b8',iris:'#7fe9ff',warm:'#fff3c4',cool:'#7fe6ff'}};
-const BODY='M112 107C132 62 190 34 252 38C316 42 366 72 378 104C381 114 374 124 360 132C326 160 262 178 204 168C160 160 128 140 112 107Z';
+ char:{ink:'#141c4a',back:['#2a78dd','#3f9bf0'],belly:['#eaf6ff','#b9d6f5'],fin:['#2f86e6','#1c56b8'],finD:'#123a86',shade:'#17409a',spot:'#cfeaff',warm:'#ffcf8a',cool:'#d9f6ff',blush:'#ff7f9a'},
+ gold:{ink:'#3a1640',back:['#ff6a1f','#ff9a2e'],belly:['#fff3d2','#ffd893'],fin:['#ff8a35','#d9402c'],finD:'#9c2438',shade:'#b02a35',spot:'#ffe9b0',warm:'#fff3c4',cool:'#a8f0ff',blush:'#ff5d6c'}};
+// Clean and simple, so that it reads when it is small: one round body in two colours, one line for the gill, a big eye, and fins with a crease or two.
+const BODY='M108 107C126 58 186 34 246 36C318 39 368 72 378 106C368 144 316 176 244 176C184 176 128 154 108 107Z';
 function fish(F){
- const fin=(d,rays,o={})=>shape(d,{fill:'url(#fi)',ink:F.ink,w:4.6,inside:ln(rays,F.finD,2.6,.75)+(o.in||''),lights:[[5,4,F.warm,.75,1]]});
- const defs=grad('bo',[[0,F.back[0]],[.3,F.back[1]],[.56,F.back[2]]])+grad('be',[[0,F.belly[0]],[1,F.belly[1]]])+grad('fi',[[0,F.fin[0]],[1,F.fin[1]]]);
- const tail=fin('M122 107C104 98 84 74 62 52C48 40 30 36 28 48C27 66 46 84 52 107C46 130 27 148 28 166C30 178 48 174 62 162C84 140 104 116 122 107Z','M104 104C84 90 64 70 44 56M100 107C82 104 70 102 56 106M104 110C84 124 64 144 44 158');
- const dorsal=fin('M168 52C178 22 214 2 256 10C268 13 270 22 262 28C258 34 262 40 270 44Z','M196 46C202 30 214 20 230 14M220 42C226 30 236 20 250 16M244 42C246 34 250 28 256 24');
- const low=fin('M206 164C200 184 186 198 170 202C162 203 160 196 164 190C172 178 176 168 176 158Z','M192 166C188 178 180 190 170 196')+fin('M292 158C290 176 280 190 268 196C260 199 256 192 260 186C266 174 266 166 264 160Z','M280 162C278 174 272 184 264 190');
- const scales=[[176,82],[204,74],[232,72],[190,104],[218,98],[246,94],[206,126],[234,122],[160,106]].map(([x,y])=>`M${x} ${y}q11 9 0 20`).join('');
- const body=shape(BODY,{fill:'url(#bo)',ink:F.ink,w:5,lights:[[-2,9,F.spot,.85,1],[-7,-6,F.cool,.55,1]],inside:
-  soft('M100 116C160 150 210 128 262 134C310 138 350 122 384 118V200H90Z','url(#be)',1,1)+soft('M100 122C160 176 260 184 372 132V200H100Z',F.shade,.34,3)+soft('M108 104C122 70 140 58 160 46L140 170Z',F.shade,.38,4)+
-  ln(scales,F.shade,3,.4)+soft('M150 92C190 78 230 78 262 88C230 92 190 98 160 108Z','#fff',.22,3)+ln('M150 74C178 54 214 48 250 50',F.spot,6,.75)+ln('M268 52L282 54',F.spot,6,.75)+
-  soft('M288 56C276 84 278 122 293 152C284 152 280 150 276 148C266 122 268 86 280 56Z',F.shade,.42,2)+ln('M288 60C277 86 279 122 292 146',F.ink,3.2,.8)})+
-  // Its face: a big eye with a light in it, a rosy cheek, a small smile.
-  soft('M318 122a13 8 0 1 0 26 0a13 8 0 1 0-26 0Z','#ff5d6c',.5,2)+`<circle cx="326" cy="92" r="19" fill="${F.ink}"/><circle cx="326" cy="92" r="16" fill="#fff"/><circle cx="329" cy="93" r="12.500" fill="${F.iris}"/><circle cx="330" cy="93" r="9.500" fill="#120c22"/><circle cx="325.500" cy="87" r="4.600" fill="#fff"/><circle cx="334" cy="98" r="2.200" fill="#fff" opacity=".8"/>`+ln('M374 116C364 124 354 126 344 122',F.ink,4);
- const pec=fin('M256 112C240 112 216 126 206 146C203 154 210 158 220 156C240 152 258 140 266 126C268 116 264 112 256 112Z','M250 122C238 128 226 138 218 150M258 126C250 136 240 144 230 150');
+ const fin=(d,rays,w=6)=>shape(d,{fill:'url(#fi)',ink:F.ink,w,inside:ln(rays,F.finD,4.4,.5),lights:[[6,5,F.warm,.55,1]]});
+ const defs=grad('bo',[[0,F.back[0]],[.7,F.back[1]]])+grad('be',[[0,F.belly[0]],[1,F.belly[1]]])+grad('fi',[[0,F.fin[0]],[1,F.fin[1]]]);
+ const tail=fin('M126 107C104 96 86 70 60 48C44 36 26 38 26 54C27 74 48 88 56 107C48 126 27 140 26 160C26 176 44 178 60 166C86 144 104 118 126 107Z','M100 98C84 86 68 70 52 60M100 116C84 128 68 144 52 154');
+ const dorsal=fin('M176 50C190 16 232 0 268 14C278 19 276 28 270 34C268 40 272 46 278 50Z','M214 42C222 28 236 20 252 18');
+ const low=fin('M232 170C228 190 212 204 194 206C186 206 184 198 190 190C200 178 202 170 202 162Z','M214 176C210 186 204 194 198 198');
+ const body=shape(BODY,{fill:'url(#bo)',ink:F.ink,w:6.4,lights:[[-2,10,F.spot,.8,1],[-8,-6,F.cool,.5,1]],inside:
+  soft('M96 122C160 146 230 128 290 140C330 146 360 136 392 112V200H90Z','url(#be)',1,1)+soft('M96 136C170 196 290 192 382 130V206H96Z',F.shade,.24,3)+soft('M104 107C120 66 142 52 166 44L146 172Z',F.shade,.3,5)+
+  ln('M160 74C184 58 214 52 246 53',F.spot,8,.7)+ln('M284 62C268 90 270 124 288 152',F.ink,4.4,.55)})+
+  soft('M312 128a15 9 0 1 0 30 0a15 9 0 1 0-30 0Z',F.blush,.55,2)+`<circle cx="324" cy="94" r="20" fill="${F.ink}"/><circle cx="324" cy="94" r="15.500" fill="#fff"/><circle cx="328" cy="95" r="11.500" fill="#120c22"/><circle cx="323.500" cy="89" r="5" fill="#fff"/>`+ln('M374 114C364 122 354 124 345 120',F.ink,4.600);
+ const pec=fin('M262 116C242 114 216 128 206 150C203 160 212 164 224 161C248 156 268 142 274 126C274 119 270 116 262 116Z','M250 128C238 134 228 142 222 150');
  return {defs,tail,body:dorsal+low+body,fin:pec};
 }
 /* ---- the penguin: 400 x 500, facing us; the wings hang from (0,0) of their own ---- */
@@ -50,12 +48,17 @@ function penguin(){
  const happy=[156,244].map(x=>ln(`M${x-17} 142Q${x} 116 ${x+17} 142`,'#150f28',7.500)).join('');
  // One wing, hanging down from its shoulder at (100,40).
  const wing=shape('M100 22C124 20 138 44 136 78C132 128 112 176 86 196C76 202 68 196 68 184C66 136 68 78 78 44C82 30 90 23 100 22Z',{fill:'url(#nv)',ink:I,w:5.6,lights:[[9,2,W1,.9,1],[-7,1,C1,.6,1]],inside:soft('M112 40C120 100 104 160 78 200H140V40Z','#121a44',.45,3)+ln('M98 62C93 98 89 128 84 154M112 66C110 100 104 130 96 156','#8ea3ea',4,.5)});
- return {defs,body,scarf,head:tuft+face0,eyes:eye(156)+eye(244),happy,shut:beakShut,open:beakOpen,wing};
+
+ const foot=x=>shape(`M${x-30} 470C${x-40} 446 ${x-22} 430 ${x} 430C${x+22} 430 ${x+40} 446 ${x+30} 470C${x+28} 482 ${x+14} 482 ${x+12} 474C${x+10} 486 ${x-10} 486 ${x-12} 474C${x-14} 482 ${x-28} 482 ${x-30} 470Z`,{fill:'url(#or)',ink:I,w:5.6,lights:[[4,5,'#ffe9a0',.8,1]],inside:soft(`M${x-40} 466H${x+40}V492H${x-40}Z`,'#b8461f',.45,2)+ln(`M${x-10} 452V466M${x+10} 452V466`,'#b8461f',4,.7)});
+ const feet=foot(146)+foot(254);
+ const bump=shape('M226 46C222 20 236 0 256 2C276 4 286 26 280 52C264 60 242 58 226 46Z',{fill:'url(#bu)',ink:I,w:5.6,lights:[[4,4,'#ffd0c0',.9,1]],inside:ln('M242 18C246 12 252 10 258 12','#fff',5,.9)});
+ const star=shape('M50 8C53 8 55 12 61 31C63 35 65 36 70 36C90 37 94 39 94 43C94 47 90 49 75 60C71 63 71 65 73 70C79 89 80 93 77 95C74 97 70 95 55 84C51 81 49 81 45 84C30 95 26 97 23 95C20 93 21 89 27 70C29 65 29 63 25 60C10 49 6 47 6 43C6 39 10 37 30 36C35 36 37 35 39 31C45 12 47 8 50 8Z',{fill:'url(#st)',ink:'#6b3410',w:6,lights:[[5,6,'#fffbd6',.9,1]]});
+ return {defs:defs+grad('bu',[[0,'#ff8f86'],[1,'#e0455a']])+grad('st',[[0,'#ffe45c'],[1,'#ffb02e']]),feet,bump,star,body,scarf,head:tuft+face0,eyes:eye(156)+eye(244),happy,shut:beakShut,open:beakOpen,wing};
 }
 (async()=>{const b=await chromium.launch(),p=await b.newPage();const go=async(name,defs,html,w,h,x=0,y=0)=>{await p.setViewportSize({width:w,height:h});await p.setContent(`<style>*{margin:0}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" style="display:block"><defs>${blurs}${defs}</defs>${html}</svg>`);await p.screenshot({path:OUT+name+'.png',omitBackground:true})};
 const ctx=await b.newContext({deviceScaleFactor:Z});const P2=await ctx.newPage();const go2=async(name,defs,html,w,h,x=0,y=0)=>{await P2.setViewportSize({width:w,height:h});await P2.setContent(`<style>*{margin:0}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" style="display:block"><defs>${blurs}${defs}</defs>${html}</svg>`);await P2.screenshot({path:OUT+name+'.png',omitBackground:true})};
 for(const k in FISH){const f=fish(FISH[k]);for(const q of['tail','body','fin'])await go2('fish-'+k+'-'+q,f.defs,f[q],412,214)}
-const g=penguin();for(const q of['body','scarf','head','eyes','happy','shut','open'])await go2('peng-'+q,g.defs,g[q],400,500,0,-10);await go2('peng-wing',g.defs,g.wing,200,220);
+const g=penguin();for(const q of['body','scarf','head','eyes','happy','shut','open','feet','bump'])await go2('peng-'+q,g.defs,g[q],400,500,0,-10);await go2('peng-wing',g.defs,g.wing,200,220);await go2('peng-star',g.defs,g.star,100,104);
 for(const k in FISH){const f=fish(FISH[k]);await go2('all-'+k,f.defs,f.tail+f.body+f.fin,412,214)}
-await go2('all-peng',g.defs,`<g transform="translate(-8 200) rotate(24 100 40)">${g.wing}</g><g transform="translate(408 200) scale(-1 1) rotate(24 100 40)">${g.wing}</g>`+g.body+g.scarf+g.head+g.eyes+g.shut,400,500,0,-10);await go2('all-peng2',g.defs,g.body+g.scarf+g.head+g.happy+g.open,400,500,0,-10);
+await go2('all-peng',g.defs,`<g transform="translate(-8 200) rotate(24 100 40)">${g.wing}</g><g transform="translate(408 200) scale(-1 1) rotate(24 100 40)">${g.wing}</g>`+g.body+g.scarf+g.head+g.eyes+g.shut,400,500,0,-10);await go2('all-peng2',g.defs,g.body+g.feet+g.scarf+g.bump+g.head+g.happy+g.open,400,500,0,-10);
 await b.close()})();

@@ -1,15 +1,17 @@
 Unwind - the recorded instruments in this folder
 
-piano, guitar, bass, clarinet, whistle, harmonica, accordion, glock, trumpet, trombone, timpani, and most of kit:
+piano, guitar, bass, clarinet, whistle, harmonica, accordion, glock, timpani, and most of kit:
   single notes from MuseScore_General.sf2 (MIT licence, see below), taken from the note set of @nice2dev/assets-audio-gm 1.0.0 (MIT),
   then trimmed, evened out and packed together. The whistle also has breath and movement added.
-cello, bowed, tuba, horn, flute, folkharp, and the bass drum, wood block and claves of kit:
+cello, tuba, flute, folkharp, strings, tpt, bone, tenor, and the bass drum, wood block and claves of kit:
   VSCO 2 Community Edition and VCSL by Sam Gossner / Versilian Studios, released under CC0 1.0 (public domain).
 nylon: Spanish Classical Guitar by Roberto, FreePats project (freepats.zenvoid.org), CC0 1.0.
 kawai: Upright Piano KW by Roberto and Gonzalo, FreePats project, CC0 1.0.
-solo: Karoryfer x bigcat cello, played by Kamila Borowiak, CC0 1.0. A little vibrato added.
-upright, archtop, and the drums of brushes: Meatbass, Shinyguitar and Swirly Drums by Karoryfer Samples (D. Smolken), CC0 1.0.
-  The two hand drums of brushes: VCSL, CC0 1.0.
+upright, alto, sousa, ebass and most of rockkit: Meatbass, Weresax, War Tuba (played by Jakub Lewicki), Growlybass and Big Rusty Drums by
+  Karoryfer Samples (D. Smolken), CC0 1.0. The ride cymbals of rockkit: Virtuosity Drums by Versilian Studios
+  and Karoryfer (played by Austin McMahon), CC0 1.0.
+drive, jazzbox: Electric Guitar FSBS, FreePats project, CC0 1.0.
+power: "Power Chords Std DI" by Carbonthief (Renoise community), CC0 1.0, played through an amplifier of our own (tools/sounds/acoustic.py).
 fans: voices from freesound.org, all CC0 1.0: "CRWDCheer" and "CRWDCele" from the GameSoundCon 2024 walla session led by Shane Vincent
   (ShangusBurger, 763827, 763829, 763830), "Hey - Men Shouting together" (khenshom, 527740), "Men Shouting Hey" (Jace, 57204) and
   "Big Hey" (letztergeist, 653386). Hand claps from Body Percussion (sfzinstruments), CC0 1.0. Layered, cleaned and given a common room.

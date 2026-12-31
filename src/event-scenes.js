@@ -3,7 +3,7 @@
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen-brown-body', 'hen-brown-head', 'hen-brown-wing', 'hen-white-body', 'hen-white-head', 'hen-white-wing'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen-brown-body', 'hen-brown-head', 'hen-brown-wing', 'hen-brown-leg1', 'hen-brown-leg2', 'hen-white-body', 'hen-white-head', 'hen-white-wing', 'hen-white-leg1', 'hen-white-leg2'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -131,17 +131,53 @@
       for (i = 0; i < 2; i++) o += crate(1144 + i * 73, 184, 72, 68, i % 2);
       o += beam(1132, 171, 168) + crate(1184, 107, 64, 64, true);
       [[1070, 424], [1130, 428], [1215, 427], [1290, 428], [1362, 424]].forEach(function (g, n) { o += tuft(g[0], g[1], 0.55 + (n % 3) * 0.1, n % 2 ? '#6db43c' : '#5aa238'); });
-      o += shade(1216, 108, 17, 3, '#4a2a12', 0.5) + '<g class="xhop">' + bird(1216, 109, 0.72, '#4b8fe0', true) + '</g>';
-      // One more on the grass, by the eggs.
-      o += shade(646, 447, 20, 4.500, '#2f6a24', 0.45) + '<g class="xhop" style="animation-delay:-2.600s;animation-duration:4.200s">' + bird(646, 448, 0.8, '#e8743b', true) + '</g>';
-      // The two hens are from Miguel's own picture (tools/skins/cuthens.py), each in three parts: they hop, look about and flutter. Measures: [x, y, wide, tall] in it.
-      var HENS = { brown: { body: [9.67,53.33,285.67,247.33], head: [141.67,6.33,174.33,173.67], wing: [62.33,120.33,170.67,124.33], sh: [200.0,156.67], nk: [230.0,143.33] }, white: { body: [10.33,52.33,282.33,248.67], head: [141.67,6.0,168.0,168.33], wing: [69.33,118.0,165.0,127.67], sh: [200.0,155.0], nk: [230.0,140.0] } };
-      var hen = function (x, y, k, who, lag) {
-        var h = HENS[who], tm = 'animation-delay:-' + lag + 's', im = function (l) { var q = h[l]; return '<image href="bg/farm-hen-' + who + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; }, from = function (q) { return ';transform-origin:' + q[0] + 'px ' + q[1] + 'px'; };
-        return shade(x + 4 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g class="xhop" style="animation-duration:6.500s;' + tm + '">' + at(x, y, k * 0.262, '<g transform="translate(-170 -299)">' + im('body') + '<g class="xbobh" style="' + tm + from(h.nk) + '">' + im('head') + '</g><g class="xflut" style="' + tm + from(h.sh) + '">' + im('wing') + '</g></g>') + '</g>';
+      /* The creatures of the farm go about their day: each has a routine of its own, played round and round. A routine is a list of things to do:
+         ['look'], ['peck', times], ['walk', how far], ['turn'], ['flutter'], ['wait', seconds], ['fly', across, down]. Out of it come the movements of
+         every part: x (where), y (hops and which way it looks), b (the body, tipping), h (the head), w (the wing), l and m (the legs). */
+      var routines = 0, routine = function (list, o2) {
+        var id2 = 'fw' + (++routines), t = 0, X = o2.x0 || 0, Y = 0, side = 1, K = { x: [], y: [], b: [], h: [], w: [], l: [], m: [] }, big = o2.big, down = o2.down;
+        var at3 = function (k, dt, v) { K[k].push([t + dt, v]); }, pos = function (dt) { at3('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px)'); }, hop2 = function (dt, up, sc) { at3('y', dt, 'translateY(' + f(-up) + 'px) scale(' + (sc === undefined ? side : sc) + ',1)'); }, tip = function (dt, a, dx, dy) { at3('b', dt, 'translate(' + f(dx || 0) + 'px,' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, rot = function (k, dt, a) { at3(k, dt, 'rotate(' + f(a) + 'deg)'); };
+        var still2 = function () { pos(0); hop2(0, 0); tip(0, 0); ['h', 'w', 'l', 'm'].forEach(function (k) { rot(k, 0, 0); }); };
+        still2();
+        list.forEach(function (q) {
+          var a = q[1], n, d;
+          if (q[0] === 'wait') t += a;
+          else if (q[0] === 'look') { [[0, 0], [0.22, -6], [0.8, -6], [0.95, 3], [1.5, 3], [1.7, 0]].forEach(function (e) { rot('h', e[0], e[1]); if (!big) tip(e[0], e[1] * 0.8); }); t += 1.7; }
+          else if (q[0] === 'peck') {
+            tip(0, 0); rot('h', 0, 0); t += 0.34; tip(0, down[0] * 0.92, down[1], down[2] * 0.85); rot('h', 0, 0);
+            for (n = 0; n < a; n++) { t += 0.1; tip(0, down[0], down[1], down[2]); rot('h', 0, 7); t += 0.13; tip(0, down[0] * (n % 2 ? 0.84 : 0.9), down[1], down[2] * 0.85); rot('h', 0, 0); if (n % 2) { t += 0.2; tip(0, down[0] * 0.88, down[1], down[2] * 0.85); rot('h', 0, 0); } }
+            t += 0.36; tip(0, 0); rot('h', 0, -7); t += 0.3; rot('h', 0, 0); tip(0, 0);
+          } else if (q[0] === 'walk') {
+            n = Math.max(1, Math.round(Math.abs(a) / o2.step)); d = a / n; pos(0); hop2(0, 0); tip(0, 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, 0);
+            for (var z4 = 0; z4 < n; z4++) { var g = z4 % 2 ? 1 : -1, half = o2.pace / 2; hop2(half, o2.lift); tip(half, big ? 2.5 : -6); rot('l', half, 20 * g); rot('m', half, -20 * g); rot('h', half, 5); t += o2.pace; X += d; pos(0); hop2(0, 0); tip(0, big ? -1.5 : 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, -3); }
+            t += 0.12; tip(0, 0); rot('h', 0, 0);
+          } else if (q[0] === 'turn') { hop2(0, 0); t += 0.11; hop2(0, o2.lift * 1.6, 0.12 * side); side = -side; t += 0.03; hop2(0, o2.lift * 1.6, 0.12 * side); t += 0.11; hop2(0, 0); t += 0.1; }
+          else if (q[0] === 'flutter') { rot('w', 0, 0); hop2(0, 0); [9, -4, 9, -4, 9].forEach(function (e, z5) { rot('w', 0.12 + z5 * 0.13, e); }); hop2(0.28, o2.lift * 4); hop2(0.56, 0); hop2(0.74, o2.lift * 2); hop2(0.92, 0); rot('w', 0.9, 0); t += 1.1; }
+          else if (q[0] === 'fly') { pos(0); hop2(0, 0); tip(0, 0); tip(0.12, 12); hop2(0.3, 26 + Math.abs(q[2]) * 0.25); tip(0.34, -10); X += a; Y += q[2]; pos(0.62); hop2(0.62, 0); tip(0.62, 6); tip(0.78, 0); t += 0.9; }
+        });
+        still2(); var css2 = '', name;
+        for (name in K) css2 += '@keyframes ' + id2 + name + '{' + K[name].map(function (e, n) { return (n === K[name].length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(2) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}';
+        return { css: '<style>' + css2 + '</style>', part: function (k, inner, from) { return '<g class="fw" style="animation:' + id2 + k + ' ' + f(t) + 's ease-in-out ' + f(-(o2.lag || 0)) + 's infinite;transform-origin:' + (from ? from[0] + 'px ' + from[1] + 'px' : '0 0') + '">' + inner + '</g>'; } };
       };
-      var chick = function (x, y, d) { return shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g class="xhop" style="animation-duration:' + d + 's;animation-delay:-' + d / 3 + 's">' + at(x, y, 0.82, line('M-3-6V0M4-6V0', '#e08a1e', 2) + P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"')) + '</g>'; };
-      o += hen(1459, 426, 0.97, 'white', 2.500) + hen(1367, 447, 1.08, 'brown', 0) + chick(1416, 462, 3.600) + chick(1442, 456, 4.700) + chick(1464, 466, 4.100);
+      // Somebody small: a bird that hops along, its shadow with it.
+      var hopper = function (x, y, k, color, list, o2, dark) { var q = routine(list, o2); return '<g>' + q.css + q.part('x', shade(x, y - 1, 20 * k, 4.200 * k, dark, 0.45) + '<g transform="translate(' + x + ' ' + y + ')"><g' + (o2.cls ? ' class="' + o2.cls + '"' : '') + '>' + q.part('y', q.part('b', bird(0, 0, k, color, true), [-4, -3])) + '</g></g>') + '</g>'; };
+      // The blue one lives on top of the crates; now and then it goes down to the ledge for a look.
+      o += hopper(1216, 108.500, 0.72, '#4b8fe0', [['look'], ['wait', 1.2], ['walk', -14], ['peck', 2], ['look'], ['turn'], ['walk', 26], ['wait', 0.8], ['look'], ['fly', 48, 62], ['look'], ['peck', 3], ['wait', 1], ['walk', 8], ['turn'], ['look'], ['fly', -54, -62], ['wait', 1.4], ['walk', -14], ['peck', 2], ['wait', 0.6]], { step: 7, pace: 0.24, lift: 5, down: [-34, 0, 1], cls: 'fwfright' }, '#4a2a12');
+      // Another one on the grass, by the eggs.
+      o += hopper(646, 448, 0.8, '#e8743b', [['peck', 3], ['look'], ['turn'], ['walk', 52], ['peck', 2], ['look'], ['walk', 40], ['peck', 4], ['wait', 0.7], ['turn'], ['look'], ['walk', -39], ['peck', 2], ['walk', -52], ['wait', 0.9], ['look']], { step: 13, pace: 0.27, lift: 8, down: [-38, 0, 1], lag: 6 }, '#2f6a24');
+      // The two hens are from Miguel's own picture (tools/skins/cuthens.py), in parts: legs, body, head and wing. Measures: [x, y, wide, tall] in it.
+      var HENS = { brown: { body: [9.67,53.33,290.0,214.33], head: [141.67,6.33,174.33,173.67], wing: [62.33,120.33,170.67,124.33], leg1: [114.33,254.33,64.33,46.33], leg2: [174.33,254.33,58.67,42.67], sh: [200.0,156.67], nk: [230.0,143.33], mid: [200,185.33] }, white: { body: [10.33,52.33,286.0,216.33], head: [141.67,6.0,168.0,168.33], wing: [69.33,118.0,165.0,127.67], leg1: [112.67,255.33,62.67,45.67], leg2: [165.0,255.33,63.33,41.0], sh: [200.0,155.0], nk: [230.0,140.0], mid: [198.67,186.67] } };
+      var hen = function (x, y, k, who, list, lag) {
+        var h = HENS[who], q = routine(list, { big: 1, step: 10, pace: 0.32, lift: 1.800, down: [66, -2, 16], lag: lag }), im = function (l) { var e = h[l]; return '<image href="bg/farm-hen-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; };
+        return '<g>' + q.css + q.part('x', shade(x + 2 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g transform="translate(' + x + ' ' + y + ')">' + q.part('y', '<g transform="scale(' + f(k * 262) / 1000 + ') translate(-178 -299)">' + q.part('m', im('leg2'), [196, 256]) + q.part('l', im('leg1'), [143, 256]) + q.part('b', im('body') + q.part('h', im('head'), h.nk) + q.part('w', im('wing'), h.sh), h.mid) + '</g>') + '</g>') + '</g>';
+      };
+      var chick = function (x, y, list, lag) {
+        var q = routine(list, { step: 6, pace: 0.2, lift: 2.500, down: [44, 1, 2], lag: lag });
+        return '<g>' + q.css + q.part('x', shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g transform="translate(' + x + ' ' + y + ') scale(.82)">' + q.part('y', line('M-3-6V0M4-6V0', '#e08a1e', 2) + q.part('b', P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"'), [0, -10])) + '</g>') + '</g>';
+      };
+      o += hen(1459, 426, 0.97, 'white', [['look'], ['peck', 3], ['wait', 0.5], ['flutter'], ['turn'], ['walk', -40], ['peck', 4], ['look'], ['wait', 0.6], ['turn'], ['peck', 2], ['walk', 40], ['look'], ['peck', 3], ['wait', 0.8]], 3) +
+        hen(1367, 447, 1.080, 'brown', [['peck', 3], ['look'], ['turn'], ['walk', -60], ['peck', 4], ['look'], ['walk', -70], ['peck', 3], ['wait', 0.6], ['flutter'], ['turn'], ['look'], ['walk', 50], ['peck', 5], ['walk', 80], ['wait', 0.5], ['look']], 0) +
+        chick(1414, 462, [['peck', 3], ['wait', 0.6], ['turn'], ['walk', -24], ['peck', 4], ['flutter'], ['turn'], ['walk', 12], ['peck', 2], ['walk', 12], ['wait', 0.8]], 2) + chick(1442, 456, [['flutter'], ['peck', 2], ['wait', 0.9], ['turn'], ['walk', -10], ['peck', 3], ['turn'], ['peck', 2], ['walk', 10], ['wait', 1.2]], 5) + chick(1470, 466, [['walk', 24], ['peck', 4], ['wait', 0.5], ['turn'], ['peck', 2], ['walk', -24], ['flutter'], ['peck', 3], ['turn'], ['wait', 1.1]], 1);
       // The game's own birds on their way across, and feathers that come down after them.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {
         o += '<g class="pbird" style="--fx:2160;animation-duration:' + q[1] + 's;animation-delay:' + (-q[3]) + 's"><g transform="translate(-240 ' + q[2] + ') scale(.6)"><svg width="120" height="110" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + photoBirdStrip(q[0]) + '" width="1440" height="110"/></svg></g></g>';

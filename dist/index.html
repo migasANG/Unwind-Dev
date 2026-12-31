@@ -24,7 +24,7 @@ body.dimsun #sun{opacity:.13;box-shadow:none}
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-.lessmove :is(.scenebg .ppan,.ptree,.xvane,.xspin,.xchase,.xray,.xwave,.xbobh,.xflut,.xreach,.xtick,.xlaser,.xglance2,.xband,.xrocket,.xflash,.xglit,.xball,.xaway,.xarm,.xqa,.xqb,.xheld,.xnod,.xblink,.xtail,.xgrip,.xdoze,.glance,.xhop,.xflag,.xrope,.xlamp,.xbeam,.xpool,.xpeek,.xlook,.xbreathe,.xbob,.xboom){animation:none}.lessmove :is(.pitchfx){display:none}
+.lessmove :is(.scenebg .ppan,.ptree,.xvane,.xspin,.xchase,.xray,.xwave,.xbobh,.xflut,.xreach,.xtick,.xlaser,.xglance2,.xband,.xrocket,.xflash,.xglit,.xball,.xaway,.xarm,.xqa,.xqb,.xheld,.xnod,.xblink,.xtail,.xgrip,.xdoze,.glance,.xhop,.xflag,.xrope,.xlamp,.xbeam,.xpool,.fw,.xpeek,.xlook,.xbreathe,.xbob,.xboom){animation:none}.lessmove .fw{animation:none!important}.lessmove :is(.pitchfx){display:none}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -63,6 +63,8 @@ body.bgfocus>*:not(#sky):not(#sky2):not(#sun):not(.scenebg):not(#bgFocusHint):no
 #bgFocusHint.gone{opacity:0}
 .bgfocusbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:6px 0 4px;border-radius:23px;background:var(--hintc,#ffe14d);color:#1b1b2e;font-weight:700;font-size:1rem}
 .bgfocusbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bgReturn{position:fixed;height:38px;padding:0 15px 0 8px;border-radius:19px;background:var(--card);display:flex;align-items:center;gap:3px;font-size:.875rem;box-shadow:0 1px 5px rgba(0,0,0,.25);z-index:2;animation:retin .3s ease both}#bgReturn[hidden]{display:none}#bgReturn b{font-weight:700}#bgReturn svg,.goback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}@keyframes retin{from{opacity:0;transform:translateX(10px)}}
+.cardbox>.goback{position:absolute;top:-50px;left:0;width:40px;height:40px;margin:0;z-index:4;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 28%,transparent)}
 #bgButton svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 .card.tutorial{gap:10px;max-width:380px}
 /* Nothing in the game blurs the live screen: menus, tutorials and the loading card all sit on a plain veil (see .sheet), which costs nothing to draw. */
@@ -943,6 +945,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 <div id="timebar" hidden></div>
 <div id="seasonBadge" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
+<button id="bgReturn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><b></b></button>
 <button id="bgButton" hidden aria-label="Choose a background"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></button>
 <div id="intro" hidden aria-label="Intro"><canvas></canvas><button id="introSkip" type="button">Skip</button></div>
 <div id="loading" hidden role="status" aria-live="polite"><div><i></i><p>Loading boards…</p></div></div>
@@ -3475,33 +3478,34 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
       melody: [[[0,74],[2,79]],[[0,76],[1,79],[2,83]],[[0,84],[2,79]],[[0,78],[1,81],[2,78]],[[0,83],[2,86]],[[0,86],[1,83],[2,78]],[[0,84],[1,81],[2,76]],[[0,78],[1,76],[2,74]]],
       pent: [55,57,59,62,64,67,69,71,74,76,79] },
     { id: 'cherry-brook', trim: 1.86, name: 'Cherry Brook', mood: 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom', bpm: 80, beats: 4, style: 'brook', form: 'AABA', with: ['nylon', 'flute', 'upright', 'folkharp'],
-      chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]], melody: [[[0,74],[1.5,76],[2,79]],[[0,78],[1,76],[2,74]],[[0,76],[1.5,74],[2,72],[3,71]],[[0,69]],[[0,74],[1.5,76],[2,79],[3,81]],[[0,83],[1.5,81],[2,79]],[[0,76],[1,72],[2,74],[3,78]],[[0,79]]],
-      parts: { A: { chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]],
-          melody: [[[0,74],[1.5,76],[2,79]],[[0,78],[1,76],[2,74]],[[0,76],[1.5,74],[2,72],[3,71]],[[0,69]],[[0,74],[1.5,76],[2,79],[3,81]],[[0,83],[1.5,81],[2,79]],[[0,76],[1,72],[2,74],[3,78]],[[0,79]]] },
+      chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]], melody: [[[0,74],[1.5,76],[2,79]],[[0,79],[1,76],[2,74]],[[0,76],[1.5,74],[2,72]],[[0,69],[2,71]],[[0,74],[1.5,76],[2,79]],[[0,79],[1.5,76],[2,74]],[[0,72],[1,74],[2,76]],[[0,74]]],
+      parts: {
+        A: { chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]],
+          melody: [[[0,74],[1.5,76],[2,79]],[[0,79],[1,76],[2,74]],[[0,76],[1.5,74],[2,72]],[[0,69],[2,71]],[[0,74],[1.5,76],[2,79]],[[0,79],[1.5,76],[2,74]],[[0,72],[1,74],[2,76]],[[0,74]]] },
         B: { chords: [[40,59,64,67],[47,59,62,66],[48,60,64,67],[43,59,62,67],[45,57,60,64],[40,59,64,67],[48,60,64,67],[38,57,60,66]],
-          melody: [[[0,71],[1,76],[2,79]],[[0,78],[1.5,76],[2,74]],[[0,76],[1,79],[2,84]],[[0,83],[1.5,81],[2,79]],[[0,81],[1,79],[2,76]],[[0,79],[1,76],[2,71]],[[0,72],[1,74],[2,76],[3,79]],[[0,78]]] } },
+          melody: [[[0,71],[1,74],[2,76]],[[0,74],[2,71]],[[0,72],[1,74],[2,76]],[[0,74],[2,71]],[[0,72],[1.5,71],[2,69]],[[0,71],[2,67]],[[0,72],[1,74],[2,76]],[[0,74]]] } },
       pent: [55,57,59,62,64,67,69,71,74,76,79] },
     { id: 'sea-breeze', trim: 1.36, name: 'Sea Breeze', mood: 'Summer cliffs: easy fingerpicked guitar and vibraphone', bpm: 88, beats: 4, style: 'breeze',
       chords: [[45,57,61,64],[40,56,59,64],[42,57,61,66],[38,57,62,66],[45,61,64,69],[49,56,61,64],[38,57,62,66],[40,56,62,64]],
       melody: [[[0,76],[1,73],[2,76],[3,81]],[[0.5,80],[2,76]],[[0,78],[1.5,81],[3,85]],[[0.5,83],[2,81]],[[0,85],[1,83],[2,81],[3,76]],[[0.5,80],[2,85]],[[0,86],[1.5,83],[3,81]],[[0,80],[2,83]]],
       pent: [57,59,61,64,66,69,71,73,76,78,81] },
-    { id: 'harvest-road', trim: 0.97, name: 'Harvest Road', mood: 'Autumn hills: a slow waltz for cello and piano, with a fingerpicked guitar and a double bass', bpm: 78, beats: 3, style: 'folk', form: 'AABA', with: ['solo', 'kawai', 'nylon', 'upright'],
-      chords: [[41,57,60,64],[38,57,60,65],[43,58,62,65],[48,58,62,64],[45,55,60,64],[38,57,60,66],[43,58,62,65],[48,58,60,64]], melody: [[[0,72],[2,74]],[[0,69],[2,67]],[[0,70],[1,74],[2,77]],[[0,74],[2,72]],[[0,72],[2,76]],[[0,78],[2,74]],[[0,70],[1,69],[2,67]],[[0,67]]],
+    { id: 'harvest-road', trim: 2.2, name: 'Harvest Road', mood: 'Autumn hills: an old upright piano by the window, a guitar, and warm strings as the light goes golden', bpm: 72, beats: 4, style: 'folk', form: 'IAABA', with: ['kawai', 'nylon', 'upright', 'strings'],
+      chords: [[40,59,64,67],[48,60,64,67],[43,59,62,67],[42,57,62,66],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67]], melody: [[[0,76],[1.5,74],[2,71]],[[0,72],[1,74],[2,76]],[[0,74],[1.5,71],[2,67]],[[0,69],[3,74]],[[0,76],[1.5,74],[2,71]],[[0,72],[1,74],[2,76],[3,79]],[[0,78],[1,76],[2,74],[3,69]],[[0,71]]],
       parts: {
-        A: { chords: [[41,57,60,64],[38,57,60,65],[43,58,62,65],[48,58,62,64],[45,55,60,64],[38,57,60,66],[43,58,62,65],[48,58,60,64]],
-          melody: [[[0,72],[2,74]],[[0,69],[2,67]],[[0,70],[1,74],[2,77]],[[0,74],[2,72]],[[0,72],[2,76]],[[0,78],[2,74]],[[0,70],[1,69],[2,67]],[[0,67]]],
-          second: [[[1,64],[2,60]],[[1,62],[2,65]],[[0,62]],[[1,60],[2,58]],[[1,64],[2,67]],[[1,62],[2,60]],[[0,58]],[[0,60],[1,62],[2,64]]] },
-        B: { chords: [[46,57,62,65],[46,58,61,65],[45,55,60,64],[38,57,60,66],[43,58,62,65],[48,58,60,64],[41,57,60,64],[48,58,62,64]],
-          melody: [[[0,77],[1,74],[2,70]],[[0,77],[2,73]],[[0,76],[1,72],[2,69]],[[0,74]],[[0,74],[1,70],[2,67]],[[0,76],[2,72]],[[0,69],[1,72],[2,76]],[[0,74],[2,70]]],
-          second: [[[0,62]],[[1,61],[2,58]],[[0,60]],[[0,66],[1,62],[2,60]],[[0,62]],[[1,64],[2,60]],[[0,60]],[[1,64],[2,62]]] } },
-      pent: [53,55,57,60,62,65,67,69,72,74,77] },
-    { id: 'kick-off', trim: 0.58, name: 'Kick-Off', mood: 'Matchday: a brass band strolling to the ground, and real fans clapping, shouting and cheering along', bpm: 106, beats: 4, style: 'match', form: 'AABA', with: ['trumpet', 'trombone', 'tuba', 'kit', 'fans'],
+        I: { chords: [[43,59,62,67],[48,60,64,67],[43,59,62,67],[38,57,62,66]],
+          melody: [[],[],[],[[3,74]]] },
+        A: { chords: [[40,59,64,67],[48,60,64,67],[43,59,62,67],[42,57,62,66],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67]],
+          melody: [[[0,76],[1.5,74],[2,71]],[[0,72],[1,74],[2,76]],[[0,74],[1.5,71],[2,67]],[[0,69],[3,74]],[[0,76],[1.5,74],[2,71]],[[0,72],[1,74],[2,76],[3,79]],[[0,78],[1,76],[2,74],[3,69]],[[0,71]]] },
+        B: { chords: [[48,60,64,67],[38,57,62,66],[47,59,62,66],[40,59,64,67],[48,60,64,67],[47,59,62,67],[45,57,60,64],[38,57,62,67]],
+          melody: [[[0,79],[2,76]],[[0,78],[1.5,76],[2,74]],[[0,74],[1,76],[2,78]],[[0,79],[2,71]],[[0,76],[1.5,74],[2,72]],[[0,74],[2,71]],[[0,72],[1.5,71],[2,69]],[[0,74]]] } },
+      pent: [55,57,59,62,64,67,69,71,74,76,79] },
+    { id: 'kick-off', trim: 0.53, name: 'Kick-Off', mood: 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along', bpm: 104, beats: 4, style: 'match', form: 'AABA', with: ['tpt', 'alto', 'tenor', 'bone', 'sousa', 'rockkit', 'fans'],
       chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]], melody: [[[0,67],[0.5,72],[1,72],[1.5,74],[2,76]],[[0,76],[0.5,74],[1,72],[2,69]],[[0,74],[0.5,74],[1,77],[1.5,76],[2,74]],[[0,71],[1,74],[2,79]],[[0,79],[1,76],[1.5,77],[2,79]],[[0,81],[1,79],[2,76]],[[0,77],[0.5,76],[1,74],[1.5,72],[2,71],[3,74]],[[0,72]]],
       parts: {
         A: { chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]],
           melody: [[[0,67],[0.5,72],[1,72],[1.5,74],[2,76]],[[0,76],[0.5,74],[1,72],[2,69]],[[0,74],[0.5,74],[1,77],[1.5,76],[2,74]],[[0,71],[1,74],[2,79]],[[0,79],[1,76],[1.5,77],[2,79]],[[0,81],[1,79],[2,76]],[[0,77],[0.5,76],[1,74],[1.5,72],[2,71],[3,74]],[[0,72]]] },
         B: { chords: [[41,60,65,69],[48,60,64,67],[38,57,62,65],[45,60,64,69],[41,60,65,69],[48,60,64,67],[38,57,60,66],[43,59,62,65]],
-          melody: [[[0,81],[1.5,79],[2,77]],[[0,79],[1.5,76],[2,72]],[[0,77],[1.5,76],[2,74]],[[0,76],[2,72]],[[0,81],[1.5,83],[2,84]],[[0,84],[1,79],[2,76]],[[0,78],[1,81],[2,84]],[[0,83],[1,81],[2,79],[3,77]]] } },
+          melody: [[[0,81],[1.5,79],[2,77]],[[0,79],[1.5,76],[2,72]],[[0,77],[1.5,76],[2,74]],[[0,76],[2,72]],[[0,81],[1.5,79],[2,77]],[[0,79],[1,77],[2,76]],[[0,74],[1,76],[2,78]],[[0,79],[2,77]]] } },
       pent: [60,62,64,67,69,72,74,76,79,81,84] },
     { id: 'barnyard-hop', trim: 1.12, name: 'Barnyard Hop', mood: 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back', bpm: 92, beats: 4, style: 'barn', form: 'AABA', with: ['guitar', 'bass', 'harmonica', 'whistle', 'kit'],
       chords: [[41,60,65,69],[38,57,62,65],[46,58,62,65],[48,58,60,64],[41,60,65,69],[38,57,62,65],[43,58,62,67],[41,60,65,69]], melody: [[[0,72],[1,77],[1.66,76],[2,74]],[[0,72],[2,69]],[[0,70],[1,74],[2,72]],[[0,67],[2,72]],[[0,72],[1,77],[1.66,79],[2,81]],[[0,79],[1,77],[2,74]],[[0,74],[1,72],[2,70],[3,67]],[[0,69],[2,65]]],
@@ -3511,15 +3515,17 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
         B: { chords: [[46,58,62,65],[41,57,60,65],[48,60,64,67],[38,57,62,65],[46,58,62,67],[41,57,60,65],[43,59,62,65],[48,58,60,64]],
           melody: [[[0,74],[0.66,77],[1,82]],[[0,81],[2,77]],[[0,79],[1,76],[2,72]],[[0,74],[1,77]],[[0,82],[1,79],[2,77]],[[0,77],[2,72]],[[0,71],[1,74],[2,77]],[[0,76],[2,72]]] } },
       pent: [53,55,57,60,62,65,67,69,72,74,77] },
-    { id: 'searchlight', trim: 0.56, name: 'Searchlight', mood: 'Counter-Snipe: a night-time heist for upright bass, brushed drums, a cool guitar and brass, and quiet hiding in between', bpm: 122, beats: 4, style: 'sneak', form: 'MAAMBA', with: ['upright', 'brushes', 'archtop', 'bowed', 'horn', 'trumpet', 'timpani', 'piano', 'cello', 'kit'],
-      chords: [[38,53,57,62],[38,53,57,62],[43,58,62,65],[38,53,57,62],[46,58,62,65],[45,57,61,67],[38,53,57,62],[45,57,61,67]], melody: [[[0,62],[1.5,65],[2,69],[3.5,67]],[[0,68],[1,67],[1.5,65],[2,62]],[[0,67],[1.5,70],[2,74],[3.5,72]],[[0,70],[0.5,69],[1,67],[2,69]],[[0,74],[1.5,77],[2,74],[3,70]],[[0,73],[1.5,76],[2,73],[3,69]],[[0,74],[0.5,72],[1,69],[1.5,67],[2,68],[2.5,67],[3,65]],[[0,62]]],
+    { id: 'searchlight', trim: 0.56, name: 'Searchlight', mood: 'Counter-Snipe: laid-back rock with a little jazz in it, crunchy guitars and a tenor sax, and long quiet stretches of hiding in the dark', bpm: 116, beats: 4, style: 'sneak', form: 'MAANBMA', with: ['power', 'drive', 'jazzbox', 'ebass', 'rockkit', 'tenor', 'upright', 'cello', 'timpani', 'piano', 'kit'],
+      chords: [[38,53,60,64],[38,53,60,64],[43,53,59,64],[38,53,60,64],[46,57,62,65],[45,55,61,64],[38,53,60,64],[45,55,61,64]], melody: [[[0.5,69],[1,72],[1.5,74],[2.5,72]],[[0,69],[1.5,67],[2,65]],[[0.5,67],[1,71],[1.5,74],[2.5,77]],[[0,74],[2,72],[2.5,69]],[[0.5,74],[1,77],[1.5,79],[2.5,77]],[[0,76],[1.5,73],[2,69]],[[0,74],[0.5,72],[1,69],[1.5,68],[2,67],[2.5,65]],[[0,62]]],
       parts: {
         M: { chords: [[38,53,57,62],[37,53,57,62],[36,53,57,62],[35,53,56,62]],
           melody: [[[1,81],[2.5,77]],[[1,77],[2.5,74]],[[1,74],[2.5,69]],[[1,68],[2,71],[3,74]]] },
-        A: { chords: [[38,53,57,62],[38,53,57,62],[43,58,62,65],[38,53,57,62],[46,58,62,65],[45,57,61,67],[38,53,57,62],[45,57,61,67]],
-          melody: [[[0,62],[1.5,65],[2,69],[3.5,67]],[[0,68],[1,67],[1.5,65],[2,62]],[[0,67],[1.5,70],[2,74],[3.5,72]],[[0,70],[0.5,69],[1,67],[2,69]],[[0,74],[1.5,77],[2,74],[3,70]],[[0,73],[1.5,76],[2,73],[3,69]],[[0,74],[0.5,72],[1,69],[1.5,67],[2,68],[2.5,67],[3,65]],[[0,62]]] },
-        B: { chords: [[43,58,62,67],[38,53,57,62],[39,55,58,63],[45,57,61,67],[43,58,62,67],[38,53,57,62],[46,58,62,65],[45,57,61,67]],
-          melody: [[[0,70],[1.5,69],[2,67]],[[0,69],[1.5,67],[2,65]],[[0,67],[1,70],[2,75]],[[0,73],[2,69]],[[0,74],[1.5,72],[2,70]],[[0,69],[1.5,72],[2,74]],[[0,77],[1.5,74],[2,70]],[[0,69],[1,73],[2,76]]] } },
+        N: { chords: [[38,53,57,62],[37,53,57,62],[36,53,57,62],[35,53,56,62],[34,55,58,62],[33,55,61,64],[32,53,59,62],[33,55,61,64]],
+          melody: [[[1,81],[2.5,77]],[[1,77],[2.5,74]],[[1,74],[2.5,69]],[[1,68],[2.5,65]],[[1,74],[2,79],[3,77]],[[1,76],[2.5,73]],[[1,71],[2,74],[3,77]],[[1,76],[2,73],[3,69]]] },
+        A: { chords: [[38,53,60,64],[38,53,60,64],[43,53,59,64],[38,53,60,64],[46,57,62,65],[45,55,61,64],[38,53,60,64],[45,55,61,64]],
+          melody: [[[0.5,69],[1,72],[1.5,74],[2.5,72]],[[0,69],[1.5,67],[2,65]],[[0.5,67],[1,71],[1.5,74],[2.5,77]],[[0,74],[2,72],[2.5,69]],[[0.5,74],[1,77],[1.5,79],[2.5,77]],[[0,76],[1.5,73],[2,69]],[[0,74],[0.5,72],[1,69],[1.5,68],[2,67],[2.5,65]],[[0,62]]] },
+        B: { chords: [[43,53,58,62],[38,53,60,64],[39,55,58,62],[45,55,61,64],[43,53,58,62],[38,53,60,64],[46,57,62,65],[45,55,61,64]],
+          melody: [[[0,70],[1.5,69],[2,67]],[[0,69],[1.5,67],[2,65]],[[0,67],[1,70],[2,74]],[[0,73],[2,69]],[[0,74],[1.5,72],[2,70]],[[0,69],[1.5,72],[2,74]],[[0,77],[1.5,74],[2,70]],[[0,69],[1,73],[2,76]]] } },
       pent: [50,53,55,57,60,62,65,67,69,72,74] },
     { id: 'carousel', trim: 1, name: 'Carousel', mood: 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine', bpm: 118, beats: 3, style: 'carousel', form: 'AABA', with: ['accordion', 'clarinet', 'glock', 'tuba', 'guitar', 'kit'],
       chords: [[48,59,64,67],[45,60,64,67],[41,57,60,64],[43,59,62,65],[45,60,64,69],[38,57,60,65],[43,59,62,67],[43,59,62,65]], melody: [[[0,79],[1,76],[2,79]],[[0,84],[2,79]],[[0,81],[1,77],[2,81]],[[0,79],[2,74]],[[0,76],[1,81],[2,84]],[[0,81],[1,77],[2,74]],[[0,79],[1,83],[2,79]],[[0,77],[2,74]]],
@@ -3651,7 +3657,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   /* ---------- Real instruments ---------- */
   // Recorded notes, packed by tools/sounds/bank.py: one file for each instrument in snd/, many short MP3s one after the other, as [note, bytes].
   // Sources and licences: snd/licenses.txt.
-  var BANK = { timpani: [[36,10800],[40,10800],[44,10800],[48,10800],[52,10800]], kit: [['bass',5832],['snare',2376],['rim',1512],['tamb',2376],['shaker',1080],['hat',1296],['wood',1728],['clave',1944],['triangle',7776],['cymbal',11232],['clap',1944]], fans: [['hey',8352],['hey2',8352],['whoa',22176],['whoa2',20736],['yeah',21600],['cheer',37440],['goal',42336],['claps',4032],['claps2',4032]], piano: [[36,31752],[44,31752],[52,31752],[60,31752],[64,25704],[68,25704],[72,25704],[76,25704],[80,25704],[84,25704]], guitar: [[40,12528],[44,12528],[48,12528],[52,12528],[56,12528],[60,12528],[64,12528],[68,12528],[72,12528],[76,12528],[80,12528]], bass: [[28,9504],[32,9504],[36,9504],[40,9504],[44,9504],[48,9504],[52,9504]], clarinet: [[56,18576],[60,18576],[64,18576],[68,18576],[72,18576],[76,18576],[80,18576],[84,18576]], cello: [[40,28080],[47.04,28080],[53.01,28080],[60.02,28080],[64,28080],[71.01,28080]], bowed: [[36.07,4752],[39.98,4752],[43,4752],[47.1,4752],[50.02,4752],[53.02,4752],[57.05,4752],[60.14,4752]], whistle: [[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], accordion: [[56,13824],[60,13824],[64,13824],[68,13824],[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], glock: [[76,11232],[80,11232],[84,11232],[88,11232],[92,11232],[96,11232],[100,11232]], trumpet: [[60,10800],[64,10800],[68,10800],[72,10800],[76,10800],[80,10800],[84,10800]], trombone: [[48,10584],[52,10800],[56,10800],[60,10800],[64,10800],[68,10584]], tuba: [[34,7776],[40.99,7776],[46.04,7776],[49.91,7776]], horn: [[42.76,14904],[45.84,14904],[52.88,14904],[56.97,14904],[59.92,14904]], harmonica: [[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,14904]], nylon: [[40.02,16632],[43.11,16632],[47.1,16632],[50.07,16632],[53.05,16632],[57.1,16632],[60.08,16632],[64,16632],[67.04,16632],[71.14,13860],[74.11,9324],[76.99,11340],[81.09,11844],[84.07,6804]], solo: [[36,26460],[41.95,26460],[45.01,26460],[48.01,26460],[51.02,26460],[54,26460],[57,26460],[59.99,26460],[63.01,26460],[66.02,26460],[69.04,26460],[71.98,26460]], upright: [[27,12600],[30,12600],[32.92,12600],[35.91,12600],[39.04,12600],[42.01,12600],[44.9,12600],[48.03,12600],[50.9,12600]], kawai: [[35.9,21672],[41.93,21672],[48.01,21672],[53.94,21672],[59.97,21672],[62.96,21672],[68.99,14616],[72.02,18900],[75.04,18900],[81.02,11088],[83.98,15120]], flute: [[59.99,19584],[64,19584],[68.87,19584],[72.01,19584],[75.98,19584],[81.01,19584],[83.99,19584]], folkharp: [[48.05,12852],[52.07,12852],[56.05,12852],[59.99,12852],[64.04,12852],[68.06,12852],[71.97,10332],[75.93,10332],[80.03,10332],[84.03,10332]], archtop: [[40.12,16128],[45.06,16128],[47.98,16128],[50.98,16128],[54.04,16128],[57,16128],[60.05,16128],[63.05,16128],[66.08,16128],[69.06,16128],[72.05,16128],[75.06,16128]], brushes: [['kick',4608],['snare',4032],['soft',3168],['hat',2592],['ride',11232],['ride2',7776],['stir',6336],['low',7776],['mid',6336],['bongo',3168],['bongo2',4608],['slap',3168]] };
+  var BANK = { timpani: [[36,10800],[40,10800],[44,10800],[48,10800],[52,10800]], kit: [['bass',5832],['snare',2376],['rim',1512],['tamb',2376],['shaker',1080],['hat',1296],['wood',1728],['clave',1944],['triangle',7776],['cymbal',11232],['clap',1944]], fans: [['hey',8352],['hey2',8352],['whoa',22176],['whoa2',20736],['yeah',21600],['cheer',37440],['goal',42336],['claps',4032],['claps2',4032]], piano: [[36,31752],[44,31752],[52,31752],[60,31752],[64,25704],[68,25704],[72,25704],[76,25704],[80,25704],[84,25704]], guitar: [[40,12528],[44,12528],[48,12528],[52,12528],[56,12528],[60,12528],[64,12528],[68,12528],[72,12528],[76,12528],[80,12528]], bass: [[28,9504],[32,9504],[36,9504],[40,9504],[44,9504],[48,9504],[52,9504]], clarinet: [[56,18576],[60,18576],[64,18576],[68,18576],[72,18576],[76,18576],[80,18576],[84,18576]], cello: [[40,28080],[47.04,28080],[53.01,28080],[60.02,28080],[64,28080],[71.01,28080]], whistle: [[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], accordion: [[56,13824],[60,13824],[64,13824],[68,13824],[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], glock: [[76,11232],[80,11232],[84,11232],[88,11232],[92,11232],[96,11232],[100,11232]], tuba: [[34,7776],[40.99,7776],[46.04,7776],[49.91,7776]], harmonica: [[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,14904]], nylon: [[40.02,16632],[43.11,16632],[47.1,16632],[50.07,16632],[53.05,16632],[57.1,16632],[60.08,16632],[64,16632],[67.04,16632],[71.14,13860],[74.11,9324],[76.99,11340],[81.09,11844],[84.07,6804]], upright: [[27,12600],[30,12600],[32.92,12600],[35.91,12600],[39.04,12600],[42.01,12600],[44.9,12600],[48.03,12600],[50.9,12600]], kawai: [[35.9,21672],[41.93,21672],[48.01,21672],[53.94,21672],[59.97,21672],[62.96,21672],[68.99,14616],[72.02,18900],[75.04,18900],[81.02,11088],[83.98,15120]], flute: [[59.99,19584],[64,19584],[68.87,19584],[72.01,19584],[75.98,19584],[81.01,19584]], folkharp: [[48.05,12852],[52.07,12852],[56.05,12852],[59.99,12852],[64.04,12852],[68.06,12852],[71.97,10332],[75.93,10332],[80.03,10332],[84.03,10332]], tpt: [[53.03,14616],[56.97,14616],[59.84,14616],[63,14616],[67.05,14616],[69.96,14616],[73.98,14616],[76.88,14616],[80.99,14616]], alto: [[49.01,14616],[53,14616],[56.99,14616],[61,14616],[65,14616],[68.99,14616],[72.99,14616],[76.99,14616]], tenor: [[48.01,13860],[52,13860],[56,13860],[60,13860],[64,13860],[68,13860],[72,13860],[75.99,13860]], bone: [[41.01,13104],[45.98,13104],[50,13104],[53,13104],[60,13104],[63,13104]], sousa: [[28.89,8316],[31.97,8316],[35.03,8316],[38.04,8316],[41.06,8316],[44.02,8316],[47.01,8316]], drive: [[54.98,17388],[59.02,17388],[63.99,14616],[71,14616],[77.03,14616]], jazzbox: [[39.99,16632],[45.28,16632],[50.04,16632],[55.02,16632],[59.02,16632],[63.99,14616],[71.01,14616],[77.03,14616]], ebass: [[28.26,10332],[32.99,8316],[35.99,8316],[39.07,8316],[42.05,8316],[44.9,8316],[51.02,8316]], rockkit: [['kick',4320],['snare',4032],['snare2',4032],['ghost',2592],['hat',2016],['hat2',2016],['open',6336],['ride',10368],['bell',10368],['crash',14976],['tom1',5472],['tom2',7200],['stick',2304]], power: [[40,19872],[42,19872],[44,19872],[46,19872],[48,19872],[50,19872]], strings: [[42.97,27000],[50.04,27000],[53.05,27000],[57,27000],[60.02,27000],[64,27000],[67.12,27000]] };
   var banks = {};   // name: { notes: [[note, AudioBuffer]] } once it is ready, or { failed } when it could not be had
   function fetchBank(ctx, name) {
     var b = banks[name]; if (b) return b.wait;
@@ -3670,17 +3676,24 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   // Instruments that none of these songs use are put away again.
   function keepOnly(list) { var use = {}; list.forEach(function (i) { (THEMES[i] && THEMES[i].with || []).forEach(function (n) { use[n] = 1; }); }); Object.keys(banks).forEach(function (n) { if (!use[n] && banks[n].notes) delete banks[n]; }); }
   // One note of a real instrument (or one hit, by its name). dur: how long it is held; without it, it rings out.
-  // o: a (soft start, seconds), r (letting go), cut (a darker tone, Hz), tune (cents), pan.
+  // o: a (soft start, seconds), r (letting go), cut (a darker tone, Hz), tune (cents), pan; and what a player does with a held note: scoop (cents it
+  // slides up from), vib (cents the pitch rocks by once the note has settled), swell (how far it dips and comes back, 0..1), alt (another take of it).
   function play(ctx, dest, name, m, t, vol, dur, o) {
-    o = o || {}; var b = banks[name], best = null;
+    o = o || {}; var b = banks[name], best = null, want = m + (o.alt || 0);
     if (!b || !b.notes) { if (typeof m === 'number') voice(ctx, dest, hz(m), t, vol * 0.4, dur || 1, 0.01, FELT); return; }
-    b.notes.forEach(function (q) { if (typeof m === 'string' ? q[0] === m : typeof q[0] === 'number' && (!best || Math.abs(q[0] - m) < Math.abs(best[0] - m))) best = q; }); if (!best) return;
-    var src = ctx.createBufferSource(), g = ctx.createGain(), rate = Math.pow(2, ((typeof m === 'number' ? m - best[0] : 0) + (o.tune || 0) / 100) / 12), full = best[1].duration / rate, end = dur ? Math.min(dur, full) : full, a = o.a || 0.004, rel = Math.min(o.r || 0.12, end * 0.6), out = g, f;
+    b.notes.forEach(function (q) { if (typeof m === 'string' ? q[0] === m : typeof q[0] === 'number' && (!best || Math.abs(q[0] - want) < Math.abs(best[0] - want))) best = q; }); if (!best) return;
+    var src = ctx.createBufferSource(), g = ctx.createGain(), rate = Math.pow(2, ((typeof m === 'number' ? m - best[0] : 0) + (o.tune || 0) / 100) / 12), full = best[1].duration / rate, end = dur ? Math.min(dur, full) : full, a = o.a || 0.004, rel = Math.min(o.r || 0.12, end * 0.6), out = g, lv = vol, f, lfo, deep;
     src.buffer = best[1]; src.playbackRate.value = rate; g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a);
-    if (dur && end < full) { g.gain.setValueAtTime(vol, Math.max(t + a, t + end - rel * 0.4)); g.gain.linearRampToValueAtTime(0, t + end + rel * 0.6); }
+    if (o.scoop) { src.playbackRate.setValueAtTime(rate * Math.pow(2, -o.scoop / 1200), t); src.playbackRate.linearRampToValueAtTime(rate, t + 0.085); }
+    if (o.vib && end > 0.6) {
+      lfo = ctx.createOscillator(); deep = ctx.createGain(); lfo.frequency.value = o.rate || 5.1; deep.gain.value = 0; deep.gain.setValueAtTime(0, t + 0.28); deep.gain.linearRampToValueAtTime(rate * o.vib * 0.000578, t + Math.min(end, 0.75));
+      lfo.connect(deep); deep.connect(src.playbackRate); lfo.start(t); lfo.stop(t + end + rel + 0.05);
+    }
+    if (o.swell && end > 0.5) { g.gain.linearRampToValueAtTime(vol * (1 - o.swell), t + a + 0.16); lv = vol * (1 - o.swell * 0.25); g.gain.linearRampToValueAtTime(lv, Math.max(t + a + 0.17, t + end - rel * 0.4 - 0.01)); }
+    if (dur && end < full) { g.gain.setValueAtTime(lv, Math.max(t + a + (o.swell && end > 0.5 ? 0.17 : 0), t + end - rel * 0.4)); g.gain.linearRampToValueAtTime(0, t + end + rel * 0.6); }
     if (o.cut) { f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.cut; f.Q.value = 0.4; src.connect(f); f.connect(g); } else src.connect(g);
     if (o.pan && ctx.createStereoPanner) { out = ctx.createStereoPanner(); out.pan.value = o.pan; g.connect(out); }
-    out.connect(dest); src.start(t); src.stop(t + Math.min(full, end + rel) + 0.05); src.onended = function () { g.disconnect(); if (f) f.disconnect(); if (out !== g) out.disconnect(); };
+    out.connect(dest); src.start(t); src.stop(t + Math.min(full, end + rel) + 0.05); src.onended = function () { g.disconnect(); if (f) f.disconnect(); if (deep) deep.disconnect(); if (out !== g) out.disconnect(); };
   }
   /* ---------- Players with more life in them: struck and plucked strings, brass, drums, a room to play in, and a crowd ---------- */
   var kit = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -3696,45 +3709,54 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   // Nobody plays like a clock: every note comes a hair early or late (t, seconds) and a little softer or louder (v).
   function human(seed, loose) { var q = dice(seed * 7919 + 17); q(); q(); return { t: function () { return (q() - 0.5) * 2 * loose + loose; }, v: function () { return 0.9 + 0.2 * q(); } }; }
   function under(m, chord) { var best = m - 3, i; for (i = 3; i < 10; i++) if (chord.some(function (c) { return (m - i - c) % 12 === 0; })) { best = m - i; break; } return best; }
+  var FANS = 0.55;   // how loud the fans of Matchday are next to the band
   Object.assign(bars, {
     match: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // A brass band on its way to the ground, in no hurry, and the fans around it. They are real people, recorded in the stands: they clap on the
-      // off-beats, shout "hey!" when a line ends, and once in a while something nearly happens and all of them go "whoooa".
-      var D = room(ctx, dest, 0.26), H = human(S.bar, 0.011), sw = function (b) { var w = Math.floor(b), x = b - w; return t + (w + (x === 0.5 ? 0.57 : x)) * beat; }, fan = function (what, b, vol, pan) { play(ctx, dest, 'fans', what, sw(b), vol * 0.4, 0, { pan: pan || 0 }); }, clap = function (b, vol) { fan(b % 2 ? 'claps' : 'claps2', b, vol, b % 2 ? 0.18 : -0.18); };
-      var brass = function (name, m, b, beats, vol, o) { play(ctx, D, name, m, sw(b) + H.t(), vol * H.v(), beats * beat, Object.assign({ a: 0.02, r: 0.13 }, o || {})); }, drum = function (n, b, vol) { play(ctx, D, 'kit', n, sw(b) + H.t() * 0.5, vol * H.v()); };
+      // A street band on its way to the ground, in no hurry, and the fans around it. The alto sax has the tune first, then the trumpets take it, with
+      // everybody's own line around them: a sousaphone that walks, a trombone that slides in between, a drummer with a loose wrist. The fans are real
+      // people: they clap on the off-beats, shout "hey!" when a line ends, and once in a while something nearly happens and all of them go "whoooa".
+      var D = room(ctx, dest, 0.24), H = human(S.bar, 0.012), sw = function (b) { var w = Math.floor(b), x = b - w; return t + (w + (x === 0.5 ? 0.6 : x === 0.75 ? 0.82 : x)) * beat; }, fan = function (what, b, vol, pan) { play(ctx, dest, 'fans', what, sw(b), vol * FANS, 0, { pan: pan || 0 }); }, clap = function (b, vol) { fan(b % 2 ? 'claps' : 'claps2', b, vol, b % 2 ? 0.18 : -0.18); };
+      // One player and one note: they lean into it from just below, let it settle, and only then does it begin to sing.
+      var blow = function (name, m, b, beats, vol, o) { var d = beats * beat; play(ctx, D, name, m, sw(b) + H.t(), vol * (name === 'sousa' ? 0.8 : 1.9) * H.v(), d, Object.assign({ a: 0.018, r: 0.1, scoop: d > 0.45 ? 26 : 10, vib: d > 0.8 ? 11 : 0, swell: d > 0.7 ? 0.24 : 0 }, o || {})); };
+      var drum = function (n, b, vol, pan) { play(ctx, D, 'rockkit', n, sw(b) + H.t() * 0.6, vol * 0.85 * H.v(), 0, { pan: pan || 0 }); }, tuba = function (m, b, beats, vol) { while (m > 47) m -= 12; blow('sousa', m, b, beats, vol, { scoop: 0, vib: 0, swell: 0, a: 0.012, r: 0.14, pan: -0.1 }); };
       if (S.last) {
-        [0, 1.5, 2].forEach(function (b, i) { var d = i === 2 ? 1.9 : 0.4; brass('trumpet', chord[3], b, d, 0.24); brass('trumpet', chord[2], b, d, 0.17); brass('trombone', chord[1], b, d, 0.19); brass('tuba', chord[0] - 12, b, d, 0.28); drum('bass', b, 0.4); });
-        fan('goal', 1.4, 0.85); fan('cheer', 2.2, 0.4, -0.25); return;
+        [0, 1.5, 2].forEach(function (b, i) { var d = i === 2 ? 1.9 : 0.36; blow('tpt', chord[3] + 5, b, d, 0.2, { pan: 0.15 }); blow('tpt', chord[2], b, d, 0.13, { pan: 0.25, alt: 3 }); blow('alto', chord[3], b, d, 0.15, { pan: -0.2 }); blow('tenor', chord[1], b, d, 0.14, { pan: -0.3 }); blow('bone', chord[2] - 12, b, d, 0.18, { pan: 0.3 }); tuba(chord[0] - 12, b, d, 0.34); drum('kick', b, 0.42); drum('snare', b, 0.18); });
+        drum('crash', 2, 0.2, 0.2); fan('goal', 1.4, 0.85); fan('cheer', 2.2, 0.4, -0.25); return;
       }
-      // The drums keep it walking, no more than that.
-      drum('bass', 0, 0.3); drum('bass', 2, 0.21); drum('snare', 1, 0.085); drum('snare', 3, 0.095); if (S.k % 4 === 3) { drum('snare', 3.5, 0.055); drum('snare', 3.75, 0.07); }
-      [[0, chord[0]], [2, chord[0] + (S.k % 2 ? 7 : -5)]].forEach(function (q) { var m = q[1] - 12; brass('tuba', m < 29 ? m + 12 : m, q[0], 0.8, 0.18); });
-      if (S.k % 4 !== 3) [1, 3].forEach(function (b) { brass('trombone', chord[1], b, 0.38, 0.1); brass('trombone', chord[2], b, 0.38, 0.1); });
-      var L = lengths(melody, 4, 2);
+      // The drums: a big bass drum on one and three, and a snare that chatters around the off-beats and never plays two bars quite the same.
+      drum('kick', 0, 0.34); drum('kick', 2, 0.25); if (S.k % 2) drum('kick', 3.5, 0.16); drum('snare', 1, 0.2); drum(S.k % 2 ? 'snare2' : 'snare', 3, 0.22);
+      (S.k % 2 ? [0.5, 1.5, 1.75, 2.5, 3.5] : [0.5, 1.5, 2.5, 2.75]).forEach(function (b) { drum('ghost', b, b % 1 === 0.75 ? 0.07 : 0.1); }); [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach(function (b, i) { drum(i % 2 ? 'hat2' : 'hat', b, i % 2 ? 0.05 : 0.085, 0.25); });
+      if (S.k === 0 && S.n) drum('crash', 0, 0.13, 0.25); if (S.k % 8 === 7) [[2, 'snare2', 0.12], [2.5, 'snare', 0.15], [3, 'tom1', 0.22], [3.5, 'tom2', 0.26]].forEach(function (q) { drum(q[1], q[0], q[2]); });
+      // The sousaphone walks: root, fifth, and a step or two towards wherever the band is going next.
+      var R = chord[0] - 12, five = R + (R > 33 ? -5 : 7), to = S.next[0] - 12; while (R < 29) R += 12; while (to < 29) to += 12; tuba(R, 0, 0.8, 0.29); tuba(five < 29 ? five + 12 : five, 2, 0.75, 0.24); if (S.k % 2) { tuba(to > R ? to - 2 : to + 2, 3, 0.42, 0.21); tuba(to > R ? to - 1 : to + 1, 3.5, 0.36, 0.21); }
+      var L = lengths(melody, 4, 2), sing = function (name, up, vol, o) { melody.forEach(function (n, i) { blow(name, n[1] + up, n[0], Math.max(0.3, L[i] * (L[i] > 0.9 ? 0.92 : 0.8)), vol * (n[0] % 1 ? 0.86 : 1), o); }); }, third = function (name, down, vol, o) { melody.forEach(function (n, i) { blow(name, under(n[1], chord) - down, n[0], Math.max(0.3, L[i] * (L[i] > 0.9 ? 0.9 : 0.78)), vol, o); }); };
       if (S.part === 'B') {
-        // The middle: low and easy, trombone first, and the stand keeps time.
-        melody.forEach(function (n, i) { brass('trombone', n[1] - 12, n[0], L[i] * 0.94, 0.25); brass('trumpet', under(n[1], chord), n[0], L[i] * 0.94, 0.1); }); clap(1, 0.3); clap(3, 0.34); if (S.k % 2) clap(3.5, 0.26);
-        if (S.k === 3) fan('hey', 3, 0.66); if (S.k === 5) fan('whoa2', 0, 0.6); if (S.k === 7) fan('yeah', 1, 0.62); return;
+        // The middle: low and easy. Trombone and tenor sax have the tune, the alto a line above, and the stand keeps time.
+        sing('bone', -24, 0.2, { pan: 0.22 }); sing('tenor', -12, 0.17, { pan: -0.12 }); third('alto', 0, 0.075, { pan: -0.3 }); if (S.k % 2) [[3, 3], [3.5, 2]].forEach(function (q) { blow('tpt', chord[q[1]] + 12, q[0], 0.3, 0.085, { pan: 0.3 }); });
+        clap(1, 0.3); clap(3, 0.34); if (S.k % 2) clap(3.5, 0.26); if (S.k === 3) fan('hey', 3, 0.66); if (S.k === 5) fan('whoa2', 0, 0.6); if (S.k === 7) fan('yeah', 1, 0.62); return;
       }
-      melody.forEach(function (n, i) { var d = Math.max(0.35, L[i] * 0.9); brass('trumpet', n[1] - (S.again ? 0 : 12), n[0], d, S.again ? 0.24 : 0.28); if (S.again) brass('trumpet', under(n[1], chord), n[0], d, 0.14); });
+      // Trombone and tenor sax keep the off-beats, short and soft.
+      if (S.k % 4 !== 3) [1, 3].forEach(function (b) { blow('bone', chord[1] - (chord[1] > 59 ? 12 : 0), b, 0.3, 0.1, { pan: 0.3 }); if (S.again) blow('tenor', chord[2], b, 0.3, 0.07, { pan: -0.3 }); }); else blow('bone', chord[2] - 12, 1, 1.6, 0.13, { pan: 0.3 });
+      if (S.again) { sing('tpt', 0, 0.185, { pan: 0.1 }); third('alto', 0, 0.12, { pan: -0.22 }); sing('tenor', -12, 0.085, { pan: -0.3 }); }
+      else { sing('alto', -12, 0.25, { pan: -0.08 }); if (S.k === 3) [[2.5, 71], [3, 74], [3.5, 71]].forEach(function (q) { blow('tpt', q[1], q[0], 0.34, 0.1, { pan: 0.28 }); }); if (S.k === 7) [[1.5, 67], [2, 72], [2.5, 74], [3, 76], [3.5, 74]].forEach(function (q) { blow('tpt', q[1], q[0], 0.4, 0.13, { pan: 0.2 }); }); }
       if (S.k === 1 || S.k === 5) { clap(3, 0.36); fan('hey', 3, 0.6, 0.15); } else if (S.k === 2 || S.k === 6) [0, 1, 2, 2.5, 3].forEach(function (b) { clap(b, 0.34); }); else { clap(1, 0.2); clap(3, 0.24); }
       if (S.k === 3) fan('whoa', 1.5, 0.85); if (S.k === 7) fan(S.n === 0 ? 'cheer' : 'whoa2', 1, S.n === 0 ? 0.62 : 0.85);
     },
     brook: function (ctx, dest, th, chord, melody, t, beat, len, S) {
       // The first warm morning: thumb and fingers on a classical guitar, a flute with all the time in the world, a double bass that only leans in, and a
       // few drops from the harp. In the middle the guitar has the tune, and the flute waits.
-      var D = room(ctx, dest, 0.34), H = human(S.bar + 40, 0.012), g = function (m, b, vol, o) { play(ctx, D, 'nylon', m, t + b * beat + H.t(), vol * H.v(), 0, Object.assign({ pan: -0.14 }, o || {})); }, drops = function (list, b0, step, vol) { list.forEach(function (m, i) { play(ctx, D, 'folkharp', m, t + (b0 + i * step) * beat + H.t(), vol * 1.4 * (1 - i * 0.1), 0, { pan: 0.3 }); }); };
-      if (S.last) { [43, 59, 62, 67, 71, 74].forEach(function (m, i) { g(m, i * 0.16, i ? 0.15 : 0.2); }); play(ctx, D, 'upright', 43, t, 0.13, len); play(ctx, D, 'flute', 79, t + 0.5 * beat, 0.13, 2.1, { a: 0.09, r: 0.5, pan: 0.12 }); drops([74, 79, 83], 2, 0.5, 0.07); return; }
+      var D = room(ctx, dest, 0.34), H = human(S.bar + 40, 0.012), g = function (m, b, vol, o) { play(ctx, D, 'nylon', m, t + b * beat + H.t(), vol * H.v(), S.last ? 0 : (o && o.len || 4.1 - b) * beat, Object.assign({ pan: -0.14, r: 0.3 }, o || {})); }, drops = function (list, b0, step, vol) { list.forEach(function (m, i) { play(ctx, D, 'folkharp', m, t + (b0 + i * step) * beat + H.t(), vol * 1.4 * (1 - i * 0.1), 0, { pan: 0.3 }); }); };
+      if (S.last) { [43, 59, 62, 67, 71, 74].forEach(function (m, i) { g(m, i * 0.16, i ? 0.15 : 0.2); }); play(ctx, D, 'upright', 43, t, 0.13, len); play(ctx, D, 'flute', 74, t + 0.5 * beat, 0.12, 2.1, { a: 0.09, r: 0.5, pan: 0.12 }); drops([74, 79, 83], 2, 0.5, 0.07); return; }
       play(ctx, D, 'upright', chord[0], t + H.t(), 0.085 * H.v(), beat * 1.9, { r: 0.35 }); if (S.part === 'B' || S.k % 4 === 3) play(ctx, D, 'upright', chord[0] + (chord[0] > 43 ? -5 : 7), t + 2 * beat + H.t(), 0.055 * H.v(), beat * 1.6, { r: 0.35 });
       if (S.part === 'B') {
         // Broken chords, slower, with the tune on the top string.
         g(chord[0], 0, 0.13); [[0.5, 1], [1.5, 2], [2.5, 1], [3.5, 2]].forEach(function (q) { g(chord[q[1]], q[0], 0.075); });
-        melody.forEach(function (n, i) { g(n[1], n[0], 0.18 - (n[0] % 1 ? 0.025 : 0), { pan: 0, a: 0.007 }); if (i === 0) g(under(n[1], chord), n[0], 0.08); });
+        var Q = lengths(melody, 4, 4); melody.forEach(function (n, i) { g(n[1], n[0], 0.165 - (n[0] % 1 ? 0.02 : 0), { pan: 0, a: 0.007, cut: 3400, len: Q[i] + 0.1 }); if (i === 0) g(under(n[1], chord), n[0], 0.08); });
         drops(S.k % 2 ? [chord[2] + 12, chord[3] + 12] : [chord[3] + 12], S.k % 2 ? 2.5 : 3, 0.5, 0.06); return;
       }
       g(chord[0], 0, 0.165); g(chord[0] + (chord[0] > 43 ? -5 : 7), 2, 0.115);
       [[0.5, 2, 0.085], [1, 3, 0.1], [1.5, 1, 0.08], [2.5, 2, 0.085], [3, 3, 0.1], [3.5, 1, 0.075]].forEach(function (q) { if (S.k === 7 && q[0] > 2.5) return; g(chord[q[1]], q[0], q[2]); });
-      var L = lengths(melody, 4, 3); melody.forEach(function (n, i) { var d = L[i] * beat; play(ctx, D, 'flute', n[1], t + n[0] * beat + 0.012 + H.t() * 0.6, (S.again ? 0.155 : 0.145) * H.v(), d * (i === melody.length - 1 ? 0.88 : 1.02), { a: i ? 0.045 : 0.075, r: 0.17, pan: 0.12 }); });
+      var L = lengths(melody, 4, 3); melody.forEach(function (n, i) { var d = L[i] * beat; play(ctx, D, 'flute', n[1], t + n[0] * beat + 0.012 + H.t() * 0.6, (S.again ? 0.15 : 0.14) * (0.97 + 0.06 * (H.v() - 0.9)) * (n[1] > 76 ? 0.86 : 1), d * (i === melody.length - 1 ? 0.86 : 1.02), { a: i ? 0.055 : 0.085, r: 0.2, pan: 0.12, cut: 4200 }); });
       // The harp answers where the flute breathes.
       if (S.k === 3) drops([62, 66, 69, 74], 1.5, 0.5, 0.07); if (S.k === 7) drops([67, 71, 74, 79], 1.5, 0.5, 0.075); if (S.again && S.k % 2 === 0) drops([chord[3] + 12], 3.5, 0, 0.05);
     },
@@ -3745,40 +3767,60 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
       if (melody) melody.forEach(function (n) { vibe(ctx, dest, hz(n[1]), t + n[0] * beat, 0.085, beat * 2.4); });
     },
     folk: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // A slow waltz by the window. A cello sings the tune and an old piano answers with one of its own; under them a classical guitar, picked with the
-      // fingers, and a double bass. In the middle the two change places.
-      var D = room(ctx, dest, 0.32), H = human(S.bar + 90, 0.014), pl = function (name, m, b, vol, beats, o) { play(ctx, D, name, m, t + b * beat + H.t(), vol * H.v(), beats ? beats * beat : 0, o); }, bow = { a: 0.085, r: 0.26, pan: 0.1 };
-      if (S.last) { [41, 57, 60, 64, 69].forEach(function (m, i) { play(ctx, D, 'nylon', m, t + i * 0.12, i ? 0.13 : 0.18, 0, { pan: -0.2 }); }); play(ctx, D, 'upright', 41, t, 0.14, len); play(ctx, D, 'solo', 60, t + 0.25, 0.2, 3.1, { a: 0.18, r: 0.7, pan: 0.1 }); [72, 76, 81].forEach(function (m, i) { play(ctx, D, 'kawai', m, t + (1 + i * 0.5) * beat, 0.11); }); return; }
-      pl('upright', chord[0], 0, 0.115, 2.6, { r: 0.4 });
-      // The guitar: thumb, then the fingers one after the other.
-      pl('nylon', chord[1], 0.5, 0.12, 0, { pan: -0.2 }); [[1, 2, 0.16], [1.5, 3, 0.145], [2, 2, 0.135], [2.5, 1, 0.11]].forEach(function (q) { pl('nylon', chord[q[1]], q[0], q[2], 0, { pan: -0.2 }); }); if (S.k % 2 === 0) pl('nylon', chord[0], 0, 0.1, 0, { pan: -0.2 });
-      var L = lengths(melody, 3, 3), K = lengths(S.second, 3, 3), sing = function (list, len2, vol, down) { list.forEach(function (n, i) { pl('solo', n[1] - down, n[0] + 0.01, vol * (n[0] ? 0.94 : 1), len2[i] * 1.06, bow); }); }, key = function (list, vol, up) { list.forEach(function (n) { pl('kawai', n[1] + up, n[0], vol * (n[0] ? 0.9 : 1), 0, { pan: -0.05 }); }); };
-      if (S.part === 'B') { key(melody, 0.31, 0); melody.forEach(function (n) { if (n[0] === 0) pl('kawai', under(n[1], chord), 0, 0.1, 0, { pan: -0.05 }); }); sing(S.second, K, 0.235, 0); return; }
-      sing(melody, L, 0.27, 12); key(S.second, S.again ? 0.29 : 0.25, 12);
+      // A golden afternoon: an old upright piano by the window has the tune, and nobody hurries it. A guitar picks the chords underneath from the first
+      // bar; a double bass and a small group of cellos come in when the tune comes round again, and in the middle they carry it.
+      var D = room(ctx, dest, 0.3), H = human(S.bar + 90, 0.012), key = function (m, b, vol, o) { play(ctx, D, 'kawai', m, t + b * beat + H.t(), vol * H.v(), 0, Object.assign({ pan: 0.05 }, o || {})); }, pick = function (m, b, vol) { play(ctx, D, 'nylon', m, t + b * beat + H.t(), vol * H.v(), S.last ? 0 : (4.1 - b) * beat, { pan: -0.2, cut: 3600, r: 0.3 }); };
+      if (S.last) { [43, 50, 55, 59, 62, 67].forEach(function (m, i) { pick(m, i * 0.17, i ? 0.1 : 0.14); }); play(ctx, D, 'upright', 43, t, 0.12, len); [[0, 71, 0.2], [0, 67, 0.1], [1.5, 74, 0.12], [2, 79, 0.13], [2.5, 83, 0.09]].forEach(function (q) { key(q[1], q[0], q[2]); }); [50, 59, 67].forEach(function (m) { play(ctx, D, 'strings', m, t, 0.045, 3.6, { a: 0.4, r: 1.1, pan: 0.15 }); }); return; }
+      // The guitar rolls gently up and down the chord, thumb first.
+      var full = S.part !== 'I' && (S.again || S.part === 'B'), g = full ? 0.085 : 0.1; pick(chord[0], 0, g * 1.35); [[0.5, 1], [1, 2], [1.5, 3], [2, 2], [2.5, 1], [3, 2], [3.5, 3]].forEach(function (q) { if (S.k % 4 === 3 && q[0] === 3.5 && S.part !== 'I') return; pick(chord[q[1]], q[0], g * (q[0] % 1 ? 0.8 : 0.95)); });
+      if (S.part !== 'I') { play(ctx, D, 'upright', chord[0], t + H.t(), (full ? 0.09 : 0.065) * H.v(), beat * 2.6, { r: 0.4 }); if (full && S.k % 2) play(ctx, D, 'upright', S.next[0] > chord[0] ? chord[1] - 12 : chord[2] - 12, t + 3 * beat + H.t(), 0.05, beat * 0.9, { r: 0.2 }); }
+      // The strings: only long, soft notes, one bow for each bar.
+      if (full) chord.slice(1).forEach(function (m, i) { play(ctx, D, 'strings', m, t, (S.part === 'B' ? 0.05 : 0.036) * (i === 2 ? 1.1 : 1), len * 1.02, { a: 0.42, r: 0.55, pan: 0.2 - i * 0.12, cut: 2400 }); });
+      // The left hand of the piano leans on the first beat, an octave or a fifth and no more; the right hand sings.
+      if (S.part !== 'I') { key(chord[0] + 12, 0, 0.085); if (S.k % 2 === 0) key(chord[2], 2, 0.06); }
+      melody.forEach(function (n) { var loud = (S.part === 'B' ? 0.23 : 0.215) * (n[0] % 1 ? 0.78 : n[0] ? 0.88 : 1); key(n[1], n[0], loud); if (S.again && n[0] === 0) key(under(n[1], chord), 0, 0.085); });
     },
     sneak: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // The heist: an upright bass on the prowl, brushes on the drums, a cool guitar with the tune, and brass that jumps out from behind a corner.
+      // A night shift: a rock band that is in no hurry. Two crunchy guitars, one on each side, an electric bass and a big old drum kit; a clean guitar has
+      // the tune first, then a singing lead guitar with a tenor sax under it, and in the middle the sax goes for a walk of its own over jazzy chords.
       // In between, everything stops, and something moves in the dark.
-      var D = room(ctx, dest, 0.42), H = human(S.bar + 7, 0.008), low = function (m) { return m < 40 ? m + 12 : m; }, minor = chord.slice(1).some(function (c) { return (c - chord[0] - 3 + 120) % 12 === 0; }), dr = function (n, b, vol, o) { play(ctx, dest, 'brushes', n, t + b * beat + H.t() * 0.6, vol * H.v(), 0, o); }, bass = function (m, b, vol, beats) { play(ctx, dest, 'upright', m, t + b * beat + H.t() * 0.6, vol * 0.85 * H.v(), (beats || 0.9) * beat, { r: 0.09 }); }, stab = function (b, vol, beats) { [['trumpet', chord[3]], ['trumpet', chord[2]], ['horn', chord[1]]].forEach(function (q, i) { play(ctx, D, q[0], q[1], t + b * beat + H.t(), vol * (1 - i * 0.12), beats * beat, { a: 0.014, r: 0.1, pan: 0.2 - i * 0.2 }); }); };
-      if (S.last) { bass(38, 0, 0.34); bass(45, 0.5, 0.26); bass(38, 1, 0.34, 2.6); [0, 0.5].forEach(function (b) { stab(b, 0.17, 0.3); }); stab(1, 0.2, 1.6); ['low', 'mid', 'kick'].forEach(function (n, i) { dr(n, i * 0.5, 0.4); }); dr('ride', 1, 0.3); [62, 65, 69, 74].forEach(function (m, i) { play(ctx, D, 'archtop', m, t + (2.2 + i * 0.1) * beat, 0.2); }); return; }
-      if (S.part === 'M') {
-        play(ctx, D, 'cello', low(chord[0]), t, 0.17, len * 1.04, { a: 0.3, r: 0.4, cut: 800 }); play(ctx, D, 'upright', chord[0], t, 0.19, beat * 2); [0, 0.42].forEach(function (b, i) { play(ctx, D, 'timpani', 36, t + b * beat, 0.13 - i * 0.05, 0, { cut: 260 }); });
-        [1, 3].forEach(function (b) { play(ctx, D, 'kit', 'rim', t + b * beat, 0.05); }); melody.forEach(function (n) { play(ctx, D, 'piano', n[1], t + n[0] * beat, 0.22, 0, { cut: 2000 }); }); play(ctx, D, 'archtop', chord[3], t + 3.5 * beat, 0.1, 0, { cut: 2600 });
-        if (S.k === 3) [2, 2.5, 3, 3.25, 3.5, 3.75].forEach(function (b, i) { play(ctx, D, 'timpani', 45, t + b * beat, 0.07 + i * 0.05); });
+      var D = room(ctx, dest, 0.42), N = room(ctx, dest, 0.42), H = human(S.bar + 7, 0.009), low = function (m) { return m < 40 ? m + 12 : m; }, R = chord[0], sw = function (b) { return t + (b % 1 === 0.5 ? b + 0.045 : b) * beat; };
+      if (S.part === 'M' || S.part === 'N') {
+        play(ctx, D, 'cello', low(R), t, 0.17, len * 1.04, { a: 0.3, r: 0.4, cut: 800 }); play(ctx, D, 'upright', R, t, 0.19, beat * 2); [0, 0.42].forEach(function (b, i) { play(ctx, D, 'timpani', 36, t + b * beat, 0.13 - i * 0.05, 0, { cut: 260 }); });
+        [1, 3].forEach(function (b) { play(ctx, D, 'kit', 'rim', t + b * beat, 0.05); }); melody.forEach(function (n) { play(ctx, D, 'piano', n[1], t + n[0] * beat, 0.22, 0, { cut: 2000 }); }); play(ctx, D, 'jazzbox', chord[3], t + 3.5 * beat, 0.11, 0, { cut: 2600 });
+        // Further in: a clock somewhere, footsteps of the bass, and a second voice that answers the piano from the other side of the yard.
+        if (S.part === 'N' && S.k > 3) { [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach(function (b, i) { play(ctx, D, 'rockkit', 'stick', t + b * beat, i % 2 ? 0.022 : 0.036, 0, { pan: 0.35, cut: 3000 }); }); [[2, R + 12], [2.5, R + 11], [3, R + 12]].forEach(function (q) { play(ctx, D, 'upright', q[1], t + q[0] * beat, 0.12, beat * 0.45); }); if (S.k % 2 === 0) [[0.5, chord[1] + 12], [3.5, chord[2] + 12]].forEach(function (q) { play(ctx, D, 'jazzbox', q[1], t + q[0] * beat, 0.09, 0, { cut: 2200, pan: 0.4 }); }); }
+        if (S.k === S.of - 1) { [2, 2.5, 3, 3.25, 3.5, 3.75].forEach(function (b, i) { play(ctx, D, 'timpani', 45, t + b * beat, 0.07 + i * 0.05); }); [[3, 'tom1', 0.16], [3.25, 'tom1', 0.18], [3.5, 'tom2', 0.24], [3.75, 'snare', 0.22]].forEach(function (q) { play(ctx, dest, 'rockkit', q[1], t + q[0] * beat, q[2]); }); }
         return;
       }
-      // The bass walks a figure of its own and never quite stands still: root, a low answer, and a slide back up through the blue note.
-      var R = chord[0], T3 = R + (minor ? 3 : 4); (S.k % 2 ? [[0, R, 0.3], [1, R, 0.2, 0.4], [1.5, T3, 0.25], [2, R + 5, 0.27, 0.5], [2.5, R + 6, 0.23, 0.4], [3, R + 7, 0.27, 0.6], [3.5, T3, 0.2, 0.4]] : [[0, R, 0.31, 1.3], [1.5, R, 0.21, 0.4], [2, R + 7, 0.26, 0.6], [2.5, R + 10, 0.23, 0.4], [3, R + 7, 0.25, 0.5], [3.5, R + 5, 0.2, 0.4]]).forEach(function (q) { bass(q[1] > 53 ? q[1] - 12 : q[1], q[0], q[2], q[3]); });
-      // Brushes: the ride goes ding, ding-a-ding; the hat closes on two and four; two little drums chatter behind.
-      [0, 1, 1.5, 2, 3, 3.5].forEach(function (b) { dr(b % 1 ? 'ride2' : 'ride', b, b % 1 ? 0.12 : 0.17, { pan: 0.25 }); }); [1, 3].forEach(function (b) { dr('hat', b, 0.3); dr('soft', b, 0.26); }); dr('kick', 0, 0.36); dr('kick', S.k % 2 ? 2.5 : 1.5, 0.22);
-      [[0.5, 'bongo', 0.13], [1.5, 'bongo2', 0.14], [2.25, 'bongo', 0.08], [2.5, 'bongo', 0.13], [3.5, 'bongo2', 0.15], [3.75, 'bongo', 0.1]].forEach(function (q) { dr(q[1], q[0], q[2], { pan: -0.3 }); });
-      if (S.k % 4 === 3) [['mid', 3, 0.22], ['mid', 3.25, 0.18], ['low', 3.5, 0.28], ['low', 3.75, 0.24]].forEach(function (q) { dr(q[0], q[1], q[2]); });
-      // The second time round the cellos run along, low and light: somebody is on to them.
-      if (S.again || S.part === 'B') [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach(function (b, i) { play(ctx, D, 'bowed', low(R) + [0, 0, 7, 0, 3, 0, 7, 5][i] + (i === 4 && !minor ? 1 : 0), t + b * beat + H.t() * 0.5, (i % 4 ? 0.06 : 0.095) * H.v()); });
-      if (S.part === 'B') { var q9 = lengths(melody, 4, 2); melody.forEach(function (n, i) { play(ctx, D, 'horn', n[1] - 12, t + n[0] * beat, 0.17, q9[i] * beat * 0.95, { a: 0.03, r: 0.14 }); play(ctx, D, 'archtop', n[1], t + n[0] * beat + H.t(), 0.3 * H.v()); }); if (S.k % 2) stab(3.5, 0.13, 0.3); if (S.k === 7) { stab(2.5, 0.14, 0.3); stab(3, 0.15, 0.3); } return; }
-      melody.forEach(function (n) { play(ctx, D, 'archtop', n[1], t + n[0] * beat + H.t(), (n[0] % 1 ? 0.38 : 0.44) * H.v(), 0, { pan: -0.08 }); if (S.again && n[0] % 1 === 0) play(ctx, D, 'archtop', n[1] - 12, t + n[0] * beat + 0.012, 0.16); });
-      // Out jumps the brass, always in the gap after a line.
-      if (S.k === 1) { stab(3, 0.15, 0.25); stab(3.5, 0.17, 0.4); } if (S.k === 3) stab(3.5, 0.15, 0.3); if (S.k === 7) { [1.5, 2.5].forEach(function (b) { stab(b, 0.16, 0.28); }); stab(3, 0.18, 0.7); }
+      var dr = function (n, b, vol, pan) { play(ctx, N, 'rockkit', n, sw(b) + H.t() * 0.5, vol * H.v(), 0, { pan: pan || 0 }); }, bass = function (m, b, vol, beats) { while (m > 46) m -= 12; play(ctx, dest, 'ebass', m, sw(b) + H.t() * 0.5, vol * 0.75 * H.v(), beats * beat, { r: 0.07 }); };
+      // Both guitars play the same thing, each in their own way: another take, a hair later, a hair out of tune. That is what makes a wall of two.
+      var crunch = function (m, b, beats, vol, shut) { while (m > 51) m -= 12; [-1, 1].forEach(function (side) { play(ctx, dest, 'power', m, sw(b) + H.t() * 0.9, vol * 1.9 * H.v(), beats * beat, { a: 0.003, r: shut ? 0.05 : 0.09, pan: side * 0.62, alt: side > 0 ? 2.2 : 0, tune: side * 3, cut: shut ? 900 : 4200 }); }); };
+      var lead = function (m, b, beats, vol) { var d = beats * beat; play(ctx, D, 'drive', m, sw(b) + H.t(), vol * 1.3 * H.v(), d, { a: 0.008, r: 0.1, scoop: d > 0.5 ? 45 : 14, vib: d > 0.6 ? 20 : 0, rate: 5.4, cut: 3600, pan: 0.06 }); }, sax = function (m, b, beats, vol, pan) { var d = beats * beat; play(ctx, D, 'tenor', m, sw(b) + H.t(), vol * 1.3 * H.v(), d, { a: 0.02, r: 0.11, scoop: d > 0.4 ? 38 : 14, vib: d > 0.7 ? 14 : 0, swell: d > 0.6 ? 0.25 : 0, pan: pan || 0 }); }, clean = function (m, b, vol, pan, beats) { play(ctx, D, 'jazzbox', m, sw(b) + H.t(), vol * 1.2 * H.v(), beats ? beats * beat : 0, { pan: pan || 0, r: 0.14 }); };
+      if (S.last) {
+        crunch(38, 0, 0.4, 0.2); crunch(41, 0.5, 0.4, 0.18); crunch(43, 1, 0.8, 0.2); crunch(38, 2, 4, 0.22); [[0, 38, 0.4], [0.5, 41, 0.4], [1, 43, 0.8], [2, 38, 3]].forEach(function (q) { bass(q[1], q[0], 0.34, q[2]); }); [0, 1, 2].forEach(function (b) { dr('kick', b, 0.42); }); dr('snare', 0.5, 0.24); dr('snare', 1.5, 0.28); dr('crash', 2, 0.26, 0.2);
+        [[0, 62], [0.5, 65], [1, 67]].forEach(function (q) { lead(q[1] + 12, q[0], 0.45, 0.16); sax(q[1], q[0], 0.45, 0.15, -0.15); }); lead(74, 2, 2.6, 0.16); sax(69, 2, 2.6, 0.13, -0.15); [53, 60, 64, 69].forEach(function (m, i) { clean(m, 2.05 + i * 0.09, 0.12); }); return;
+      }
+      var L = lengths(melody, 4, 2), odd = S.k % 2, B = S.part === 'B', first = !S.again;
+      // The drums sit back: a deep kick, a fat snare on two and four, eighths on the hat (on the ride in the middle), and small ghost notes in between.
+      dr('kick', 0, 0.44); dr('kick', odd ? 1.5 : 2.5, 0.3); if (odd) dr('kick', 2, 0.34); dr('snare', 1, 0.3); dr('snare2', 3, 0.32); [1.75, 2.25].forEach(function (b) { dr('ghost', b, 0.07); });
+      [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach(function (b, i) { if (B) { if (i % 2 === 0 || i === 3 || i === 7) dr(i % 4 ? 'ride' : 'bell', b, i % 2 ? 0.1 : 0.15, 0.3); } else if (i === 7 && S.k % 4 === 1) dr('open', b, 0.13, 0.3); else dr(i % 2 ? 'hat2' : 'hat', b, i % 2 ? 0.1 : 0.17, 0.3); }); if (B) [1, 3].forEach(function (b) { dr('hat', b, 0.1, 0.3); });
+      if (S.k === 0) dr('crash', 0, 0.2, 0.2); if (S.k === 7) [[2.5, 'snare', 0.2], [3, 'tom1', 0.26], [3.25, 'tom1', 0.22], [3.5, 'tom2', 0.3], [3.75, 'tom2', 0.26]].forEach(function (q) { dr(q[1], q[0], q[2]); });
+      // Bass and guitars share one figure. Under the tune they hold back; where the tune breathes they answer: root, root, up through the blues, and home.
+      if (B) {
+        [[0, R, 1.4], [1.5, R, 0.45], [2, R + 7 > 46 ? R - 5 : R + 7, 0.9], [3, R, 0.45], [3.5, S.next[0] > R ? S.next[0] - 1 : S.next[0] + 1, 0.45]].forEach(function (q) { bass(q[1], q[0], 0.3, q[2]); }); crunch(R, 0, 3.6, first ? 0.085 : 0.1);
+        [[0.5, 0.5], [1.5, 0.4], [3, 0.5]].forEach(function (q) { chord.slice(1).forEach(function (m, i) { play(ctx, D, 'jazzbox', m, sw(q[0]) + i * 0.012 + H.t(), 0.085 * H.v(), q[1] * beat, { r: 0.12, pan: -0.35, cut: 2800 }); }); });
+        melody.forEach(function (n, i) { sax(n[1], n[0], L[i] * 0.94, 0.25 * (n[0] % 1 ? 0.88 : 1)); }); if (S.k === 3) [[2.5, 72], [3, 74], [3.5, 76]].forEach(function (q) { clean(q[1], q[0], 0.17, 0.25); }); return;
+      }
+      if (odd) { [[0, 0, 1.3], [1.5, 0, 0.42], [2.5, 3, 0.42], [3, 5, 0.85]].forEach(function (q) { if (S.k === 7 && q[0] > 2) return; crunch(R + q[1], q[0], q[2], first ? 0.15 : 0.17); bass(R + q[1], q[0], 0.33, q[2]); }); }
+      else { crunch(R, 0, 1.4, first ? 0.13 : 0.155); [1.5, 2, 2.5, 3].forEach(function (b) { crunch(R, b, 0.3, 0.15, 1); }); crunch(R, 3.5, 0.45, first ? 0.12 : 0.145); [[0, R, 1.3], [1.5, R, 0.42], [2, R, 0.45], [2.5, R, 0.42], [3, R, 0.45], [3.5, R + (R === 43 || R === 46 ? -2 : 0), 0.42]].forEach(function (q, i) { bass(q[1], q[0], i ? 0.26 : 0.34, q[2]); }); }
+      if (first) {
+        melody.forEach(function (n, i) { clean(n[1], n[0], (n[0] % 1 ? 0.3 : 0.34), -0.05, L[i]); if (n[0] % 1 === 0) clean(n[1] - 12, n[0] + 0.02, 0.13, -0.05, L[i]); });
+        if (S.k === 3) [[3, 65, 0.4], [3.5, 67, 0.4]].forEach(function (q) { sax(q[1], q[0], q[2], 0.15, 0.15); }); if (S.k === 7) [[1.5, 65, 0.4], [2, 67, 0.45], [2.5, 68, 0.4], [3, 69, 0.9]].forEach(function (q) { sax(q[1], q[0], q[2], 0.19, 0.1); }); return;
+      }
+      melody.forEach(function (n, i) { var d = L[i] * (L[i] > 0.9 ? 0.95 : 0.85); lead(n[1], n[0], d, 0.2 * (n[0] % 1 ? 0.9 : 1)); sax(n[1] - 12, n[0], d, S.n > 2 ? 0.14 : 0.1, -0.2); });
+      [1.5, 3].forEach(function (b) { if (!odd) chord.slice(1).forEach(function (m, i) { play(ctx, D, 'jazzbox', m, sw(b) + i * 0.01, 0.055, 0.35 * beat, { r: 0.1, pan: -0.4, cut: 2800 }); }); });
+      if (S.k === 7) [[1, 69, 0.45], [1.5, 72, 0.4], [2, 74, 0.8]].forEach(function (q) { sax(q[1], q[0], q[2], 0.17, 0.1); });
     },
     barn: function (ctx, dest, th, chord, melody, t, beat, len, S) {
       // Late afternoon on the porch: a guitar, a double bass, hooves on the path and a harmonica. In the middle somebody whistles along.
@@ -3876,7 +3918,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     if (th.form) {
       var all = patternBars(themeIndex), at = bar % all, k = at, n = 0; while (k >= th.parts[th.form[n]].chords.length) { k -= th.parts[th.form[n]].chords.length; n++; }
       var part = th.parts[th.form[n]], more = part.chords[(k + 1) % part.chords.length];
-      bars[th.style](ctx, dest, th, part.chords[k], part.melody[k], t, beat, len, { bar: at, k: k, n: n, part: th.form[n], next: more, second: (part.second || [])[k] || [], last: at === all - 1, again: th.form.slice(0, n).indexOf(th.form[n]) >= 0 });
+      bars[th.style](ctx, dest, th, part.chords[k], part.melody[k], t, beat, len, { bar: at, k: k, n: n, part: th.form[n], of: part.chords.length, next: more, second: (part.second || [])[k] || [], last: at === all - 1, again: th.form.slice(0, n).indexOf(th.form[n]) >= 0 });
       return len;
     }
     var chord = th.chords[bar % th.chords.length], cycle = Math.floor(bar / th.chords.length);
@@ -5915,7 +5957,7 @@ window.UnwindI18n = (function () {
     'The wind is shown in the top left. With your sail up, a wave that goes with the wind carries you two tiles, and against the wind none. Side winds change nothing. Lower the sail to ignore the wind.': 'O vento aparece no canto superior esquerdo. Com a vela içada, uma onda a favor do vento leva-te duas casas, e contra o vento nenhuma. O vento de lado não muda nada. Recolhe a vela para ignorar o vento.',
     'A faulty lamp': 'Uma lâmpada avariada',
     'The lamp only works every other round. On the dark rounds the captain sails on alone. Serpents are faster too: they move two tiles in a straight line.': 'A lâmpada só funciona uma ronda sim, outra não. Nas rondas escuras o capitão navega sozinho. As serpentes também são mais rápidas: andam duas casas em linha reta.',
-    'Back': 'Voltar',
+    'Back': 'Voltar', 'Skins': 'Visuais', 'Customise': 'Personalizar',
     'Rock': 'Rocha',
     'Whirlpool': 'Remoinho',
     'Barrel': 'Barril',
@@ -6298,7 +6340,7 @@ window.UnwindI18n = (function () {
     'Autumn. Wind can spin an arrow around its tail when there is room, which can change everything.': 'Outono. O vento pode rodar uma seta à volta da cauda quando há espaço, e isso pode mudar tudo.', 'This arrow is blocked': 'Esta seta está bloqueada', 'A launch can bring a gust that spins an arrow': 'Um lançamento pode trazer uma rajada que roda uma seta', 'Now it has a new way out': 'Agora tem uma nova saída',
     // Who hides in the backgrounds, and the newer songs
     'New on the Coast!': 'Alguém novo na Costa!', 'Tap to send them out fishing': 'Toca para o pores a pescar', 'Out on the water now': 'Já está na água', 'One flower in Spring is not like the others.': 'Uma das flores da Primavera não é como as outras.', 'Clear 15 levels.': 'Completa 15 níveis.', 'Somebody is peeking out of the bushes in Autumn.': 'Alguém espreita dos arbustos no Outono.', 'Clear a Moonlight\u2019s Shine challenge.': 'Completa um desafio Brilho do Luar.', 'He wants to see the old captain\u2019s whale. Call her 3 times.': 'Quer ver a baleia do velho capitão. Chama-a 3 vezes.', 'Clear 3 Golden ticket challenges.': 'Completa 3 desafios Bilhete dourado.', 'Finish 10 levels perfectly.': 'Termina 10 níveis na perfeição.', 'Look closely at the snow in Winter.': 'Olha bem para a neve no Inverno.', 'One star over the Coast will not stay still.': 'Uma estrela sobre a Costa não fica quieta.', 'Frozen Lake': 'Lago Gelado', 'Cherry Brook': 'Ribeiro das Cerejeiras', 'Sea Breeze': 'Brisa do Mar', 'Harvest Road': 'Estrada das Colheitas', 'Kick-Off': 'Pontapé de Saída', 'Barnyard Hop': 'Baile no Celeiro', 'Searchlight': 'Holofote', 'Carousel': 'Carrossel', 'Winter lake: a slow skating waltz on harp and celesta': 'Lago de inverno: uma valsa lenta de patinagem, com harpa e celesta', 'Spring stream: rippling harp and a soft flute': 'Ribeiro de primavera: harpa a correr e uma flauta suave', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada e vibrafone', 'Autumn hills: a folk guitar and an old fiddle': 'Colinas de outono: guitarra folk e um velho violino', 'Matchday: brass, a bouncing bass and clapping fans': 'Dia de jogo: metais, um baixo saltitante e adeptos a bater palmas', 'Fowl Play: rolling banjo and a hopping bass': 'Penas Eriçadas: banjo a rolar e um baixo aos saltos', 'Counter-Snipe: a tiptoeing bass, finger snaps and a sly clarinet': 'Counter-Snipe: um baixo em bicos de pés, estalos de dedos e um clarinete matreiro', 'Golden ticket: a merry fairground organ': 'Bilhete dourado: um alegre órgão de feira',
-    'Try the challenges': 'Experimenta os desafios', 'Matchday: a brass band strolling to the ground, and real fans clapping, shouting and cheering along': 'Dia de jogo: uma banda de metais a caminho do estádio e adeptos a sério a bater palmas, a gritar e a festejar', 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom': 'Ribeiro de primavera: uma guitarra dedilhada, uma flauta e um pouco de harpa debaixo das flores', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada com calma e vibrafone', 'Autumn hills: a slow waltz for cello and piano, with a fingerpicked guitar and a double bass': 'Colinas de outono: uma valsa lenta para violoncelo e piano, com uma guitarra dedilhada e um contrabaixo', 'Counter-Snipe: a night-time heist for upright bass, brushed drums, a cool guitar and brass, and quiet hiding in between': 'Counter-Snipe: um golpe noturno para contrabaixo, bateria com escovas, uma guitarra descontraída e metais, com silêncios às escondidas pelo meio', 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back': 'Penas Eriçadas: uma guitarra no alpendre, uma harmónica e alguém a assobiar em resposta', 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine': 'Bilhete dourado: uma valsa de acordeão na feira, com clarinete, sininhos e pandeireta',
+    'Try the challenges': 'Experimenta os desafios', 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along': 'Dia de jogo: uma banda de rua a caminho do estádio, com saxofones, trompetes, trombone e sousafone, e adeptos a sério a bater palmas e a gritar', 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom': 'Ribeiro de primavera: uma guitarra dedilhada, uma flauta e um pouco de harpa debaixo das flores', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada com calma e vibrafone', 'Autumn hills: an old upright piano by the window, a guitar, and warm strings as the light goes golden': 'Colinas de outono: um velho piano vertical junto à janela, uma guitarra e cordas quentes enquanto a luz fica dourada', 'Counter-Snipe: laid-back rock with a little jazz in it, crunchy guitars and a tenor sax, and long quiet stretches of hiding in the dark': 'Counter-Snipe: rock descontraído com um toque de jazz, guitarras com garra e um saxofone tenor, e longos momentos de silêncio, escondido no escuro', 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back': 'Penas Eriçadas: uma guitarra no alpendre, uma harmónica e alguém a assobiar em resposta', 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine': 'Bilhete dourado: uma valsa de acordeão na feira, com clarinete, sininhos e pandeireta',
     // Music
     'First Light': 'Primeira Luz', 'Still Water': 'Água Parada', 'Lantern Hour': 'Hora das Lanternas', 'Night Swim': 'Mergulho Noturno', 'Snowfall': 'Neve a Cair', 'Meadow': 'Prado', 'Sandbar': 'Banco de Areia', 'Amber Leaves': 'Folhas de Âmbar',
     'Rolling felt piano': 'Piano suave', 'Playful wooden kalimba': 'Kalimba de madeira brincalhona', 'Music box waltz': 'Valsa de caixa de música', 'Slow, dreamy electric piano': 'Piano elétrico lento e sonhador', 'Winter: a tiptoeing celesta dance': 'Inverno: uma dança de celesta em bicos de pés', 'Spring: a cheerful ukulele and a whistled tune': 'Primavera: um ukulele alegre e uma melodia assobiada', 'Summer: lazy bossa guitar': 'Verão: guitarra de bossa preguiçosa', 'Autumn: warm cello and a slow waltz': 'Outono: violoncelo quente e uma valsa lenta'
@@ -7262,7 +7304,7 @@ window.UnwindI18n = (function () {
       '<p class="note">Choose a background to customise.</p>' +
       '<div class="scenes">' + CUSTOM_SCENES.map(function (c, i) { return '<button type="button" data-scene="' + i + '">' + c.view() + '<span><b>' + c.name + '</b><small>' + c.now() + '</small><i aria-hidden="true">›</i></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
-    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#x').onclick = leavePlace(s, customSheet, 'Customise'); stepBack(s, backgroundSheet);
     s.querySelector('#skinBack').onclick = backgroundSheet;
     s.querySelectorAll('[data-scene]').forEach(function (b) { b.onclick = CUSTOM_SCENES[+b.getAttribute('data-scene')].open; });
   }
@@ -7279,7 +7321,7 @@ window.UnwindI18n = (function () {
       '<p class="note">Choose who is out fishing by the lighthouse.</p>' +
       '<p class="note skincount">Found ' + ANGLER_ORDER.filter(function (k) { return skinState(k).open; }).length + ' of ' + ANGLER_ORDER.length + '</p><div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { if (!skinState(k).open) return lockedSkin(k); return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
-    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#x').onclick = leavePlace(s, coastSheet, 'Skins'); stepBack(s, customSheet);
     s.querySelector('#skinBack').onclick = customSheet;
     // Coming back returns to this menu, so the next one is a tap away.
     s.querySelector('#skinFocus').onclick = function () { focusBackground('coast', coastSheet); };
@@ -9971,7 +10013,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.57', BUILD = '2026.12.31-b119';
+  var VERSION = '0.9.1.58', BUILD = '2026.12.31-b120';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -10693,6 +10735,7 @@ window.UnwindI18n = (function () {
     if (up) { $('seasonBadge').style.top = viewTop + 'px'; var gear = document.querySelector('.right button'), gr = gear && gear.getBoundingClientRect(); $('bgButton').style.top = (gr && gr.height ? Math.round(gr.top + (gr.height - 38) / 2) : viewTop - 52) + 'px'; if (current.coop && vw < 760) viewTop += 34; }   // short screens: up in the header, beside the settings
     else if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += chips > 3 && vw < 340 ? 76 : 44; }
     else { $('bgButton').style.top = viewTop + 'px'; viewTop += 44; }
+    if (!$('bgReturn').hidden) { if (current.scene) hideReturn(); else placeReturn(); }
     viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - (vh < 620 ? 46 : current.coop ? 72 : 58);
     var l = current.level, sideW = vw - 32 - (current.coop ? 92 : 0), padY = current.coop ? (vh < 620 ? 64 : 84) : 0;
     fitCs = Math.min(sideW / l.w, (viewBottom - viewTop - padY) / l.h, 68);
@@ -11624,7 +11667,7 @@ window.UnwindI18n = (function () {
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -11766,7 +11809,7 @@ window.UnwindI18n = (function () {
     requestAnimationFrame(step);
   }
   function slingFly(el, bird, put, bg) {
-    var t0 = 0, hit = false, T = 780, HX = 1168, HY = 132, look = bg.querySelector('.mover.xhop');
+    var t0 = 0, hit = false, T = 780, HX = 1168, HY = 132, look = bg.querySelector('.fwfright');
     var step = function (t) {
       if (!el.isConnected) { bird.remove(); return; }
       if (!t0) t0 = t; var u = (t - t0) / T;
@@ -11775,7 +11818,7 @@ window.UnwindI18n = (function () {
         if (!hit) {
           hit = true; pluck(110, 0, 0.17, 0.14); pluck(82.4, 0.01, 0.14, 0.18); pluck(1318.5, 0.1, 0.04, 0.12); pluck(1568, 0.19, 0.04, 0.12);
           // The bird on top gets a fright: up it goes, and down again on its feet.
-          if (look) look.animate([{ transform: 'none' }, { transform: 'translateY(-105%) rotate(-10deg)', offset: 0.28, easing: 'ease-in-out' }, { transform: 'translateY(-118%) rotate(8deg)', offset: 0.5, easing: 'ease-in' }, { transform: 'none', offset: 0.84 }, { transform: 'translateY(-9%)', offset: 0.92 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.4,1)' });
+          if (look) look.animate([{ transform: 'none' }, { transform: 'translateY(-58px)', offset: 0.28, easing: 'ease-in-out' }, { transform: 'translateY(-66px)', offset: 0.5, easing: 'ease-in' }, { transform: 'none', offset: 0.84 }, { transform: 'translateY(-5px)', offset: 0.92 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.4,1)' });
           var fe = ''; for (var i = 0; i < 9; i++) fe += '<path d="M0-13Q7-4 3 9L0 15L-3 9Q-7-4 0-13Z" fill="' + ['#e8743b', '#ffd2b4', '#fff'][i % 3] + '"/>';
           var box = sceneOver(el, HX, HY, 100, 100, '<g transform="translate(' + HX + ' ' + HY + ')">' + fe + '</g>'), fly = box.firstChild.children, n = 0;
           [].forEach.call(fly, function (c) { var a = Math.random() * 6.28, v = 26 + Math.random() * 48, sp = (Math.random() - 0.5) * 500, k = []; for (var z = 0; z <= 10; z++) { var w = z / 10, o = 1 - Math.pow(1 - w, 3); k.push({ transform: 'translate(' + (Math.cos(a) * v * o + Math.sin(w * 9) * 6).toFixed(1) + 'px,' + (Math.sin(a) * v * o + 95 * w * w).toFixed(1) + 'px) rotate(' + (sp * w).toFixed(0) + 'deg)', opacity: w < 0.65 ? 1 : (1 - w) / 0.35 }); } c.animate(k, { duration: 1100 + Math.random() * 600, fill: 'both' }).onfinish = function () { if (++n === fly.length) box.remove(); }; });
@@ -11889,20 +11932,22 @@ window.UnwindI18n = (function () {
       [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, 3.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, 5.32); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, 5.68 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
     },
     ice: function () {
-      playSample('plunge', 0.4, 0.44); playSample('plunge', 0.45, 1.46);
-      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1.9 : 6.55) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
-      playSample('plunge', 0.75, 2.34); loud(3.4, pluck, 2, 130.81, 2.78, 0.08, 0.18); loud(3.4, pluck, 2, 146.83, 2.82, 0.06, 0.18);
-      var honk = function (w, k) { loud(3, slideNote, 4, 620 * k, 520 * k, w, 0.13, 0.05, 'triangle', 2400); }; honk(3.04, 1); honk(3.22, 1.12);
-      playSample('plunge', 0.35, 3.52); loud(3.2, slideNote, 4, 500, 900, 3.86, 0.4, 0.022, 'sine', 4000); playSample('plunge', 0.45, 4.52);
-      [4.92, 5.1, 5.28].forEach(function (w, i) { honk(w, i % 2 ? 1.15 : 1); }); [5.0, 5.2, 5.5, 5.7].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.05, 'sawtooth', 1100); });
-      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 4.86 + i * 0.12, 0.05, 0.8); }); playSample('plunge', 0.75, 6.32);
+      playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 6.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      // Up like a rocket, a bonk with a wooden ring to it, and down on the snow.
+      loud(3.2, slideNote, 4, 340, 980, 1.46, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.84, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.845, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.92, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.3, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.3, 0.25, 0.05);
+      // The stars going round.
+      for (i = 0; i < 9; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.55 + i * 0.25, 0.022, 0.5);
+      [3.05, 3.25, 3.5, 3.75, 4.0].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
+      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 4.76 + i * 0.075, 0.07, 0.03, 'triangle', 1600);
+      [5.26, 5.46].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 6.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 6.34);
     }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.1 }[pic];
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.2 }[pic];
     track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
@@ -12164,7 +12209,7 @@ window.UnwindI18n = (function () {
     } else if (pic === 'ali') {
       // Every lamp of the ship lights up, one after the other. The beam comes on, full of rising rings and little stars, and lifts a fish out of
       // the sea in a bubble of its own water. He scans it, a hologram shows him what he has got, and the beam sets it down again. The fish stays level.
-      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(150, gap * .42), DOWN = 4.45, WET = 5.42, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
+      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(96, gap * .3), DOWN = 4.45, WET = 5.42, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
       var STAR = '<path d="M0-20C2-5 5-2 20 0C5 2 2 5 0 20C-2 5-5 2-20 0C-5-2-2-5 0-20Z" fill="COL"/>', star = function (c, cls) { return '<g class="' + cls + '" opacity="0">' + STAR.replace('COL', c) + '</g>'; }, half = function (y) { return 104 + 158 * Math.max(0, y - foot[1]) / gap; };
       var cone2 = function (a, b, fill, o) { return '<path d="M' + (bx - a) + ' ' + foot[1] + 'L' + (bx - b) + ' ' + low + 'Q' + bx + ' ' + (low + b * .19) + ' ' + (bx + b) + ' ' + low + 'L' + (bx + a) + ' ' + foot[1] + 'Z" fill="' + fill + '" opacity="' + o + '"/>'; };
       var V = add('<defs><linearGradient id="' + id + 'l" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf" stop-opacity=".85"/><stop offset="1" stop-color="#ffc35e" stop-opacity=".2"/></linearGradient><radialGradient id="' + id + 's"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc45c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb23e" stop-opacity="0"/></radialGradient></defs>' +
@@ -12180,13 +12225,14 @@ window.UnwindI18n = (function () {
         above('<g class="fbub" opacity="0"><circle r="190" fill="url(#' + id + 'a)"/></g><g class="fbub" opacity="0"><circle r="158" fill="#6fd8ff" opacity=".2"/><path d="M-157 14Q-80-12 0 10T157 6A158 158 0 0 1-157 14Z" fill="#3fa8ff" opacity=".3"/></g>' + fishArt('fish-gold', 244) +
         '<g class="fbub" opacity="0"><clipPath id="' + id + 'k"><circle r="154"/></clipPath><g clip-path="url(#' + id + 'k)"><g class="scan" opacity="0"><rect x="-160" y="-90" width="320" height="90" fill="url(#' + id + 'c)"/></g></g><circle r="158" fill="none" stroke="#1c3f9a" stroke-width="11" opacity=".55"/><circle r="158" fill="none" stroke="#c9f7ff" stroke-width="7"/><path d="M-124-52A134 134 0 0 1-42-128" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".95"/><circle cx="-133" cy="-18" r="8" fill="#fff" opacity=".9"/><path d="M126 58A138 138 0 0 1 62 124" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/><circle cx="-60" cy="96" r="9" fill="none" stroke="#e8fcff" stroke-width="4" opacity=".9"/><circle cx="-84" cy="70" r="6" fill="none" stroke="#e8fcff" stroke-width="3.500" opacity=".8"/><circle cx="92" cy="-84" r="7" fill="none" stroke="#e8fcff" stroke-width="3.500" opacity=".8"/></g>') +
         many(40, function (i) { return star(i % 3 ? '#ffe27a' : '#9ff4ff', 'mote'); }) + many(12, function (i) { return star(i % 2 ? '#ffe27a' : '#9ff4ff', 'boom'); }) + many(40, function () { return DROP; }) + RING + RING + RING, 'front');
-      var fsh = G2.querySelector('.fish'); play(fsh, O, function (t) { return [0, bx + 5 * sin(t * 2.3), fy(t), 1, 1, t > .95 && t < WET + .4 ? 1 : 0]; }); swim(G2, 0, LEN, .8);
-      G2.querySelectorAll('.fbub').forEach(function (f) { play(f, O, function (t) { var w = .025 * sin(t * 6.5), v = bump(t, 1.24, 1.6, 9, 9.1) * (t > WET - .06 ? 1 + (t - WET + .06) * 2.5 : 1); return [0, bx, fy(t), Math.max(.01, v * (1 + w)), Math.max(.01, v * (1 - w)), t > WET - .06 ? Math.max(0, 1 - (t - WET + .06) * 8) : wet(t)]; }); });
+      var TINY = .35;
+      var fsh = G2.querySelector('.fish'); play(fsh, O, function (t) { return [0, bx + 5 * sin(t * 2.3), fy(t), TINY, TINY, t > .95 && t < WET + .4 ? 1 : 0]; }); swim(G2, 0, LEN, .8);
+      G2.querySelectorAll('.fbub').forEach(function (f) { play(f, O, function (t) { var w = .025 * sin(t * 6.5), v = bump(t, 1.24, 1.6, 9, 9.1) * (t > WET - .06 ? 1 + (t - WET + .06) * 2.5 : 1); return [0, bx, fy(t), Math.max(.01, TINY * v * (1 + w)), Math.max(.01, TINY * v * (1 - w)), t > WET - .06 ? Math.max(0, 1 - (t - WET + .06) * 8) : wet(t)]; }); });
       // The scanner goes down over the fish and up again.
       play(G2.querySelector('.scan'), O, function (t) { return [0, 0, key(t, [[0, -150], [3.05, -150], [3.65, 160], [4.25, -150]]), 1, 1, bump(t, 3.05, 3.15, 4.15, 4.25)]; });
       [].slice.call(G2.querySelectorAll('.mote')).forEach(function (p, i) { var r = E.rng32(i * 29 + 5), a = (r() - .5) * 1.7, ph = r() * 6, s = .8 + r() * .8, len = 1.5 + r() * .7, at = .75 + r() * 3.1; play(p, O, function (t, u) { var y = low - 20 - (gap - 60) * u; return [0, bx + a * half(y) + 10 * sin(t * 4 + ph), y, s * (.7 + .3 * sin(t * 13 + ph)), s * (.7 + .3 * sin(t * 13 + ph)), Math.min(1, u * 6, (1 - u) * 5)]; }, at, len); });
       [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, 5.72, .85); });
-      splash(G2, bx, 1.18, 9, 130, 80); splash(G2, bx, WET - .04, 14, 200, 120); splash(G2, bx, WET + .16, 8, 110, 60);
+      splash(G2, bx, 1.18, 7, 80, 60); splash(G2, bx, WET - .04, 10, 120, 80); splash(G2, bx, WET + .16, 6, 70, 40);
       // The hologram over his dashboard: the same fish, drawn in light.
       var hb = P(1040, 500), H = add('<defs><linearGradient id="' + id + 'h" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ff" stop-opacity=".34"/><stop offset="1" stop-color="#7ff5ff" stop-opacity=".04"/></linearGradient></defs><g class="holo" opacity="0"><path d="M-10 0L-74-86H74L10 0Z" fill="url(#' + id + 'h)"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="#1a6fd0" opacity=".34"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="none" stroke="#8ff6ff" stroke-width="5"/><g transform="translate(0 -122)" fill="none" stroke="#d8fdff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 0C-16-24 20-26 44 0C20 24-16 22-30 0L-52-17V17Z" fill="#7ff5ff" fill-opacity=".35"/><circle cx="25" cy="-4" r="3" fill="#d8fdff"/></g><path d="M-62-86H-34M-24-86H20M30-86H58" stroke="#8ff6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>', 'mid');
       play(H.querySelector('.holo'), O, function (t) { var v = bump(t, 3.2, 3.4, 4.7, 4.9); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
@@ -12202,55 +12248,61 @@ window.UnwindI18n = (function () {
       frame(function (t) { return [key(t, [[0, 0], [.6, 2], [2.9, 2.5], [3.7, 0], [4.7, 2.5], [6, 0]])]; });
       shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, 3.9, 3.95, 4, 4.06) + bump(t, 5.55, 5.61, 6.2, 6.27); });
     } else if (pic === 'ice') {
-      // A fish leaps out of the hole, right past the hooks. Then the water bubbles, and up comes a little penguin in a red scarf: he leans on the edge
-      // of the ice and says hello. The fish leaps once more, right over his head, he looks after it, and everybody laughs. A wave, and he is gone.
-      var hole = P(1335, 1440), hx = hole[0], hy = hole[1], SZ = .6, UP = 2.42, SLAP = 2.78, OVER = 3.5, FELL = 4.72, LEAVE = 6.22, GONE = 6.6, FUN = 4.86;
-      var wing = function (x, flip) { return '<g transform="translate(' + x + ' 262) scale(' + flip + ' 1)"><g class="pw"><g transform="translate(-100 -40)">' + actPic('peng', 'wing') + '</g></g></g>'; }, mid2 = function (html) { return '<g transform="scale(' + SZ + ') translate(-200 -250)">' + html + '</g>'; }, wings = function () { return wing(300, -1) + wing(100, 1); };
-      // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever stands there.
+      // A fish leaps out of the hole, right past the hooks, and a little penguin in a red scarf shoots up after it: too high. He bumps his head on the arch of
+      // the igloo, comes down on the snow and sits there, dazed, with stars around his head. Then he shakes it off, waves a little shyly, and hops back in.
+      var hole = P(1335, 1440), hx = hole[0], hy = hole[1], SZ = .56, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.75, WAVE = 5.2, GO = 5.85, IN = 6.42, arch = P(1335, 628)[1], hitY = arch + 218 * SZ, restY = P(0, 1346)[1] - 234 * SZ;
+      var wing = function (x, flip) { return '<g transform="translate(' + x + ' 262) scale(' + flip + ' 1)"><g class="pw"><g transform="translate(-100 -40)">' + actPic('peng', 'wing') + '</g></g></g>'; }, STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
+      // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever is in it.
       var inHole = function (n, w, h, hy, html) { return '<clipPath id="' + id + 'w' + n + '"><path d="M-900-3000H2400V' + hy + 'H' + (hx + w) + 'A' + w + ' ' + h + ' 0 0 1 ' + (hx - w) + ' ' + hy + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w' + n + ')">' + html + '</g>'; };
-      var J = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 190) + '</g><g class="leap2">' + fishArt('fish-char', 190) + '</g>') +
-        inHole(2, 228, 62, P(0, 1382)[1], '<g class="peng" opacity="0">' + mid2('<g class="pwings">' + wings() + '</g>' + actPic('peng', 'body') + actPic('peng', 'scarf') + '<g class="phead">' + actPic('peng', 'head') + '<g class="peyes">' + actPic('peng', 'eyes') + '</g><g class="phap" opacity="0">' + actPic('peng', 'happy') + '</g><g class="pshut">' + actPic('peng', 'shut') + '</g><g class="popen" opacity="0">' + actPic('peng', 'open') + '</g></g>') + '</g>') +
-        '<g class="parms" opacity="0">' + mid2(wings()) + '</g>' + many(74, function () { return DROP; }) + many(5, function () { return RING; }) + many(22, function () { return '<circle class="flake" r="9" fill="#fff" opacity="0"/>'; }) + many(12, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }), 'front');
-      var one = function (c) { return J.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, cheer = function (t) { return bump(t, FUN, FUN + .18, 5.85, 6.1); }, beat7 = function (t) { return sin((t - FUN) * 7.5) * cheer(t); };
-      // Where the penguin is: [turn, across, down, wide, tall].
-      var rest2 = hy - 26, at2 = function (t) {
-        var h = Math.abs(beat7(t)), g = bump(t, SLAP - .04, SLAP + .04, SLAP + .1, SLAP + .32);
-        return [3.5 * beat7(t) + 2 * sin(t * 2.2) * bump(t, 3, 3.3, 4.6, 4.9), hx - 6, key(t, [[UP, rest2 + 250], [UP + .26, rest2 - 34], [UP + .44, rest2 + 6], [UP + .58, rest2], [LEAVE - .26, rest2], [LEAVE - .06, rest2 - 18], [GONE, rest2 + 260]]) + 3 * sin(t * 3.2) - 8 * h, 1 + .04 * g, 1 - .05 * g + .025 * h];
+      var SWIRL = '<path d="M1 1C5-4 11 1 7 7C2 13-9 9-10 0C-11-11 1-18 11-13C21-8 22 6 14 14" fill="none" stroke="#150f28" stroke-width="6" stroke-linecap="round"/>';
+      // He is between the igloo and the children: behind their rods and lines.
+      var J = add(inHole(2, 228, 62, P(0, 1382)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-200 -250)">' + wing(300, -1) + wing(100, 1) + actPic('peng', 'body') + actPic('peng', 'feet') + actPic('peng', 'scarf') +
+          '<g class="phead"><g class="pbump" opacity="0">' + actPic('peng', 'bump') + '</g>' + actPic('peng', 'head') + '<g class="peyes">' + actPic('peng', 'eyes') + '</g><g class="pshy" opacity="0">' + actPic('peng', 'happy') + '</g><path class="pouch" opacity="0" d="M140 124L170 139L140 154M260 124L230 139L260 154" fill="none" stroke="#150f28" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round"/>' +
+          [156, 244].map(function (x) { return '<g transform="translate(' + x + ' 138)"><g class="pswirl" opacity="0">' + SWIRL + '</g></g>'; }).join('') + '<g class="pshut">' + actPic('peng', 'shut') + '</g><g class="popen" opacity="0">' + actPic('peng', 'open') + '</g></g></g></g>'), 'mid');
+      var K = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 176) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
+      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 2.95, 3.15, 4.3, 4.6); };
+      // Where he is: [turn, across, down, wide, tall].
+      var at2 = function (t) {
+        var y, rot = 0, sx = 1, sy = 1, u, c = bump(t, LAND - .02, LAND + .05, LAND + .1, LAND + .34), g = bump(t, GO - .02, GO + .12, GO + .16, GO + .26);
+        if (t < HIT) { u = Math.max(0, (t - UP) / (HIT - UP)); y = hy + 230 + (hitY - hy - 230) * (1 - Math.pow(1 - u, 1.7)); sx = 1 - .07 * sin(PI * u); sy = 1 + .1 * sin(PI * u); }
+        else if (t < HIT + .1) { u = (t - HIT) / .1; y = hitY + 14 * sin(PI * u); sx = 1 + .16 * sin(PI * u); sy = 1 - .2 * sin(PI * u); }
+        else if (t < LAND) { u = (t - HIT - .1) / (LAND - HIT - .1); y = hitY + (restY - hitY) * u * u; rot = -13 * sin(PI * u); }
+        else if (t < GO + .2) { y = restY; rot = 5.5 * sin((t - LAND) * 2.7) * dazed(t) + 4 * shake(t); }
+        else { u = Math.min(1.2, (t - GO - .2) / (IN - GO - .2)); y = restY - 4 * 120 * u * (1 - u) + (hy + 250 - restY) * u * u; rot = 7 * sin(PI * Math.min(1, u)); sx = sy = 1 + .05 * Math.min(1, u); }
+        return [rot, hx, y + 22 * SZ * (c + g), sx * (1 + .12 * c + .06 * g), sy * (1 - .14 * c - .1 * g)];
       };
-      play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < GONE ? 1 : 0); return q2; });
-      play(one('parms'), O, function (t) { var q2 = at2(t); q2.push(t > SLAP - .08 && t < LEAVE - .06 ? 1 : 0); return q2; });
-      all('pwings', function (w) { show(w, function (t) { return t > SLAP - .08 && t < LEAVE - .06 ? 0 : 1; }); });
-      // His wings: thrown up as he comes out, then down on the ice. One of them waves: once for hello and once for goodbye.
-      var flap = function (t, left) { return key(t, [[0, 20], [UP, 14], [UP + .2, 118], [SLAP - .08, 122], [SLAP, 22], [SLAP + .1, 34], [SLAP + .3, 30], [LEAVE - .3, 30], [LEAVE - .06, 112], [GONE, 50]]) + (left ? 0 : (92 + 20 * sin(t * 15)) * (bump(t, 3, 3.16, 3.5, 3.68) + bump(t, 5.3, 5.46, 5.86, 6)) - 4 * beat7(t)); };
+      play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < IN + .12 ? 1 : 0); return q2; });
+      // His wings: straight up on the way, flung out as he falls, limp while he is dazed. Then one of them waves.
+      var flap = function (t, left) { return key(t, [[0, 20], [UP, 30], [UP + .16, 128], [HIT, 132], [HIT + .12, 70], [LAND - .05, 104], [LAND + .08, 34], [LAND + .3, 18], [WAKE, 18], [WAKE + .5, 24], [GO, 24], [GO + .24, 100], [IN, 120]]) + 5 * sin(t * 2.7 + (left ? 1 : 0)) * dazed(t) + (left ? (104 + 20 * sin(t * 16)) * bump(t, WAVE, WAVE + .16, GO - .2, GO - .04) : 0); };
       all('pw', function (w, i) { play(w, O, function (t) { return [flap(t, i % 2 === 1)]; }); });
-      // He looks after the fish: from one side, up, and over to the other.
-      var after = function (t) { return key(t, [[0, 0], [OVER, 0], [OVER + .3, 1], [OVER + .62, 0], [OVER + .95, -1], [FELL + .1, -1], [FELL + .4, 0]]); };
-      play(one('phead'), [200, 205], function (t) { return [11 * after(t) + key(t, [[0, 0], [SLAP, 0], [SLAP + .1, 5], [SLAP + .34, -4], [3.3, 5], [OVER, 0]]) + 4 * sin((t - FUN) * 7.5 + .6) * cheer(t), 9 * after(t), -10 * bump(t, OVER + .25, OVER + .5, OVER + .75, OVER + 1.05) + 5 * bump(t, SLAP - .04, SLAP + .04, SLAP + .1, SLAP + .3)]; });
-      var joy2 = function (t) { return bump(t, FUN - .02, FUN + .02, 5.9, 5.94) + bump(t, 3.02, 3.06, 3.42, 3.46); }, wink2 = function (t) { return bump(t, SLAP + .04, SLAP + .07, SLAP + .11, SLAP + .15) + bump(t, 4.36, 4.39, 4.43, 4.47); };
-      show(one('phap'), function (t) { return Math.min(1, joy2(t) + wink2(t)); }); show(one('peyes'), function (t) { return 1 - Math.min(1, joy2(t) + wink2(t)); });
-      var gape = function (t) { return Math.min(1, joy2(t) + bump(t, OVER + .28, OVER + .32, FELL - .3, FELL - .26)); }; show(one('popen'), gape); show(one('pshut'), function (t) { return 1 - gape(t); });
-      // The fish: up on one side, over, and down on the other. Then back the other way, higher, over his head.
-      var F1 = one('leap1').firstChild, F2 = one('leap2').firstChild, lean = function (h, w, u) { return Math.max(-62, Math.min(62, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
-      play(F1, O, function (t, u) { var h = 520; return [lean(h, 420, u), hx - 112 + 224 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .4, 1.3); swim(F1, .4, 1.3, 1.1);
-      play(F2, O, function (t, u) { var h = 690; return [-lean(h, 620, u), hx + 124 - 248 * u, hy + 215 - 4 * h * u * (1 - u), -1, 1, 1]; }, OVER, FELL - OVER); swim(F2, OVER, FELL - OVER, 1.1);
-      // Bubbles before he comes, and after he has gone.
-      J.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 8, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 8 ? 1.9 : 6.55) + b * .055, .3); });
-      splash(J, hx - 86, .5, 8, 110, 90, hy); splash(J, hx + 86, 1.5, 9, 120, 100, hy); splash(J, hx - 4, UP + .02, 20, 280, 190, hy); splash(J, hx + 104, OVER + .1, 8, 110, 90, hy); splash(J, hx - 104, FELL - .16, 10, 130, 100, hy); splash(J, hx - 4, LEAVE + .16, 18, 250, 170, hy);
-      // Snow flies where his wings land on the ice, and off the children's hoods when they jump for joy.
-      J.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), at = i < 10, k = i % 2, b = at ? [hx - 6 + (k ? 112 : -112), hy + 70] : P(k ? 1635 : 975, 800), w = at ? (r() - .5) * 170 : (r() - .5) * 230, h = 30 + r() * (at ? 44 : 70); play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + (at ? 0 : 190 * u * u), .5 + (i % 3) * .2, .5 + (i % 3) * .2, Math.min(1, u * 9, (1 - u) * 4)]; }, at ? SLAP : FUN + .06 + (i % 6) * .05, at ? .6 : .95); });
-      // The seal cannot believe her eyes, then claps for him.
-      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.4, 0], [.85, 12], [1.35, 6], [1.7, -4], [2.2, 0], [2.6, 10], [2.9, 3], [3.5, 4], [3.9, 14], [4.2, 18], [4.5, 10], [4.8, -6], [5.1, 3], [6.1, -3], [6.5, -6], [7.1, 0]]) + 4 * sin(t * 15) * cheer(t), 0, -6 * Math.abs(sin(t * 7.5)) * cheer(t)]; });
-      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(beat7(t)); return [0, 0, -16 * h, 1 - .02 * h, 1 + .05 * h]; });
-      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .8, 1, 1.6, 1.9) + bump(t, 2.5, 2.7, 3.2, 3.5) + bump(t, 4.7, 4.9, 6, 6.4))]; });
-      show(q('apSeall'), function (t) { return bump(t, FUN + .02, FUN + .08, 5.95, 6.03) + bump(t, 1.86, 1.9, 1.98, 2.04); });
+      play(one('phead'), [200, 215], function (t) { return [9 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 13 * shake(t) + key(t, [[0, 0], [WAKE + .5, 0], [WAVE + .15, 7], [GO - .1, 5], [GO + .1, 0]]), 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 20 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 12 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
+      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE && t < GO + .1 ? 1 : 0; }, blink = function (t) { return bump(t, WAKE + .56, WAKE + .59, WAKE + .62, WAKE + .66); };
+      show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); all('pswirl', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300, 0, 0, 1, 1, spin(t)]; }); }); show(one('pshy'), function (t) { return Math.max(shy(t), blink(t)); }); show(one('peyes'), function (t) { return 1 - Math.min(1, ouch(t) + spin(t) + squeeze(t) + shy(t) + blink(t)); });
+      var gape = function (t) { return t > UP && t < WAKE - .2 || shy(t) ? 1 : 0; }; show(one('popen'), gape); show(one('pshut'), function (t) { return 1 - gape(t); });
+      play(one('pbump'), [252, 56], function (t) { var v = key(t, [[0, 0], [LAND + .3, 0], [LAND + .52, 1.25], [LAND + .66, .9], [LAND + .8, 1]]); return [0, 0, 0, Math.max(.01, v), Math.max(.01, v), v > .02 ? 1 : 0]; });
+      // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
+      [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 262 * SZ + 36 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
+      play(one('pow'), O, function (t) { var u = (t - HIT) / .26; return [18, hx, arch + 6, .55 + .6 * Math.max(0, Math.min(1, u * 2)), .55 + .6 * Math.max(0, Math.min(1, u * 2)), u < 0 || u > 1 ? 0 : 1 - ease((u - .5) * 2)]; });
+      // The fish: up on one side, over, and down on the other.
+      var F1 = one('leap1').firstChild, lean = function (h, w, u) { return Math.max(-58, Math.min(58, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
+      play(F1, O, function (t, u) { var h = 540; return [lean(h, 460, u), hx - 112 + 224 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
+      K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : 6.6) + b * .055, .3); });
+      splash(K, hx - 86, .4, 8, 110, 90, hy); splash(K, hx + 4, UP + .05, 18, 270, 230, hy); splash(K, hx + 96, 1.42, 6, 90, 70, hy); splash(K, hx, IN - .04, 14, 260, 190, hy);
+      // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
+      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + (r() - .5) * 230, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 60 : -60), restY + 226 * SZ] : P(k ? 1635 : 975, 800), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
+      // The seal watches all of it, and has to laugh.
+      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [5.3, 8], [5.85, 6], [6.1, 10], [6.45, -5], [7, 0]]) + 4 * sin(t * 15) * fun(t), 0, -5 * Math.abs(sin(t * 7.5)) * fun(t)]; });
+      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
+      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, 5.2, 5.4, 6.2, 6.5))]; });
+      show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 3, 3.08, 4.3, 4.4); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - FUN + n * .06) * 7.5)) * cheer(t); };
-        // Up after the fish, down at the bubbles, straight at him when he comes up, and up once more after the fish.
-        var look2 = [[0, 0], [.35, 0], [.8, -12], [1.25, -7], [1.6, 7], [2.2, 8], [2.55, -3], [2.9, 3], [3.5, 3], [3.85, -9], [4.15, -16], [4.5, -9], [4.8, 7], [5.1, 3], [6.1, 5], [6.5, 8], [7.1, 0]];
-        play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .05, look2) + 4 * sin(t * 15 + n) * cheer(t), 0, -8 * hop(t)]; });
-        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.45, 0], [.85, -2.5], [1.6, 0], [2.2, 1.5], [2.5, -3.5], [2.9, -1], [3.5, 0], [4.1, -3.5], [4.8, 1], [5.1, 1.5], [6.4, 1], [7, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .045 * hop(t) + .02 * bump(t, .6, .8, 1.1, 1.4) - .03 * bump(t, 2.4, 2.5, 2.6, 2.8)]; });
-        show(q('apJoy' + n), function (t) { return bump(t, FUN - .06 + n * .05, FUN + .02 + n * .05, 6.2, 6.3); });
-        show(q('apShut' + n), function (t) { return bump(t, n === 1 ? 1.8 : 1.86, 1.9, 1.94, 2.02) + bump(t, 2.46, 2.5, 2.6, 2.66) + bump(t, 3.2 + n * .06, 3.24 + n * .06, 3.3 + n * .06, 3.36 + n * .06); });
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - 3 + n * .06) * 7.5)) * fun(t); };
+        // Up after the fish, up after the penguin, a wince when he hits the arch, and then straight at him: is he all right? He is, so they may laugh.
+        var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4.7, 5], [5.2, 2], [5.85, 2], [6.05, -5], [6.42, 8], [7.1, 0]];
+        play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .04, look2) + 3.5 * sin(t * 15 + n) * fun(t), 0, -7 * hop(t)]; });
+        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4.6, 1.5], [5.9, 0], [6.1, -2], [6.6, 1], [7.1, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
+        show(q('apJoy' + n), function (t) { return bump(t, 2.9 + n * .06, 2.98 + n * .06, 4.55, 4.65) + bump(t, WAVE + .15 + n * .05, WAVE + .22 + n * .05, 5.95, 6.03); });
+        show(q('apShut' + n), function (t) { return bump(t, HIT - .01, HIT + .03, HIT + .34, HIT + .42) + bump(t, 2.5 + n * .05, 2.54 + n * .05, 2.6 + n * .05, 2.66 + n * .05); });
       });
     } else {
       // The dog has something to say, and the boatman finds it very funny.
@@ -12751,7 +12803,7 @@ window.UnwindI18n = (function () {
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen-brown-body', 'hen-brown-head', 'hen-brown-wing', 'hen-white-body', 'hen-white-head', 'hen-white-wing'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen-brown-body', 'hen-brown-head', 'hen-brown-wing', 'hen-brown-leg1', 'hen-brown-leg2', 'hen-white-body', 'hen-white-head', 'hen-white-wing', 'hen-white-leg1', 'hen-white-leg2'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -12879,17 +12931,53 @@ window.UnwindI18n = (function () {
       for (i = 0; i < 2; i++) o += crate(1144 + i * 73, 184, 72, 68, i % 2);
       o += beam(1132, 171, 168) + crate(1184, 107, 64, 64, true);
       [[1070, 424], [1130, 428], [1215, 427], [1290, 428], [1362, 424]].forEach(function (g, n) { o += tuft(g[0], g[1], 0.55 + (n % 3) * 0.1, n % 2 ? '#6db43c' : '#5aa238'); });
-      o += shade(1216, 108, 17, 3, '#4a2a12', 0.5) + '<g class="xhop">' + bird(1216, 109, 0.72, '#4b8fe0', true) + '</g>';
-      // One more on the grass, by the eggs.
-      o += shade(646, 447, 20, 4.500, '#2f6a24', 0.45) + '<g class="xhop" style="animation-delay:-2.600s;animation-duration:4.200s">' + bird(646, 448, 0.8, '#e8743b', true) + '</g>';
-      // The two hens are from Miguel's own picture (tools/skins/cuthens.py), each in three parts: they hop, look about and flutter. Measures: [x, y, wide, tall] in it.
-      var HENS = { brown: { body: [9.67,53.33,285.67,247.33], head: [141.67,6.33,174.33,173.67], wing: [62.33,120.33,170.67,124.33], sh: [200.0,156.67], nk: [230.0,143.33] }, white: { body: [10.33,52.33,282.33,248.67], head: [141.67,6.0,168.0,168.33], wing: [69.33,118.0,165.0,127.67], sh: [200.0,155.0], nk: [230.0,140.0] } };
-      var hen = function (x, y, k, who, lag) {
-        var h = HENS[who], tm = 'animation-delay:-' + lag + 's', im = function (l) { var q = h[l]; return '<image href="bg/farm-hen-' + who + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; }, from = function (q) { return ';transform-origin:' + q[0] + 'px ' + q[1] + 'px'; };
-        return shade(x + 4 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g class="xhop" style="animation-duration:6.500s;' + tm + '">' + at(x, y, k * 0.262, '<g transform="translate(-170 -299)">' + im('body') + '<g class="xbobh" style="' + tm + from(h.nk) + '">' + im('head') + '</g><g class="xflut" style="' + tm + from(h.sh) + '">' + im('wing') + '</g></g>') + '</g>';
+      /* The creatures of the farm go about their day: each has a routine of its own, played round and round. A routine is a list of things to do:
+         ['look'], ['peck', times], ['walk', how far], ['turn'], ['flutter'], ['wait', seconds], ['fly', across, down]. Out of it come the movements of
+         every part: x (where), y (hops and which way it looks), b (the body, tipping), h (the head), w (the wing), l and m (the legs). */
+      var routines = 0, routine = function (list, o2) {
+        var id2 = 'fw' + (++routines), t = 0, X = o2.x0 || 0, Y = 0, side = 1, K = { x: [], y: [], b: [], h: [], w: [], l: [], m: [] }, big = o2.big, down = o2.down;
+        var at3 = function (k, dt, v) { K[k].push([t + dt, v]); }, pos = function (dt) { at3('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px)'); }, hop2 = function (dt, up, sc) { at3('y', dt, 'translateY(' + f(-up) + 'px) scale(' + (sc === undefined ? side : sc) + ',1)'); }, tip = function (dt, a, dx, dy) { at3('b', dt, 'translate(' + f(dx || 0) + 'px,' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, rot = function (k, dt, a) { at3(k, dt, 'rotate(' + f(a) + 'deg)'); };
+        var still2 = function () { pos(0); hop2(0, 0); tip(0, 0); ['h', 'w', 'l', 'm'].forEach(function (k) { rot(k, 0, 0); }); };
+        still2();
+        list.forEach(function (q) {
+          var a = q[1], n, d;
+          if (q[0] === 'wait') t += a;
+          else if (q[0] === 'look') { [[0, 0], [0.22, -6], [0.8, -6], [0.95, 3], [1.5, 3], [1.7, 0]].forEach(function (e) { rot('h', e[0], e[1]); if (!big) tip(e[0], e[1] * 0.8); }); t += 1.7; }
+          else if (q[0] === 'peck') {
+            tip(0, 0); rot('h', 0, 0); t += 0.34; tip(0, down[0] * 0.92, down[1], down[2] * 0.85); rot('h', 0, 0);
+            for (n = 0; n < a; n++) { t += 0.1; tip(0, down[0], down[1], down[2]); rot('h', 0, 7); t += 0.13; tip(0, down[0] * (n % 2 ? 0.84 : 0.9), down[1], down[2] * 0.85); rot('h', 0, 0); if (n % 2) { t += 0.2; tip(0, down[0] * 0.88, down[1], down[2] * 0.85); rot('h', 0, 0); } }
+            t += 0.36; tip(0, 0); rot('h', 0, -7); t += 0.3; rot('h', 0, 0); tip(0, 0);
+          } else if (q[0] === 'walk') {
+            n = Math.max(1, Math.round(Math.abs(a) / o2.step)); d = a / n; pos(0); hop2(0, 0); tip(0, 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, 0);
+            for (var z4 = 0; z4 < n; z4++) { var g = z4 % 2 ? 1 : -1, half = o2.pace / 2; hop2(half, o2.lift); tip(half, big ? 2.5 : -6); rot('l', half, 20 * g); rot('m', half, -20 * g); rot('h', half, 5); t += o2.pace; X += d; pos(0); hop2(0, 0); tip(0, big ? -1.5 : 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, -3); }
+            t += 0.12; tip(0, 0); rot('h', 0, 0);
+          } else if (q[0] === 'turn') { hop2(0, 0); t += 0.11; hop2(0, o2.lift * 1.6, 0.12 * side); side = -side; t += 0.03; hop2(0, o2.lift * 1.6, 0.12 * side); t += 0.11; hop2(0, 0); t += 0.1; }
+          else if (q[0] === 'flutter') { rot('w', 0, 0); hop2(0, 0); [9, -4, 9, -4, 9].forEach(function (e, z5) { rot('w', 0.12 + z5 * 0.13, e); }); hop2(0.28, o2.lift * 4); hop2(0.56, 0); hop2(0.74, o2.lift * 2); hop2(0.92, 0); rot('w', 0.9, 0); t += 1.1; }
+          else if (q[0] === 'fly') { pos(0); hop2(0, 0); tip(0, 0); tip(0.12, 12); hop2(0.3, 26 + Math.abs(q[2]) * 0.25); tip(0.34, -10); X += a; Y += q[2]; pos(0.62); hop2(0.62, 0); tip(0.62, 6); tip(0.78, 0); t += 0.9; }
+        });
+        still2(); var css2 = '', name;
+        for (name in K) css2 += '@keyframes ' + id2 + name + '{' + K[name].map(function (e, n) { return (n === K[name].length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(2) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}';
+        return { css: '<style>' + css2 + '</style>', part: function (k, inner, from) { return '<g class="fw" style="animation:' + id2 + k + ' ' + f(t) + 's ease-in-out ' + f(-(o2.lag || 0)) + 's infinite;transform-origin:' + (from ? from[0] + 'px ' + from[1] + 'px' : '0 0') + '">' + inner + '</g>'; } };
       };
-      var chick = function (x, y, d) { return shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g class="xhop" style="animation-duration:' + d + 's;animation-delay:-' + d / 3 + 's">' + at(x, y, 0.82, line('M-3-6V0M4-6V0', '#e08a1e', 2) + P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"')) + '</g>'; };
-      o += hen(1459, 426, 0.97, 'white', 2.500) + hen(1367, 447, 1.08, 'brown', 0) + chick(1416, 462, 3.600) + chick(1442, 456, 4.700) + chick(1464, 466, 4.100);
+      // Somebody small: a bird that hops along, its shadow with it.
+      var hopper = function (x, y, k, color, list, o2, dark) { var q = routine(list, o2); return '<g>' + q.css + q.part('x', shade(x, y - 1, 20 * k, 4.200 * k, dark, 0.45) + '<g transform="translate(' + x + ' ' + y + ')"><g' + (o2.cls ? ' class="' + o2.cls + '"' : '') + '>' + q.part('y', q.part('b', bird(0, 0, k, color, true), [-4, -3])) + '</g></g>') + '</g>'; };
+      // The blue one lives on top of the crates; now and then it goes down to the ledge for a look.
+      o += hopper(1216, 108.500, 0.72, '#4b8fe0', [['look'], ['wait', 1.2], ['walk', -14], ['peck', 2], ['look'], ['turn'], ['walk', 26], ['wait', 0.8], ['look'], ['fly', 48, 62], ['look'], ['peck', 3], ['wait', 1], ['walk', 8], ['turn'], ['look'], ['fly', -54, -62], ['wait', 1.4], ['walk', -14], ['peck', 2], ['wait', 0.6]], { step: 7, pace: 0.24, lift: 5, down: [-34, 0, 1], cls: 'fwfright' }, '#4a2a12');
+      // Another one on the grass, by the eggs.
+      o += hopper(646, 448, 0.8, '#e8743b', [['peck', 3], ['look'], ['turn'], ['walk', 52], ['peck', 2], ['look'], ['walk', 40], ['peck', 4], ['wait', 0.7], ['turn'], ['look'], ['walk', -39], ['peck', 2], ['walk', -52], ['wait', 0.9], ['look']], { step: 13, pace: 0.27, lift: 8, down: [-38, 0, 1], lag: 6 }, '#2f6a24');
+      // The two hens are from Miguel's own picture (tools/skins/cuthens.py), in parts: legs, body, head and wing. Measures: [x, y, wide, tall] in it.
+      var HENS = { brown: { body: [9.67,53.33,290.0,214.33], head: [141.67,6.33,174.33,173.67], wing: [62.33,120.33,170.67,124.33], leg1: [114.33,254.33,64.33,46.33], leg2: [174.33,254.33,58.67,42.67], sh: [200.0,156.67], nk: [230.0,143.33], mid: [200,185.33] }, white: { body: [10.33,52.33,286.0,216.33], head: [141.67,6.0,168.0,168.33], wing: [69.33,118.0,165.0,127.67], leg1: [112.67,255.33,62.67,45.67], leg2: [165.0,255.33,63.33,41.0], sh: [200.0,155.0], nk: [230.0,140.0], mid: [198.67,186.67] } };
+      var hen = function (x, y, k, who, list, lag) {
+        var h = HENS[who], q = routine(list, { big: 1, step: 10, pace: 0.32, lift: 1.800, down: [66, -2, 16], lag: lag }), im = function (l) { var e = h[l]; return '<image href="bg/farm-hen-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; };
+        return '<g>' + q.css + q.part('x', shade(x + 2 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g transform="translate(' + x + ' ' + y + ')">' + q.part('y', '<g transform="scale(' + f(k * 262) / 1000 + ') translate(-178 -299)">' + q.part('m', im('leg2'), [196, 256]) + q.part('l', im('leg1'), [143, 256]) + q.part('b', im('body') + q.part('h', im('head'), h.nk) + q.part('w', im('wing'), h.sh), h.mid) + '</g>') + '</g>') + '</g>';
+      };
+      var chick = function (x, y, list, lag) {
+        var q = routine(list, { step: 6, pace: 0.2, lift: 2.500, down: [44, 1, 2], lag: lag });
+        return '<g>' + q.css + q.part('x', shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g transform="translate(' + x + ' ' + y + ') scale(.82)">' + q.part('y', line('M-3-6V0M4-6V0', '#e08a1e', 2) + q.part('b', P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"'), [0, -10])) + '</g>') + '</g>';
+      };
+      o += hen(1459, 426, 0.97, 'white', [['look'], ['peck', 3], ['wait', 0.5], ['flutter'], ['turn'], ['walk', -40], ['peck', 4], ['look'], ['wait', 0.6], ['turn'], ['peck', 2], ['walk', 40], ['look'], ['peck', 3], ['wait', 0.8]], 3) +
+        hen(1367, 447, 1.080, 'brown', [['peck', 3], ['look'], ['turn'], ['walk', -60], ['peck', 4], ['look'], ['walk', -70], ['peck', 3], ['wait', 0.6], ['flutter'], ['turn'], ['look'], ['walk', 50], ['peck', 5], ['walk', 80], ['wait', 0.5], ['look']], 0) +
+        chick(1414, 462, [['peck', 3], ['wait', 0.6], ['turn'], ['walk', -24], ['peck', 4], ['flutter'], ['turn'], ['walk', 12], ['peck', 2], ['walk', 12], ['wait', 0.8]], 2) + chick(1442, 456, [['flutter'], ['peck', 2], ['wait', 0.9], ['turn'], ['walk', -10], ['peck', 3], ['turn'], ['peck', 2], ['walk', 10], ['wait', 1.2]], 5) + chick(1470, 466, [['walk', 24], ['peck', 4], ['wait', 0.5], ['turn'], ['peck', 2], ['walk', -24], ['flutter'], ['peck', 3], ['turn'], ['wait', 1.1]], 1);
       // The game's own birds on their way across, and feathers that come down after them.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {
         o += '<g class="pbird" style="--fx:2160;animation-duration:' + q[1] + 's;animation-delay:' + (-q[3]) + 's"><g transform="translate(-240 ' + q[2] + ') scale(.6)"><svg width="120" height="110" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + photoBirdStrip(q[0]) + '" width="1440" height="110"/></svg></g></g>';
@@ -13257,8 +13345,8 @@ window.UnwindI18n = (function () {
     ice: { seal: [1782, 1250, 375, 195], tail: [2122, 1327, 100, 86], sealh: [1794, 1187, 237, 197], seall: [1824, 1245, 123, 68], rod1: [1075, 939, 242, 224], kid1: [800, 1019, 382, 349], head1: [783, 776, 371, 330], lids1: [956.9, 929.9, 118.4, 62.1], joy1: [930, 929.9, 173.6, 114.5], float1: [1225, 1371, 79, 101], rod2: [1321, 939, 208, 235], kid2: [1433, 1048, 385, 319], head2: [1442, 790, 376, 324], lids2: [1509.9, 949.9, 121.4, 66.1], joy2: [1485, 949.9, 174.6, 115.1], float2: [1331, 1377, 84, 102], far: [20, 48, 2326, 1675], lip: [984, 1423, 677, 84] }
   };
   // Who else turns up when a boat is tapped (painted by tools/skins/paint): the parts of the two fish and of the penguin, [x, y, width, height].
-  var FISH_BOX = { tail: [24.0, 37.0, 103.0, 142.0], body: [108.0, 4.0, 276.0, 203.0], fin: [202.0, 108.0, 70.0, 54.0] };
-  var PENG_BOX = { body: [72.0, 166.0, 258.0, 314.0], scarf: [94.0, 210.0, 214.0, 153.0], head: [80.0, -6.0, 242.0, 248.0], eyes: [138.0, 116.0, 124.0, 44.0], happy: [134.0, 124.0, 132.0, 23.0], shut: [158.0, 146.0, 85.0, 51.0], open: [156.0, 144.0, 89.0, 79.0], wing: [63.0, 18.0, 79.0, 186.0] };
+  var FISH_BOX = { tail: [22.0, 36.0, 110.0, 144.0], body: [103.0, 4.0, 281.0, 208.0], fin: [201.0, 111.0, 79.0, 57.0] };
+  var PENG_BOX = { body: [72.0, 166.0, 258.0, 314.0], scarf: [94.0, 210.0, 214.0, 153.0], head: [80.0, -6.0, 242.0, 248.0], eyes: [138.0, 116.0, 124.0, 44.0], happy: [134.0, 124.0, 132.0, 23.0], shut: [158.0, 146.0, 85.0, 51.0], open: [156.0, 144.0, 89.0, 79.0], feet: [109.0, 426.0, 184.0, 63.0], bump: [221.0, -2.0, 67.0, 65.0], wing: [63.0, 18.0, 79.0, 186.0], star: [2.0, 4.0, 98.0, 98.0] };
   var actPic = function (who, l) { var q = (who === 'peng' ? PENG_BOX : FISH_BOX)[l]; return '<image href="bg/coast-' + who + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; };
   // Loaded with the boat, unseen, so that nobody is late on stage.
   var actWait = function (l) { return '<g opacity="0" transform="scale(.001)">' + l.map(function (q) { return actPic(q[0], q[1]); }).join('') + '</g>'; }, actFish = function (who) { return ['tail', 'body', 'fin'].map(function (l) { return [who, l]; }); };
@@ -14798,7 +14886,7 @@ window.UnwindI18n = (function () {
   function sheet(html, cardClass) {
     var cc = cardClass || '';
     $('sheetHost').innerHTML = '<div class="sheet"><div class="cardbox' + (/\btall\b/.test(cc) ? ' tallbox' : '') + (/\b(tutorial|start)\b/.test(cc) ? ' narrowbox' : '') + '"><div class="card ' + cc + '">' + html + '</div></div></div>';
-    liftClose();
+    liftClose(); hideReturn();
     return $('sheetHost').firstChild;
   }
   // The close button lives outside the scrolling card, on its corner, so it never scrolls away. Re-rendered cards are caught too.
@@ -14811,6 +14899,28 @@ window.UnwindI18n = (function () {
       box.classList.add('hasclose');
     });
   }
+  // A window that was opened from another one has an arrow on its left corner that goes one step back.
+  function stepBack(s, to) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'goback'; b.setAttribute('aria-label', 'Back');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg>'; b.onclick = to;
+    s.querySelector('.cardbox').appendChild(b);
+  }
+  // Closed for a look at the background: a small button beside the picture button opens the same window again, where it was left.
+  var lastPlace = null, returnTimer = 0;
+  function hideReturn() { clearTimeout(returnTimer); $('bgReturn').hidden = true; }
+  function leavePlace(s, open, label) {
+    return function () {
+      lastPlace = { open: open, top: s.querySelector('.card').scrollTop }; closeSheet();
+      if (!current || current.scene) return;
+      $('bgReturn').querySelector('b').textContent = label; $('bgReturn').hidden = false; placeReturn();
+      clearTimeout(returnTimer); returnTimer = setTimeout(hideReturn, 120000);
+    };
+  }
+  function placeReturn() {
+    var b = $('bgReturn'), at = $('bgButton').getBoundingClientRect(), row = !document.body.classList.contains('bgup') && !(scrW() < 480 && E.effectsOf(current.level).length > 2);
+    b.style.top = Math.round(at.top + (row ? 0 : 46)) + 'px'; b.style.right = Math.round(row ? scrW() - at.left + 8 : scrW() - at.right) + 'px';
+  }
+  $('bgReturn').onclick = function () { var p = lastPlace; audio(); hideReturn(); if (!p) return; p.open(); var c = $('sheetHost').querySelector('.card'); if (c) c.scrollTop = p.top; };
   new MutationObserver(function () { liftClose(); document.body.classList.toggle('sheetopen', !!$('sheetHost').firstChild); document.body.classList.toggle('lvopen', !!$('sheetHost').querySelector('.lvrow')); }).observe($('sheetHost'), { childList: true, subtree: true });
   // The level list closes when the player presses anywhere outside it. The settings button stays live above it: pressing
   // it closes the list and opens the settings.
@@ -16637,7 +16747,7 @@ window.UnwindI18n = (function () {
       '</form>';
     var s = sheet(html);
     s.querySelector('#x').onclick = closeSheet;
-    s.querySelector('#rBack').onclick = function () { settingsSheet(); };
+    s.querySelector('#rBack').onclick = function () { settingsSheet(); }; stepBack(s, function () { settingsSheet(); });
     var status = s.querySelector('#rStatus'), send = s.querySelector('#rSend');
     var say = function (txt, kind) { status.textContent = txt; status.className = 'rstatus' + (kind ? ' ' + kind : ''); };
     s.querySelector('#rForm').onsubmit = function (ev) {
@@ -16672,6 +16782,7 @@ window.UnwindI18n = (function () {
     ['rim', 'Outlined arrows (astigmatism)', 'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.', 'Arrows have no outline. Turn this on if arrows look blurry, doubled or glowing at the edges.'],
     ['dimMoon', 'Reduce the moon\u2019s shine', 'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.', 'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.'],
     ['less', 'Less movement', 'Backgrounds stand still and most animations are short or skipped.', 'Everything moves. Turn this on if movement on the screen bothers you or makes you dizzy.']];
+  var settingsMemo = null;
   function settingsSheet() {
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
@@ -16704,7 +16815,9 @@ window.UnwindI18n = (function () {
     s.querySelector('#toMenu').onclick = function () { if (g3) g3Leave(startMenu); else startMenu(); };
     var showNow = function () { s.querySelector('#nowPlaying').textContent = audioPrefs.music ? 'Now playing: ' + M.THEMES[wantedTheme()].name : 'Music is off'; };
     showNow();
-    s.querySelector('#x').onclick = closeSheet;
+    // Closed only for a moment (to listen to a song, or to look at something): it opens again just where it was.
+    var note = function () { settingsMemo = { t: performance.now(), top: s.querySelector('.card').scrollTop, tab: s.querySelector('[data-stab][aria-selected="true"]').getAttribute('data-stab'), songs: s.querySelector('details.mpx').open }; };
+    s.querySelector('#x').onclick = function () { note(); closeSheet(); };
     s.querySelector('#sMusic').onclick = function () {
       audioPrefs.music = !audioPrefs.music; save('unwind.audio', audioPrefs);
       audio();
@@ -16741,6 +16854,10 @@ window.UnwindI18n = (function () {
         audio(); stopJingle(); duck(false); musicTick(); showNow();
       };
     });
+    if (settingsMemo && performance.now() - settingsMemo.t < 180000) {
+      if (settingsMemo.tab !== tab0) s.querySelector('[data-stab="' + settingsMemo.tab + '"]').click();
+      if (settingsMemo.songs) s.querySelector('details.mpx').open = true; s.querySelector('.card').scrollTop = settingsMemo.top;
+    }
   }
 
   /* ---------- Toolbar ---------- */

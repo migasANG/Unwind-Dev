@@ -837,7 +837,7 @@
       '<p class="note">Choose a background to customise.</p>' +
       '<div class="scenes">' + CUSTOM_SCENES.map(function (c, i) { return '<button type="button" data-scene="' + i + '">' + c.view() + '<span><b>' + c.name + '</b><small>' + c.now() + '</small><i aria-hidden="true">›</i></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
-    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#x').onclick = leavePlace(s, customSheet, 'Customise'); stepBack(s, backgroundSheet);
     s.querySelector('#skinBack').onclick = backgroundSheet;
     s.querySelectorAll('[data-scene]').forEach(function (b) { b.onclick = CUSTOM_SCENES[+b.getAttribute('data-scene')].open; });
   }
@@ -854,7 +854,7 @@
       '<p class="note">Choose who is out fishing by the lighthouse.</p>' +
       '<p class="note skincount">Found ' + ANGLER_ORDER.filter(function (k) { return skinState(k).open; }).length + ' of ' + ANGLER_ORDER.length + '</p><div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { if (!skinState(k).open) return lockedSkin(k); return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
-    s.querySelector('#x').onclick = closeSheet;
+    s.querySelector('#x').onclick = leavePlace(s, coastSheet, 'Skins'); stepBack(s, customSheet);
     s.querySelector('#skinBack').onclick = customSheet;
     // Coming back returns to this menu, so the next one is a tap away.
     s.querySelector('#skinFocus').onclick = function () { focusBackground('coast', coastSheet); };
@@ -3546,7 +3546,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.57', BUILD = '2026.12.31-b119';
+  var VERSION = '0.9.1.58', BUILD = '2026.12.31-b120';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4268,6 +4268,7 @@
     if (up) { $('seasonBadge').style.top = viewTop + 'px'; var gear = document.querySelector('.right button'), gr = gear && gear.getBoundingClientRect(); $('bgButton').style.top = (gr && gr.height ? Math.round(gr.top + (gr.height - 38) / 2) : viewTop - 52) + 'px'; if (current.coop && vw < 760) viewTop += 34; }   // short screens: up in the header, beside the settings
     else if (l0season()) { $('seasonBadge').style.top = viewTop + 'px'; $('bgButton').style.top = viewTop + 'px'; viewTop += chips > 3 && vw < 340 ? 76 : 44; }
     else { $('bgButton').style.top = viewTop + 'px'; viewTop += 44; }
+    if (!$('bgReturn').hidden) { if (current.scene) hideReturn(); else placeReturn(); }
     viewBottom = document.querySelector('nav.ui').getBoundingClientRect().top - (vh < 620 ? 46 : current.coop ? 72 : 58);
     var l = current.level, sideW = vw - 32 - (current.coop ? 92 : 0), padY = current.coop ? (vh < 620 ? 64 : 84) : 0;
     fitCs = Math.min(sideW / l.w, (viewBottom - viewTop - padY) / l.h, 68);
@@ -5199,7 +5200,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -5341,7 +5342,7 @@
     requestAnimationFrame(step);
   }
   function slingFly(el, bird, put, bg) {
-    var t0 = 0, hit = false, T = 780, HX = 1168, HY = 132, look = bg.querySelector('.mover.xhop');
+    var t0 = 0, hit = false, T = 780, HX = 1168, HY = 132, look = bg.querySelector('.fwfright');
     var step = function (t) {
       if (!el.isConnected) { bird.remove(); return; }
       if (!t0) t0 = t; var u = (t - t0) / T;
@@ -5350,7 +5351,7 @@
         if (!hit) {
           hit = true; pluck(110, 0, 0.17, 0.14); pluck(82.4, 0.01, 0.14, 0.18); pluck(1318.5, 0.1, 0.04, 0.12); pluck(1568, 0.19, 0.04, 0.12);
           // The bird on top gets a fright: up it goes, and down again on its feet.
-          if (look) look.animate([{ transform: 'none' }, { transform: 'translateY(-105%) rotate(-10deg)', offset: 0.28, easing: 'ease-in-out' }, { transform: 'translateY(-118%) rotate(8deg)', offset: 0.5, easing: 'ease-in' }, { transform: 'none', offset: 0.84 }, { transform: 'translateY(-9%)', offset: 0.92 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.4,1)' });
+          if (look) look.animate([{ transform: 'none' }, { transform: 'translateY(-58px)', offset: 0.28, easing: 'ease-in-out' }, { transform: 'translateY(-66px)', offset: 0.5, easing: 'ease-in' }, { transform: 'none', offset: 0.84 }, { transform: 'translateY(-5px)', offset: 0.92 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.4,1)' });
           var fe = ''; for (var i = 0; i < 9; i++) fe += '<path d="M0-13Q7-4 3 9L0 15L-3 9Q-7-4 0-13Z" fill="' + ['#e8743b', '#ffd2b4', '#fff'][i % 3] + '"/>';
           var box = sceneOver(el, HX, HY, 100, 100, '<g transform="translate(' + HX + ' ' + HY + ')">' + fe + '</g>'), fly = box.firstChild.children, n = 0;
           [].forEach.call(fly, function (c) { var a = Math.random() * 6.28, v = 26 + Math.random() * 48, sp = (Math.random() - 0.5) * 500, k = []; for (var z = 0; z <= 10; z++) { var w = z / 10, o = 1 - Math.pow(1 - w, 3); k.push({ transform: 'translate(' + (Math.cos(a) * v * o + Math.sin(w * 9) * 6).toFixed(1) + 'px,' + (Math.sin(a) * v * o + 95 * w * w).toFixed(1) + 'px) rotate(' + (sp * w).toFixed(0) + 'deg)', opacity: w < 0.65 ? 1 : (1 - w) / 0.35 }); } c.animate(k, { duration: 1100 + Math.random() * 600, fill: 'both' }).onfinish = function () { if (++n === fly.length) box.remove(); }; });
@@ -5464,20 +5465,22 @@
       [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, 3.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, 5.32); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, 5.68 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
     },
     ice: function () {
-      playSample('plunge', 0.4, 0.44); playSample('plunge', 0.45, 1.46);
-      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1.9 : 6.55) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
-      playSample('plunge', 0.75, 2.34); loud(3.4, pluck, 2, 130.81, 2.78, 0.08, 0.18); loud(3.4, pluck, 2, 146.83, 2.82, 0.06, 0.18);
-      var honk = function (w, k) { loud(3, slideNote, 4, 620 * k, 520 * k, w, 0.13, 0.05, 'triangle', 2400); }; honk(3.04, 1); honk(3.22, 1.12);
-      playSample('plunge', 0.35, 3.52); loud(3.2, slideNote, 4, 500, 900, 3.86, 0.4, 0.022, 'sine', 4000); playSample('plunge', 0.45, 4.52);
-      [4.92, 5.1, 5.28].forEach(function (w, i) { honk(w, i % 2 ? 1.15 : 1); }); [5.0, 5.2, 5.5, 5.7].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.05, 'sawtooth', 1100); });
-      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach(function (f, i) { loud(3.4, pluck, 2, f, 4.86 + i * 0.12, 0.05, 0.8); }); playSample('plunge', 0.75, 6.32);
+      playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 6.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      // Up like a rocket, a bonk with a wooden ring to it, and down on the snow.
+      loud(3.2, slideNote, 4, 340, 980, 1.46, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.84, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.845, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.92, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.3, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.3, 0.25, 0.05);
+      // The stars going round.
+      for (i = 0; i < 9; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.55 + i * 0.25, 0.022, 0.5);
+      [3.05, 3.25, 3.5, 3.75, 4.0].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
+      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 4.76 + i * 0.075, 0.07, 0.03, 'triangle', 1600);
+      [5.26, 5.46].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 6.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 6.34);
     }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.1 }[pic];
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.2 }[pic];
     track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
@@ -5739,7 +5742,7 @@
     } else if (pic === 'ali') {
       // Every lamp of the ship lights up, one after the other. The beam comes on, full of rising rings and little stars, and lifts a fish out of
       // the sea in a bubble of its own water. He scans it, a hologram shows him what he has got, and the beam sets it down again. The fish stays level.
-      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(150, gap * .42), DOWN = 4.45, WET = 5.42, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
+      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(96, gap * .3), DOWN = 4.45, WET = 5.42, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
       var STAR = '<path d="M0-20C2-5 5-2 20 0C5 2 2 5 0 20C-2 5-5 2-20 0C-5-2-2-5 0-20Z" fill="COL"/>', star = function (c, cls) { return '<g class="' + cls + '" opacity="0">' + STAR.replace('COL', c) + '</g>'; }, half = function (y) { return 104 + 158 * Math.max(0, y - foot[1]) / gap; };
       var cone2 = function (a, b, fill, o) { return '<path d="M' + (bx - a) + ' ' + foot[1] + 'L' + (bx - b) + ' ' + low + 'Q' + bx + ' ' + (low + b * .19) + ' ' + (bx + b) + ' ' + low + 'L' + (bx + a) + ' ' + foot[1] + 'Z" fill="' + fill + '" opacity="' + o + '"/>'; };
       var V = add('<defs><linearGradient id="' + id + 'l" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf" stop-opacity=".85"/><stop offset="1" stop-color="#ffc35e" stop-opacity=".2"/></linearGradient><radialGradient id="' + id + 's"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc45c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb23e" stop-opacity="0"/></radialGradient></defs>' +
@@ -5755,13 +5758,14 @@
         above('<g class="fbub" opacity="0"><circle r="190" fill="url(#' + id + 'a)"/></g><g class="fbub" opacity="0"><circle r="158" fill="#6fd8ff" opacity=".2"/><path d="M-157 14Q-80-12 0 10T157 6A158 158 0 0 1-157 14Z" fill="#3fa8ff" opacity=".3"/></g>' + fishArt('fish-gold', 244) +
         '<g class="fbub" opacity="0"><clipPath id="' + id + 'k"><circle r="154"/></clipPath><g clip-path="url(#' + id + 'k)"><g class="scan" opacity="0"><rect x="-160" y="-90" width="320" height="90" fill="url(#' + id + 'c)"/></g></g><circle r="158" fill="none" stroke="#1c3f9a" stroke-width="11" opacity=".55"/><circle r="158" fill="none" stroke="#c9f7ff" stroke-width="7"/><path d="M-124-52A134 134 0 0 1-42-128" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".95"/><circle cx="-133" cy="-18" r="8" fill="#fff" opacity=".9"/><path d="M126 58A138 138 0 0 1 62 124" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/><circle cx="-60" cy="96" r="9" fill="none" stroke="#e8fcff" stroke-width="4" opacity=".9"/><circle cx="-84" cy="70" r="6" fill="none" stroke="#e8fcff" stroke-width="3.500" opacity=".8"/><circle cx="92" cy="-84" r="7" fill="none" stroke="#e8fcff" stroke-width="3.500" opacity=".8"/></g>') +
         many(40, function (i) { return star(i % 3 ? '#ffe27a' : '#9ff4ff', 'mote'); }) + many(12, function (i) { return star(i % 2 ? '#ffe27a' : '#9ff4ff', 'boom'); }) + many(40, function () { return DROP; }) + RING + RING + RING, 'front');
-      var fsh = G2.querySelector('.fish'); play(fsh, O, function (t) { return [0, bx + 5 * sin(t * 2.3), fy(t), 1, 1, t > .95 && t < WET + .4 ? 1 : 0]; }); swim(G2, 0, LEN, .8);
-      G2.querySelectorAll('.fbub').forEach(function (f) { play(f, O, function (t) { var w = .025 * sin(t * 6.5), v = bump(t, 1.24, 1.6, 9, 9.1) * (t > WET - .06 ? 1 + (t - WET + .06) * 2.5 : 1); return [0, bx, fy(t), Math.max(.01, v * (1 + w)), Math.max(.01, v * (1 - w)), t > WET - .06 ? Math.max(0, 1 - (t - WET + .06) * 8) : wet(t)]; }); });
+      var TINY = .35;
+      var fsh = G2.querySelector('.fish'); play(fsh, O, function (t) { return [0, bx + 5 * sin(t * 2.3), fy(t), TINY, TINY, t > .95 && t < WET + .4 ? 1 : 0]; }); swim(G2, 0, LEN, .8);
+      G2.querySelectorAll('.fbub').forEach(function (f) { play(f, O, function (t) { var w = .025 * sin(t * 6.5), v = bump(t, 1.24, 1.6, 9, 9.1) * (t > WET - .06 ? 1 + (t - WET + .06) * 2.5 : 1); return [0, bx, fy(t), Math.max(.01, TINY * v * (1 + w)), Math.max(.01, TINY * v * (1 - w)), t > WET - .06 ? Math.max(0, 1 - (t - WET + .06) * 8) : wet(t)]; }); });
       // The scanner goes down over the fish and up again.
       play(G2.querySelector('.scan'), O, function (t) { return [0, 0, key(t, [[0, -150], [3.05, -150], [3.65, 160], [4.25, -150]]), 1, 1, bump(t, 3.05, 3.15, 4.15, 4.25)]; });
       [].slice.call(G2.querySelectorAll('.mote')).forEach(function (p, i) { var r = E.rng32(i * 29 + 5), a = (r() - .5) * 1.7, ph = r() * 6, s = .8 + r() * .8, len = 1.5 + r() * .7, at = .75 + r() * 3.1; play(p, O, function (t, u) { var y = low - 20 - (gap - 60) * u; return [0, bx + a * half(y) + 10 * sin(t * 4 + ph), y, s * (.7 + .3 * sin(t * 13 + ph)), s * (.7 + .3 * sin(t * 13 + ph)), Math.min(1, u * 6, (1 - u) * 5)]; }, at, len); });
       [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, 5.72, .85); });
-      splash(G2, bx, 1.18, 9, 130, 80); splash(G2, bx, WET - .04, 14, 200, 120); splash(G2, bx, WET + .16, 8, 110, 60);
+      splash(G2, bx, 1.18, 7, 80, 60); splash(G2, bx, WET - .04, 10, 120, 80); splash(G2, bx, WET + .16, 6, 70, 40);
       // The hologram over his dashboard: the same fish, drawn in light.
       var hb = P(1040, 500), H = add('<defs><linearGradient id="' + id + 'h" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ff" stop-opacity=".34"/><stop offset="1" stop-color="#7ff5ff" stop-opacity=".04"/></linearGradient></defs><g class="holo" opacity="0"><path d="M-10 0L-74-86H74L10 0Z" fill="url(#' + id + 'h)"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="#1a6fd0" opacity=".34"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="none" stroke="#8ff6ff" stroke-width="5"/><g transform="translate(0 -122)" fill="none" stroke="#d8fdff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 0C-16-24 20-26 44 0C20 24-16 22-30 0L-52-17V17Z" fill="#7ff5ff" fill-opacity=".35"/><circle cx="25" cy="-4" r="3" fill="#d8fdff"/></g><path d="M-62-86H-34M-24-86H20M30-86H58" stroke="#8ff6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>', 'mid');
       play(H.querySelector('.holo'), O, function (t) { var v = bump(t, 3.2, 3.4, 4.7, 4.9); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
@@ -5777,55 +5781,61 @@
       frame(function (t) { return [key(t, [[0, 0], [.6, 2], [2.9, 2.5], [3.7, 0], [4.7, 2.5], [6, 0]])]; });
       shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, 3.9, 3.95, 4, 4.06) + bump(t, 5.55, 5.61, 6.2, 6.27); });
     } else if (pic === 'ice') {
-      // A fish leaps out of the hole, right past the hooks. Then the water bubbles, and up comes a little penguin in a red scarf: he leans on the edge
-      // of the ice and says hello. The fish leaps once more, right over his head, he looks after it, and everybody laughs. A wave, and he is gone.
-      var hole = P(1335, 1440), hx = hole[0], hy = hole[1], SZ = .6, UP = 2.42, SLAP = 2.78, OVER = 3.5, FELL = 4.72, LEAVE = 6.22, GONE = 6.6, FUN = 4.86;
-      var wing = function (x, flip) { return '<g transform="translate(' + x + ' 262) scale(' + flip + ' 1)"><g class="pw"><g transform="translate(-100 -40)">' + actPic('peng', 'wing') + '</g></g></g>'; }, mid2 = function (html) { return '<g transform="scale(' + SZ + ') translate(-200 -250)">' + html + '</g>'; }, wings = function () { return wing(300, -1) + wing(100, 1); };
-      // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever stands there.
+      // A fish leaps out of the hole, right past the hooks, and a little penguin in a red scarf shoots up after it: too high. He bumps his head on the arch of
+      // the igloo, comes down on the snow and sits there, dazed, with stars around his head. Then he shakes it off, waves a little shyly, and hops back in.
+      var hole = P(1335, 1440), hx = hole[0], hy = hole[1], SZ = .56, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.75, WAVE = 5.2, GO = 5.85, IN = 6.42, arch = P(1335, 628)[1], hitY = arch + 218 * SZ, restY = P(0, 1346)[1] - 234 * SZ;
+      var wing = function (x, flip) { return '<g transform="translate(' + x + ' 262) scale(' + flip + ' 1)"><g class="pw"><g transform="translate(-100 -40)">' + actPic('peng', 'wing') + '</g></g></g>'; }, STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
+      // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever is in it.
       var inHole = function (n, w, h, hy, html) { return '<clipPath id="' + id + 'w' + n + '"><path d="M-900-3000H2400V' + hy + 'H' + (hx + w) + 'A' + w + ' ' + h + ' 0 0 1 ' + (hx - w) + ' ' + hy + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w' + n + ')">' + html + '</g>'; };
-      var J = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 190) + '</g><g class="leap2">' + fishArt('fish-char', 190) + '</g>') +
-        inHole(2, 228, 62, P(0, 1382)[1], '<g class="peng" opacity="0">' + mid2('<g class="pwings">' + wings() + '</g>' + actPic('peng', 'body') + actPic('peng', 'scarf') + '<g class="phead">' + actPic('peng', 'head') + '<g class="peyes">' + actPic('peng', 'eyes') + '</g><g class="phap" opacity="0">' + actPic('peng', 'happy') + '</g><g class="pshut">' + actPic('peng', 'shut') + '</g><g class="popen" opacity="0">' + actPic('peng', 'open') + '</g></g>') + '</g>') +
-        '<g class="parms" opacity="0">' + mid2(wings()) + '</g>' + many(74, function () { return DROP; }) + many(5, function () { return RING; }) + many(22, function () { return '<circle class="flake" r="9" fill="#fff" opacity="0"/>'; }) + many(12, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }), 'front');
-      var one = function (c) { return J.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, cheer = function (t) { return bump(t, FUN, FUN + .18, 5.85, 6.1); }, beat7 = function (t) { return sin((t - FUN) * 7.5) * cheer(t); };
-      // Where the penguin is: [turn, across, down, wide, tall].
-      var rest2 = hy - 26, at2 = function (t) {
-        var h = Math.abs(beat7(t)), g = bump(t, SLAP - .04, SLAP + .04, SLAP + .1, SLAP + .32);
-        return [3.5 * beat7(t) + 2 * sin(t * 2.2) * bump(t, 3, 3.3, 4.6, 4.9), hx - 6, key(t, [[UP, rest2 + 250], [UP + .26, rest2 - 34], [UP + .44, rest2 + 6], [UP + .58, rest2], [LEAVE - .26, rest2], [LEAVE - .06, rest2 - 18], [GONE, rest2 + 260]]) + 3 * sin(t * 3.2) - 8 * h, 1 + .04 * g, 1 - .05 * g + .025 * h];
+      var SWIRL = '<path d="M1 1C5-4 11 1 7 7C2 13-9 9-10 0C-11-11 1-18 11-13C21-8 22 6 14 14" fill="none" stroke="#150f28" stroke-width="6" stroke-linecap="round"/>';
+      // He is between the igloo and the children: behind their rods and lines.
+      var J = add(inHole(2, 228, 62, P(0, 1382)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-200 -250)">' + wing(300, -1) + wing(100, 1) + actPic('peng', 'body') + actPic('peng', 'feet') + actPic('peng', 'scarf') +
+          '<g class="phead"><g class="pbump" opacity="0">' + actPic('peng', 'bump') + '</g>' + actPic('peng', 'head') + '<g class="peyes">' + actPic('peng', 'eyes') + '</g><g class="pshy" opacity="0">' + actPic('peng', 'happy') + '</g><path class="pouch" opacity="0" d="M140 124L170 139L140 154M260 124L230 139L260 154" fill="none" stroke="#150f28" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round"/>' +
+          [156, 244].map(function (x) { return '<g transform="translate(' + x + ' 138)"><g class="pswirl" opacity="0">' + SWIRL + '</g></g>'; }).join('') + '<g class="pshut">' + actPic('peng', 'shut') + '</g><g class="popen" opacity="0">' + actPic('peng', 'open') + '</g></g></g></g>'), 'mid');
+      var K = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 176) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
+      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 2.95, 3.15, 4.3, 4.6); };
+      // Where he is: [turn, across, down, wide, tall].
+      var at2 = function (t) {
+        var y, rot = 0, sx = 1, sy = 1, u, c = bump(t, LAND - .02, LAND + .05, LAND + .1, LAND + .34), g = bump(t, GO - .02, GO + .12, GO + .16, GO + .26);
+        if (t < HIT) { u = Math.max(0, (t - UP) / (HIT - UP)); y = hy + 230 + (hitY - hy - 230) * (1 - Math.pow(1 - u, 1.7)); sx = 1 - .07 * sin(PI * u); sy = 1 + .1 * sin(PI * u); }
+        else if (t < HIT + .1) { u = (t - HIT) / .1; y = hitY + 14 * sin(PI * u); sx = 1 + .16 * sin(PI * u); sy = 1 - .2 * sin(PI * u); }
+        else if (t < LAND) { u = (t - HIT - .1) / (LAND - HIT - .1); y = hitY + (restY - hitY) * u * u; rot = -13 * sin(PI * u); }
+        else if (t < GO + .2) { y = restY; rot = 5.5 * sin((t - LAND) * 2.7) * dazed(t) + 4 * shake(t); }
+        else { u = Math.min(1.2, (t - GO - .2) / (IN - GO - .2)); y = restY - 4 * 120 * u * (1 - u) + (hy + 250 - restY) * u * u; rot = 7 * sin(PI * Math.min(1, u)); sx = sy = 1 + .05 * Math.min(1, u); }
+        return [rot, hx, y + 22 * SZ * (c + g), sx * (1 + .12 * c + .06 * g), sy * (1 - .14 * c - .1 * g)];
       };
-      play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < GONE ? 1 : 0); return q2; });
-      play(one('parms'), O, function (t) { var q2 = at2(t); q2.push(t > SLAP - .08 && t < LEAVE - .06 ? 1 : 0); return q2; });
-      all('pwings', function (w) { show(w, function (t) { return t > SLAP - .08 && t < LEAVE - .06 ? 0 : 1; }); });
-      // His wings: thrown up as he comes out, then down on the ice. One of them waves: once for hello and once for goodbye.
-      var flap = function (t, left) { return key(t, [[0, 20], [UP, 14], [UP + .2, 118], [SLAP - .08, 122], [SLAP, 22], [SLAP + .1, 34], [SLAP + .3, 30], [LEAVE - .3, 30], [LEAVE - .06, 112], [GONE, 50]]) + (left ? 0 : (92 + 20 * sin(t * 15)) * (bump(t, 3, 3.16, 3.5, 3.68) + bump(t, 5.3, 5.46, 5.86, 6)) - 4 * beat7(t)); };
+      play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < IN + .12 ? 1 : 0); return q2; });
+      // His wings: straight up on the way, flung out as he falls, limp while he is dazed. Then one of them waves.
+      var flap = function (t, left) { return key(t, [[0, 20], [UP, 30], [UP + .16, 128], [HIT, 132], [HIT + .12, 70], [LAND - .05, 104], [LAND + .08, 34], [LAND + .3, 18], [WAKE, 18], [WAKE + .5, 24], [GO, 24], [GO + .24, 100], [IN, 120]]) + 5 * sin(t * 2.7 + (left ? 1 : 0)) * dazed(t) + (left ? (104 + 20 * sin(t * 16)) * bump(t, WAVE, WAVE + .16, GO - .2, GO - .04) : 0); };
       all('pw', function (w, i) { play(w, O, function (t) { return [flap(t, i % 2 === 1)]; }); });
-      // He looks after the fish: from one side, up, and over to the other.
-      var after = function (t) { return key(t, [[0, 0], [OVER, 0], [OVER + .3, 1], [OVER + .62, 0], [OVER + .95, -1], [FELL + .1, -1], [FELL + .4, 0]]); };
-      play(one('phead'), [200, 205], function (t) { return [11 * after(t) + key(t, [[0, 0], [SLAP, 0], [SLAP + .1, 5], [SLAP + .34, -4], [3.3, 5], [OVER, 0]]) + 4 * sin((t - FUN) * 7.5 + .6) * cheer(t), 9 * after(t), -10 * bump(t, OVER + .25, OVER + .5, OVER + .75, OVER + 1.05) + 5 * bump(t, SLAP - .04, SLAP + .04, SLAP + .1, SLAP + .3)]; });
-      var joy2 = function (t) { return bump(t, FUN - .02, FUN + .02, 5.9, 5.94) + bump(t, 3.02, 3.06, 3.42, 3.46); }, wink2 = function (t) { return bump(t, SLAP + .04, SLAP + .07, SLAP + .11, SLAP + .15) + bump(t, 4.36, 4.39, 4.43, 4.47); };
-      show(one('phap'), function (t) { return Math.min(1, joy2(t) + wink2(t)); }); show(one('peyes'), function (t) { return 1 - Math.min(1, joy2(t) + wink2(t)); });
-      var gape = function (t) { return Math.min(1, joy2(t) + bump(t, OVER + .28, OVER + .32, FELL - .3, FELL - .26)); }; show(one('popen'), gape); show(one('pshut'), function (t) { return 1 - gape(t); });
-      // The fish: up on one side, over, and down on the other. Then back the other way, higher, over his head.
-      var F1 = one('leap1').firstChild, F2 = one('leap2').firstChild, lean = function (h, w, u) { return Math.max(-62, Math.min(62, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
-      play(F1, O, function (t, u) { var h = 520; return [lean(h, 420, u), hx - 112 + 224 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .4, 1.3); swim(F1, .4, 1.3, 1.1);
-      play(F2, O, function (t, u) { var h = 690; return [-lean(h, 620, u), hx + 124 - 248 * u, hy + 215 - 4 * h * u * (1 - u), -1, 1, 1]; }, OVER, FELL - OVER); swim(F2, OVER, FELL - OVER, 1.1);
-      // Bubbles before he comes, and after he has gone.
-      J.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 8, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 8 ? 1.9 : 6.55) + b * .055, .3); });
-      splash(J, hx - 86, .5, 8, 110, 90, hy); splash(J, hx + 86, 1.5, 9, 120, 100, hy); splash(J, hx - 4, UP + .02, 20, 280, 190, hy); splash(J, hx + 104, OVER + .1, 8, 110, 90, hy); splash(J, hx - 104, FELL - .16, 10, 130, 100, hy); splash(J, hx - 4, LEAVE + .16, 18, 250, 170, hy);
-      // Snow flies where his wings land on the ice, and off the children's hoods when they jump for joy.
-      J.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), at = i < 10, k = i % 2, b = at ? [hx - 6 + (k ? 112 : -112), hy + 70] : P(k ? 1635 : 975, 800), w = at ? (r() - .5) * 170 : (r() - .5) * 230, h = 30 + r() * (at ? 44 : 70); play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + (at ? 0 : 190 * u * u), .5 + (i % 3) * .2, .5 + (i % 3) * .2, Math.min(1, u * 9, (1 - u) * 4)]; }, at ? SLAP : FUN + .06 + (i % 6) * .05, at ? .6 : .95); });
-      // The seal cannot believe her eyes, then claps for him.
-      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.4, 0], [.85, 12], [1.35, 6], [1.7, -4], [2.2, 0], [2.6, 10], [2.9, 3], [3.5, 4], [3.9, 14], [4.2, 18], [4.5, 10], [4.8, -6], [5.1, 3], [6.1, -3], [6.5, -6], [7.1, 0]]) + 4 * sin(t * 15) * cheer(t), 0, -6 * Math.abs(sin(t * 7.5)) * cheer(t)]; });
-      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(beat7(t)); return [0, 0, -16 * h, 1 - .02 * h, 1 + .05 * h]; });
-      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .8, 1, 1.6, 1.9) + bump(t, 2.5, 2.7, 3.2, 3.5) + bump(t, 4.7, 4.9, 6, 6.4))]; });
-      show(q('apSeall'), function (t) { return bump(t, FUN + .02, FUN + .08, 5.95, 6.03) + bump(t, 1.86, 1.9, 1.98, 2.04); });
+      play(one('phead'), [200, 215], function (t) { return [9 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 13 * shake(t) + key(t, [[0, 0], [WAKE + .5, 0], [WAVE + .15, 7], [GO - .1, 5], [GO + .1, 0]]), 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 20 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 12 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
+      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE && t < GO + .1 ? 1 : 0; }, blink = function (t) { return bump(t, WAKE + .56, WAKE + .59, WAKE + .62, WAKE + .66); };
+      show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); all('pswirl', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300, 0, 0, 1, 1, spin(t)]; }); }); show(one('pshy'), function (t) { return Math.max(shy(t), blink(t)); }); show(one('peyes'), function (t) { return 1 - Math.min(1, ouch(t) + spin(t) + squeeze(t) + shy(t) + blink(t)); });
+      var gape = function (t) { return t > UP && t < WAKE - .2 || shy(t) ? 1 : 0; }; show(one('popen'), gape); show(one('pshut'), function (t) { return 1 - gape(t); });
+      play(one('pbump'), [252, 56], function (t) { var v = key(t, [[0, 0], [LAND + .3, 0], [LAND + .52, 1.25], [LAND + .66, .9], [LAND + .8, 1]]); return [0, 0, 0, Math.max(.01, v), Math.max(.01, v), v > .02 ? 1 : 0]; });
+      // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
+      [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 262 * SZ + 36 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
+      play(one('pow'), O, function (t) { var u = (t - HIT) / .26; return [18, hx, arch + 6, .55 + .6 * Math.max(0, Math.min(1, u * 2)), .55 + .6 * Math.max(0, Math.min(1, u * 2)), u < 0 || u > 1 ? 0 : 1 - ease((u - .5) * 2)]; });
+      // The fish: up on one side, over, and down on the other.
+      var F1 = one('leap1').firstChild, lean = function (h, w, u) { return Math.max(-58, Math.min(58, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
+      play(F1, O, function (t, u) { var h = 540; return [lean(h, 460, u), hx - 112 + 224 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
+      K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : 6.6) + b * .055, .3); });
+      splash(K, hx - 86, .4, 8, 110, 90, hy); splash(K, hx + 4, UP + .05, 18, 270, 230, hy); splash(K, hx + 96, 1.42, 6, 90, 70, hy); splash(K, hx, IN - .04, 14, 260, 190, hy);
+      // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
+      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + (r() - .5) * 230, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 60 : -60), restY + 226 * SZ] : P(k ? 1635 : 975, 800), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
+      // The seal watches all of it, and has to laugh.
+      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [5.3, 8], [5.85, 6], [6.1, 10], [6.45, -5], [7, 0]]) + 4 * sin(t * 15) * fun(t), 0, -5 * Math.abs(sin(t * 7.5)) * fun(t)]; });
+      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
+      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, 5.2, 5.4, 6.2, 6.5))]; });
+      show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 3, 3.08, 4.3, 4.4); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - FUN + n * .06) * 7.5)) * cheer(t); };
-        // Up after the fish, down at the bubbles, straight at him when he comes up, and up once more after the fish.
-        var look2 = [[0, 0], [.35, 0], [.8, -12], [1.25, -7], [1.6, 7], [2.2, 8], [2.55, -3], [2.9, 3], [3.5, 3], [3.85, -9], [4.15, -16], [4.5, -9], [4.8, 7], [5.1, 3], [6.1, 5], [6.5, 8], [7.1, 0]];
-        play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .05, look2) + 4 * sin(t * 15 + n) * cheer(t), 0, -8 * hop(t)]; });
-        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.45, 0], [.85, -2.5], [1.6, 0], [2.2, 1.5], [2.5, -3.5], [2.9, -1], [3.5, 0], [4.1, -3.5], [4.8, 1], [5.1, 1.5], [6.4, 1], [7, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .045 * hop(t) + .02 * bump(t, .6, .8, 1.1, 1.4) - .03 * bump(t, 2.4, 2.5, 2.6, 2.8)]; });
-        show(q('apJoy' + n), function (t) { return bump(t, FUN - .06 + n * .05, FUN + .02 + n * .05, 6.2, 6.3); });
-        show(q('apShut' + n), function (t) { return bump(t, n === 1 ? 1.8 : 1.86, 1.9, 1.94, 2.02) + bump(t, 2.46, 2.5, 2.6, 2.66) + bump(t, 3.2 + n * .06, 3.24 + n * .06, 3.3 + n * .06, 3.36 + n * .06); });
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - 3 + n * .06) * 7.5)) * fun(t); };
+        // Up after the fish, up after the penguin, a wince when he hits the arch, and then straight at him: is he all right? He is, so they may laugh.
+        var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4.7, 5], [5.2, 2], [5.85, 2], [6.05, -5], [6.42, 8], [7.1, 0]];
+        play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .04, look2) + 3.5 * sin(t * 15 + n) * fun(t), 0, -7 * hop(t)]; });
+        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4.6, 1.5], [5.9, 0], [6.1, -2], [6.6, 1], [7.1, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
+        show(q('apJoy' + n), function (t) { return bump(t, 2.9 + n * .06, 2.98 + n * .06, 4.55, 4.65) + bump(t, WAVE + .15 + n * .05, WAVE + .22 + n * .05, 5.95, 6.03); });
+        show(q('apShut' + n), function (t) { return bump(t, HIT - .01, HIT + .03, HIT + .34, HIT + .42) + bump(t, 2.5 + n * .05, 2.54 + n * .05, 2.6 + n * .05, 2.66 + n * .05); });
       });
     } else {
       // The dog has something to say, and the boatman finds it very funny.
@@ -7393,7 +7403,7 @@
   function sheet(html, cardClass) {
     var cc = cardClass || '';
     $('sheetHost').innerHTML = '<div class="sheet"><div class="cardbox' + (/\btall\b/.test(cc) ? ' tallbox' : '') + (/\b(tutorial|start)\b/.test(cc) ? ' narrowbox' : '') + '"><div class="card ' + cc + '">' + html + '</div></div></div>';
-    liftClose();
+    liftClose(); hideReturn();
     return $('sheetHost').firstChild;
   }
   // The close button lives outside the scrolling card, on its corner, so it never scrolls away. Re-rendered cards are caught too.
@@ -7406,6 +7416,28 @@
       box.classList.add('hasclose');
     });
   }
+  // A window that was opened from another one has an arrow on its left corner that goes one step back.
+  function stepBack(s, to) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'goback'; b.setAttribute('aria-label', 'Back');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg>'; b.onclick = to;
+    s.querySelector('.cardbox').appendChild(b);
+  }
+  // Closed for a look at the background: a small button beside the picture button opens the same window again, where it was left.
+  var lastPlace = null, returnTimer = 0;
+  function hideReturn() { clearTimeout(returnTimer); $('bgReturn').hidden = true; }
+  function leavePlace(s, open, label) {
+    return function () {
+      lastPlace = { open: open, top: s.querySelector('.card').scrollTop }; closeSheet();
+      if (!current || current.scene) return;
+      $('bgReturn').querySelector('b').textContent = label; $('bgReturn').hidden = false; placeReturn();
+      clearTimeout(returnTimer); returnTimer = setTimeout(hideReturn, 120000);
+    };
+  }
+  function placeReturn() {
+    var b = $('bgReturn'), at = $('bgButton').getBoundingClientRect(), row = !document.body.classList.contains('bgup') && !(scrW() < 480 && E.effectsOf(current.level).length > 2);
+    b.style.top = Math.round(at.top + (row ? 0 : 46)) + 'px'; b.style.right = Math.round(row ? scrW() - at.left + 8 : scrW() - at.right) + 'px';
+  }
+  $('bgReturn').onclick = function () { var p = lastPlace; audio(); hideReturn(); if (!p) return; p.open(); var c = $('sheetHost').querySelector('.card'); if (c) c.scrollTop = p.top; };
   new MutationObserver(function () { liftClose(); document.body.classList.toggle('sheetopen', !!$('sheetHost').firstChild); document.body.classList.toggle('lvopen', !!$('sheetHost').querySelector('.lvrow')); }).observe($('sheetHost'), { childList: true, subtree: true });
   // The level list closes when the player presses anywhere outside it. The settings button stays live above it: pressing
   // it closes the list and opens the settings.
@@ -9232,7 +9264,7 @@
       '</form>';
     var s = sheet(html);
     s.querySelector('#x').onclick = closeSheet;
-    s.querySelector('#rBack').onclick = function () { settingsSheet(); };
+    s.querySelector('#rBack').onclick = function () { settingsSheet(); }; stepBack(s, function () { settingsSheet(); });
     var status = s.querySelector('#rStatus'), send = s.querySelector('#rSend');
     var say = function (txt, kind) { status.textContent = txt; status.className = 'rstatus' + (kind ? ' ' + kind : ''); };
     s.querySelector('#rForm').onsubmit = function (ev) {
@@ -9267,6 +9299,7 @@
     ['rim', 'Outlined arrows (astigmatism)', 'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.', 'Arrows have no outline. Turn this on if arrows look blurry, doubled or glowing at the edges.'],
     ['dimMoon', 'Reduce the moon\u2019s shine', 'On Moonlight\u2019s Shine boards the moon is dim and arrows do not glow.', 'On Moonlight\u2019s Shine boards the moon is bright and arrows glow. Turn this on if that is too bright or blurs the arrows.'],
     ['less', 'Less movement', 'Backgrounds stand still and most animations are short or skipped.', 'Everything moves. Turn this on if movement on the screen bothers you or makes you dizzy.']];
+  var settingsMemo = null;
   function settingsSheet() {
     var tab0 = 'general';
     var themeRow = function (id, name, mood) { return '<button class="theme" data-theme-id="' + id + '" aria-pressed="' + (audioPrefs.theme === id) + '"><b>' + name + '</b><span>' + mood + '</span></button>'; };
@@ -9299,7 +9332,9 @@
     s.querySelector('#toMenu').onclick = function () { if (g3) g3Leave(startMenu); else startMenu(); };
     var showNow = function () { s.querySelector('#nowPlaying').textContent = audioPrefs.music ? 'Now playing: ' + M.THEMES[wantedTheme()].name : 'Music is off'; };
     showNow();
-    s.querySelector('#x').onclick = closeSheet;
+    // Closed only for a moment (to listen to a song, or to look at something): it opens again just where it was.
+    var note = function () { settingsMemo = { t: performance.now(), top: s.querySelector('.card').scrollTop, tab: s.querySelector('[data-stab][aria-selected="true"]').getAttribute('data-stab'), songs: s.querySelector('details.mpx').open }; };
+    s.querySelector('#x').onclick = function () { note(); closeSheet(); };
     s.querySelector('#sMusic').onclick = function () {
       audioPrefs.music = !audioPrefs.music; save('unwind.audio', audioPrefs);
       audio();
@@ -9336,6 +9371,10 @@
         audio(); stopJingle(); duck(false); musicTick(); showNow();
       };
     });
+    if (settingsMemo && performance.now() - settingsMemo.t < 180000) {
+      if (settingsMemo.tab !== tab0) s.querySelector('[data-stab="' + settingsMemo.tab + '"]').click();
+      if (settingsMemo.songs) s.querySelector('details.mpx').open = true; s.querySelector('.card').scrollTop = settingsMemo.top;
+    }
   }
 
   /* ---------- Toolbar ---------- */
