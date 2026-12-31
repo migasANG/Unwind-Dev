@@ -21,7 +21,7 @@
   };
   // The four newer ones (tools/skins/cutnew.py): every part of a picture as [x, y, width, height] in the pixels of that picture.
   var ANGLER_CUT = {
-    cap: { rod: [1438, 891, 524, 420], charm: [1622, 1127, 90, 211], flag: [557, 211, 360, 366], hook: [85, 953, 121, 281], lamp: [1034, 408, 219, 306], torso: [1050, 1213, 483, 430], head: [1070, 949, 321, 375], lids: [1235, 1128, 108, 59], wheel: [778, 1204, 278, 303], far: [18, 11, 1927, 2103], near: [1029, 1502, 480, 167], float: [36, 72, 343, 368] },
+    cap: { rod: [1438, 891, 524, 420], charm: [1622, 1127, 90, 211], flag: [557, 211, 360, 366], hook: [85, 953, 121, 281], lamp: [1034, 408, 219, 306], torso: [1050, 1213, 483, 430], head: [1070, 949, 321, 375], lids: [1235, 1128, 108, 59], wheel: [778, 1204, 278, 303], far: [18, 11, 1927, 2103], near: [1029, 1502, 480, 167], float: [-28.35, -3.18, 56.06, 73.58] },
     pir: { flag: [850, 74, 893, 434], charm: [2271, 598, 187, 298], rod: [1673, 433, 935, 671], torso: [1228, 949, 570, 650], head: [1122, 566, 534, 497], lids: [1510, 798, 59, 82], wing: [803, 1075, 251, 238], parrot: [706, 1035, 436, 480], poll: [858, 792, 318, 284], plid: [1022, 932, 64, 83], far: [35, 32, 2243, 1882], near: [1184, 1392, 671, 262], float: [98, 23, 874, 1111] },
     wiz: { charm: [1991, 477, 92, 298], charm1: [2233, 334, 111, 286], charm2: [2395, 252, 91, 250], rod: [1481, 143, 1178, 906], torso: [783, 844, 802, 595], head: [725, 257, 805, 796], lids: [1162, 642, 158, 103], owl: [447, 1035, 390, 338], hoot: [557, 895, 266, 218], olid: [656, 968, 143, 81], far: [28, 101, 2243, 1711], near: [758, 1332, 892, 247], float: [44, 22, 742, 762] },
     ali: { rod: [1060, 254, 699, 436], torso: [706, 378, 479, 387], head: [770, 77, 277, 389], lids: [863, 278, 184, 119], far: [25, 15, 1695, 1086], near: [684, 676, 493, 161], float: [25, 21, 685, 552] },
@@ -77,7 +77,7 @@
      tip: the end of the rod; neck: where the head turns; ring: where the float hangs, wl: where the water cuts it (float pixels). */
   var ANGLER_NEW = {
     captain: { pic: 'cap', file: 'skp', name: 'Old captain', boat: 'Harbour steamer', k: .1, ox: -110, oy: -187.5, hand: [1477, 1312], tip: [1926, 921], neck: [1260, 1267], head: [1230, 957], seat: [1240, 1500], move: [15, .6, 1, 5], drift: 15, glow: .6,
-      fl: { k: .088, ring: [187, 78], wl: 372 }, mid: 960, half: 728, wy: 2068, lamps: [[615, 1086, 15, .4], [870, 1065, 18, .4], [669, 1872, 15, .4], [936, 1872, 15, .4]], eyes: [[1254, 1160], [1325, 1153, 15]], charms: [['charm', 1665, 1134]] },
+      fl: { art: 'anchor', k: .45, ring: [0, 0], wl: 61.16 }, mid: 960, half: 728, wy: 2068, lamps: [[615, 1086, 15, .4], [870, 1065, 18, .4], [669, 1872, 15, .4], [936, 1872, 15, .4]], eyes: [[1254, 1160], [1325, 1153, 15]], charms: [['charm', 1665, 1134]] },
     pirate: { pic: 'pir', name: 'Pirate', boat: 'Treasure ship', k: .082, ox: -116.5, oy: -132.2, hand: [1722, 1030], tip: [2572, 482], neck: [1488, 1017], head: [1480, 590], seat: [1500, 1500], move: [16, .6, .9, 5], drift: 13, glow: .85,
       fl: { k: .034, ring: [526, 30], wl: 1040 }, mid: 1160, half: 906, wy: 1862, lamps: [[380, 720, 27, .8], [280, 1280, 17, .4], [554, 1290, 17, .4]], eyes: [[1541, 842]], charms: [['charm', 2361, 600]] },
     wizard: { pic: 'wiz', name: 'Wizard', boat: 'Enchanted boat', k: .078, ox: -101, oy: -117.6, hand: [1500, 977], tip: [2618, 184], neck: [1203, 934], head: [1230, 290], seat: [1200, 1400], move: [17, .65, 1, 5], drift: 16, glow: .4,
@@ -103,7 +103,7 @@
     var f = c.fl, q = cut.float, wx = X(c.mid), w = n(c.half * k), wy = c.wy ? Y(c.wy) : 22;
     if (q) {
       out.wlf = n((f.wl - f.ring[1]) * f.k); out.fw = n(q[2] * f.k); out.fh = n((q[1] + q[3] - f.ring[1]) * f.k); out.fl = [n(hand[0] + tip[0] + c.drift), 23];
-      out.float = '<image href="bg/coast-' + (c.file || c.pic) + '-float.webp" x="' + n((q[0] - f.ring[0]) * f.k) + '" y="' + n((q[1] - f.ring[1]) * f.k) + '" width="' + out.fw + '" height="' + n(q[3] * f.k) + '" preserveAspectRatio="none"/>';
+      out.float = '<image href="bg/coast-' + (c.file || c.pic) + '-' + (f.art || 'float') + '.webp" x="' + n((q[0] - f.ring[0]) * f.k) + '" y="' + n((q[1] - f.ring[1]) * f.k) + '" width="' + out.fw + '" height="' + n(q[3] * f.k) + '" preserveAspectRatio="none"/>';
     }
     out.charms = c.charms.map(function (h) { var b = cut[h[0]]; return { at: [n((h[1] - c.hand[0]) * k), n((h[2] - c.hand[1]) * k)], art: '<image href="bg/coast-' + (c.file || c.pic) + '-' + h[0] + '.webp" x="' + n((b[0] - h[1]) * k) + '" y="' + n((b[1] - h[2]) * k) + '" width="' + n(b[2] * k) + '" height="' + n(b[3] * k) + '" preserveAspectRatio="none"/>' + (key === 'pirate' ? '<circle cy="15" r="14" fill="url(#cLamp)" opacity=".7"/>' : ''), len: Math.ceil((b[1] + b[3] - h[2]) * k) + 8 }; });
     out.wl = [wx, wy];

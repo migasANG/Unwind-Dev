@@ -210,23 +210,38 @@
     return colors.music;
   }
   /* ---------- Open Water's default background: each song plays once, then the scene fades to the next ---------- */
-  var CYCLE = ['0', '1', '2', '3', '4', 'coast', 'winter', 'spring', 'summer', 'autumn', 'winter-alt', 'spring-alt', 'summer-alt', 'autumn-alt'].concat(DEMO ? [] : ['pitch', 'prison', 'farm', 'fair']), CYCLE_GAP = 2000;
+  var CYCLE = ['0', '1', '2', '3', '4', 'coast', 'winter', 'spring', 'summer', 'autumn', 'winter-alt', 'spring-alt', 'summer-alt', 'autumn-alt'].concat(DEMO ? [] : ['pitch', 'prison', 'farm', 'fair']), CYCLE_GAP = 1300;
   // The next one in the rotation. Secret backgrounds take part once they are open, and are skipped until then.
-  function nextInCycle() { var i = bgCycle.i, q; do { i = (i + 1) % CYCLE.length; q = secretState(CYCLE[i]); } while (q && !q.open); return i; }
-  // waiting: when the rotation moved on, until the new background is really on screen. Its song only starts then, and Next
-  // Theme does nothing more until then, so list, picture and song can never drift apart.
+  function nextInCycle(from) { var i = from === undefined ? bgCycle.i : from, q; do { i = (i + 1) % CYCLE.length; q = secretState(CYCLE[i]); } while (q && !q.open); return i; }
+  // waiting: when the rotation moved on, until the new background is really on screen. The old song plays on until then and
+  // the new one starts with its picture. Another tap on Next Theme in the meantime simply moves on once more.
   var bgCycle = { i: 0, gapUntil: 0, endAt: 0, waiting: 0 };
+  // The background that was on screen when the game was closed. It waits behind the menu next time, and the first game
+  // with a rotation carries on from it.
+  var cycleFrom = null, bgNotes = false;
+  function noteBackground() { if (!bgNotes || !current) return; var k = activeScene || String(CHAPTERS.indexOf(colors)); if (k === '-1' || k === progress.lastBg) return; progress.lastBg = k; save('unwind.progress2', progress); }
+  function showLastBackground() {
+    var b = progress.lastBg, pal = b && (SEASONS[b] || CHAPTERS[+b]), scene = SEASONS[b] ? b : null; bgNotes = true;
+    if (!pal) { noteBackground(); return; }
+    cycleFrom = b; if (pal === colors && (activeScene || null) === scene) return;
+    applyChapter(pal, sunFor(pal)); applySeason(scene); layout();
+  }
   function cycleWaiting() { return !!bgCycle.waiting && performance.now() - bgCycle.waiting < 8000; }
   function moveCycle(gap) {
     var now = performance.now();
-    bgCycle.i = nextInCycle(); bgCycle.waiting = now; bgCycle.gapUntil = now + gap;
+    bgCycle.i = nextInCycle(); bgCycle.waiting = now; bgCycle.gapUntil = gap ? now + gap : 0;
     $('bNextTheme').classList.add('busy');
     applyBackgroundNow();
   }
   function cycleShown() {
-    bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy');
-    // Fetch the one after it now, so the next change is instant.
-    if (cycleOn()) setTimeout(function () { var n = CYCLE[nextInCycle()]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); }, 300);
+    var tapped = bgCycle.waiting && !bgCycle.gapUntil; bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy');
+    if (tapped && cycleOn()) startCycleSection();
+    fetchAhead();
+  }
+  // The pictures of the next few are fetched now, so a change never has to wait for one. Locked backgrounds are left out.
+  function fetchAhead() {
+    if (!cycleOn()) return;
+    setTimeout(function () { var i = bgCycle.i; for (var k = 0; k < 4; k++) { i = nextInCycle(i); var n = CYCLE[i]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); } }, 200);
   }
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
@@ -245,7 +260,7 @@
       if (wantedTheme() === playingTheme) { musicBar = 0; nextBarAt = ac.currentTime + 0.05; }
     }
   }
-  function resetCycle() { bgCycle.i = 0; bgCycle.gapUntil = 0; bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy'); playingTheme = -1; bgCycle.endAt = performance.now() + M.patternSeconds(CHAPTERS[0].music) * 1000; }
+  function resetCycle() { var from = CYCLE.indexOf(cycleFrom), q = from >= 0 && secretState(CYCLE[from]); cycleFrom = null; bgCycle.i = from >= 0 && (!q || q.open) ? from : 0; bgCycle.gapUntil = 0; bgCycle.waiting = 0; $('bNextTheme').classList.remove('busy'); playingTheme = -1; bgCycle.endAt = performance.now() + M.patternSeconds((SEASONS[CYCLE[bgCycle.i]] || CHAPTERS[+CYCLE[bgCycle.i]]).music) * 1000; setTimeout(fetchAhead, 600); }
   function cycleTick() {
     if (!cycleOn()) return;
     var now = performance.now();
@@ -276,7 +291,7 @@
     if (introMusic) return;
     var want = wantedTheme(), cycling = cycleOn() && audioPrefs.theme === 'auto';
     // Open Water's rotation: silent during the gap, and nothing plays past the end of the song.
-    if (cycling && (bgCycle.gapUntil || (want === playingTheme && musicBar >= M.patternBars(playingTheme)))) return;
+    if (cycling && (bgCycle.gapUntil || (!cycleWaiting() && want === playingTheme && musicBar >= M.patternBars(playingTheme)))) return;
     if (want !== playingTheme) {
       // Fade the old theme out at once, including notes already queued, and start the new one straight away.
       fadeSection();
@@ -1108,8 +1123,11 @@
   }
   // The level after this one, in the order the menu lists them: on through its set, then into the next Boarding Up set
   // (Matchday and Fowl Play stop at the end of their own set). -1 when there is none.
+  // Guiding Light is a fable: Boarding Up itself ends with the set before it, and leads on to the challenges.
+  function boardingKeys() { return BOARDING_SETS.map(function (x) { return x[0]; }).filter(function (k) { return k !== 'light3'; }); }
+  function endOfBoarding(i) { return boardingKeys().indexOf(boardingSet(BOARDING[i])) >= 0 && nextBoarding(i) < 0; }
   function nextBoarding(i) {
-    var key = boardingSet(BOARDING[i]), keys = BOARDING_SETS.map(function (x) { return x[0]; });
+    var key = boardingSet(BOARDING[i]), keys = boardingKeys();
     var order = (keys.indexOf(key) >= 0 ? keys : [key]).reduce(function (o, k) { BOARDING.forEach(function (b, j) { if (boardingSet(b) === k && !b.hidden) o.push(j); }); return o; }, []);
     var at = order.indexOf(i);
     return at >= 0 && at + 1 < order.length ? order[at + 1] : -1;
@@ -3459,7 +3477,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.53', BUILD = '2026.12.31-b115';
+  var VERSION = '0.9.1.54', BUILD = '2026.12.31-b116';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5104,6 +5122,7 @@
     var bg = $('seasonBg');
     bg.hidden = !season;
     if (season && bg.getAttribute('data-season') !== season) { bg.setAttribute('data-season', season); bakeScene(bg, season); }
+    noteBackground();
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
@@ -7348,7 +7367,7 @@
     var lit = Object.keys(progress.done).length, gold = Object.keys(progress.perfect).length, total = allLevelCount();
     if (DEMO) { var lp = lakeProgress(); lit = lp.done; gold = lp.perfect; total = lp.total; }
     var bu = c.coop && coop && coop.room.boarding !== undefined ? coop.room.boarding : -1, owc = c.coop && coop && coop.room.endless;
-    var nextLabel = c.mode === 'poem' ? 'Back to fables' : c.mode === 'challenge' ? (nextChallenge(c.index) >= 0 ? 'Next challenge' : 'Back to challenges') : bu >= 0 ? (nextBoarding(bu) >= 0 ? 'Next level' : 'Back to levels') : owc ? 'Keep drifting' : hasNext ? 'Next level' : nextSet ? 'On to ' + SET_INFO[nextSet].label + ' ' + (1 + (SET_INFO[nextSet].offset || 0)) : c.mode === 'levels' ? 'Onto the Open Waters' : c.mode === 'endless' ? 'Keep drifting' : 'Back to levels';
+    var nextLabel = c.mode === 'poem' ? 'Back to fables' : c.mode === 'challenge' ? (nextChallenge(c.index) >= 0 ? 'Next challenge' : 'Back to challenges') : bu >= 0 ? (nextBoarding(bu) >= 0 ? 'Next level' : endOfBoarding(bu) ? 'Try the challenges' : boardingSet(BOARDING[bu]) === 'light3' ? 'Back to fables' : 'Back to challenges') : owc ? 'Keep drifting' : hasNext ? 'Next level' : nextSet ? 'On to ' + SET_INFO[nextSet].label + ' ' + (1 + (SET_INFO[nextSet].offset || 0)) : c.mode === 'levels' ? 'Onto the Open Waters' : c.mode === 'endless' ? 'Keep drifting' : 'Back to levels';
     var s = sheet(sceneSvg(st.perfect) +
       '<div class="verdict"><h2 class="' + (st.perfect ? 'gold' : '') + '">' + title + '</h2><p>' + line + '</p></div>' + hearts +
       '<div class="stats"><div><b>' + recordText(st.elapsedMs) + '</b><span>Time</span></div><div><b>' + st.launches + '</b><span>Launches</span></div><div><b>' + st.hints + '</b><span>Hints used</span></div></div>' + pbRow +
@@ -7362,7 +7381,7 @@
       } else if (c.mode === 'endless' || owc) openEndless();
       else if (c.mode === 'challenge') { var nc = nextChallenge(c.index); if (nc >= 0) openChallenge(nc); else levelsSheet('extra'); }
       else if (c.mode === 'poem') levelsSheet('poems');
-      else if (bu >= 0) { var nb = nextBoarding(bu); if (nb >= 0) openBoarding(nb); else levelsSheet(CHALLENGE_SETS.some(function (x) { return x[0] === boardingSet(BOARDING[bu]); }) ? 'extra' : boardingSet(BOARDING[bu]) === 'light3' ? 'poems' : 'boarding', false, boardingSet(BOARDING[bu]) === 'light3' ? 'light3' : ''); }
+      else if (bu >= 0) { var nb = nextBoarding(bu); if (nb >= 0) openBoarding(nb); else levelsSheet(endOfBoarding(bu) || CHALLENGE_SETS.some(function (x) { return x[0] === boardingSet(BOARDING[bu]); }) ? 'extra' : boardingSet(BOARDING[bu]) === 'light3' ? 'poems' : 'boarding', false, boardingSet(BOARDING[bu]) === 'light3' ? 'light3' : ''); }
       else levelsSheet();
     };
     s.querySelector('#replayTune').onclick = function () { audio(); playTune(); };
@@ -9229,10 +9248,8 @@
   // Skips straight to the next background and song in Open Water's rotation.
   $('bNextTheme').onclick = function () {
     audio();
-    if (!cycleOn() || cycleWaiting()) return;
-    // The old song stops now; the new one starts with its background, even when two in a row share a song.
-    if (ac && audioPrefs.theme === 'auto') fadeSection();
-    moveCycle(160);
+    if (!cycleOn()) return;
+    nextFade = 900; moveCycle(0);
     track('next_theme', { to: CYCLE[bgCycle.i] });
   };
   $('bHint').onclick = function () {
@@ -9413,7 +9430,7 @@
     compose: function (moves, seed) { return composeTune(moves || tune, seed === undefined ? tuneSeed(current) : seed); },
     hintAge: function () { return performance.now() - hintStart; },
     hintAmt: function () { return lastHintAmt; },
-    win: function () { return null; },
+    win: function () { winSheet(current, { perfect: true, hits: 0, livesLeft: null, elapsedMs: 61000, launches: 20, hints: 0, clean: true, newBest: false }); },
     boarding: function (i) { loadingSync = true; try { openBoarding(i); } finally { loadingSync = false; } },
     poem: function (line) { loadingSync = true; try { openPoem(line, 0); } finally { loadingSync = false; } },
     g2State: function () { return g2 ? JSON.parse(JSON.stringify(g2.G)) : null; },
@@ -9436,6 +9453,7 @@
   var lastGame = progress.lastGame;
   openLevel(SETS[last.set] ? last.set : 'calm', Math.min(last.index || 0, (SETS[last.set] || SETS.calm).length - 1));
   if (lastGame && lastGame.k && lastGame.k !== 'level') { rememberGame(lastGame); resumeLater = !!resumeName(); }
+  showLastBackground();
   // Browsers, especially on phones, only allow sound after a tap, so the first tap starts the music.
   (function () {
     startMenu();

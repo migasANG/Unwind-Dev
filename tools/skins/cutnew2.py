@@ -97,3 +97,4 @@ for k,d_ in META.items():
     if re.search(r'\n    %s: \{ [a-z0-9]+: \['%k,t):t=re.sub(r'\n    %s: \{ [a-z0-9]+: \[[^\n]*?\] \}'%k,lambda _:'\n'+line,t,count=1)
     else:t=t.replace('var ANGLER_CUT = {\n','var ANGLER_CUT = {\n'+line+',\n',1)
 open(p,'w').write(t);print({k:list(v) for k,v in META.items()})
+# The captain fishes with his old anchor (bg/coast-skp-anchor.webp), not the fish of this picture: after a run, put cap.float back to [-28.35, -3.18, 56.06, 73.58].
