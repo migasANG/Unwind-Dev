@@ -72,7 +72,7 @@
     for (var i = 0; i < 90; i++) stars.push([rnd(), rnd() * 0.5, 0.4 + rnd() * 1.3, rnd() * 6]);
     for (var j = 0; j < 140; j++) rain.push([rnd(), rnd(), 0.6 + rnd() * 0.8]);
     // Each film has its own music; the game's theme fades out first and comes back after.
-    var stopMusic = storyMusic(start ? 'glStormPiece' : 'glHomePiece', start ? 0.62 : 0.85, false);
+    var stopMusic = storyMusic(start ? 'glStormPiece' : 'glHomePiece', start ? 0.68 : 0.82, false);
     var finish = function () {
       if (!alive) return; alive = false;
       stopMusic(performance.now() - t0 >= TOTAL - 50);
@@ -340,7 +340,7 @@
     // fish that leap out of the sea now and then, as in the game's intro: [x along the sea, depth 0..1, direction, start in the cycle]
     var FISH = new Path2D('M-11 0 Q-4 -6 7 -3.2 Q11 -2 12 0 Q11 2 7 3.2 Q-4 6 -11 0 Z M-10 0 L-17 -5 L-15.5 0 L-17 5 Z M-1 -4.4 L3 -8 L5 -3.8 Z'), fishes = [[0.12, 0.25, 1, 0], [0.55, 0.15, -1, 3.1], [0.4, 0.55, 1, 6.3], [0.7, 0.4, -1, 9.2], [0.2, 0.7, 1, 12.4], [0.62, 0.8, -1, 14.6]];
     // its music, played again for as long as the message stays open
-    var stopMusic = storyMusic('glMessagePiece', 0.85, true);
+    var stopMusic = storyMusic('glMessagePiece', 1.05, true);
     var finish = function () {
       if (!alive) return; alive = false; el.classList.add('out');
       stopMusic(true);

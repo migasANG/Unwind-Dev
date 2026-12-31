@@ -3,7 +3,7 @@
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen4-brown', 'hen4-white', 'hen2-brown-leg1', 'hen2-brown-leg2', 'hen2-white-leg1', 'hen2-white-leg2'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'yard'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -131,27 +131,8 @@
       for (i = 0; i < 2; i++) o += crate(1144 + i * 73, 184, 72, 68, i % 2);
       o += beam(1132, 171, 168) + crate(1184, 107, 64, 64, true);
       [[1070, 424], [1130, 428], [1215, 427], [1290, 428], [1362, 424]].forEach(function (g, n) { o += tuft(g[0], g[1], 0.55 + (n % 3) * 0.1, n % 2 ? '#6db43c' : '#5aa238'); });
-      /* The animals of the farm. They have all afternoon: they breathe, look about, peck a little and stand still again; only the two small birds go places.
-         Every part that moves has one plain, soft movement, and as few parts move as possible: the farm has to run smoothly on a slow computer too.
-         A timeline is a list: a number is a wait (seconds); [where to, how long] goes there softly. */
-      var routines = 0, soft = function (u) { return 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3); }, track = function (id2, K, t) { return '@keyframes ' + id2 + '{' + K.map(function (e, n) { return (n === K.length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(3) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}'; };
-      // The two hens are from Miguel's character sheet: her feet (tools/skins/cuthens.py) and, above them, her neck in many small steps, from looking up (0) by
-      // standing (4) down to the ground (23), one picture under the other (tools/skins/henposes.py). Measures: [x, y, wide, tall] in the sheet.
-      var HEN = { leg1: [195.67, 420.33, 115.67, 83.67], leg2: [283, 420.33, 100, 72.67] }, HW = 664, HH = 505;
-      var hen = function (x, y, k, who, flip, list, breath, lag) {
-        var S = f(k * 1576) / 10000, id2 = 'fh' + (++routines), t = 0, cur = 4, K = [], to = function (dt, n) { K.push([t + dt, 'translate(0,' + -HH * n + 'px);animation-timing-function:step-end']); }, place = 'transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -S : S) + ' ' + S + ') translate(-279 -499)"';
-        to(0, cur); list.forEach(function (q) { if (!q.length) { t += q; return; } var n = Math.abs(q[0] - cur), d = q[0] > cur ? 1 : -1; for (var i = 1; i <= n; i++) to(q[1] * soft((i - 0.5) / n), cur + i * d); cur = q[0]; t += q[1]; }); to(0, 4);
-        var im = function (l) { var e = HEN[l]; return '<image href="bg/farm-hen2-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; };
-        return '<style>' + track(id2, K, t) + '</style>' + shade(x + (flip ? -k : k), y - 1.5 * k, 34 * k, 5.6 * k, '#2f6a24', 0.4) + shade(x + (flip ? -k : k), y - 1.2 * k, 19 * k, 3.2 * k, '#245a1c', 0.45) + '<g ' + place + '>' + im('leg2') + im('leg1') + '</g>' +
-          '<g class="flive" style="animation:fbreath ' + breath + 's ease-in-out infinite;transform-origin:50% 96%"><g ' + place + '><path class="bx" d="M-8-24H' + (HW - 8) + 'V' + (HH - 24) + 'H-8Z" fill="none"/><svg x="-8" y="-24" width="' + HW + '" height="' + HH + '" viewBox="0 0 ' + HW + ' ' + HH + '" overflow="hidden"><image class="fw" style="animation:' + id2 + ' ' + f(t) + 's linear ' + -lag + 's infinite;transform:translate(0,' + -HH * 4 + 'px)" href="bg/farm-hen4-' + who + '.webp" width="' + HW + '" height="' + HH * 24 + '" preserveAspectRatio="none"/></svg></g></g>';
-      };
-      // A chick: its feet stay where they are; it leans, and its head goes a little further. 1 is the ground, below 0 it looks up.
-      var chick = function (x, y, flip, list, lag) {
-        var id2 = 'fk' + (++routines), t = 0, B = [], N = [], to = function (dt, v) { B.push([t + dt, 'rotate(' + f((flip ? -19 : 19) * v) + 'deg)']); N.push([t + dt, 'translate(' + f(1.6 * v) + 'px,' + f(3.2 * Math.max(0, v)) + 'px) rotate(' + f(38 * v) + 'deg)']); }, cur = 0;
-        to(0, 0); list.forEach(function (q) { if (q.length) { to(0, cur); cur = q[0]; t += q[1]; to(0, cur); } else { to(0, cur); t += q; } }); to(0, 0);
-        var foot2 = function (x2) { return line('M' + x2 + '-8V-.8M' + (x2 - 1.5) + '-.6H' + (x2 + 3.5), '#e08a1e', 2); }, place = 'transform="translate(' + x + ' ' + (y + 0.4) + ') scale(' + (flip ? -0.82 : 0.82) + ' .82)"', run = function (n) { return 'animation:' + n + ' ' + f(t) + 's ease-in-out ' + -lag + 's infinite'; };
-        return '<style>' + track(id2 + 'b', B, t) + track(id2 + 'h', N, t) + '</style>' + shade(x, y, 10.500, 2.600, '#2f6a24', 0.45) + '<g ' + place + '>' + foot2(3) + foot2(-3.5) + '</g><g class="flive" style="' + run(id2 + 'b') + '"><g ' + place + '><path class="bx" d="M-22-40H22V28H-22Z" fill="none"/>' + P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/><g class="fw" style="' + run(id2 + 'h') + ';transform-origin:4px -16px">' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + '</g>' + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"') + '</g></g>';
-      };
+      /* The two small birds of the farm. Every part that moves has one plain, soft movement: the farm has to run smoothly on a slow computer too. */
+      var routines = 0, track = function (id2, K, t) { return '@keyframes ' + id2 + '{' + K.map(function (e, n) { return (n === K.length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(3) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}'; };
       /* The game's own small birds: a couple of hops, a look round, a few pecks, a long rest, and now and then a short flight. Tracks: x (where), z (the shadow),
          y (height, and which way it looks), b (the body), h (the face), e (the eyelid), u (the wings beating), and what is showing: o (wings spread, for
          flying) or c (wings folded, feet down), s (from the side) or f (from the front, for the moment of a turn). */
@@ -201,20 +182,17 @@
         var front = legs + el(-10.2, 0.6, 2.8, 5.8, dk, ' transform="rotate(8 -10.200 .6)"') + el(10.2, 0.6, 2.8, 5.8, dk, ' transform="rotate(-8 10.200 .6)"') + el(0, 0, 10.8, 10.2, color) + el(0, 4.4, 7, 5.2, lt) + [-4.6, 4.6].map(function (ex) { return el(ex, -3.8, 2, 2.3, '#1a1a24') + C(ex + 0.7, -4.7, 0.85, '#fff'); }).join('') + P('M-3.800-1.200Q0-4.400 3.800-1.200L0 .4Z', '#f5a524') + P('M-3.800-1.200L0 .4L3.800-1.200Q1.600 2.600 0 3Q-1.600 2.600-3.800-1.200Z', '#e08a1a');
         return '<g>' + q.css + q.part('x', '<g transform="translate(' + x + ' ' + (y - 1) + ')">' + q.part('z', shade(0, 0, 20 * k, 4.200 * k, dark, 0.45)) + '</g><g transform="translate(' + x + ' ' + y + ')"><g' + (o2.cls ? ' class="' + o2.cls + '"' : '') + '>' + q.part('y', '<g transform="scale(' + -S + ' ' + S + ') translate(0 -14.900)">' + q.part('s', art) + q.part('f', front) + '</g>') + '</g></g>') + '</g>';
       };
-      o += '<style>@keyframes fbreath{0%,100%{transform:none}50%{transform:scale(1.005,1.02) rotate(-.7deg)}}@keyframes fwflap{0%{transform:rotate(60deg) scale(1,.82)}100%{transform:rotate(-38deg) scale(1,.82)}}.scared .bf{opacity:1!important}.scared .bc{opacity:0!important}.scared .bu{animation:fwflap .09s ease-in-out infinite alternate!important}</style>';
+      o += '<style>@keyframes fwflap{0%{transform:rotate(60deg) scale(1,.82)}100%{transform:rotate(-38deg) scale(1,.82)}}.scared .bf{opacity:1!important}.scared .bc{opacity:0!important}.scared .bu{animation:fwflap .09s ease-in-out infinite alternate!important}</style>';
       // The blue one lives on top of the crates; now and then it goes down to the ledge for a look.
       o += hopper(1216, 108.500, 0.72, '#4b8fe0', [['wait', 2], ['look', [2, 1]], ['wait', 1.4], ['hop', -14], ['wait', 1], ['peck', 2], ['wait', 1.6], ['turn'], ['look', [4]], ['hop', 26], ['wait', 1.2], ['fly', 48, 62], ['wait', 1.2], ['look', [1, 2]], ['peck', 3], ['wait', 1.8], ['hop', 8], ['turn'], ['wait', 1.2], ['fly', -54, -62], ['wait', 1.6], ['hop', -14, 0], ['wait', 2]], { step: 8, lift: 4.5, cls: 'fwfright' }, '#4a2a12');
       // Another one on the grass, by the eggs.
       o += hopper(646, 448, 0.8, '#e8743b', [['peck', 3], ['wait', 1.8], ['look', [1, 2]], ['turn'], ['wait', 0.8], ['hop', 40], ['wait', 1.2], ['peck', 2], ['wait', 1.4], ['look', [4, 1]], ['hop', 30], ['peck', 4], ['wait', 2.2], ['turn'], ['look', [2]], ['hop', -30], ['wait', 1.4], ['fly', -40, 0], ['wait', 1.8], ['look', [1]]], { step: 11, lift: 6, lag: 6 }, '#2f6a24');
-      // The hens: she stands, she looks, she picks something up, and she stands again. They never do it at the same moment.
-      o += hen(1462, 426, 0.97, 'white', true, [2.4, [1, 0.6], 1.3, [4, 0.6], 2.2, [22, 1.35], 0.15, [18, 0.38], [23, 0.32], 0.2, [18, 0.38], [23, 0.32], 0.3, [4, 1.5], 3.4, [8, 0.6], 1.2, [4, 0.6], 2.8], 3.9, 8) +
-        hen(1348, 447, 1.080, 'brown', false, [1.6, [22, 1.3], 0.15, [17, 0.4], [23, 0.34], 0.22, [18, 0.36], [23, 0.32], 0.3, [4, 1.5], 3, [2, 0.6], 1.7, [6, 0.7], 1.3, [4, 0.5], 3.2], 3.4, 0) +
-        chick(1424, 465, true, [1.6, [1, 0.4], [0.62, 0.17], [1, 0.15], [0.62, 0.17], [1, 0.15], 0.15, [0, 0.45], 2.1, [-0.3, 0.3], 0.9, [0, 0.35], 1.7], 0) + chick(1452, 458, false, [2.6, [-0.35, 0.35], 1.1, [0, 0.35], 1.4, [1, 0.42], [0.6, 0.18], [1, 0.15], 0.2, [0, 0.5], 1.5], 3) + chick(1488, 468, true, [0.9, [1, 0.42], [0.65, 0.17], [1, 0.15], [0.6, 0.18], [1, 0.15], [0.62, 0.17], [1, 0.15], 0.2, [0.3, 0.35], 0.7, [0, 0.3], 2.9], 5);
-      // The game's own birds on their way across, and feathers that come down after them.
+      // The hens and their chicks live on a little canvas of their own (farm-yard.js); until it is ready, and wherever nothing should move, this picture stands there.
+      o += '<g class="yard"><image href="bg/farm-yard.webp" x="' + FarmYard.box[0] + '" y="' + FarmYard.box[1] + '" width="' + FarmYard.box[2] + '" height="' + FarmYard.box[3] + '" preserveAspectRatio="none"/></g>';
+      // The game's own birds on their way across.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {
         o += '<g class="pbird" style="--fx:2160;animation-duration:' + q[1] + 's;animation-delay:' + (-q[3]) + 's"><g transform="translate(-240 ' + q[2] + ') scale(.6)"><svg width="120" height="110" viewBox="0 0 120 110" overflow="hidden"><image class="pstrip" href="' + photoBirdStrip(q[0]) + '" width="1440" height="110"/></svg></g></g>';
       });
-      o += photoSheet('pfall', port ? 9 : 7, W, H, r, function (x, y, a, b) { return at(x, y + top, 0.5 + a * 0.4, P('M0-18Q9-6 4 12L0 20L-4 12Q-9-6 0-18Z', ['#fff', '#ffc9a4', '#bcdcff'][Math.floor(b * 3)]) + line('M0-10V24', '#b9a58c', 1.6), a * 360); }, '--g:70;animation-duration:46s');
     }
 
     if (name === 'fair') {

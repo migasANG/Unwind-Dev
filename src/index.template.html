@@ -22,7 +22,7 @@ body.dimsun #sun{opacity:.13;box-shadow:none}
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-.lessmove :is(.scenebg .ppan,.ptree,.xvane,.xspin,.xchase,.xray,.xwave,.xbobh,.xflut,.xreach,.xtick,.xlaser,.xglance2,.xband,.xrocket,.xflash,.xglit,.xball,.xaway,.xarm,.xqa,.xqb,.xheld,.xnod,.xblink,.xtail,.xgrip,.xdoze,.glance,.xhop,.xflag,.xrope,.xlamp,.xbeam,.xpool,.fw,.xpeek,.xlook,.xbreathe,.xbob,.xboom){animation:none}.lessmove :is(.fw,.flive){animation:none!important}.lessmove :is(.pitchfx){display:none}
+.lessmove :is(.scenebg .ppan,.ptree,.xvane,.xspin,.xchase,.xray,.xwave,.xbobh,.xflut,.xreach,.xtick,.xlaser,.xglance2,.xband,.xrocket,.xflash,.xglit,.xball,.xaway,.xarm,.xqa,.xqb,.xheld,.xnod,.xblink,.xtail,.xgrip,.xdoze,.glance,.xhop,.xflag,.xrope,.xlamp,.xbeam,.xpool,.fw,.xpeek,.xlook,.xbreathe,.xbob,.xboom){animation:none}.switch:disabled{opacity:.45;cursor:default}.lessmove .fw{animation:none!important}.lowmode .scenebg *,.lowmode .scenebg{animation:none!important}.lessmove :is(.pitchfx){display:none}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -155,7 +155,7 @@ body.season #caption.on{left:50%;right:auto;transform:translateX(-50%);width:max
 .hunt.got{animation:huntgot .75s ease-in both}@keyframes huntgot{30%{transform:translateY(-14px) scale(1.16)}100%{transform:translateY(-34px) scale(.5);opacity:0}}
 .huntsway{transform-origin:0 60px;animation:huntsway 4.6s ease-in-out infinite alternate}@keyframes huntsway{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}.hunttwink{animation:hunttwink 2.3s ease-in-out infinite}.hunttwink.b{animation-delay:-1.2s}@keyframes hunttwink{0%,55%,100%{opacity:.15}75%{opacity:1}}
 .huntpeek{animation:huntpeek 11s ease-in-out infinite}@keyframes huntpeek{0%,42%{transform:translateY(50px)}48%,72%{transform:translateY(-32px)}60%{transform:translateY(-32px) translateX(9px)}78%,100%{transform:translateY(50px)}}
-.hunttail{transform-origin:62px 20px;animation:hunttail 5s ease-in-out infinite}@keyframes hunttail{0%,60%,100%{transform:rotate(0)}66%,78%{transform:rotate(-16deg)}72%,84%{transform:rotate(10deg)}}.hunthead{transform-origin:-10px 10px;animation:hunthead 9s ease-in-out infinite}@keyframes hunthead{0%,55%,100%{transform:translateY(3px)}62%,85%{transform:translateY(-4px) rotate(3deg)}}.huntnap{animation:huntnap 9s step-end infinite}@keyframes huntnap{0%{opacity:1}60%{opacity:0}72%{opacity:1}73.5%{opacity:0}87%{opacity:1}}
+.hunttail{transform-origin:62px 20px;animation:hunttail 5s ease-in-out infinite}@keyframes hunttail{0%,60%,100%{transform:rotate(0)}66%,78%{transform:rotate(-16deg)}72%,84%{transform:rotate(10deg)}}.hunthead{transform-origin:-32px -22px;animation:hunthead 9s ease-in-out infinite}@keyframes hunthead{0%,55%,100%{transform:translateY(3px)}62%,85%{transform:translateY(-4px) rotate(3deg)}}.huntnap{animation:huntnap 9s step-end infinite}@keyframes huntnap{0%{opacity:1}60%{opacity:0}72%{opacity:1}73.5%{opacity:0}87%{opacity:1}}
 .drift{animation:drift 26s ease-in-out infinite alternate}.drift.b{animation-duration:38s}
 .flit{animation:flit 6s ease-in-out infinite alternate;transform-box:fill-box}
 .twinkle{animation:twinkle 2.4s ease-in-out infinite alternate}.twinkle.b{animation-delay:.9s}.twinkle.c{animation-delay:1.6s}

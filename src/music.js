@@ -66,54 +66,54 @@
     o.onended = function () { g.disconnect(); depth.disconnect(); };
   }
   var THEMES = [
-    { id: 'first-light', trim: 1.03, name: 'First Light', mood: 'Rolling felt piano', bpm: 66, beats: 4, style: 'piano',
+    { id: 'first-light', trim: 1.06, name: 'First Light', mood: 'Rolling felt piano', bpm: 66, beats: 4, style: 'piano',
       chords: [[48,55,64,67],[45,52,60,64],[41,48,57,64],[43,50,59,62],[48,55,64,72],[40,52,59,67],[41,48,60,69],[43,50,59,65]],
       melody: [[[0,76],[2,79]],[[1,76],[2.5,72]],[[0,72],[1.5,74],[3,76]],[[2,74]],[[0,79],[1.5,81],[3,79]],[[1,76],[2.5,74]],[[0,72],[2,76]],[[1,74],[3,71]]],
       pent: [60,62,64,67,69,72,74,76,79,81,84] },
-    { id: 'still-water', trim: 1.23, name: 'Still Water', mood: 'Playful wooden kalimba', bpm: 92, beats: 4, style: 'kalimba',
+    { id: 'still-water', trim: 1.19, name: 'Still Water', mood: 'Playful wooden kalimba', bpm: 92, beats: 4, style: 'kalimba',
       chords: [[45,64,69,72],[43,62,67,71],[40,59,64,67],[45,60,64,69],[41,60,65,69],[43,62,67,74],[45,64,72,76],[40,59,67,71]],
       melody: [[[2.5,81]],[[1.5,79],[3.5,83]],[[0.5,79]],[[2,76],[3.5,81]],[[2.5,84]],[[1.5,83],[3.5,79]],[[0.5,84],[2.5,81]],[[2,79]]],
       pent: [57,60,62,64,67,69,72,74,76,79,81] },
-    { id: 'lantern-hour', trim: 1.26, name: 'Lantern Hour', mood: 'Music box waltz', bpm: 112, beats: 3, style: 'waltz',
+    { id: 'lantern-hour', trim: 1.30, name: 'Lantern Hour', mood: 'Music box waltz', bpm: 112, beats: 3, style: 'waltz',
       chords: [[41,57,60,65],[36,55,60,64],[38,57,62,65],[34,53,58,62],[41,57,60,69],[43,55,62,67],[34,53,62,65],[36,55,58,64],[38,57,62,65],[34,53,58,65],[36,55,60,64],[41,57,60,65]],
       melody: [[[0,89],[1,93],[2,96]],[[0,94],[1.5,91],[2,88]],[[0,86],[1,89],[2,93]],[[0,91],[1.5,86],[2,82]],[[0,93],[1,96],[2,98]],[[0,94],[1.5,91],[2,86]],[[0,89],[1,86],[2,82]],[[0,84],[2,88]],[[0,86],[1,89],[2,93]],[[0,91],[1.5,89],[2,86]],[[0,88],[1,91],[2,94]],[[0,93],[2,89]]],
       pent: [53,57,60,62,65,67,69,72,74,77,79] },
-    { id: 'night-swim', trim: 0.7, name: 'Night Swim', mood: 'Slow, dreamy electric piano', bpm: 46, beats: 4, style: 'dream',
+    { id: 'night-swim', trim: 0.78, name: 'Night Swim', mood: 'Slow, dreamy electric piano', bpm: 46, beats: 4, style: 'dream',
       chords: [[38,57,60,65],[43,58,62,65],[36,55,58,64],[41,57,60,64],[34,53,57,62],[43,53,59,62],[36,52,55,62],[33,55,60,64]],
       melody: [[[1,69]],[[2,70],[3,67]],[[1.5,64]],[[0.5,65],[3,69]],[[1,62]],[[2,65],[3,62]],[[1,64]],[[0,61],[2.5,57]]],
       pent: [50,53,55,57,60,62,65,67,69,72,74] },
-    { id: 'snowfall', trim: 2.05, name: 'Snowfall', mood: 'Winter: a tiptoeing celesta dance', bpm: 76, beats: 4, style: 'snow',
+    { id: 'snowfall', trim: 1.30, name: 'Snowfall', mood: 'Winter: a tiptoeing celesta dance', bpm: 76, beats: 4, style: 'snow',
       chords: [[40,47,55,59],[40,47,55,59],[45,52,57,60],[47,54,59,63],[40,47,55,59],[36,48,55,60],[33,45,57,60],[35,47,54,59]],
       melody: [[[0,71],[0.5,71],[1,67],[1.5,71],[2,64],[3,66],[3.5,67]],[[0,69],[0.5,67],[1,66],[1.5,63],[2,64]],[[0,72],[0.5,72],[1,69],[1.5,72],[2,64],[3,67],[3.5,69]],[[0,71],[0.5,69],[1,67],[1.5,66],[2,63],[3,66]],[[0,71],[0.5,71],[1,67],[1.5,71],[2,76],[3,74],[3.5,72]],[[0,71],[0.5,72],[1,74],[1.5,72],[2,67],[3,64]],[[0,69],[0.5,72],[1,76],[1.5,72],[2,69],[3,66],[3.5,67]],[[0,66],[0.5,63],[1,59],[2,64]]],
       pent: [52,55,57,59,62,64,67,69,71,74,76] },
-    { id: 'meadow', trim: 1.41, name: 'Meadow', mood: 'Spring: a cheerful ukulele and a whistled tune', bpm: 104, beats: 4, style: 'meadow',
+    { id: 'meadow', trim: 1.32, name: 'Meadow', mood: 'Spring: a cheerful ukulele and a whistled tune', bpm: 104, beats: 4, style: 'meadow',
       chords: [[43,67,71,74],[40,67,71,76],[36,67,72,76],[38,66,69,74],[43,67,71,74],[47,66,71,74],[36,67,72,76],[38,66,72,74]],
       melody: [[[0,79],[1,83],[1.5,81],[2,79]],[[0.5,76],[1,79],[2,83]],[[0,84],[1,83],[1.5,81],[2.5,79]],[[0,78],[1,81],[2,86]],[[0,83],[0.5,86],[1,88],[2,86],[3,83]],[[0.5,79],[1,83],[2,81]],[[0,84],[0.5,83],[1,81],[1.5,79],[2,76]],[[0,78],[1,81],[2,79]]],
       pent: [55,57,59,62,64,67,69,71,74,76,79] },
-    { id: 'sandbar', trim: 1.24, name: 'Sandbar', mood: 'Summer: lazy bossa guitar', bpm: 92, beats: 4, style: 'bossa',
+    { id: 'sandbar', trim: 1.19, name: 'Sandbar', mood: 'Summer: lazy bossa guitar', bpm: 92, beats: 4, style: 'bossa',
       chords: [[38,57,62,66],[38,57,61,66],[40,59,62,67],[45,55,61,66],[38,57,62,66],[35,54,62,66],[40,55,62,67],[45,55,61,64]],
       melody: [[[1.5,74],[3,78]],[[0.5,76],[2,73]],[[1,71],[2.5,74]],[[0,73],[1.5,69]],[[1.5,78],[3,81]],[[0.5,78],[2,74]],[[1,76],[2.5,79]],[[0,76],[2,73]]],
       pent: [50,52,54,57,59,62,64,66,69,71,74] },
-    { id: 'amber-leaves', trim: 0.8, name: 'Amber Leaves', mood: 'Autumn: warm cello and a slow waltz', bpm: 74, beats: 3, style: 'amber',
+    { id: 'amber-leaves', trim: 0.79, name: 'Amber Leaves', mood: 'Autumn: warm cello and a slow waltz', bpm: 74, beats: 3, style: 'amber',
       chords: [[33,52,57,60],[29,53,57,60],[36,52,55,60],[28,52,56,59],[33,52,60,64],[38,53,57,62],[35,50,56,59],[28,52,56,62]],
       melody: [[[0,64],[1,69],[2,72]],[[0,69],[2,65]],[[0,67],[1,72],[2,76]],[[0,71],[2,68]],[[0,69],[1,72],[2,76]],[[0,74],[2,69]],[[0,68],[1,71],[2,74]],[[0,71],[1,68],[2,64]]],
       pent: [45,48,50,52,55,57,60,62,64,67,69] },
-    { id: 'high-sun', trim: 1.55, name: 'High Sun', mood: 'Noon: sunny vibraphone and soft guitar', bpm: 100, beats: 4, style: 'noon',
+    { id: 'high-sun', trim: 1.41, name: 'High Sun', mood: 'Noon: sunny vibraphone and soft guitar', bpm: 100, beats: 4, style: 'noon',
       chords: [[48,64,67,72],[45,60,64,69],[41,60,65,69],[43,59,62,67],[48,64,67,72],[40,59,64,67],[41,57,60,65],[43,55,59,65],[45,60,64,72],[41,57,65,69],[38,57,62,65],[43,55,62,71]],
       melody: [[[0,76],[1,79],[2.5,84]],[[0.5,81],[2,79]],[[0,77],[1,81],[2,84],[3,81]],[[0,79],[2,74]],[[0,76],[1.5,79],[3,84]],[[0.5,83],[2,79]],[[0,77],[1.5,76],[3,74]],[[0,74],[1,77],[2,79]],[[0,81],[1.5,84],[3,88]],[[0.5,84],[2,81]],[[0,77],[1,81],[2.5,77]],[[0,79],[1.5,74],[3,71]]],
       pent: [60,62,64,67,69,72,74,76,79,81,84] },
     // The lighthouse at night: a very slow, warm piano over a soft low pad, with lots of space, and now and then a far-off
     // bell, like the lighthouse keeping watch.
-    { id: 'moonlit-coast', trim: 0.89, name: 'Moonlit Coast', mood: 'The lighthouse at night: slow, warm piano over the sea', bpm: 54, beats: 4, style: 'coast',
+    { id: 'moonlit-coast', trim: 1.01, name: 'Moonlit Coast', mood: 'The lighthouse at night: slow, warm piano over the sea', bpm: 54, beats: 4, style: 'coast',
       chords: [[38,57,61,66],[35,57,62,66],[31,54,59,62],[33,52,57,62],[42,57,61,64],[43,54,57,62],[40,54,59,62],[45,52,57,61]],
       melody: [[[0,76],[1,78],[2.5,81]],[[0,78],[2,74]],[[0,79],[2,78]],[[0,76],[2.5,74]],[[0,76],[1,78],[2.5,83]],[[0,81],[2,78]],[[0,79],[1.5,78],[3,76]],[[0,73],[2,76]]],
       pent: [50,52,54,57,59,62,64,66,69,71,74] },
     // The painted alternatives and the challenges' own scenes each have a song too.
-    { id: 'frozen-lake', trim: 1.05, name: 'Frozen Lake', mood: 'Winter lake: a slow skating waltz on harp and celesta', bpm: 96, beats: 3, style: 'skate',
+    { id: 'frozen-lake', trim: 1.06, name: 'Frozen Lake', mood: 'Winter lake: a slow skating waltz on harp and celesta', bpm: 96, beats: 3, style: 'skate',
       chords: [[43,59,62,67],[40,55,59,64],[36,55,60,64],[38,54,57,62],[43,59,62,67],[47,54,59,62],[45,52,57,60],[38,54,60,62]],
       melody: [[[0,74],[2,79]],[[0,76],[1,79],[2,83]],[[0,84],[2,79]],[[0,78],[1,81],[2,78]],[[0,83],[2,86]],[[0,86],[1,83],[2,78]],[[0,84],[1,81],[2,76]],[[0,78],[1,76],[2,74]]],
       pent: [55,57,59,62,64,67,69,71,74,76,79] },
-    { id: 'cherry-brook', trim: 1.86, name: 'Cherry Brook', mood: 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom', bpm: 80, beats: 4, style: 'brook', form: 'AABA', with: ['nylon', 'flute', 'upright', 'folkharp'],
+    { id: 'cherry-brook', trim: 2.03, name: 'Cherry Brook', mood: 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom', bpm: 80, beats: 4, style: 'brook', form: 'AABA', with: ['nylon', 'flute', 'upright', 'folkharp'],
       chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]], melody: [[[0,74],[1.5,76],[2,79]],[[0,79],[1,76],[2,74]],[[0,76],[1.5,74],[2,72]],[[0,69],[2,71]],[[0,74],[1.5,76],[2,79]],[[0,79],[1.5,76],[2,74]],[[0,72],[1,74],[2,76]],[[0,74]]],
       parts: {
         A: { chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]],
@@ -121,11 +121,11 @@
         B: { chords: [[40,59,64,67],[47,59,62,66],[48,60,64,67],[43,59,62,67],[45,57,60,64],[40,59,64,67],[48,60,64,67],[38,57,60,66]],
           melody: [[[0,71],[1,74],[2,76]],[[0,74],[2,71]],[[0,72],[1,74],[2,76]],[[0,74],[2,71]],[[0,72],[1.5,71],[2,69]],[[0,71],[2,67]],[[0,72],[1,74],[2,76]],[[0,74]]] } },
       pent: [55,57,59,62,64,67,69,71,74,76,79] },
-    { id: 'sea-breeze', trim: 1.36, name: 'Sea Breeze', mood: 'Summer cliffs: easy fingerpicked guitar and vibraphone', bpm: 88, beats: 4, style: 'breeze',
+    { id: 'sea-breeze', trim: 1.33, name: 'Sea Breeze', mood: 'Summer cliffs: easy fingerpicked guitar and vibraphone', bpm: 88, beats: 4, style: 'breeze',
       chords: [[45,57,61,64],[40,56,59,64],[42,57,61,66],[38,57,62,66],[45,61,64,69],[49,56,61,64],[38,57,62,66],[40,56,62,64]],
       melody: [[[0,76],[1,73],[2,76],[3,81]],[[0.5,80],[2,76]],[[0,78],[1.5,81],[3,85]],[[0.5,83],[2,81]],[[0,85],[1,83],[2,81],[3,76]],[[0.5,80],[2,85]],[[0,86],[1.5,83],[3,81]],[[0,80],[2,83]]],
       pent: [57,59,61,64,66,69,71,73,76,78,81] },
-    { id: 'harvest-road', trim: 1.72, name: 'Harvest Road', mood: 'Autumn hills: a mellow clarinet, an old piano, a double bass and a soft horn, as the leaves come down', bpm: 86, beats: 4, style: 'leaves', form: 'IAABA', with: ['clar', 'kawai', 'upright', 'horn'],
+    { id: 'harvest-road', trim: 1.89, name: 'Harvest Road', mood: 'Autumn hills: a mellow clarinet, an old piano, a double bass and a soft horn, as the leaves come down', bpm: 86, beats: 4, style: 'leaves', form: 'IAABA', with: ['clar', 'kawai', 'upright', 'horn'],
       chords: [[39,58,62,67],[38,57,60,65],[36,58,63,67],[41,58,63,67],[34,57,62,65],[43,58,62,65],[36,58,63,67],[34,58,62,67]], melody: [[[0.5,77],[1,79],[1.5,77],[2,74]],[[0,72],[1.5,69],[2,72]],[[0.5,75],[1,77],[1.5,75],[2,72]],[[0,70],[1.5,69],[2,67]],[[0.5,69],[1,72],[1.5,74],[2,77]],[[0,74],[1.5,70],[2,67]],[[0.5,67],[1,70],[1.5,72],[2,75],[3.5,69]],[[0,70]]],
       parts: {
         I: { chords: [[39,58,62,67],[38,57,60,65],[36,58,63,67],[41,57,63,67]],
@@ -135,7 +135,7 @@
         B: { chords: [[43,58,62,65],[36,58,62,64],[41,57,60,64],[34,57,62,65],[39,58,60,67],[45,55,61,64],[38,57,60,65],[41,58,63,67]],
           melody: [[[0,74],[1.5,72],[2,70]],[[0,72],[1.5,70],[2,76]],[[0,69],[1,72],[2,76]],[[0,74],[2,69]],[[0,70],[1.5,72],[2,75]],[[0,73],[2,76]],[[0,77],[1.5,74],[2,69]],[[0,70],[1,72],[2,75],[3,77]]] } },
       pent: [58,60,62,65,67,70,72,74,77,79,82] },
-    { id: 'kick-off', trim: 0.53, name: 'Kick-Off', mood: 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along', bpm: 104, beats: 4, style: 'match', form: 'AABA', with: ['tpt', 'alto', 'tenor', 'bone', 'sousa', 'rockkit', 'fans'],
+    { id: 'kick-off', trim: 0.60, name: 'Kick-Off', mood: 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along', bpm: 104, beats: 4, style: 'match', form: 'AABA', with: ['tpt', 'alto', 'tenor', 'bone', 'sousa', 'rockkit', 'fans'],
       chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]], melody: [[[0,67],[0.5,72],[1,72],[1.5,74],[2,76]],[[0,76],[0.5,74],[1,72],[2,69]],[[0,74],[0.5,74],[1,77],[1.5,76],[2,74]],[[0,71],[1,74],[2,79]],[[0,79],[1,76],[1.5,77],[2,79]],[[0,81],[1,79],[2,76]],[[0,77],[0.5,76],[1,74],[1.5,72],[2,71],[3,74]],[[0,72]]],
       parts: {
         A: { chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]],
@@ -143,7 +143,7 @@
         B: { chords: [[41,60,65,69],[48,60,64,67],[38,57,62,65],[45,60,64,69],[41,60,65,69],[48,60,64,67],[38,57,60,66],[43,59,62,65]],
           melody: [[[0,81],[1.5,79],[2,77]],[[0,79],[1.5,76],[2,72]],[[0,77],[1.5,76],[2,74]],[[0,76],[2,72]],[[0,81],[1.5,79],[2,77]],[[0,79],[1,77],[2,76]],[[0,74],[1,76],[2,78]],[[0,79],[2,77]]] } },
       pent: [60,62,64,67,69,72,74,76,79,81,84] },
-    { id: 'barnyard-hop', trim: 1.12, name: 'Barnyard Hop', mood: 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back', bpm: 92, beats: 4, style: 'barn', form: 'AABA', with: ['guitar', 'bass', 'harmonica', 'whistle', 'kit'],
+    { id: 'barnyard-hop', trim: 1.04, name: 'Barnyard Hop', mood: 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back', bpm: 92, beats: 4, style: 'barn', form: 'AABA', with: ['guitar', 'bass', 'harmonica', 'whistle', 'kit'],
       chords: [[41,60,65,69],[38,57,62,65],[46,58,62,65],[48,58,60,64],[41,60,65,69],[38,57,62,65],[43,58,62,67],[41,60,65,69]], melody: [[[0,72],[1,77],[1.66,76],[2,74]],[[0,72],[2,69]],[[0,70],[1,74],[2,72]],[[0,67],[2,72]],[[0,72],[1,77],[1.66,79],[2,81]],[[0,79],[1,77],[2,74]],[[0,74],[1,72],[2,70],[3,67]],[[0,69],[2,65]]],
       parts: {
         A: { chords: [[41,60,65,69],[38,57,62,65],[46,58,62,65],[48,58,60,64],[41,60,65,69],[38,57,62,65],[43,58,62,67],[41,60,65,69]],
@@ -163,7 +163,7 @@
         B: { chords: [[43,53,58,62],[38,53,60,64],[39,55,58,62],[45,55,61,64],[43,53,58,62],[38,53,60,64],[46,57,62,65],[45,55,61,64]],
           melody: [[[0,70],[1.5,69],[2,67]],[[0,69],[1.5,67],[2,65]],[[0,67],[1,70],[2,74]],[[0,73],[2,69]],[[0,74],[1.5,72],[2,70]],[[0,69],[1.5,72],[2,74]],[[0,77],[1.5,74],[2,70]],[[0,69],[1,73],[2,76]]] } },
       pent: [50,53,55,57,60,62,65,67,69,72,74] },
-    { id: 'carousel', trim: 1, name: 'Carousel', mood: 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine', bpm: 118, beats: 3, style: 'carousel', form: 'AABA', with: ['accordion', 'clarinet', 'glock', 'tuba', 'guitar', 'kit'],
+    { id: 'carousel', trim: 0.89, name: 'Carousel', mood: 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine', bpm: 118, beats: 3, style: 'carousel', form: 'AABA', with: ['accordion', 'clarinet', 'glock', 'tuba', 'guitar', 'kit'],
       chords: [[48,59,64,67],[45,60,64,67],[41,57,60,64],[43,59,62,65],[45,60,64,69],[38,57,60,65],[43,59,62,67],[43,59,62,65]], melody: [[[0,79],[1,76],[2,79]],[[0,84],[2,79]],[[0,81],[1,77],[2,81]],[[0,79],[2,74]],[[0,76],[1,81],[2,84]],[[0,81],[1,77],[2,74]],[[0,79],[1,83],[2,79]],[[0,77],[2,74]]],
       parts: {
         A: { chords: [[48,59,64,67],[45,60,64,67],[41,57,60,64],[43,59,62,65],[45,60,64,69],[38,57,60,65],[43,59,62,67],[43,59,62,65]],
@@ -344,7 +344,10 @@
   function kitOf(ctx) { var k = kit && kit.get(ctx); if (!k) { k = { str: {}, rooms: kit ? new WeakMap() : null }; if (kit) kit.set(ctx, k); } return k; }
   function dice(seed) { var x = seed | 0 || 1; return function () { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
   // The same bus, with a soft room around it: a short, dark echo made once for each song.
+  // On a slow device the song does without that echo, which is the dearest part of it.
+  var light = false;
   function room(ctx, dest, wet) {
+    if (light) return dest;
     var k = kitOf(ctx), r = k.rooms && k.rooms.get(dest); if (r) return r;
     if (!k.ir) { var n = Math.round(ctx.sampleRate * 1.7), b = k.ir = ctx.createBuffer(2, n, ctx.sampleRate); for (var c = 0; c < 2; c++) { var d = b.getChannelData(c), q = dice(5 + c * 91), lp = 0; for (var i = 0; i < n; i++) { var u = i / n; lp += (q() * 2 - 1 - lp) * (0.34 - 0.27 * u); d[i] = lp * Math.pow(1 - u, 3.2) * (i < 700 ? i / 700 : 1); } } }
     var inp = ctx.createGain(), send = ctx.createGain(), v = ctx.createConvolver(); v.buffer = k.ir; send.gain.value = wet; inp.connect(dest); inp.connect(send); send.connect(v); v.connect(dest);
@@ -353,7 +356,7 @@
   // Nobody plays like a clock: every note comes a hair early or late (t, seconds) and a little softer or louder (v).
   function human(seed, loose) { var q = dice(seed * 7919 + 17); q(); q(); return { t: function () { return (q() - 0.5) * 2 * loose + loose; }, v: function () { return 0.9 + 0.2 * q(); } }; }
   function under(m, chord) { var best = m - 3, i; for (i = 3; i < 10; i++) if (chord.some(function (c) { return (m - i - c) % 12 === 0; })) { best = m - i; break; } return best; }
-  var FANS = 0.69;   // how loud the fans of Matchday are next to the band
+  var FANS = 0.42;   // how loud the fans of Matchday are next to the band
   Object.assign(bars, {
     match: function (ctx, dest, th, chord, melody, t, beat, len, S) {
       // A street band on its way to the ground, in no hurry, and the fans around it. The alto sax has the tune first, then the trumpets take it, with
@@ -428,11 +431,11 @@
       var L = lengths(melody, 4, 2.4);
       if (B) {
         // The piano has the tune now, with a low note here and there; the horn only holds the harmony.
-        press(chord, S.k % 2 ? 0.5 : 0, 0.05); melody.forEach(function (n, i) { key(n[1], n[0], 0.2 * (n[0] % 1 ? 0.8 : 1)); if (i === 0) key(chord.slice(1).map(function (m) { while (m > n[1] - 3) m -= 12; while (m <= n[1] - 15) m += 12; return m; }).sort(function (a, b) { return b - a; })[0], n[0], 0.075); });
+        press(chord, S.k % 2 ? 0.5 : 0, 0.07); press(chord, 2.5, 0.065); melody.forEach(function (n, i) { key(n[1], n[0], 0.2 * (n[0] % 1 ? 0.8 : 1)); if (i === 0) key(chord.slice(1).map(function (m) { while (m > n[1] - 3) m -= 12; while (m <= n[1] - 15) m += 12; return m; }).sort(function (a, b) { return b - a; })[0], n[0], 0.075); });
         blow('horn', chord[1], 0, 3.7, 0.055, { a: 0.35, r: 0.4, pan: 0.32, vib: 0 }); if (S.k === 3) [[2.5, 65], [3, 67], [3.5, 69]].forEach(function (q, i) { blow('clar', q[1], q[0], i > 1 ? 0.5 : 0.45, 0.085); }); return;
       }
-      if (two) { press(chord, 0, 0.07); press(two, 2, 0.06); } else if (S.k % 2) { press(chord, 0, 0.07); press(chord, 2.5, 0.05); } else { press(chord, 0.5, 0.06); if (!end) press(chord, 3, 0.045); }
-      melody.forEach(function (n, i) { blow('clar', n[1] - 12, n[0], L[i] * (i === melody.length - 1 ? 0.88 : 1.01), 0.2 * (n[0] % 1 ? 0.92 : 1)); });
+      if (two) { press(chord, 0, 0.085); press(two, 2, 0.085); } else if (S.k % 2) { press(chord, 0, 0.085); press(chord, 2.5, 0.08); } else { press(chord, 0.5, 0.085); if (!end) press(chord, 3, 0.08); }
+      melody.forEach(function (n, i) { blow('clar', n[1] - 12, n[0], L[i] * (i === melody.length - 1 ? 0.88 : 1.01), 0.165 * (n[0] % 1 ? 0.96 : 1)); });
       // Where the clarinet takes a breath, two or three leaves fall from the top of the piano.
       if (S.k % 4 === 3 && !end) [[2.5, 79], [3, 77], [3.5, 74]].forEach(function (q, i) { key(q[1], q[0], 0.07 - i * 0.008); }); if (end) [[1.5, 74], [2, 72], [2.5, 69], [3, 67]].forEach(function (q, i) { key(q[1], q[0], 0.085 - i * 0.008); });
       // The second time the piano sometimes answers from above.
@@ -545,8 +548,36 @@
   // Songs with a form (letters, one for each part) are played through once: patternBars is their whole length.
   function patternBars(themeIndex) { var th = THEMES[themeIndex]; return th.form ? th.form.split('').reduce(function (n, k) { return n + th.parts[k].chords.length; }, 0) : th.chords.length * 3; }
   function patternSeconds(themeIndex) { var th = THEMES[themeIndex]; return patternBars(themeIndex) * th.beats * 60 / th.bpm; }
+  // Every song has a list with one number for each of its bars (dB): how far a hand on the fader moves there, so that no part jumps out and none gets lost,
+  // and all songs are equally loud. tools/sounds/ride.js listens to the songs and writes the lists.
+  var RIDE = {
+    'first-light': [0,-1.5,-1.5,0.5,-1.5,0,0,0,2,2,2,2,1.5,2,2,2,-0.5,-1.5,-1.5,0.5,-1.5,0,0,1],
+    'still-water': [0.5,-0.5,0.5,-0.5,0.5,-0.5,-0.5,0.5,1,1,1.5,0.5,1.5,1,1.5,1.5,0.5,-0.5,0.5,-0.5,0.5,-0.5,-1,-1.5],
+    'lantern-hour': [-0.5,0,0,0.5,-1,-0.5,0.5,1,-0.5,0,-0.5,0.5,3.5,1.5,3.5,3.5,2.5,3,4,3.5,3,3.5,3.5,2.5,-2,0,-0.5,0.5,-2.5,0,0.5,1.5,0,0,0,-3.5],
+    'night-swim': [0,-1,0,-0.5,1,-0.5,0.5,0,0.5,0,1,0,1,0,1,1,0,-1,0,-0.5,1,-1,0.5,1.5],
+    'snowfall': [2.5,3,2.5,2.5,2.5,3,1.5,4.5,8.5,9.5,6.5,9,9,8,9.5,7,1.5,3.5,1.5,3,1.5,3.5,2,-2.5],
+    'meadow': [-0.5,0,-1.5,-0.5,-2,0,-1,-0.5,6,5,5,5,5,4.5,5.5,5,-1.5,0,-1.5,-0.5,-2,0,-1,-3.5],
+    'sandbar': [0.5,0.5,0,0.5,0.5,0.5,0,0,2.5,2,2,1.5,2.5,2.5,2,2,0.5,0.5,0.5,0,0.5,0.5,0,-1.5],
+    'amber-leaves': [-0.5,-0.5,-0.5,0,-0.5,-1,-0.5,0,3,4,3,4,3.5,2.5,3,4,-0.5,-0.5,-0.5,-0.5,-0.5,-1,-0.5,1.5],
+    'high-sun': [0,0,-1.5,1,0,0.5,-0.5,-0.5,-0.5,1,-0.5,-0.5,5.5,4,5,4.5,4,5,4.5,4.5,4.5,5,5,4.5,-2.5,1,-1.5,1.5,-1,0.5,-0.5,-0.5,-0.5,0.5,-0.5,-3.5],
+    'moonlit-coast': [-1,0,1,0.5,-1,-1,-1,-1,1.5,2,3,2.5,0.5,0.5,1,0,-1,0,1,0.5,-1,-1,-1,1.5],
+    'frozen-lake': [0,-1,0,-1,0,-1.5,-1,-0.5,2.5,2,2,1.5,2,1.5,1.5,1.5,0,-1,0,-1,0,-1.5,-1,-2],
+    'cherry-brook': [1,-0.5,0,-0.5,0.5,0,0,1.5,0.5,-0.5,0,-1,0,0,-0.5,0.5,-0.5,1.5,0,2,1,0,0,3,0,-1,-0.5,-1,0.5,0,-0.5,-1],
+    'sea-breeze': [-1,0.5,-1,0,-1.5,0,-0.5,0.5,2.5,2,2,2,2,1.5,2,2.5,-1.5,0.5,-0.5,0.5,-2,0,-0.5,-2.5],
+    'harvest-road': [4.5,2,4.5,2,0.5,-1.5,0,-0.5,-0.5,-0.5,0.5,0,0.5,-2,0,-1,-1,-0.5,0,-0.5,1.5,1,1,1,1,1.5,0,0.5,0,-2,0,-0.5,-0.5,-1,0.5,1],
+    'kick-off': [1.5,1,1,-3,1,1,1,-1,0.5,2.5,1.5,-2.5,1,1,1.5,-2.5,1,0,2.5,1,0,-2.5,2,-2.5,2,1.5,2.5,-2.5,1,1.5,2,-4],
+    'barnyard-hop': [-0.5,0.5,0,-0.5,-0.5,0,0.5,0,-0.5,0.5,0,-0.5,-0.5,0,0.5,0,1,0,0.5,0,0.5,0,0,-0.5,-0.5,0.5,0,-0.5,-0.5,0,0.5,-0.5],
+    'searchlight': [3.5,3.5,4,1,-1.5,-1,0.5,-0.5,-1,0,-0.5,-1.5,-1,-1,-0.5,-0.5,-0.5,-0.5,0,-1.5,4,3.5,4,3.5,2.5,4,3.5,1,-1,-0.5,-0.5,-1.5,-1,-0.5,-1,-2,3.5,3.5,4,1,-2.5,-1,-0.5,-0.5,-2.5,-0.5,-1,-4],
+    'carousel': [0.5,0,0,0.5,0,0.5,0,1.5,0,-0.5,0,0,0,0,0,1,0,-0.5,0,0,0,0,-0.5,-0.5,0.5,-0.5,0,0,0,0,0,-1] };
+  function ride(dest, th, bar, t) {
+    var list = RIDE[th.id]; if (!list || !dest.gain) return;
+    if (dest.unwindBase === undefined) dest.unwindBase = dest.gain.value;
+    var v = dest.unwindBase * Math.pow(10, list[bar % list.length] / 20);
+    if (dest.unwindRide) dest.gain.setTargetAtTime(v, t, 0.1); else { dest.unwindRide = true; dest.gain.setValueAtTime(v, t); }
+  }
   function scheduleBar(ctx, dest, themeIndex, bar, t) {
     var th = THEMES[themeIndex], beat = 60 / th.bpm, len = th.beats * beat;
+    ride(dest, th, bar, t);
     if (th.form) {
       var all = patternBars(themeIndex), at = bar % all, k = at, n = 0; while (k >= th.parts[th.form[n]].chords.length) { k -= th.parts[th.form[n]].chords.length; n++; }
       var part = th.parts[th.form[n]], more = part.chords[(k + 1) % part.chords.length];
@@ -722,5 +753,5 @@
       o.onended = function () { g.disconnect(); depth.disconnect(); };
     });
   }
-  return { prepare: prepare, need: need, keepOnly: keepOnly, patternBars: patternBars, patternSeconds: patternSeconds, redCardSound: redCardSound, igniteSound: igniteSound, springSound: springSound, windSound: windSound, freezeSound: freezeSound, crackSound: crackSound, fireSound: fireSound, buzzSound: buzzSound, VICTORIES: VICTORIES, timeUp: timeUp, tick: tick, victory: victory, THEMES: THEMES, hz: hz, note: note, scheduleBar: scheduleBar, introPiece: introPiece, glStormPiece: glStormPiece, glHomePiece: glHomePiece, glMessagePiece: glMessagePiece };
+  return { RIDE: RIDE, setLight: function (v) { light = v; }, prepare: prepare, need: need, keepOnly: keepOnly, patternBars: patternBars, patternSeconds: patternSeconds, redCardSound: redCardSound, igniteSound: igniteSound, springSound: springSound, windSound: windSound, freezeSound: freezeSound, crackSound: crackSound, fireSound: fireSound, buzzSound: buzzSound, VICTORIES: VICTORIES, timeUp: timeUp, tick: tick, victory: victory, THEMES: THEMES, hz: hz, note: note, scheduleBar: scheduleBar, introPiece: introPiece, glStormPiece: glStormPiece, glHomePiece: glHomePiece, glMessagePiece: glMessagePiece };
 });

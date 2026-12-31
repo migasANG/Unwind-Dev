@@ -147,7 +147,9 @@
   // followMatch: the same for Matchday's tacklers. It starts as the other one was.
   var playPrefs = load('unwind.play', { follow: true });
   if (playPrefs.followMatch === undefined) playPrefs.followMatch = playPrefs.follow;
-  function applyMotion() { reduced = !!playPrefs.less; document.documentElement.classList.toggle('lessmove', reduced); }
+  // Low devices mode: everything Less movement does, and more: still backgrounds in one piece, a lighter board, no spare effects, nothing fetched ahead.
+  var low = false;
+  function applyMotion() { low = !!playPrefs.low; reduced = low || !!playPrefs.less; M.setLight(low); document.documentElement.classList.toggle('lessmove', reduced); document.documentElement.classList.toggle('lowmode', low); }
   applyMotion();
   var events = load('unwind.events', []);
 
@@ -240,7 +242,7 @@
   // The pictures of the next few are fetched now, so a change never has to wait for one. Locked backgrounds are left out.
   function fetchAhead() {
     if (!cycleOn()) return;
-    setTimeout(function () { var i = bgCycle.i; for (var k = 0; k < 4; k++) { i = nextInCycle(i); var n = CYCLE[i]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); if (k < 2 && ac && audioPrefs.music && audioPrefs.theme === 'auto') M.need(ac, themeOf(n)); } }, 200);
+    setTimeout(function () { var i = bgCycle.i; for (var k = 0; k < (low ? 1 : 4); k++) { i = nextInCycle(i); var n = CYCLE[i]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); if (k < 2 && ac && audioPrefs.music && audioPrefs.theme === 'auto') M.need(ac, themeOf(n)); } }, 200);
   }
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
@@ -671,7 +673,7 @@
     c.remove();
   }
   function commitBackground(ask, fresh, next) {
-    BG_FADE = nextFade; nextFade = 1400;
+    BG_FADE = low ? 120 : nextFade; nextFade = 1400;
     document.documentElement.style.setProperty('--bgfade', (BG_FADE / 1000) + 's');
     var old = $('seasonBg'), sun = $('sun'), board = $('board'), sunWasOn = !sun.hidden;
     document.body.classList.add('bgswap');
@@ -839,7 +841,7 @@
     // Two ears over the red bush, and now and then the whole face. The bush's own outline hides the rest.
     if (who === 'fox') return g(0, 0, 1, '<clipPath id="huntBush"><path d="' + FOX_BUSH + '"/></clipPath><g clip-path="url(#huntBush)"><g class="huntpeek"><g transform="translate(576 1602)"><path d="M-66 8C-74-44-66-74-52-84-30-70-14-44-8-14ZM66 8C74-44 66-74 52-84 30-70 14-44 8-14Z" fill="#ef7420" stroke="#5d2413" stroke-width="5" stroke-linejoin="round"/><path d="M-52-6C-56-36-53-54-48-62-36-52-26-34-22-16ZM52-6C56-36 53-54 48-62 36-52 26-34 22-16Z" fill="#6b2f1c"/><image href="bg/coast-fox-head.webp" x="-80" y="-38" width="160" height="127"/></g></g></g>');
     // A white seal asleep on white snow. Her tail gives her away.
-    if (who === 'igloo') return g(790, 1606, 1, '<ellipse cx="8" cy="42" rx="92" ry="13" fill="#a9c8ec" opacity=".75"/><g class="huntseal"><g class="hunttail"><image href="bg/coast-flo-tail.webp" x="57" y="-13" width="50" height="43"/></g><image href="bg/coast-flo-seal.webp" x="-86" y="-52" width="180" height="94"/><g class="hunthead"><image href="bg/coast-flo-sealh.webp" x="-91" y="-82" width="114" height="95"/><g class="huntnap"><image href="bg/coast-flo-seall.webp" x="-79" y="-48" width="62" height="34"/></g></g></g>');
+    if (who === 'igloo') return g(790, 1606, 1, '<ellipse cx="8" cy="42" rx="92" ry="13" fill="#a9c8ec" opacity=".75"/><g class="huntseal"><g class="hunttail"><image href="bg/coast-flo2-tail.webp" x="67.8" y="-13.7" width="43" height="35.9"/></g><image href="bg/coast-flo2-seal.webp" x="-100" y="-75" width="210.7" height="117"/><g class="hunthead"><image href="bg/coast-flo2-sealh.webp" x="-90.1" y="-80.6" width="113.4" height="114.1"/><g class="huntnap"><image href="bg/coast-flo2-seall.webp" x="-78.8" y="-57.4" width="64.1" height="38.8"/><path d="M-73-42Q-65-34-57-42M-36.500-35Q-28.500-27-20.500-35" fill="none" stroke="#3b2430" stroke-width="3.200" stroke-linecap="round"/></g></g></g>');
     // A star that is not a star.
     return '<g class="hunt hunt-alien"><g transform="translate(345 392)"><circle r="20" fill="none"/><circle r="4.500" fill="#8dffb0" opacity=".22"/><ellipse class="hunttwink" rx="5.500" ry="1.800" fill="#c9ffd9"/><circle cy="-1.300" r="2.500" fill="#f4fff4"/></g></g>';
   }
@@ -2331,8 +2333,8 @@
     requestAnimationFrame(draw);
     // A slow chord for each line as it appears.
     var timers = [];
-    // Under it, a small quiet piece of music (no voice).
-    var stopSea = storyMusic('glMessagePiece', 0.55, true);
+    // Under it, a gentle piece of music, as loud as the songs (no voice).
+    var stopSea = storyMusic('glMessagePiece', 1.05, true);
     el.querySelector('#poemSkip').onclick = function () { el.querySelector('#poemOk').onclick(); };
     el.querySelector('#poemOk').onclick = function () {
       if (!alive) return;
@@ -3564,7 +3566,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.62', BUILD = '2026.12.31-b124';
+  var VERSION = '0.9.1.63', BUILD = '2026.12.31-b125';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -4270,7 +4272,7 @@
   function layout() {
     // Big boards draw at a lower resolution, which keeps them smooth on phones.
     var bigBoard = current && current.level.big, area = current ? current.level.w * current.level.h : 0;
-    var dpr = Math.min(window.devicePixelRatio || 1, area > 700 ? 1.5 : bigBoard ? 2 : 3);
+    var dpr = Math.min(window.devicePixelRatio || 1, area > 700 || low ? 1.5 : bigBoard ? 2 : 3);
     vw = scrW(); vh = scrH();
     boardDpr = dpr;
     // Setting a canvas size wipes it, so it is only touched when the size really changes.
@@ -4594,6 +4596,15 @@
   function stepOf(k) { return 1 - Math.pow(1 - k, frameK); }
   function settledCs(c, size) { return !!c && size < 26; }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  var lastTouch = 0, busyUntil = 0;
+  ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown'].forEach(function (k) { window.addEventListener(k, function () { lastTouch = performance.now(); }, { capture: true, passive: true }); });
+  function boardBusy(now) {
+    // Whatever has just moved gets a moment more, so that every little movement is seen to its end.
+    var moving = now < introEnd + 300 || now - lastTouch < 450 || flights.length || trips.length || busy() || hintArrow >= 0 || Object.keys(bounces).length || (cam && (cam.anim || cam.zoom || now - (cam.lastZoom || 0) < 400)) || (coop && coop.online) ||
+      ripples.length || embers.length || praises.length || wakes.length || cards.length || beesLeaving.length || current.level.arrows.some(function (a) { return a.rot || a.burnUntil > now || nudges[a.id] > now || blockerGlow[a.id] > now || (a.kind === 'compass' && a.vis !== undefined && Math.abs(a.vis - (angles[a.id] || 0)) > 0.4); });
+    if (moving) busyUntil = now + 900;
+    return now < busyUntil;
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     if (!current) return;
@@ -4630,6 +4641,8 @@
     // Behind a menu the board only ticks over, and behind a tutorial it rests, so all the power goes to what is on top.
     var over = $('sheetHost').firstChild;
     if (over && now - lastDrawn < (over.classList.contains('tut') ? 1000 : 250)) return;
+    // Low devices mode: while nothing on the board moves, ten pictures a second are plenty.
+    if (low && now - lastDrawn < 95 && !boardBusy(now)) return;
     lastDrawn = now;
     if (current.coop) coopZoomTick();
     if (oldBoard && (flights.length || trips.length || Object.keys(bounces).length)) dropOldBoard();
@@ -4789,7 +4802,7 @@
     // Every map keeps a ready-made picture of everything at rest. Each frame stamps it, and only the
     // tiles that changed get repainted, so a launch costs a small patch and not a whole board.
     var layerOn = false;
-    if (!reduced && !window.unwindNoLayer && now > introEnd) {
+    if ((!reduced || low) && !window.unwindNoLayer && now > introEnd) {
       // In the whole-map view flowers are tiny, so they rest in the picture. Up close they sway live.
       flowersInLayer = !!l.flowers && l.flowers.length > 30 && settledCs(cam, cs);
       var layerKey = current.id + '|' + colors.name + (playPrefs.colours ? 'c' : '') + (playPrefs.rim ? 'r' : '') + '|' + flowersInLayer + '|' + (flowersInLayer && state.picked ? Object.keys(state.picked).length : 0);
@@ -5208,7 +5221,7 @@
   }
   function applySeason(season) {
     activeScene = season;
-    if (season && photoSeason(season)) { photoLoad(season, function () { if (activeScene === season && !photoSeason(season)) { var b2 = $('seasonBg'); b2.removeAttribute('data-season'); applySeason(season); } }); if (!applySeason.pre) { applySeason.pre = 1; setTimeout(photoPreloadAll, 2500); } }
+    if (season && photoSeason(season)) { photoLoad(season, function () { if (activeScene === season && !photoSeason(season)) { var b2 = $('seasonBg'); b2.removeAttribute('data-season'); applySeason(season); } }); if (!applySeason.pre) { applySeason.pre = 1; if (!low) setTimeout(photoPreloadAll, 2500); } }
     document.body.classList.toggle('season', !!season);
     $('sun').hidden = !!season;
     var bg = $('seasonBg');
@@ -5218,10 +5231,20 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pflow,.pduck,.pglint,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.flive,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pflow,.pduck,.pglint,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
+    if (season === 'farm') farmYard(bg);
+  }
+  // The hens of the farm, drawn live on a canvas over their picture. Without 3D, or when nothing should move, the picture stays.
+  function farmYard(bg) {
+    var pic = bg.querySelector('.mover.yard'); if (!pic || reduced) return;
+    var c = document.createElement('canvas'), k = Math.min(window.devicePixelRatio || 1, 2), w = parseFloat(pic.style.width), h = parseFloat(pic.style.height);
+    c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;pointer-events:none;left:' + pic.style.left + ';top:' + pic.style.top + ';width:' + w + 'px;height:' + h + 'px';
+    c.width = Math.round(w * k); c.height = Math.round(h * k); pic.parentNode.insertBefore(c, pic.nextSibling);
+    var on = FarmYard.start(c, { alive: function () { return c.isConnected; }, still: function () { return document.hidden || document.body.classList.contains('sheetopen') && !bg.classList.contains('bgpreview'); }, ready: function () { pic.style.visibility = 'hidden'; }, lost: function () { pic.style.visibility = ''; c.remove(); } });
+    if (!on) c.remove();
   }
   /* Around the pitch: every so often the referee whistles a foul in the top corner, or someone screams from one side.
      The words sit in the page, so they stay on screen while the picture pans. */
@@ -5369,7 +5392,7 @@
         if (!hit) {
           hit = true; pluck(110, 0, 0.17, 0.14); pluck(82.4, 0.01, 0.14, 0.18); pluck(1318.5, 0.1, 0.04, 0.12); pluck(1568, 0.19, 0.04, 0.12);
           // The bird on top gets a fright: up it goes, and down again on its feet.
-          if (look) { look.classList.add('scared'); setTimeout(function () { look.classList.remove('scared'); }, 1290); }
+          FarmYard.startle(); if (look) { look.classList.add('scared'); setTimeout(function () { look.classList.remove('scared'); }, 1290); }
           if (look) look.animate([{ transform: 'none' }, { transform: 'translateY(-58px)', offset: 0.28, easing: 'ease-in-out' }, { transform: 'translateY(-66px)', offset: 0.5, easing: 'ease-in' }, { transform: 'none', offset: 0.84 }, { transform: 'translateY(-5px)', offset: 0.92 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.4,1)' });
           var fe = ''; for (var i = 0; i < 9; i++) fe += '<path d="M0-13Q7-4 3 9L0 15L-3 9Q-7-4 0-13Z" fill="' + ['#e8743b', '#ffd2b4', '#fff'][i % 3] + '"/>';
           var box = sceneOver(el, HX, HY, 100, 100, '<g transform="translate(' + HX + ' ' + HY + ')">' + fe + '</g>'), fly = box.firstChild.children, n = 0;
@@ -5481,9 +5504,11 @@
     wiz: function () { [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5].forEach(function (f, i) { loud(3.6, pluck, 2, f, 0.4 + i * 0.12, 0.045, 1.1); }); playSample('hoot', 1, 2.2); [2.0, 2.65, 3.3, 3.95, 4.65, 4.85, 5.05].forEach(function (b, i) { loud(3, slideNote, 4, 500 + i * 40, 1500 + i * 60, b - 0.42, 0.38, 0.022, 'sine', 5000); var big = i === 5 ? 1.7 : 1; loud(3.2, slideNote, 4, 150, 48, b, 0.38, 0.12 * big, 'sine', 500); loud(3, rushNote, 4, 2400, 500, b, 0.45, 0.07 * big, 0.7); for (var c = 0; c < 9; c++) loud(3, pluck, 2, 1800 + (c * 733 % 1500), b + 0.35 + c * 0.075, 0.014, 0.06); [1046.5, 1318.5, 1568].forEach(function (f, n) { loud(3, pluck, 2, f * [1, 1.125, 1.25, 1.125, 1, 1.5, 1.25][i], b + 0.06 + n * 0.06, 0.028, 0.8); }); }); },
     ali: function (T) {
       [659.25, 783.99, 987.77, 1174.66, 1318.5, 1567.98].forEach(function (f, i) { loud(3.2, pluck, 2, f, 0.06 + i * 0.1, 0.03, 0.35); }); playSample('plunge', 0.35, 1.12);
-      // The hum is 4.6 seconds long; a few of them overlap until the fish is back in the water.
-      var span = Math.max(0, T.wet - 4.65), n = Math.round(span / 2.8); for (var h = 0; h <= n; h++) playSample('ufo', h ? 0.8 : 1, 0.55 + (n ? h * span / n : 0));
-      [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, T.top + 0.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, T.wet - 0.1); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, T.wet + 0.26 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
+      // The hum lasts until the power goes: a few clicks, and everything winds down. Then the engine coughs and starts again.
+      playSample('ufo', 1, 0.55); [0, 0.14, 0.27].forEach(function (d, i) { loud(3, pluck, 2, 392 - i * 60, T.fail + d, 0.05, 0.07); });
+      loud(3.4, slideNote, 4, 330, 48, T.fail + 0.1, 1.05, 0.05, 'sawtooth', 700); loud(3, slideNote, 4, 880, 170, T.down, 0.75, 0.035, 'sine', 3000);
+      [0, 0.17].forEach(function (d) { loud(3, slideNote, 4, 70, 120, T.back - 0.24 + d, 0.1, 0.06, 'sawtooth', 600); }); loud(3.4, slideNote, 4, 80, 420, T.back + 0.08, 0.6, 0.045, 'sawtooth', 1100);
+      [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, T.top + 0.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, T.wet - 0.1); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, T.back + 0.16 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
     },
     ice: function () {
       playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
@@ -5503,7 +5528,8 @@
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
     var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.2 }[pic], pull = null;
     // The UFO is never in the same hurry twice: when the fish is up, when it is let down, and when it is back in the water.
-    if (pic === 'ali') { var up9 = 1.25 + 3.7 + Math.random() * 1.3; pull = { top: up9, down: up9 + 1.5, wet: up9 + 1.5 + 2.3 + Math.random() * 1.1 }; LEN = pull.wet + 1.3; }
+    // Then the ship runs out of power: fail, when the lamps start to flicker, and back, when they come on again.
+    if (pic === 'ali') { var up9 = 1.25 + 2.2 + Math.random() * 0.6; pull = { top: up9, down: up9 + 1.45, fail: up9 + 1.05, wet: up9 + 1.45 + 0.8, back: up9 + 1.45 + 0.8 + 0.5 }; LEN = pull.back + 1.35; }
     track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](pull); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
@@ -5529,7 +5555,7 @@
     var play = function (el, at, f, from, len) {
       if (!el) return; from = from || 0; len = len || LEN; var fr = [], N = Math.ceil(len * 30);
       for (var i = 0; i <= N; i++) { var p = f(len * i / N, i / N), o = { transform: 'translate(' + (at[0] + (p[1] || 0)).toFixed(2) + 'px,' + (at[1] + (p[2] || 0)).toFixed(2) + 'px) rotate(' + (p[0] || 0).toFixed(2) + 'deg) scale(' + (p[3] === undefined ? 1 : p[3]).toFixed(3) + ',' + (p[4] === undefined ? 1 : p[4]).toFixed(3) + ') translate(' + -at[0] + 'px,' + -at[1] + 'px)' }; if (p[5] !== undefined) o.opacity = +p[5].toFixed(3); fr.push(o); }
-      if (len < LEN && !el.closest('.apAll')) el.style.opacity = 0;
+      if (len < LEN && fr[0].opacity !== undefined && !el.closest('.apAll')) el.style.opacity = 0;
       el.animate(fr, { duration: len * 1000, delay: from * 1000 });
     };
     var show = function (el, f) { if (!el) return; var fr = [], N = Math.ceil(LEN * 30); for (var i = 0; i <= N; i++) fr.push({ opacity: +f(LEN * i / N).toFixed(3) }); el.animate(fr, { duration: LEN * 1000 }); };
@@ -5765,7 +5791,12 @@
     } else if (pic === 'ali') {
       // Every lamp of the ship lights up, one after the other. The beam comes on, full of rising rings and little stars, and lifts a fish out of
       // the sea in a bubble of its own water. He scans it, a hologram shows him what he has got, and the beam sets it down again. The fish stays level.
-      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(96, gap * .3), TOP = pull.top, DOWN = pull.down, WET = pull.wet, on = function (t) { return bump(t, .45, .95, WET + .05, WET + .45); };
+      var foot = P(815, 752), low = sea, bx = foot[0], gap = low - foot[1], hi = foot[1] + Math.min(96, gap * .3), TOP = pull.top, DOWN = pull.down, WET = pull.wet, FAIL = pull.fail, BACK = pull.back;
+      // The ship's power, 0 to 1. While he is still admiring his catch it stutters and goes out; when the fish is back in the sea it coughs and comes back.
+      var steps = function (t, k) { for (var i = k.length - 1; i >= 0; i--) if (t >= k[i][0]) return k[i][1]; return 1; };
+      var power = function (t) { return t < FAIL ? 1 : t < BACK ? steps(t - FAIL, [[0, .35], [.05, 1], [.14, .2], [.2, .9], [.27, .1], [.32, .55], [.38, 0]]) : steps(t - BACK, [[0, .6], [.06, .1], [.17, .8], [.23, .3], [.31, 1]]); };
+      var dead = function (t) { return ease((t - FAIL - .3) / .35) * (1 - ease((t - BACK) / .3)); };
+      var on = function (t) { return ease((t - .45) / .5) * (t < BACK ? power(t) : 0); };
       var STAR = '<path d="M0-20C2-5 5-2 20 0C5 2 2 5 0 20C-2 5-5 2-20 0C-5-2-2-5 0-20Z" fill="COL"/>', star = function (c, cls) { return '<g class="' + cls + '" opacity="0">' + STAR.replace('COL', c) + '</g>'; }, half = function (y) { return 104 + 158 * Math.max(0, y - foot[1]) / gap; };
       var cone2 = function (a, b, fill, o) { return '<path d="M' + (bx - a) + ' ' + foot[1] + 'L' + (bx - b) + ' ' + low + 'Q' + bx + ' ' + (low + b * .19) + ' ' + (bx + b) + ' ' + low + 'L' + (bx + a) + ' ' + foot[1] + 'Z" fill="' + fill + '" opacity="' + o + '"/>'; };
       var V = add('<defs><linearGradient id="' + id + 'l" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf" stop-opacity=".85"/><stop offset="1" stop-color="#ffc35e" stop-opacity=".2"/></linearGradient><radialGradient id="' + id + 's"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc45c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb23e" stop-opacity="0"/></radialGradient></defs>' +
@@ -5773,9 +5804,9 @@
         '<path d="M' + (bx - 104) + ' ' + foot[1] + 'L' + (bx - 262) + ' ' + low + 'M' + (bx + 104) + ' ' + foot[1] + 'L' + (bx + 262) + ' ' + low + '" stroke="#fff2c4" stroke-width="6" stroke-linecap="round" opacity=".75"/></g>' +
         many(3, function () { return '<ellipse class="wave" opacity="0" rx="100" ry="15" fill="none" stroke="#9fd0ff" stroke-width="5"/>'; }) + many(7, function (i) { return '<ellipse class="hoop" opacity="0" rx="100" ry="15" fill="none" stroke="' + (i % 2 ? '#8ff0ff' : '#fff3c0') + '" stroke-width="6"/>'; }), 'back');
       // was: the moment in the first, shorter version of this act that belongs to t, for everything that only accompanies the pull. then: the other way round.
-      var was = function (t) { return t < 1.2 ? t : t < TOP ? 1.2 + (t - 1.2) / (TOP - 1.2) * 1.8 : t < DOWN ? 3 + (t - TOP) / (DOWN - TOP) * 1.45 : t < WET ? 4.45 + (t - DOWN) / (WET - DOWN) * .97 : t - WET + 5.42; };
-      /* The pull. The beam has a strength of its own, and it is a different one every time: it hurries, it dawdles, and on the way up it loses its grip two or
-         three times, so that the fish sinks back a little before it goes on. On the way down it only lets go more and less quickly. sim: 60 values a second.
+      var was = function (t) { return t < 1.2 ? t : t < TOP ? 1.2 + (t - 1.2) / (TOP - 1.2) * 1.8 : t < DOWN ? 3 + (t - TOP) / (DOWN - TOP) * 1.45 : t < WET ? 4.45 + (t - DOWN) / (WET - DOWN) * .97 : t < BACK ? 5.42 : t - BACK + 5.46; };
+      /* The pull. The beam has a strength of its own, and it is a different one every time: it hurries, it dawdles, and on the way up it loses its grip once or
+         twice, so that the fish sinks back a little before it goes on. On the way down nothing holds it: it simply falls. sim: 60 values a second.
          y: how high (0 the sea, 1 the top), x: aside, j: the jelly of the bubble, a: the tilt of the fish, w: of the water in it, s1, s2: the swimming (how far,
          how hard), g: the grip of the beam, h: how far the rings have come. */
       var sim = (function () {
@@ -5790,13 +5821,13 @@
           var run = function () { y = [0]; for (i = 0; i < N; i++) { var e = ease(i * dt / .35) * ease((secs - i * dt) / .5); y.push(y[i] + (v[i][0] * c * (1 - v[i][1]) * e - v[i][2] * v[i][1]) * dt); } return y[N]; };
           var full = run(); c = 0; var back = run(); c = (1 - back) / (full - back); run(); return { y: y, slip: v.map(function (q) { return q[1]; }) };
         };
-        var A = 1.25, upT = trip(TOP - A, 2 + (Math.random() < .5 ? 1 : 0), .3, 1.75), dnT = trip(WET - DOWN, 0, .28, 1.9), J = spring(2.1, .16), R = spring(1.1, .3), W = spring(1.2, .1), p1 = ran(0, 6), p2 = ran(0, 6), y0 = U, v0 = 0, rings = 0, sp = 0, x0 = 0, vx0 = 0;
+        var A = 1.25, upT = trip(TOP - A, 1 + (Math.random() < .6 ? 1 : 0), .45, 1.7), J = spring(2.1, .16), R = spring(1.1, .3), W = spring(1.2, .1), p1 = ran(0, 6), p2 = ran(0, 6), y0 = U, v0 = 0, rings = 0, sp = 0, x0 = 0, vx0 = 0;
         for (var i = 0, t = 0; t < LEN + .2; i++, t = i * dt) {
           var y, slip = 0, k;
           if (t < A) y = U * (1 - ease((t - .85) / (A - .85)));
           else if (t < TOP) { k = Math.min(upT.y.length - 1, Math.round((t - A) * 60)); y = upT.y[k]; slip = upT.slip[Math.min(k, upT.slip.length - 1)]; }
-          else if (t < DOWN) y = 1; else if (t < WET) { k = Math.min(dnT.y.length - 1, Math.round((t - DOWN) * 60)); y = 1 - dnT.y[k]; } else y = U * ease((t - WET) / .45);
-          var air = bump(t, A + .1, A + .7, WET - .5, WET - .05); y += .014 * bump(t, TOP - .3, TOP + .3, DOWN - .2, DOWN + .3) * (sin(t * 2.1 + p1) + .6 * sin(t * 3.7 + p2));
+          else if (t < DOWN) y = 1; else if (t < WET) y = 1 - Math.pow((t - DOWN) / (WET - DOWN), 1.75); else y = U * ease((t - WET) / .45);
+          var air = bump(t, A + .1, A + .7, WET - .5, WET - .05); y += .014 * bump(t, TOP - .3, TOP + .3, DOWN - .3, DOWN) * (sin(t * 2.1 + p1) + .6 * sin(t * 3.7 + p2));
           var v = (y - y0) / dt, acc = i ? (v - v0) / dt : 0; y0 = y; v0 = v; var x = air * (17 * sin(t * 1.15 + p1) + 9 * sin(t * 2.3 + p2) + 3 * sin(t * 4.1)), vx = (x - x0) / dt, ax = vx - vx0; x0 = x; vx0 = vx;
           sp += dt * (13 + 14 * slip + 4 * sin(t * 1.9 + p2)); rings += dt * (.3 + .55 * Math.max(-.5, Math.min(1.4, v)));
           var jl = J(Math.max(-.09, Math.min(.09, acc * .02)) * air); o.y.push(y); o.x.push(x); o.j.push(.16 * Math.tanh(jl / .16)); o.a.push(R(air * (vx * .05 + 2.5 * sin(t * 1.7 + p2) + 4 * slip))); o.w.push(14 * Math.tanh(W(-ax * 5) / 14)); o.s1.push(sp); o.s2.push(.75 + .5 * slip); o.g.push(1 - .5 * slip); o.h.push(rings);
@@ -5818,67 +5849,78 @@
       // The scanner goes down over the fish and up again.
       play(G2.querySelector('.scan'), O, function (t) { return [0, 0, key(was(t), [[0, -150], [3.05, -150], [3.65, 160], [4.25, -150]]), 1, 1, bump(was(t), 3.05, 3.15, 4.15, 4.25)]; });
       [].slice.call(G2.querySelectorAll('.mote')).forEach(function (p, i) { var r = E.rng32(i * 29 + 5), a = (r() - .5) * 1.7, ph = r() * 6, s = .8 + r() * .8, len = 1.5 + r() * .7, at = .75 + r() * (DOWN - 1.2); play(p, O, function (t, u) { var y = low - 20 - (gap - 60) * u; return [0, bx + a * half(y) + 10 * sin(t * 4 + ph), y, s * (.7 + .3 * sin(t * 13 + ph)), s * (.7 + .3 * sin(t * 13 + ph)), Math.min(1, u * 6, (1 - u) * 5)]; }, at, len); });
-      [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, WET + .3, .85); });
+      [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, BACK + .2, .85); });
       splash(G2, bx, 1.22, 9, 90, 70); splash(G2, bx, WET - .04, 10, 120, 80); splash(G2, bx, WET + .16, 6, 70, 40);
       // The hologram over his dashboard: the same fish, drawn in light.
       var hb = P(1040, 500), H = add('<defs><linearGradient id="' + id + 'h" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ff" stop-opacity=".34"/><stop offset="1" stop-color="#7ff5ff" stop-opacity=".04"/></linearGradient></defs><g class="holo" opacity="0"><path d="M-10 0L-74-86H74L10 0Z" fill="url(#' + id + 'h)"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="#1a6fd0" opacity=".34"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="none" stroke="#8ff6ff" stroke-width="5"/><g transform="translate(0 -122)" fill="none" stroke="#d8fdff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 0C-16-24 20-26 44 0C20 24-16 22-30 0L-52-17V17Z" fill="#7ff5ff" fill-opacity=".35"/><circle cx="25" cy="-4" r="3" fill="#d8fdff"/></g><path d="M-62-86H-34M-24-86H20M30-86H58" stroke="#8ff6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>', 'mid');
       play(H.querySelector('.holo'), O, function (t) { var v = bump(was(t), 3.2, 3.4, 4.7, 4.85); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
       // The engine roars while it pulls, and the lantern swings about.
-      play(q('apJet'), O, function (t) { var v = on(t); return [0, 0, 0, 1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(was(t), 5.7, 5.8, 6.1, 6.4), 1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(was(t), 5.7, 5.8, 6.1, 6.4)]; });
-      play(q('apLamp'), [487, 130], function (t) { return [ring(t, .5, 13, 1.1, .9) + ring(t, WET, -16, .95, .5)]; });
+      play(q('apJet'), O, function (t) { var v = on(t), z = .22 + .78 * (t < FAIL ? 1 : Math.max(power(t), 1 - dead(t))); return [0, 0, 0, z * (1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(was(t), 5.7, 5.8, 6.1, 6.4)), z * (1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(was(t), 5.7, 5.8, 6.1, 6.4))]; });
+      // Without power the whole ship goes dark, sinks and hangs a little crooked; then it pulls itself up again.
+      var DK = add('<g class="dark" opacity="0"><g transform="scale(' + 1 / .18 + ') ' + far.getAttribute('transform') + '">' + [far.querySelector('image'), near.querySelector('image')].map(function (m) { return m ? m.outerHTML.replace('<image', '<image style="filter:brightness(0)"') : ''; }).join('') + '</g></g>', 'front');
+      show(DK.querySelector('.dark'), function (t) { return .58 * (t < FAIL ? 0 : t < DOWN || t > BACK ? Math.max(0, 1 - power(t)) * .9 : 1); });
+      // Its own lights go out with it: the beam it always has under it, and the glow of the lantern.
+      var beam0 = boat.querySelector('.apBack .anbeam'); [].slice.call(beam0 ? beam0.children : []).concat([].slice.call(far.querySelectorAll('.apLamp circle, .apLamp ellipse'))).forEach(function (e) { var b0 = +getComputedStyle(e).opacity; show(e, function (t) { return b0 * (1 - .92 * dead(t)) * (t > FAIL && t < DOWN || t > BACK && t < BACK + .4 ? .3 + .7 * power(t) : 1); }); });
+      [].slice.call(boat.querySelectorAll('.apBack .anring')).forEach(function (e) { e.animate([{ opacity: 0 }, { opacity: 0 }], { delay: (FAIL + .34) * 1000, duration: (BACK - FAIL - .2) * 1000 }); });
+      var sag = (function () { var a = [], p = 0, v = 0, w = 2 * PI * 1.15; for (var i = 0; i <= LEN * 60 + 2; i++) { v += (w * w * (dead(i / 60) - p) - 2 * .34 * w * v) / 60; p += v / 60; a.push(p); } return function (t) { return a[Math.min(a.length - 1, Math.round(t * 60))]; }; })();
+      var sink = function (el) { if (!el || !CSS.supports('translate', '1px 1px')) return; var fr = [], N = Math.ceil(LEN * 30), cy = foot[1] * .18 - 60; for (var i = 0; i <= N; i++) { var z = sag(LEN * i / N), a = 4.5 * z * PI / 180; fr.push({ translate: (-sin(-a) * cy).toFixed(2) + 'px ' + ((1 - cos(a)) * cy + 13 * z).toFixed(2) + 'px', rotate: (4.5 * z).toFixed(2) + 'deg' }); } el.animate(fr, { duration: LEN * 1000 }); };
+      play(q('apLamp'), [487, 130], function (t) { return [ring(t, .5, 13, 1.1, .9) + ring(t, FAIL + .3, -13, 1.05, .6) + ring(t, BACK, 9, .95, .5)]; });
       // All the ship's own lamps, in the order the power runs: up the pipe, round the lantern, along the hull and into the belly. [x, y, wide, tall, colour]
       var CY = ['#eaffff', '#3fd2ff'], AM = ['#fffbe0', '#ffc04a'], LP = [[582, 438, 62, 44, CY], [662, 451, 38, 44, CY], [588, 354, 40, 66, CY], [593, 178, 42, 66, CY], [457, 118, 46, 46, CY], [400, 206, 38, 40, CY], [482, 289, 44, 44, CY], [487, 212, 130, 130, AM], [622, 574, 110, 74, AM], [800, 618, 66, 46, CY], [868, 618, 66, 46, CY], [934, 618, 66, 46, CY], [1040, 630, 112, 112, AM], [1163, 618, 98, 98, AM], [815, 738, 190, 66, AM]];
       var LG = add('<defs>' + [CY, AM].map(function (c, i) { return '<radialGradient id="' + id + 'n' + i + '"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".35" stop-color="' + c[1] + '" stop-opacity=".8"/><stop offset="1" stop-color="' + c[1] + '" stop-opacity="0"/></radialGradient>'; }).join('') + '</defs>' + LP.map(function (e) { var p = P(e[0], e[1]), k = P(1, 0)[0] - P(0, 0)[0]; return '<ellipse class="lite" cx="' + p[0] + '" cy="' + p[1] + '" rx="' + (e[2] * k).toFixed(1) + '" ry="' + (e[3] * k).toFixed(1) + '" fill="url(#' + id + 'n' + (e[4] === CY ? 0 : 1) + ')" opacity="0"/>'; }).join('') + many(4, function () { return star('#fff', 'glint'); }), 'front');
-      LG.querySelectorAll('.lite').forEach(function (l, i) { show(l, function (t) { var first = bump(t, .05 + i * .045, .1 + i * .045, .16 + i * .045, .42 + i * .045), run = on(t) * Math.pow(Math.max(0, sin(t * 5.2 - i * .55)), 4) * .95, end = t > WET + .18 ? Math.pow(Math.max(0, sin((t - WET - .18) * 14 - i * .6)), 2) * bump(was(t), 5.62, 5.72, 6.2, 6.5) : 0; return Math.min(1, first + run + end); }); });
-      [[540, 372, .5], [1108, 520, 1.7], [372, 356, 2.9], [742, 170, WET + .33]].forEach(function (g, i) { var p = P(g[0], g[1]), e = LG.querySelectorAll('.glint')[i]; play(e, O, function (t, u) { var v = sin(PI * u); return [0, p[0], p[1], 1.7 * v + .01, 1.7 * v + .01, v]; }, g[2], .7); });
-      head(function (t) { return [key(was(t), [[0, 0], [.4, 6], [1, 11], [2.4, 7], [2.95, 12], [3.4, 11], [3.7, -5], [4.3, -3], [4.7, 11], [5.4, 11], [6, 0]]) + 3 * sin(t * 18) * bump(was(t), 5.6, 5.7, 6.1, 6.3)]; });
+      LG.querySelectorAll('.lite').forEach(function (l, i) { show(l, function (t) { var first = bump(t, .05 + i * .045, .1 + i * .045, .16 + i * .045, .42 + i * .045), run = on(t) * Math.pow(Math.max(0, sin(t * 5.2 - i * .55)), 4) * .95, end = t > BACK + .1 ? Math.pow(Math.max(0, sin((t - BACK - .1) * 14 - i * .6)), 2) * bump(t, BACK + .12, BACK + .22, BACK + .75, BACK + 1.05) : 0; return Math.min(1, first + run + end); }); });
+      [[540, 372, .5], [1108, 520, 1.7], [372, 356, 2.9], [742, 170, BACK + .4]].forEach(function (g, i) { var p = P(g[0], g[1]), e = LG.querySelectorAll('.glint')[i]; play(e, O, function (t, u) { var v = sin(PI * u); return [0, p[0], p[1], 1.7 * v + .01, 1.7 * v + .01, v]; }, g[2], .7); });
+      head(function (t) { return [key(was(t), [[0, 0], [.4, 6], [1, 11], [2.4, 7], [2.95, 12], [3.4, 11], [3.7, -5], [4.3, -3], [4.7, 11], [5.4, 11], [6, 0]]) + 7 * dead(t) + 3 * sin(t * 18) * bump(was(t), 5.6, 5.7, 6.1, 6.3)]; });
+      [boat.querySelector('.apBack'), far, boat.querySelector('.lean'), near, H, LG, DK].forEach(sink);
       frame(function (t) { return [key(was(t), [[0, 0], [.6, 2], [2.9, 2.5], [3.7, 0], [4.7, 2.5], [6, 0]]) + .03 * sim('x', t), 0, 16 * sim('j', t)]; }); // the ship feels every jerk
-      shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, TOP - .8, TOP - .75, TOP - .7, TOP - .64) + bump(t, DOWN + 1, DOWN + 1.05, DOWN + 1.1, DOWN + 1.16) + bump(was(t), 5.55, 5.61, 6.2, 6.27); });
+      shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, TOP - .8, TOP - .75, TOP - .7, TOP - .64) + bump(t, FAIL + .34, FAIL + .38, FAIL + .42, FAIL + .48) + bump(t, WET + .2, WET + .24, WET + .28, WET + .33) + bump(was(t), 5.55, 5.61, 6.2, 6.27); });
     } else if (pic === 'ice') {
       // A fish leaps out of the hole, right past the hooks, and the explorer penguin shoots up after it: too high. He bumps his head on the arch of
       // the igloo, comes down on the snow and sits there, dazed, with stars around his head. Then he shakes it off, waves a little shyly, and hops back in.
-      var hole = P(1335, 1440), hx = hole[0], hy = hole[1], SZ = .6, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.75, WAVE = 5.2, GO = 5.85, IN = 6.42, arch = P(1335, 628)[1], hitY = arch + 226 * SZ, restY = P(0, 1350)[1] - 226 * SZ;
+      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .97, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.75, WAVE = 5.2, GO = 5.85, IN = 6.42, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
+        // Up a little to the right, where the arch comes out, and back down on the snow between the two rods.
+        slide = function (t) { return key(t, [[0, 0], [UP, 0], [HIT, 34], [LAND, -20], [GO + .2, -20], [IN, 0]]); };
       var STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
       // Whatever is under the water of the hole is not seen, and at its front edge the ice covers whoever is in it.
       var inHole = function (n, w, h, hy, html) { return '<clipPath id="' + id + 'w' + n + '"><path d="M-900-3000H2400V' + hy + 'H' + (hx + w) + 'A' + w + ' ' + h + ' 0 0 1 ' + (hx - w) + ' ' + hy + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w' + n + ')">' + html + '</g>'; };
-      var K = add(inHole(1, 150, 24, hy, '<g class="leap1">' + fishArt('fish-char', 176) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
+      var K = add(inHole(1, 330, 60, hy, '<g class="leap1">' + fishArt('fish-char', 250) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
       // He is in front of the children and their rods, with nothing across him; only the splashes and the snow (K) come before him.
-      var J = add(inHole(2, 228, 62, P(0, 1382)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
+      var J = add(inHole(2, 270, 64, P(0, 1424)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
       var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 2.95, 3.15, 4.3, 4.6); };
       // Where he is: [turn, across, down, wide, tall].
       var at2 = function (t) {
         var y, rot = 0, sx = 1, sy = 1, u, c = bump(t, LAND - .02, LAND + .05, LAND + .1, LAND + .34), g = bump(t, GO - .02, GO + .12, GO + .16, GO + .26);
-        if (t < HIT) { u = Math.max(0, (t - UP) / (HIT - UP)); y = hy + 230 + (hitY - hy - 230) * (1 - Math.pow(1 - u, 1.7)); sx = 1 - .07 * sin(PI * u); sy = 1 + .1 * sin(PI * u); }
+        if (t < HIT) { u = Math.max(0, (t - UP) / (HIT - UP)); y = hy + 260 + (hitY - hy - 260) * (1 - Math.pow(1 - u, 1.7)); sx = 1 - .07 * sin(PI * u); sy = 1 + .1 * sin(PI * u); }
         else if (t < HIT + .1) { u = (t - HIT) / .1; y = hitY + 14 * sin(PI * u); sx = 1 + .16 * sin(PI * u); sy = 1 - .2 * sin(PI * u); }
         else if (t < LAND) { u = (t - HIT - .1) / (LAND - HIT - .1); y = hitY + (restY - hitY) * u * u; rot = -13 * sin(PI * u); }
         else if (t < GO + .2) { y = restY; rot = 5.5 * sin((t - LAND) * 2.7) * dazed(t) + 4 * shake(t); }
-        else { u = Math.min(1.2, (t - GO - .2) / (IN - GO - .2)); y = restY - 4 * 120 * u * (1 - u) + (hy + 250 - restY) * u * u; rot = 7 * sin(PI * Math.min(1, u)); sx = sy = 1 + .05 * Math.min(1, u); }
-        return [rot, hx, y + 22 * SZ * (c + g), sx * (1 + .12 * c + .06 * g), sy * (1 - .14 * c - .1 * g)];
+        else { u = Math.min(1.2, (t - GO - .2) / (IN - GO - .2)); y = restY - 4 * 120 * u * (1 - u) + (hy + 270 - restY) * u * u; rot = 7 * sin(PI * Math.min(1, u)); sx = sy = 1 + .05 * Math.min(1, u); }
+        return [rot, hx + slide(t), y + 22 * SZ * (c + g), sx * (1 + .12 * c + .06 * g), sy * (1 - .14 * c - .1 * g)];
       };
       play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < IN + .12 ? 1 : 0); return q2; });
       // His wings: straight up on the way, flung out as he falls, limp while he is dazed. Then one of them waves.
       var flap = function (t, wave) { return key(t, [[0, 10], [UP, 20], [UP + .16, 118], [HIT, 128], [HIT + .12, 66], [LAND - .05, 98], [LAND + .08, 30], [LAND + .3, 6], [WAKE, 6], [WAKE + .5, 10], [GO, 10], [GO + .24, 92], [IN, 116]]) + 5 * sin(t * 2.7 + (wave ? 1 : 0)) * dazed(t) + (wave ? (112 + 20 * sin(t * 16)) * bump(t, WAVE, WAVE + .16, GO - .2, GO - .04) : 0); };
-      play(one('pw1'), [127, 319], function (t) { return [flap(t, false)]; }); play(one('pw2'), [372, 322], function (t) { return [-flap(t, true)]; });
-      play(one('phead'), [259, 322], function (t) { return [5.5 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 7 * shake(t) + key(t, [[0, 0], [WAKE + .5, 0], [WAVE + .15, 5], [GO - .1, 4], [GO + .1, 0]]), 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 16 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 9 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
+      play(one('pw1'), [140, 311], function (t) { return [flap(t, false)]; }); play(one('pw2'), [364.4, 311], function (t) { return [-flap(t, true)]; });
+      play(one('phead'), [252, 292], function (t) { return [5.5 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 7 * shake(t) + key(t, [[0, 0], [WAKE + .5, 0], [WAVE + .15, 5], [GO - .1, 4], [GO + .1, 0]]), 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 16 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 9 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
       var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE && t < GO + .1 ? 1 : 0; }, blink = function (t) { return bump(t, WAKE + .56, WAKE + .59, WAKE + .62, WAKE + .66); };
       show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); show(one('pswirl'), spin); show(one('pshut'), function (t) { return Math.max(shy(t), blink(t)); }); all('pturn', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300]; }); });
       // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
-      [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 192 * SZ + 34 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
-      play(one('pow'), O, function (t) { var u = (t - HIT) / .26; return [18, hx, arch + 6, .55 + .6 * Math.max(0, Math.min(1, u * 2)), .55 + .6 * Math.max(0, Math.min(1, u * 2)), u < 0 || u > 1 ? 0 : 1 - ease((u - .5) * 2)]; });
+      [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + slide(t) + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 192 * SZ + 34 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
+      play(one('pow'), O, function (t) { var u = (t - HIT) / .26; return [18, hx + 34, arch + 6, .55 + .6 * Math.max(0, Math.min(1, u * 2)), .55 + .6 * Math.max(0, Math.min(1, u * 2)), u < 0 || u > 1 ? 0 : 1 - ease((u - .5) * 2)]; });
       // The fish: up on one side, over, and down on the other.
       var F1 = one('leap1').firstChild, lean = function (h, w, u) { return Math.max(-58, Math.min(58, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
-      play(F1, O, function (t, u) { var h = 540; return [lean(h, 460, u), hx - 112 + 224 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
-      K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 190; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : 6.6) + b * .055, .3); });
-      splash(K, hx - 86, .4, 8, 110, 90, hy); splash(K, hx + 4, UP + .05, 18, 270, 230, hy); splash(K, hx + 96, 1.42, 6, 90, 70, hy); splash(K, hx, IN - .04, 14, 260, 190, hy);
+      play(F1, O, function (t, u) { var h = 600; return [lean(h, 760, u), hx - 215 + 430 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
+      K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 330; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : 6.6) + b * .055, .3); });
+      splash(K, hx - 180, .4, 8, 130, 100, hy); splash(K, hx + 4, UP + .05, 18, 340, 260, hy); splash(K, hx + 185, 1.42, 6, 110, 80, hy); splash(K, hx, IN - .04, 14, 330, 220, hy);
       // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
-      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + (r() - .5) * 230, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 60 : -60), restY + 226 * SZ] : P(k ? 1733 : 883, 800), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
+      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + 60 + (r() - .5) * 260, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 90 : -120), restY + 226 * SZ] : P(k ? 1665 : 705, 735), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
       // The seal watches all of it, and has to laugh.
-      play(q('apSealh'), [1943, 1341], function (t) { return [key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [5.3, 8], [5.85, 6], [6.1, 10], [6.45, -5], [7, 0]]) + 4 * sin(t * 15) * fun(t), 0, -5 * Math.abs(sin(t * 7.5)) * fun(t)]; });
-      play(q('apSeal'), [2000, 1420], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
-      play(q('apTail'), [2134, 1380], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, 5.2, 5.4, 6.2, 6.5))]; });
+      play(q('apSealh'), [1978, 1290], function (t) { return [key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [5.3, 8], [5.85, 6], [6.1, 10], [6.45, -5], [7, 0]]) + 4 * sin(t * 15) * fun(t), 0, -5 * Math.abs(sin(t * 7.5)) * fun(t)]; });
+      play(q('apSeal'), [2044, 1421], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
+      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, 5.2, 5.4, 6.2, 6.5))]; });
       show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 3, 3.08, 4.3, 4.4); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [1005, 1077] : [1579, 1088], bt = n === 1 ? [960, 1350] : [1630, 1350], hop = function (t) { return Math.abs(sin((t - 3 + n * .06) * 7.5)) * fun(t); };
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [749, 1008] : [1620, 1030], bt = n === 1 ? [691, 1306] : [1665, 1297], hop = function (t) { return Math.abs(sin((t - 3 + n * .06) * 7.5)) * fun(t); };
         // Up after the fish, up after the penguin, a wince when he hits the arch, and then straight at him: is he all right? He is, so they may laugh.
         var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4.7, 5], [5.2, 2], [5.85, 2], [6.05, -5], [6.42, 8], [7.1, 0]];
         play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .04, look2) + 3.5 * sin(t * 15 + n) * fun(t), 0, -7 * hop(t)]; });
@@ -5975,13 +6017,15 @@
     bg.innerHTML = seasonScene(season);
     var src = bg.querySelector('svg');
     if (!src || window.unwindNoBake) return;
+    if (low) src.querySelectorAll('animate,animateTransform,animateMotion').forEach(function (e) { e.remove(); });
     bg.classList.add('baking');
     var inv = src.getScreenCTM().inverse(), box = bg.getBoundingClientRect(), scale = Math.abs(src.getScreenCTM().a) || 1;
     var chunks = [], last = null, stars = null;
     Array.prototype.slice.call(src.children).forEach(function (el) {
       var defs = el.tagName.toLowerCase() === 'defs';
-      var mover = !defs && el.matches(SCENE_MOVERS) ? el.getAttribute('class') : '';
-      var inner = !defs && !mover && el.querySelector(SCENE_MOVERS);
+      // In Low devices mode only what can be found or tapped keeps a piece of its own; all the rest is one still picture.
+      var parts = low ? '.boatrock,.hunt' : SCENE_MOVERS, mover = !defs && el.matches(parts) ? el.getAttribute('class') : '';
+      var inner = !defs && !mover && el.querySelector(parts);
       if (defs) { chunks.unshift({ defs: true, els: [el] }); return; }
       // Stars never overlap, so a run of them shares one layer per twinkle timing.
       if (mover.indexOf('twinkle') === 0) {
@@ -6005,7 +6049,7 @@
         root.appendChild(c.els[0].cloneNode(true)); made.appendChild(root); return;
       }
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      c.els.forEach(function (el) { var r = (el.querySelector('.bx') || el).getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+      c.els.forEach(function (el) { var r = el.getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
       if (x0 === Infinity) return;
       x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; x1 = Math.ceil(x1) + 1; y1 = Math.ceil(y1) + 1;
       var a = new DOMPoint(x0, y0).matrixTransform(inv), b = new DOMPoint(x1, y1).matrixTransform(inv);
@@ -8969,7 +9013,7 @@
     if (c0 && audioPrefs.music) {
       // Any theme already playing (when the intro is replayed from Settings) fades out first.
       if (sectionBus) { var oldBus = sectionBus; oldBus.gain.cancelScheduledValues(c0.currentTime); oldBus.gain.setTargetAtTime(0, c0.currentTime, 0.2); setTimeout(function () { try { oldBus.disconnect(); } catch (e) {} }, 1500); sectionBus = null; playingTheme = -1; }
-      introBus = c0.createGain(); introBus.gain.value = 0.85; introBus.connect(duckBus);
+      introBus = c0.createGain(); introBus.gain.value = 0.74; introBus.connect(duckBus);
       M.introPiece(c0, introBus, c0.currentTime + 0.15);
     }
     var finish = function () {
@@ -9344,7 +9388,8 @@
     };
   }
   var SETTINGS_TABS = [['general', 'General'], ['play', 'Play your way']];
-  var FOLLOW_ROWS = [['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
+  var FOLLOW_ROWS = [['low', 'Low devices mode', 'Backgrounds are still pictures, extra effects are off and the board is drawn more simply. The game runs lighter on slow phones and computers.', 'Everything moves and glows. Turn this on if the game stutters, or if your device gets hot.'],
+    ['follow', 'Follow snipers', 'The view goes with a sniper arrow to the next board and shows the hit.', 'The view stays where it is. The shot waits until you go to its board.'],
     ['followMatch', 'Follow tacklers on Matchday', 'The view goes with a tackler from board to board and shows what it hits.', 'The view stays where it is. The tackle waits until you go to its board.'],
     ['colours', 'Colourful arrows (visual crowding)', 'Arrows get different colours, light on dark backgrounds and dark on light ones, so arrows close together are easier to tell apart and to follow.', 'Most arrows share one colour. Turn this on if arrows close together blur into each other, or if it is hard to see where they point.'],
     ['rim', 'Outlined arrows (astigmatism)', 'Every arrow has an outline in a second colour: white on dark backgrounds, near-black on light ones. It makes arrows wider and easier to tell from the background.', 'Arrows have no outline. Turn this on if arrows look blurry, doubled or glowing at the edges.'],
@@ -9370,9 +9415,9 @@
         return '<div class="setting big"><span id="l-' + f[0] + '">' + f[1] + '<small data-say="' + f[0] + '"></small></span><button class="switch" data-follow="' + f[0] + '" role="switch" aria-labelledby="l-' + f[0] + '" aria-checked="' + !!playPrefs[f[0]] + '"></button></div>';
       }).join('') + '</div>';
     var s = sheet(html);
-    var followSay = function () { FOLLOW_ROWS.forEach(function (f) { s.querySelector('[data-say="' + f[0] + '"]').textContent = f[playPrefs[f[0]] ? 2 : 3]; }); };
+    var followSay = function () { FOLLOW_ROWS.forEach(function (f) { var inLow = f[0] === 'less' && low, sw = s.querySelector('[data-follow="' + f[0] + '"]'); s.querySelector('[data-say="' + f[0] + '"]').textContent = inLow ? 'Part of Low devices mode, which is on.' : f[playPrefs[f[0]] ? 2 : 3]; sw.disabled = inLow; sw.setAttribute('aria-checked', inLow || !!playPrefs[f[0]]); }); };
     followSay();
-    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); followSay(); if (k === 'less') { applyMotion(); var sb = $('seasonBg'), sk = sb.getAttribute('data-season'); if (sk && !sb.hidden) bakeScene(sb, sk); } if (k === 'colours' || k === 'rim' || k === 'dimMoon') { clearView(); boardLayer = null; lastDrawn = 0; refresh(); } }; });
+    s.querySelectorAll('[data-follow]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-follow'); playPrefs[k] = !playPrefs[k]; save('unwind.play', playPrefs); b.setAttribute('aria-checked', playPrefs[k]); if (k === 'less' || k === 'low') applyMotion(); followSay(); if (k === 'less' || k === 'low') { if (k === 'low') { track('low_mode', { on: low }); boardLayer = null; lastDrawn = 0; layout(); } var sb = $('seasonBg'), sk = sb.getAttribute('data-season'); if (sk && !sb.hidden) bakeScene(sb, sk); } if (k === 'colours' || k === 'rim' || k === 'dimMoon') { clearView(); boardLayer = null; lastDrawn = 0; refresh(); } }; });
     s.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () {
       s.querySelectorAll('[data-stab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
       s.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('off', p.getAttribute('data-pane') !== b.getAttribute('data-stab')); });
