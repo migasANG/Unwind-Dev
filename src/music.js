@@ -137,7 +137,7 @@
         B: { chords: [[46,57,62,65],[46,58,61,65],[45,55,60,64],[38,57,60,66],[43,58,62,65],[48,58,60,64],[41,57,60,64],[48,58,62,64]],
           melody: [[[0,77],[1,74],[2,70]],[[0,77],[2,73]],[[0,76],[1,72],[2,69]],[[0,74]],[[0,74],[1,70],[2,67]],[[0,76],[2,72]],[[0,69],[1,72],[2,76]],[[0,74],[2,70]]] } },
       pent: [53,55,57,60,62,65,67,69,72,74,77] },
-    { id: 'kick-off', trim: 0.54, name: 'Kick-Off', mood: 'Matchday: a marching band, big drums and a stadium in full voice', bpm: 126, beats: 4, style: 'match', form: 'AABA',
+    { id: 'kick-off', trim: 0.65, name: 'Kick-Off', mood: 'Matchday: a marching band, big drums and a stadium in full voice', bpm: 126, beats: 4, style: 'match', form: 'AABA',
       chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]], melody: [[[0,67],[0.5,72],[1,72],[1.5,74],[2,76]],[[0,76],[0.5,74],[1,72],[2,69]],[[0,74],[0.5,74],[1,77],[1.5,76],[2,74]],[[0,71],[1,74],[2,79]],[[0,79],[1,76],[1.5,77],[2,79]],[[0,81],[1,79],[2,76]],[[0,77],[0.5,76],[1,74],[1.5,72],[2,71],[3,74]],[[0,72]]],
       parts: {
         A: { chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]],
@@ -308,7 +308,7 @@
   // The same bus, with a soft room around it: a short, dark echo made once for each song.
   function room(ctx, dest, wet) {
     var k = kitOf(ctx), r = k.rooms && k.rooms.get(dest); if (r) return r;
-    if (!k.ir) { var n = Math.round(ctx.sampleRate * 2.1), b = k.ir = ctx.createBuffer(2, n, ctx.sampleRate); for (var c = 0; c < 2; c++) { var d = b.getChannelData(c), q = dice(5 + c * 91), lp = 0; for (var i = 0; i < n; i++) { var u = i / n; lp += (q() * 2 - 1 - lp) * (0.34 - 0.27 * u); d[i] = lp * Math.pow(1 - u, 3.2) * (i < 700 ? i / 700 : 1); } } }
+    if (!k.ir) { var n = Math.round(ctx.sampleRate * 1.7), b = k.ir = ctx.createBuffer(2, n, ctx.sampleRate); for (var c = 0; c < 2; c++) { var d = b.getChannelData(c), q = dice(5 + c * 91), lp = 0; for (var i = 0; i < n; i++) { var u = i / n; lp += (q() * 2 - 1 - lp) * (0.34 - 0.27 * u); d[i] = lp * Math.pow(1 - u, 3.2) * (i < 700 ? i / 700 : 1); } } }
     var inp = ctx.createGain(), send = ctx.createGain(), v = ctx.createConvolver(); v.buffer = k.ir; send.gain.value = wet; inp.connect(dest); inp.connect(send); send.connect(v); v.connect(dest);
     if (k.rooms) k.rooms.set(dest, inp); return inp;
   }
@@ -345,15 +345,16 @@
     o.connect(f); f.connect(g); g.connect(dest); o.start(t, (t * 1.37) % 3); o.stop(t + dur + 0.03); o.onended = function () { g.disconnect(); f.disconnect(); };
   }
   function drum(ctx, dest, t, vol, from, to, dur) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.35); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02); o.onended = function () { g.disconnect(); }; }
-  function clap(ctx, dest, t, vol) { [0, 0.011, 0.024, 0.037].forEach(function (d, i) { puff(ctx, dest, t + d, vol * (i === 3 ? 1 : 0.6), i === 3 ? 0.13 : 0.02, 'bandpass', 1250 + i * 130, 1.1); }); }
+  function clap(ctx, dest, t, vol) { [0, 0.022].forEach(function (d, i) { puff(ctx, dest, t + d, vol * (i ? 1.1 : 0.8), i ? 0.13 : 0.02, 'bandpass', 1300 + i * 260, 1.1); }); }
   // Thousands of people saying "whoa": many voices, none quite in tune, their mouths opening together.
   function whoa(ctx, dest, t, vol, dur, up) {
     var out = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), mix = ctx.createGain(), r = dice(Math.round(t * 977) + 3), end = t + dur, last;
     f1.type = f2.type = 'bandpass'; f1.Q.value = 2.2; f2.Q.value = 3; [[f1, 330, 640], [f2, 760, 1080]].forEach(function (q) { q[0].frequency.setValueAtTime(q[1], t); q[0].frequency.linearRampToValueAtTime(q[2], t + dur * 0.38); q[0].frequency.linearRampToValueAtTime(q[1] * 1.25, end); });
     out.gain.value = 0; out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(vol, t + dur * 0.3); out.gain.linearRampToValueAtTime(vol * 0.75, t + dur * 0.55); out.gain.linearRampToValueAtTime(0, end); mix.gain.value = 0.6;
-    for (var i = 0; i < 11; i++) { var o = ctx.createOscillator(), b = (i % 3 === 2 ? 235 : 128) * (0.86 + 0.34 * r()), d = r() * 0.16; o.type = 'sawtooth'; o.frequency.setValueAtTime(b * 0.86, t + d); o.frequency.linearRampToValueAtTime(b * (up ? 1.5 : 1.22), t + dur * 0.36 + d); o.frequency.linearRampToValueAtTime(b * (up ? 1.3 : 0.84), end); o.connect(f1); o.connect(f2); o.start(t + d); o.stop(end + 0.02); last = o; }
+    for (var i = 0; i < 8; i++) { var o = ctx.createOscillator(), b = (i % 3 === 2 ? 235 : 128) * (0.86 + 0.34 * r()), d = r() * 0.16; o.type = 'sawtooth'; o.frequency.setValueAtTime(b * 0.86, t + d); o.frequency.linearRampToValueAtTime(b * (up ? 1.5 : 1.22), t + dur * 0.36 + d); o.frequency.linearRampToValueAtTime(b * (up ? 1.3 : 0.84), end); o.connect(f1); o.connect(f2); o.start(t + d); o.stop(end + 0.02); last = o; }
     f1.connect(out); f2.connect(mix); mix.connect(out); out.connect(dest); last.onended = function () { out.disconnect(); }; puff(ctx, dest, t, vol * 0.32, dur * 1.25, 'bandpass', 700, 0.5, dur * 0.35, 1100);
   }
+  var STAB = [[1, 1], [2, 0.6, 0.8], [3, 0.3, 0.6]];
   function under(m, chord) { var best = m - 3, i; for (i = 3; i < 10; i++) if (chord.some(function (c) { return (m - i - c) % 12 === 0; })) { best = m - i; break; } return best; }
   Object.assign(bars, {
     match: function (ctx, dest, th, chord, melody, t, beat, len, S) {
@@ -367,11 +368,11 @@
         whoa(ctx, D, t + beat * 1.6, 0.13, 2.7, 1); for (var c = 0; c < 9; c++) clap(ctx, D, t + beat * 2.4 + c * 0.13, 0.05); return;
       }
       [1, 3].forEach(function (b) { drum(ctx, D, sw(b), 0.22, 118, 58, 0.36); }); [0, 2.5].forEach(function (b) { drum(ctx, D, sw(b), 0.14, 150, 84, 0.22); });
-      [0, 0.5, 1, 1.5, 1.75, 2, 2.5, 3, 3.25, 3.5, 3.75].forEach(function (b) { var hit = b === 1 || b === 3; puff(ctx, D, sw(b), hit ? 0.095 : b % 1 === 0.5 ? 0.042 : 0.026, hit ? 0.13 : 0.06, 'bandpass', 1900, 0.6); });
+      [0.5, 1, 1.5, 1.75, 2.5, 3, 3.5, 3.75].forEach(function (b) { var hit = b === 1 || b === 3; puff(ctx, D, sw(b), hit ? 0.095 : b % 1 === 0.5 ? 0.042 : 0.026, hit ? 0.13 : 0.06, 'bandpass', 1900, 0.6); });
       if (S.k === 7 || S.k === 3) [2.5, 3, 3.5].forEach(function (b, i) { drum(ctx, D, sw(b), 0.12, 230 - i * 40, 130 - i * 22, 0.2); });
       (S.k % 2 ? [0, 0.5, 1, 2] : [0, 1, 2, 2.5, 3]).forEach(function (b) { clap(ctx, D, sw(b), S.part === 'B' ? 0.022 : 0.04); });
-      [[0, 0], [1.5, 0], [2, 7], [3.5, 5]].forEach(function (q) { blown(ctx, D, hz(chord[0] + (q[1] === 5 ? S.next[0] - chord[0] - 1 : q[1])), sw(q[0]), 0.085, beat * 0.62, { attack: 0.02, from: 200, to: 620, hold: 380, release: 0.08 }); });
-      [0.5, 1.5, 2.5, 3.5].forEach(function (b) { chord.slice(1).forEach(function (m) { blown(ctx, D, hz(m), sw(b), 0.016, beat * 0.26, HORN); }); });
+      [[0, 0], [1.5, 0], [2, 7], [3.5, 5]].forEach(function (q) { blown(ctx, D, hz(chord[0] + (q[1] === 5 ? S.next[0] - chord[0] - 1 : q[1])), sw(q[0]), 0.085, beat * 0.62, { voices: [0], attack: 0.02, from: 200, to: 620, hold: 380, release: 0.08 }); });
+      [0.5, 1.5, 2.5, 3.5].forEach(function (b) { chord.slice(1).forEach(function (m) { voice(ctx, D, hz(m), sw(b), 0.024, 0.2, 0.012, STAB); }); });
       var L = lengths(melody, 4, 2); melody.forEach(function (n, i) { var d = Math.max(0.2, L[i] * beat * 0.9), full = S.again || S.part === 'B'; blown(ctx, D, hz(n[1]), sw(n[0]), 0.066, d, HORN); if (full) blown(ctx, D, hz(under(n[1], chord)), sw(n[0]), 0.036, d, HORN); if (S.part === 'B') pipe(ctx, D, hz(n[1] + 12), sw(n[0]), 0.012, d, 0.03, FLUTE, 8); });
       if (S.part === 'A' && S.k === 7) [1.5, 2.5, 3].forEach(function (b, i) { chord.slice(1).forEach(function (m) { blown(ctx, D, hz(m + 12), sw(b), 0.03, beat * (i === 2 ? 0.7 : 0.3), HORN); }); });
     },
