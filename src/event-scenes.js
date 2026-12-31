@@ -137,7 +137,7 @@
          round, by way of her front or her back: s (her side is showing), f and r (her front, her back). */
       var routines = 0, routine = function (list, o2) {
         var id2 = 'fw' + (++routines), t = 0, X = o2.x0 || 0, Y = 0, side = 1, K = { x: [], y: [], b: [], h: [], w: [], l: [], m: [] }, big = o2.big, down = o2.down;
-        var at3 = function (k, dt, v) { K[k].push([t + dt, v]); }, pos = function (dt) { at3('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px)'); }, hop2 = function (dt, up, sc) { at3('y', dt, 'translateY(' + f(-up) + 'px) scale(' + (sc === undefined ? side : sc) + ',1)'); }, tip = function (dt, a, dx, dy) { at3('b', dt, 'translate(' + f(dx || 0) + 'px,' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, rot = function (k, dt, a) { at3(k, dt, 'rotate(' + f(a) + 'deg)'); };
+        var at3 = function (k, dt, v) { K[k].push([t + dt, v]); }, pos = function (dt) { at3('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px);animation-timing-function:linear'); }, hop2 = function (dt, up, sc) { at3('y', dt, 'translateY(' + f(-up) + 'px) scale(' + (sc === undefined ? side : sc) + ',1)'); }, tip = function (dt, a, dx, dy) { at3('b', dt, 'translate(' + f(dx || 0) + 'px,' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, rot = function (k, dt, a, dx, dy) { at3(k, dt, 'translate(' + f(dx || 0) + 'px,' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, u = o2.unit || 1;
         if (big) { K.s = []; K.f = []; K.r = []; }
         var show2 = function (k, dt, on) { at3(k, dt, 'none;opacity:' + on); }, whole = function (k, dt, sx, up, a, on) { at3(k, dt, 'translateY(' + f(-up) + 'px) scale(' + sx + ',1) rotate(' + a + 'deg);opacity:' + on); };
         // Round she goes: her side narrows, her front (or her back) takes over, stays for a while if she likes, and then the other side comes out.
@@ -151,48 +151,121 @@
         list.forEach(function (q) {
           var a = q[1], n, d;
           if (q[0] === 'wait') t += a;
-          else if (q[0] === 'look') { [[0, 0], [0.22, -6], [0.8, -6], [0.95, 3], [1.5, 3], [1.7, 0]].forEach(function (e) { rot('h', e[0], e[1]); if (!big) tip(e[0], e[1] * 0.8); }); t += 1.7; }
+          // A bird does not turn its head slowly: it is here, and then it is there, and then it holds still and looks.
+          else if (q[0] === 'look') { [[0, 0, 0], [0.07, -9, 3], [0.62, -9, 3], [0.69, 5, 7], [1.05, 5, 7], [1.12, -4, -4], [1.75, -4, -4], [1.84, 0, 0]].forEach(function (e) { rot('h', e[0], e[1], e[2] * u); }); tip(0, 0); tip(0.6, -1); tip(0.75, 2); tip(1.1, 2); tip(1.3, 0); t += 1.84; }
           else if (q[0] === 'peck') {
-            tip(0, 0); rot('h', 0, 0); t += 0.34; tip(0, down[0] * 0.92, down[1], down[2] * 0.85); rot('h', 0, 0);
-            for (n = 0; n < a; n++) { t += 0.1; tip(0, down[0], down[1], down[2]); rot('h', 0, 7); t += 0.13; tip(0, down[0] * (n % 2 ? 0.84 : 0.9), down[1], down[2] * 0.85); rot('h', 0, 0); if (n % 2) { t += 0.2; tip(0, down[0] * 0.88, down[1], down[2] * 0.85); rot('h', 0, 0); } }
-            t += 0.36; tip(0, 0); rot('h', 0, -7); t += 0.3; rot('h', 0, 0); tip(0, 0);
+            tip(0, 0); rot('h', 0, 0); t += 0.26; tip(0, down[0] * 0.8, down[1], down[2] * 0.8); rot('h', 0, -6);
+            for (n = 0; n < a; n++) { t += 0.065; tip(0, down[0], down[1], down[2]); rot('h', 0, 9); t += 0.1; tip(0, down[0] * (n % 2 ? 0.8 : 0.88), down[1], down[2] * 0.82); rot('h', 0, -4); if (n % 3 === 1) { t += 0.26; tip(0, down[0] * 0.84, down[1], down[2] * 0.82); rot('h', 0, -9); } else { t += 0.05; tip(0, down[0] * 0.86, down[1], down[2] * 0.82); rot('h', 0, -4); } }
+            t += 0.24; tip(0, -3); rot('h', 0, -12, 2 * u); t += 0.09; rot('h', 0, -4, 2 * u); t += 0.09; rot('h', 0, -12, 2 * u); t += 0.2; rot('h', 0, 0); tip(0, 0);
+          } else if (q[0] === 'scratch') {
+            // Two strokes with one foot, two with the other, a small step back, and a look at what came up.
+            tip(0, 0); rot('h', 0, 0); t += 0.2; tip(0, 13, 0, 4 * u); rot('h', 0, -10);
+            ['l', 'l', 'm', 'm'].forEach(function (k, z7) { rot(k, 0, 0); rot(k, 0.07, -26, 0, -9 * u); rot(k, 0.15, 34, 0, -2 * u); rot(k, 0.24, 0); tip(0.12, 17, 0, 3 * u); tip(0.24, 12, 0, 4 * u); rot('h', 0.12, -14); rot('h', 0.24, -10); t += z7 === 1 ? 0.32 : 0.25; });
+            pos(0); hop2(0, 0); hop2(0.09, o2.lift * 1.6); X += side * o2.step * 0.5; t += 0.2; pos(0); hop2(0, 0); tip(0, 6); rot('h', 0, 14); t += 0.35; rot('h', 0, 14); tip(0, 0); rot('h', 0.08, 0); t += 0.1;
           } else if (q[0] === 'walk') {
+            // On every step the head goes first, and then waits in the air while the body catches up with it. One foot stands and slides back, the other swings over.
             n = Math.max(1, Math.round(Math.abs(a) / o2.step)); d = a / n; pos(0); hop2(0, 0); tip(0, 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, 0);
-            for (var z4 = 0; z4 < n; z4++) { var g = z4 % 2 ? 1 : -1, half = o2.pace / 2; hop2(half, o2.lift); tip(half, big ? 2.5 : -6); rot('l', half, 20 * g); rot('m', half, -20 * g); rot('h', half, 5); t += o2.pace; X += d; pos(0); hop2(0, 0); tip(0, big ? -1.5 : 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, -3); }
+            for (var z4 = 0; z4 < n; z4++) {
+              var g = z4 % 2 ? ['l', 'm'] : ['m', 'l'], P2 = o2.pace, end4 = z4 === n - 1, sw2 = z4 ? 19 : 0;
+              rot('h', P2 * 0.28, -2, 11 * u); rot('h', P2, end4 ? 0 : 2, end4 ? 0 : -7 * u); hop2(P2 * 0.5, o2.lift); tip(P2 * 0.5, 2.200);
+              rot(g[0], P2 * 0.45, 0, 0, -9 * u); rot(g[0], P2, end4 ? 0 : -19); rot(g[1], P2 * 0.5, end4 ? 6 : 0); rot(g[1], P2, end4 ? 0 : 19);
+              t += P2; X += d; pos(0); hop2(0, 0); tip(0, -1.2);
+            }
             t += 0.12; tip(0, 0); rot('h', 0, 0);
           } else if (big && q[0] === 'turn') round(a || 'f', 0, true);
           else if (q[0] === 'face') round('f', a, q[2]);
           else if (q[0] === 'away') round('r', a, q[2]);
           else if (q[0] === 'turn') { hop2(0, 0); t += 0.11; hop2(0, o2.lift * 1.6, 0.12 * side); side = -side; t += 0.03; hop2(0, o2.lift * 1.6, 0.12 * side); t += 0.11; hop2(0, 0); t += 0.1; }
-          else if (q[0] === 'flutter') { rot('w', 0, 0); hop2(0, 0); [9, -4, 9, -4, 9].forEach(function (e, z5) { rot('w', 0.12 + z5 * 0.13, e); }); hop2(0.28, o2.lift * 4); hop2(0.56, 0); hop2(0.74, o2.lift * 2); hop2(0.92, 0); rot('w', 0.9, 0); t += 1.1; }
-          else if (q[0] === 'fly') { pos(0); hop2(0, 0); tip(0, 0); tip(0.12, 12); hop2(0.3, 26 + Math.abs(q[2]) * 0.25); tip(0.34, -10); X += a; Y += q[2]; pos(0.62); hop2(0.62, 0); tip(0.62, 6); tip(0.78, 0); t += 0.9; }
+          else if (q[0] === 'flutter') { rot('w', 0, 0); hop2(0, 0); tip(0, 0); tip(0.14, -9); tip(0.7, -7); tip(0.95, 0); [15, -6, 16, -6, 14, -5, 10].forEach(function (e, z5) { rot('w', 0.08 + z5 * 0.085, e); }); hop2(0.26, o2.lift * 4.5); hop2(0.5, 0); hop2(0.62, o2.lift * 2); hop2(0.76, 0); rot('w', 0.78, 0); rot('h', 0.2, -8); rot('h', 0.8, 0); t += 1.1; }
         });
         still2(); var css2 = '', name;
+        for (name in K) K[name].sort(function (a, b) { return a[0] - b[0]; });
         for (name in K) css2 += '@keyframes ' + id2 + name + '{' + K[name].map(function (e, n) { return (n === K[name].length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(2) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}';
         return { css: '<style>' + css2 + '</style>', part: function (k, inner, from) { return '<g class="fw" style="animation:' + id2 + k + ' ' + f(t) + 's ease-in-out ' + f(-(o2.lag || 0)) + 's infinite;transform-origin:' + (from ? from[0] + 'px ' + from[1] + 'px' : '0 0') + (k === 'f' || k === 'r' ? ';opacity:0' : '') + '">' + inner + '</g>'; } };
       };
-      // Somebody small: a bird that hops along, its shadow with it.
-      var hopper = function (x, y, k, color, list, o2, dark) { var q = routine(list, o2); return '<g>' + q.css + q.part('x', shade(x, y - 1, 20 * k, 4.200 * k, dark, 0.45) + '<g transform="translate(' + x + ' ' + y + ')"><g' + (o2.cls ? ' class="' + o2.cls + '"' : '') + '>' + q.part('y', q.part('b', bird(0, 0, k, color, true), [-4, -3])) + '</g></g>') + '</g>'; };
+      /* Somebody small: the game's own bird, in parts. Small birds do everything in jerks: they hop with both feet, stop dead, and look about in snaps;
+         they peck faster than you can count, flick their tails when they land, and beat their wings when they fly. Tracks: x (where), z (the shadow), y (height
+         and which way it looks), q (squash), b (the body, tipping over the feet), h (the face), e (the eyelid), t (the tail), l (the legs), w (the folded wing),
+         o and c (the wings: spread, folded). */
+      var UPW = ';animation-timing-function:cubic-bezier(.2,.65,.45,1)', DOWNW = ';animation-timing-function:cubic-bezier(.55,0,.8,.35)', LINW = ';animation-timing-function:linear';
+      var flit = function (list, o2) {
+        var id2 = 'fw' + (++routines), t = 0, X = 0, Y = 0, side = 1, K = { x: [], z: [], y: [], q: [], b: [], h: [], e: [], t: [], l: [], w: [], o: [], c: [] }, sd = o2.seed || 7, rn = function (a, b) { sd = (sd * 16807) % 2147483647; return a + (b - a) * (sd % 10007) / 10007; };
+        var put = function (k, dt, v, ez) { K[k].push([t + dt, v + (ez || '')]); }, pos = function (dt, ez) { put('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px)', ez || LINW); }, up = function (dt, h, ez, sc) { put('y', dt, 'translateY(' + f(-h) + 'px) scale(' + (sc === undefined ? side : sc) + ',1)', ez); }, sq = function (dt, a, b) { put('q', dt, 'scale(' + a + ',' + b + ')'); };
+        var tip = function (dt, a, dy) { put('b', dt, 'translateY(' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, face = function (dt, p) { put('h', dt, 'translate(' + p[0] + 'px,' + p[1] + 'px) rotate(' + p[2] + 'deg) scale(' + p[3] + ',1)'); }, rot = function (k, dt, a) { put(k, dt, 'rotate(' + f(a) + 'deg)'); }, on = function (k, dt, v) { put(k, dt, 'none;opacity:' + v); };
+        // The poses of the face: ahead, up, half way round to us, at the ground, and with a tilted head.
+        var POSE = [[0, 0, 0, 1], [-1, -1.5, -13, 1], [-4, 0.3, 3, 0.78], [0.5, 1, 13, 1], [-2.5, -0.6, -20, 0.92], [-3.5, 0.4, 11, 0.82]], cur = POSE[0];
+        var snap = function (dt, n) { face(dt, cur); cur = POSE[n]; face(dt + 0.055, cur); tip(dt, 0); tip(dt + 0.06, [0, -6, 0, 5, -3, 2][n]); }, blink = function (dt) { put('e', dt, 'scale(1,0)'); put('e', dt + 0.05, 'scale(1,1)'); put('e', dt + 0.1, 'scale(1,1)'); put('e', dt + 0.17, 'scale(1,0)'); };
+        var flick = function (dt, n) { for (var i = 0; i < n; i++) { rot('t', dt + i * 0.12, 0); rot('t', dt + 0.045 + i * 0.12, 17 - i * 4); rot('t', dt + 0.11 + i * 0.12, i === n - 1 ? 0 : -5); } };
+        // One hop: down a little, off, feet tucked up, and down again softly. turnIt: it comes down facing the other way.
+        var hop = function (d, h, T, turnIt) {
+          pos(0); up(0, 0); sq(0, 1, 1); rot('l', 0, 0); rot('t', 0, 0); sq(0.045, 1.09, 0.88); tip(0, 0); t += 0.05; pos(0); up(0, 0, UPW); sq(0.035, 0.94, 1.08); tip(0.04, -9); rot('l', T * 0.5, 30); rot('t', T * 0.4, -12);
+          if (turnIt) { up(T * 0.36, h * 0.92, LINW); up(T * 0.5, h, LINW, 0.08 * side); side = -side; up(T * 0.5 + 0.005, h, LINW, 0.08 * side); up(T * 0.64, h * 0.92, DOWNW); } else up(T * 0.5, h, DOWNW);
+          sq(T * 0.6, 1, 1); tip(T * 0.8, 5); t += T; X += d; pos(0); up(0, 0); rot('l', 0, 0); sq(0.025, 1.11, 0.85); sq(0.085, 0.99, 1.02); sq(0.13, 1, 1); tip(0.05, 3); tip(0.12, 0); rot('t', 0, 12); rot('t', 0.07, -4); rot('t', 0.12, 0); t += 0.05;
+        };
+        var rest2 = function () { pos(0); put('z', 0, 'scale(1);opacity:1'); up(0, 0); sq(0, 1, 1); tip(0, 0); face(0, POSE[0]); cur = POSE[0]; put('e', 0, 'scale(1,0)'); rot('t', 0, 0); rot('l', 0, 0); rot('w', 0, 0); on('o', 0, 0); on('c', 0, 1); };
+        rest2();
+        list.forEach(function (q) {
+          var a = q[1], n, d, i, T;
+          if (q[0] === 'wait') { t += a * 0.5; blink(0); t += a * 0.5; }
+          else if (q[0] === 'look') { var seq = a || [2, 1, 0]; seq.forEach(function (p, i2) { snap(0, p); if (i2 === 1) blink(0); t += rn(0.28, 0.72); }); snap(0, 0); t += 0.14; }
+          else if (q[0] === 'hop') {
+            // A few hops, a stop to look, and on again.
+            n = Math.max(1, Math.round(Math.abs(a) / o2.step)); d = a / n;
+            for (i = 0; i < n; i++) { hop(d * rn(0.94, 1.06), o2.lift * rn(0.85, 1.15), 0.16 * rn(0.94, 1.08)); if (i % 3 === 2 && i < n - 1) { snap(0.03, [2, 1, 4][Math.floor(rn(0, 2.99))]); t += rn(0.2, 0.42); snap(0, 0); t += 0.08; } }
+            X = q[2] === undefined ? X : q[2]; flick(0.06, 2); t += 0.3;
+          } else if (q[0] === 'turn') { hop(0, o2.lift * 1.15, 0.2, true); t += 0.12; }
+          else if (q[0] === 'peck') {
+            snap(0, 3); t += 0.16; tip(0, 5); rot('l', 0, 0); face(0, cur); cur = POSE[0]; t += 0.1; tip(0, 27, 1.2); face(0, [0, 0, 6, 1]); rot('t', 0, 8);
+            for (i = 0; i < a; i++) { t += 0.045; tip(0, 35, 1); face(0, [0.6, -0.4, 6, 1]); t += 0.065; tip(0, 26, 1.2); face(0, [0, 0, 3, 1]); if (i % 3 === 2 && i < a - 1) { t += 0.07; tip(0, 4); face(0, [0, 0, -4, 1]); snap(0.02, 1); t += rn(0.2, 0.4); snap(0, 0); t += 0.1; tip(0, 26, 1.2); face(0, [0, 0, 4, 1]); } else t += rn(0.01, 0.1); }
+            rot('t', 0, 8); tip(0, 26, 1.2); face(0, [0, 0, 3, 1]); t += 0.09; tip(0, -7); face(0, [0, -1, -14, 1]); rot('t', 0, 0); t += 0.07; face(0, [0, -1, -5, 1]); t += 0.07; face(0, [0, -1, -14, 1]); t += 0.16; face(0, POSE[0]); tip(0, 0); t += 0.05;
+          } else if (q[0] === 'fluff') {
+            // Every feather on end, a shake, and everything falls back into place.
+            sq(0, 1, 1); t += 0.16; sq(0, 1.13, 1.1); rot('w', 0, 0); for (i = 0; i < 7; i++) { tip(i * 0.05, i === 6 ? 0 : i % 2 ? 6 : -6); rot('w', i * 0.05, i % 2 ? 12 : -4); rot('t', i * 0.05, i % 2 ? 14 : -10); } t += 0.36; sq(0, 1.13, 1.1); rot('w', 0, 0); rot('t', 0, 0); t += 0.24; sq(0, 1, 1); blink(0.02); t += 0.2;
+          } else if (q[0] === 'preen') {
+            // Its beak goes back over its shoulder and tidies the wing.
+            face(0, cur); face(0.05, [-6, 0.5, 0, 0.12]); face(0.1, [-10, 1, 0, -0.85]); rot('w', 0, 0); rot('w', 0.14, 13); tip(0, 0); tip(0.12, -5); t += 0.16; put('e', 0, 'scale(1,0)'); put('e', 0.06, 'scale(1,.8)');
+            for (i = 0; i < 6; i++) { face(i * 0.13, [-10, 1, 0, -0.85]); face(i * 0.13 + 0.06, [-11.5, 2.8, -12, -0.85]); rot('w', i * 0.13 + 0.06, i % 2 ? 9 : 17); } t += 0.8; put('e', 0, 'scale(1,.8)'); put('e', 0.06, 'scale(1,0)'); rot('w', 0, 13); rot('w', 0.12, 0); tip(0, -5); tip(0.12, 0); face(0, [-10, 1, 0, -0.85]); face(0.05, [-6, 0.5, 0, 0.12]); cur = POSE[0]; face(0.1, cur); t += 0.2; flick(0, 2); t += 0.26;
+          } else if (q[0] === 'fly') {
+            // It looks where it is going, ducks, and off: wings beating, legs in, and a wide brake with the wings before its feet touch down.
+            T = a = q[1]; T = 0.5 + Math.hypot(a, q[2]) / 170; snap(0, q[2] < 0 ? 1 : 3); t += 0.34; snap(0, 0); pos(0); up(0, 0); sq(0, 1, 1); sq(0.1, 1.13, 0.8); tip(0.07, 0); tip(0.12, q[2] < 0 ? -10 : 6); t += 0.13;
+            put('z', 0, 'scale(1);opacity:1'); put('z', 0.08, 'scale(.5);opacity:0'); on('o', 0, 0); on('o', 0.01, 1); on('c', 0, 1); on('c', 0.01, 0); pos(0, ';animation-timing-function:cubic-bezier(.35,.1,.6,1)'); up(0, 0, UPW); sq(0.05, 0.93, 1.1); sq(0.16, 1, 1); rot('l', 0, 0); rot('l', 0.12, 42); rot('t', 0, 0); rot('t', 0.1, -14); tip(0.12, -22); tip(T * 0.5, q[2] < 0 ? -14 : 4); tip(T * 0.82, -30);
+            up(T * 0.42, 24 + Math.max(0, q[2]) * 0.12, DOWNW); rot('l', T * 0.8, 38); rot('t', T * 0.8, -20); X += a; Y += q[2]; t += T; rot('l', 0, -6); pos(0); up(0, 0); put('z', -0.08, 'scale(.5);opacity:0'); put('z', 0, 'scale(1);opacity:1'); tip(0.03, -8); tip(0.12, 6); tip(0.2, 0); sq(0, 1, 1.04); sq(0.05, 1.13, 0.83); sq(0.12, 0.98, 1.03); sq(0.18, 1, 1); rot('l', 0.04, 0); on('o', 0.13, 1); on('o', 0.14, 0); on('c', 0.13, 0); on('c', 0.14, 1); rot('w', 0.14, 22); rot('w', 0.24, -4); rot('w', 0.31, 8); rot('w', 0.4, 0); rot('t', 0, -16); flick(0.1, 3); t += 0.5;
+          }
+        });
+        rest2(); var css2 = '', name;
+        for (name in K) { K[name].sort(function (a, b) { return a[0] - b[0]; }); css2 += '@keyframes ' + id2 + name + '{' + K[name].map(function (e, n) { return (n === K[name].length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(3) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}'; }
+        return { css: '<style>' + css2 + '</style>', part: function (k, inner, ox, oy, more) { return '<g class="fw' + (more || '') + '" style="animation:' + id2 + k + ' ' + f(t) + 's ease-in-out ' + f(-(o2.lag || 0)) + 's infinite;transform-origin:' + (ox || 0) + 'px ' + (oy || 0) + 'px' + (k === 'o' ? ';opacity:0' : k === 'e' ? ';transform:scale(1,0)' : '') + '">' + inner + '</g>'; } };
+      };
+      var hopper = function (x, y, k, color, list, o2, dark) {
+        var q = flit(list, o2), dk = mixColor(color, '#1d1d2a', 0.28), lt = mixColor(color, '#ffffff', 0.62), far = mixColor(dk, '#1d1d2a', 0.2), S = f(k * 2.5 * 1000) / 1000, el = function (cx, cy, a, b, col, more) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + a + '" ry="' + b + '" fill="' + col + '"' + (more || '') + '/>'; };
+        var wing = function (dx, dy, sc, col, lag) { return '<g transform="translate(' + dx + ' ' + dy + ') scale(' + sc + ')"><g class="fw fwflap" style="animation:fwflap .15s ease-in-out ' + lag + 's infinite alternate">' + P('M2-3.400C-4-7.200-11-6.400-15.500-2.600Q-13-1.200-15.200.4Q-12.400 1.200-13.600 2.800Q-10.400 3-10.600 4.600C-6 5-1.500 4.400 2 3Z', col) + '</g></g>'; };
+        var tail = [[-0.55, 8.5], [-0.15, 9.5], [0.25, 8.5]].map(function (e) { return '<g transform="translate(-8 0) rotate(' + f((Math.PI + e[0]) * 57.296) + ')">' + el(f(e[1] * 0.55), 0, f(e[1] * 0.62), 2.9, dk) + '</g>'; }).join('');
+        var legs = [-3.5, 3].map(function (fx) { return 'M' + fx + ' 7V12.500M' + (fx - 2.6) + ' 13.600L' + fx + ' 12.500L' + (fx + 2.8) + ' 13.600M' + fx + ' 12.500L' + (fx + 0.4) + ' 14.400'; }).join('');
+        var head = P('M9.500-4Q15-3.600 19 0L9.500.6Z', '#f5a524') + P('M9.300.6L18.200.08Q13.400 3.400 9.300 3Z', '#e08a1a') + '<path d="M9.600.58L18.400.05" stroke="#96500a" stroke-opacity=".55" stroke-width=".5" fill="none"/>' + el(6.4, -3.8, 2.1, 2.3, '#1a1a24') + C(7.1, -4.7, 0.85, '#fff') + C(5.8, -3.1, 0.38, '#fff', 'opacity=".7"') + q.part('e', el(6.4, -3.8, 2.500, 2.700, mixColor(color, '#1d1d2a', 0.1)) + '<path d="M4.200-3.200Q6.400-1.300 8.600-3.200" fill="none" stroke="#1a1a24" stroke-width=".8" stroke-linecap="round"/>', 6.4, -6.5);
+        var art = q.part('l', '<path d="' + legs + '" fill="none" stroke="#e8902a" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>', 0, 7) + q.part('b', q.part('o', wing(-1, -4, 0.95, far, -0.03), 0, 0, ' bf') + q.part('t', tail, -7, 0) + el(0, 0, 11.5, 10.2, color) + el(2.5, 4.2, 7.2, 5, lt) + q.part('c', q.part('w', '<g transform="translate(-2 -1) rotate(-17.200)">' + el(-2, 0, 6.8, 4.4, dk, ' transform="rotate(11.500 -2 0)"') + '</g>', 2, -2), 0, 0, ' bc') + q.part('o', wing(-3, -1.5, 1.12, dk, 0), 0, 0, ' bf') + q.part('h', head, 5, -1), 0, 10);
+        return '<g>' + q.css + q.part('x', '<g transform="translate(' + x + ' ' + (y - 1) + ')">' + q.part('z', shade(0, 0, 20 * k, 4.200 * k, dark, 0.45)) + '</g><g transform="translate(' + x + ' ' + y + ')"><g' + (o2.cls ? ' class="' + o2.cls + '"' : '') + '>' + q.part('y', q.part('q', '<g transform="scale(' + -S + ' ' + S + ') translate(0 -14.900)">' + art + '</g>')) + '</g></g>') + '</g>';
+      };
+      o += '<style>@keyframes fwflap{0%{transform:rotate(64deg) scale(1,.78)}50%{transform:rotate(12deg) scale(1.05,1)}100%{transform:rotate(-42deg) scale(1,.84)}}.scared .bf{opacity:1!important}.scared .bc{opacity:0!important}</style>';
       // The blue one lives on top of the crates; now and then it goes down to the ledge for a look.
-      o += hopper(1216, 108.500, 0.72, '#4b8fe0', [['look'], ['wait', 1.2], ['walk', -14], ['peck', 2], ['look'], ['turn'], ['walk', 26], ['wait', 0.8], ['look'], ['fly', 48, 62], ['look'], ['peck', 3], ['wait', 1], ['walk', 8], ['turn'], ['look'], ['fly', -54, -62], ['wait', 1.4], ['walk', -14], ['peck', 2], ['wait', 0.6]], { step: 7, pace: 0.24, lift: 5, down: [-34, 0, 1], cls: 'fwfright' }, '#4a2a12');
+      o += hopper(1216, 108.500, 0.72, '#4b8fe0', [['look', [2, 1, 4]], ['fluff'], ['hop', -14], ['peck', 4], ['look', [5, 1]], ['turn'], ['hop', 26], ['wait', 0.8], ['look', [3, 1, 3]], ['fly', 48, 62], ['look', [1, 2]], ['peck', 5], ['preen'], ['hop', 8], ['turn'], ['look', [1, 4, 1]], ['fly', -54, -62], ['wait', 1.2], ['hop', -14, 0], ['peck', 3], ['preen'], ['wait', 0.6]], { step: 7, lift: 6, cls: 'fwfright', seed: 11 }, '#4a2a12');
       // Another one on the grass, by the eggs.
-      o += hopper(646, 448, 0.8, '#e8743b', [['peck', 3], ['look'], ['turn'], ['walk', 52], ['peck', 2], ['look'], ['walk', 40], ['peck', 4], ['wait', 0.7], ['turn'], ['look'], ['walk', -39], ['peck', 2], ['walk', -52], ['wait', 0.9], ['look']], { step: 13, pace: 0.27, lift: 8, down: [-38, 0, 1], lag: 6 }, '#2f6a24');
+      o += hopper(646, 448, 0.8, '#e8743b', [['peck', 5], ['look', [1, 2]], ['turn'], ['hop', 52], ['peck', 4], ['look', [4, 5, 1]], ['hop', 40], ['peck', 7], ['fluff'], ['wait', 0.7], ['turn'], ['look', [2, 1]], ['hop', -39], ['peck', 3], ['preen'], ['fly', -53, 0], ['wait', 0.7], ['look', [5, 4, 1]]], { step: 11, lift: 8, lag: 6, seed: 29 }, '#2f6a24');
       // The two hens are from Miguel's character sheet (tools/skins/cuthens.py): her side in parts (legs, body, head and wing), her front and back whole.
       // Measures: [x, y, wide, tall] in it; sh, nk, mid: where the wing, the head and the body turn.
       var HENS = { brown: { body: [22.0,92.0,448.0,349.0], head: [226.67,11.67,273.0,298.33], wing: [120.0,203.0,244.0,190.33], leg1: [195.67,420.33,115.67,83.67], leg2: [283.0,420.33,100.0,72.67], front: [10.33,11.0,260.33,396.67], back: [11.0,11.0,260.0,393.67] }, white: { body: [22.0,92.0,448.0,349.0], head: [226.67,11.67,273.0,298.33], wing: [120.0,203.0,244.0,190.33], leg1: [195.67,420.33,115.67,83.67], leg2: [283.0,420.33,100.0,72.67], front: [10.33,11.0,260.33,396.67], back: [11.0,11.0,260.0,393.67] } }, HENP = { sh: [314.29,257.14], nk: [332.14,214.29], mid: [303.57,291.07] };
       var hen = function (x, y, k, who, list, lag) {
-        var h = HENS[who], q = routine(list, { big: 1, step: 10, pace: 0.32, lift: 1.800, down: [66, -3, 26], lag: lag }), im = function (l) { var e = h[l]; return '<image href="bg/farm-hen2-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; }, S = k * 0.1576;
+        var h = HENS[who], q = routine(list, { big: 1, step: 11, pace: 0.34, lift: 1.600, down: [66, -3, 26], lag: lag, unit: 1.500 }), im = function (l) { var e = h[l]; return '<image href="bg/farm-hen2-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; }, S = k * 0.1576;
         var view = function (l, big2, cx, by) { return '<g transform="scale(' + f(S * big2 * 10000) / 10000 + ') translate(' + -cx + ' ' + -by + ')">' + im(l) + '</g>'; };
         return '<g>' + q.css + q.part('x', shade(x + 2 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g transform="translate(' + x + ' ' + y + ')">' +
           q.part('s', q.part('y', '<g transform="scale(' + f(S * 10000) / 10000 + ') translate(-279 -501.33)">' + q.part('m', im('leg2'), [315.54, 424]) + q.part('l', im('leg1'), [243.39, 424]) + q.part('b', im('body') + q.part('h', im('head'), HENP.nk) + q.part('w', im('wing'), HENP.sh), HENP.mid) + '</g>')) +
           q.part('f', view('front', 1.246, 140.3, 405.0)) + q.part('r', view('back', 1.256, 140.8, 402.0)) + '</g>') + '</g>';
       };
       var chick = function (x, y, list, lag) {
-        var q = routine(list, { step: 6, pace: 0.2, lift: 2.500, down: [44, 1, 2], lag: lag });
-        return '<g>' + q.css + q.part('x', shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g transform="translate(' + x + ' ' + y + ') scale(.82)">' + q.part('y', line('M-3-6V0M4-6V0', '#e08a1e', 2) + q.part('b', P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"'), [0, -10])) + '</g>') + '</g>';
+        var q = routine(list, { step: 5, pace: 0.13, lift: 1.600, down: [50, 1, 2], lag: lag, unit: 0.12 });
+        return '<g>' + q.css + q.part('x', shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g transform="translate(' + x + ' ' + y + ') scale(.82)">' + q.part('y', q.part('l', line('M-3-7V0M-3 0H.5', '#e08a1e', 2), [-3, -7]) + q.part('m', line('M4-7V0M4 0H7.500', '#e08a1e', 2), [4, -7]) + q.part('b', P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + q.part('h', C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16'), [4, -16]) + q.part('w', P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"'), [4, -13.5]), [0, -8])) + '</g>') + '</g>';
       };
-      o += hen(1459, 426, 0.97, 'white', [['look'], ['peck', 3], ['wait', 0.5], ['face', 2.2, 1], ['walk', -40], ['peck', 4], ['look'], ['wait', 0.6], ['turn', 'r'], ['peck', 2], ['walk', 40], ['flutter'], ['look'], ['peck', 3], ['wait', 0.8]], 3) +
-        hen(1367, 447, 1.080, 'brown', [['peck', 3], ['look'], ['turn', 'f'], ['walk', -60], ['peck', 4], ['look'], ['walk', -70], ['peck', 3], ['wait', 0.6], ['flutter'], ['away', 1.3, 1], ['look'], ['walk', 50], ['peck', 5], ['face', 2.4], ['walk', 80], ['wait', 0.5], ['look']], 0) +
+      o += hen(1459, 426, 0.97, 'white', [['look'], ['scratch'], ['peck', 4], ['wait', 0.5], ['face', 2.2, 1], ['walk', -44], ['peck', 5], ['look'], ['wait', 0.6], ['turn', 'r'], ['peck', 3], ['walk', 44], ['flutter'], ['look'], ['scratch'], ['peck', 5], ['wait', 0.8]], 3) +
+        hen(1367, 447, 1.080, 'brown', [['scratch'], ['peck', 5], ['look'], ['turn', 'f'], ['walk', -60], ['peck', 5], ['look'], ['walk', -70], ['peck', 3], ['wait', 0.6], ['flutter'], ['away', 1.3, 1], ['look'], ['walk', 50], ['scratch'], ['peck', 6], ['face', 2.4], ['walk', 80], ['wait', 0.5], ['look']], 0) +
         chick(1414, 462, [['peck', 3], ['wait', 0.6], ['turn'], ['walk', -24], ['peck', 4], ['flutter'], ['turn'], ['walk', 12], ['peck', 2], ['walk', 12], ['wait', 0.8]], 2) + chick(1442, 456, [['flutter'], ['peck', 2], ['wait', 0.9], ['turn'], ['walk', -10], ['peck', 3], ['turn'], ['peck', 2], ['walk', 10], ['wait', 1.2]], 5) + chick(1470, 466, [['walk', 24], ['peck', 4], ['wait', 0.5], ['turn'], ['peck', 2], ['walk', -24], ['flutter'], ['peck', 3], ['turn'], ['wait', 1.1]], 1);
       // The game's own birds on their way across, and feathers that come down after them.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {

@@ -4,7 +4,7 @@ import sys,glob,re,json,os
 import bank
 from bank import *
 S=SRC+'/crowd-src/';I=S+'si/samples/';N={'C':0,'Cs':1,'C#':1,'Db':1,'D':2,'Ds':3,'D#':3,'Eb':3,'E':4,'F':5,'Fs':6,'F#':6,'Gb':6,'G':7,'Gs':8,'G#':8,'Ab':8,'A':9,'As':10,'A#':10,'Bb':10,'B':11}
-def midi(n,o=1): m=re.match(r'([A-G][s#b]?)(-?\d)',n);return N[m[1]]+12*(int(m[2])+o)
+def midi(n,o=1): m=re.search(r'(?:^|_)([A-G][s#b]?)(-?\d)(?=[_.])',n);return N[m[1]]+12*(int(m[2])+o)
 def tune(x,m): # how far the recorded note is from its name (only small differences are believed)
     p=pitch(x) if len(x)>.12*SR+8192 else m;p=p if np.isfinite(p) else m;d=p-m;d-=12*round(d/12);return m+(d if abs(d)<.45 else 0)
 def one(p,m,secs,to=.16,win=.35,cut=None,tail=.35):
@@ -80,18 +80,17 @@ JOBS={
  'solo':lambda:pack('solo',cello([36,41,45,48,51,54,57,60,63,66,69,72],3.7),'56k'),
  'upright':lambda:pack('upright',pick(glob.glob(I+'meatbass/*_1.wav'),[27,30,33,36,39,42,45,48,51],1.7,to=.2,win=.3),'56k'),
  'kawai':lambda:pack('kawai',pick(glob.glob(I+'upright-piano-kw/*_1.wav'),[36,42,48,54,60,63,69,72,75,81,84],3.0,win=.3,to=.14,tail=.4),'56k'),
- 'flute':lambda:pack('flute',[(m,level(soft(calm(x),4200),.6,.14)) for m,x in pick(G('vsco-flute'),[60,64,69,72,76,81],2.35,win=.6,to=.14,tail=.16)],'64k'),
+ # The flute, blown softly and without vibrato: the louder takes have overtones as strong as the note itself and sound like a trumpet down here. Real,
+ # long notes from the original library (VSCO-2-CE, Woodwinds/Flute/susNV), nothing looped. The vibrato is added when they are played.
+ 'flute':lambda:pack('flute',[(m,level(calm(x),.6,.14)) for m,x in pick(glob.glob(S+'vsco/Woodwinds/Flute/susNV/*_v1_1.wav'),[64,69,72,76,81,84],3.1,o=2,win=.6,to=.14,tail=.12)],'64k'),
  # the marching band of Matchday and the rock band of Counter-Snipe
  'tpt':lambda:pack('tpt',pick(glob.glob(I+'vsco-trumpet/*_2.wav'),[53,57,60,63,67,70,74,77,81],2.0,win=.4,to=.15,tail=.14),'56k'),
  'alto':lambda:pack('alto',pick(glob.glob(I+'weresax/*_2.wav'),[49,53,57,61,65,69,73,77],2.0,win=.4,to=.15,tail=.14),'56k'),
  'tenor':lambda:pack('tenor',pick(glob.glob(I+'vcsl-tenor-sax/*.wav'),[48,52,56,60,64,68,72,76],1.9,win=.4,to=.15,tail=.14),'56k'),
  'bone':lambda:pack('bone',pick(glob.glob(I+'vsco-trombone/*_2.wav'),[41,46,50,53,60,63],1.8,win=.4,to=.15,tail=.14),'56k'),
  'sousa':lambda:pack('sousa',pick(glob.glob(I+'war-tuba/*.wav'),[29,32,35,38,41,44,47],1.1,win=.3,to=.2,tail=.2),'56k'),
- 'drive':lambda:pack('drive',pick(glob.glob(I+'fp-eguitar-dist/*.wav'),[55,59,64,71,77],2.4,win=.3,to=.15,tail=.25),'56k'),
- 'power':lambda:pack('power',power([40,42,44,46,48,50],2.4),'64k'),
  'strings':lambda:pack('strings',[(m,level(soft(longer(x,4.4,.5),3800),1.,.14)) for m,x in pick(glob.glob(I+'vsco-cellos/*_1.wav'),[43,50,53,57,60,64,67],2.4,win=.8,to=.14,tail=.02)],'48k'),
  'jazzbox':lambda:pack('jazzbox',pick(glob.glob(I+'fp-eguitar-jazz/*.wav'),[40,45,50,55,59,64,71,77],2.3,win=.25,to=.15),'56k'),
- 'ebass':lambda:pack('ebass',pick(glob.glob(I+'growlybass/*_1.wav'),[28,33,36,39,42,45,51],1.4,win=.3,to=.2),'56k'),
  'rockkit':lambda:pack('rockkit',[('kick',dr2('big-rusty-drums/kick_2_1',.45,.26)),('snare',dr2('big-rusty-drums/snare_2_1',.42,.22)),('snare2',dr2('big-rusty-drums/snare_2_2',.42,.22)),('ghost',dr2('big-rusty-drums/snare_1_1',.25,.14)),('hat',dr2('big-rusty-drums/hihatClosed_2_1',.16,.13)),('hat2',dr2('big-rusty-drums/hihatClosed_2_2',.16,.13)),('open',dr2('big-rusty-drums/hihatOpen_2_1',.7,.14)),('ride',dr2('virtuosity-drums/ride_2_1',1.2,.13)),('bell',dr2('virtuosity-drums/rideBell_2_1',1.2,.13)),('crash',dr2('big-rusty-drums/crash_2_1',1.9,.17,.2)),('tom1',dr2('big-rusty-drums/tomHigh_2_1',.6,.22)),('tom2',dr2('big-rusty-drums/tomLow_2_1',.8,.24)),('stick',dr2('big-rusty-drums/crossstick_2_1',.2,.16))],'64k'),
  'folkharp':lambda:pack('folkharp',pick(G('vcsl-folk-harp'),[48,52,56,60,64,68,72,76,80,84],1.75,win=.2,to=.15),'56k'),
  'brushes':lambda:pack('brushes',[('kick',dr2('swirly-drums/kick_2_1',.5,.24)),('snare',dr2('swirly-drums/snare_2_1',.4)),('soft',dr2('swirly-drums/snare_1_1',.3,.14)),('hat',dr2('swirly-drums/hihatPedal_2_1',.22,.12)),('ride',dr2('swirly-drums/ride_2_1',1.3,.13)),('ride2',dr2('swirly-drums/ride_1_1',.9,.11)),('stir',dr2('swirly-drums/brushStir_1_1',.7,.1,.3)),('low',dr2('swirly-drums/tomLow_2_1',.9,.22)),('mid',dr2('swirly-drums/tomMid_2_1',.7,.2)),('bongo',dr2('vcsl-hand-percussion/darbukaTek_2_1',.3,.16)),('bongo2',dr2('vcsl-hand-percussion/darbukaDoum_2_1',.5,.2)),('slap',dr2('vcsl-hand-percussion/cajonSlap_2_1',.3,.18))],'64k'),

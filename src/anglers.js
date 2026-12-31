@@ -29,8 +29,16 @@
   };
   // Who else turns up when a boat is tapped (painted by tools/skins/paint): the parts of the two fish and of the penguin, [x, y, width, height].
   var FISH_BOX = { tail: [22.0, 36.0, 110.0, 144.0], body: [103.0, 4.0, 281.0, 208.0], fin: [201.0, 111.0, 79.0, 57.0] };
-  var PENG_BOX = { body: [72.0, 166.0, 258.0, 314.0], scarf: [94.0, 210.0, 214.0, 153.0], head: [80.0, -6.0, 242.0, 248.0], eyes: [138.0, 116.0, 124.0, 44.0], happy: [134.0, 124.0, 132.0, 23.0], shut: [158.0, 146.0, 85.0, 51.0], open: [156.0, 144.0, 89.0, 79.0], feet: [109.0, 426.0, 184.0, 63.0], bump: [221.0, -2.0, 67.0, 65.0], wing: [63.0, 18.0, 79.0, 186.0], star: [2.0, 4.0, 98.0, 98.0] };
+  var PENG_BOX = { star: [2.0, 4.0, 98.0, 98.0] };
+  // The explorer penguin who lives with the children of the igloo (tools/skins/cutexplorer.py). He stands on [250, 500] of his own picture.
+  var EXP_BOX = { body: [110, 272, 286, 240], head: [96, 50, 305, 285], wingl: [65, 297, 86, 155], wingr: [351, 300, 81, 136], lids: [175, 187, 165, 71] };
   var actPic = function (who, l) { var q = (who === 'peng' ? PENG_BOX : FISH_BOX)[l]; return '<image href="bg/coast-' + who + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; };
+  function explorer(at, size) {
+    var im = function (l) { var q = EXP_BOX[l]; return '<image href="bg/coast-exp-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; }, g = function (c, art, more) { return '<g class="' + c + '"' + (more || '') + '>' + art + '</g>'; }, eyes = [207, 309], ink = ' fill="none" stroke="#1a1226" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
+    var shut = im('lids') + '<path d="' + eyes.map(function (x) { return 'M' + (x - 17) + ' 228Q' + x + ' 204 ' + (x + 17) + ' 228'; }).join('') + '"' + ink, ouch = im('lids') + '<path d="M190 208L220 224L190 240M326 208L296 224L326 240"' + ink, swirl = im('lids') + eyes.map(function (x) { return '<g transform="translate(' + x + ' 224)"><g class="apPgR"><path d="M1 1C5-4 11 1 7 7C2 13-9 9-10 0C-11-11 1-18 11-13C21-8 22 6 14 14"' + ink + '</g></g>'; }).join('');
+    var head = im('head') + g('anwink', shut, ' opacity="0"') + g('apPgShut', shut, ' opacity="0"') + g('apPgOuch', ouch, ' opacity="0"') + g('apPgSwirl', swirl, ' opacity="0"');
+    return '<g transform="translate(' + at[0] + ' ' + at[1] + ')"><ellipse class="apPgS" cy="-5" rx="' + 145 * size + '" ry="' + 23 * size + '" fill="#4a5fd0" opacity=".42"/><g class="apPeng"><g class="anbreath"><g transform="scale(' + size + ') translate(-250 -500)">' + g('apPgH', '<g class="anlook" style="--x:259px;--y:318px;--a:5deg;animation-duration:11s">' + head + '</g>') + im('body') + g('apPgW1', im('wingl')) + g('apPgW2', im('wingr')) + '</g></g></g></g>';
+  }
   // Loaded with the boat, unseen, so that nobody is late on stage.
   var actWait = function (l) { return '<g opacity="0" transform="scale(.001)">' + l.map(function (q) { return actPic(q[0], q[1]); }).join('') + '</g>'; }, actFish = function (who) { return ['tail', 'body', 'fin'].map(function (l) { return [who, l]; }); };
   // The angle of each pose in the strips of the fox's ears: below 0 is away from the middle of the head.
@@ -94,7 +102,7 @@
       fl: { k: .132, ring: [0, 0], wl: 80 }, mid: 1185, half: 1140, lamps: [[971, 555, 36, .85], [718, 1230, 28, .7], [1500, 960, 38, .3]], charms: [] }
   };
   // The two children on the ice: hand, tip of the rod, ring of the float, neck, eyes; the second one is half a round behind.
-  var ICE_KIDS = [{ hand: [1102, 1155], tip: [1264, 1000], ring: [1264, 1380], neck: [1005, 1076], eyes: [[982, 964], [1054, 963]], side: 1 }, { hand: [1500, 1159], tip: [1356, 992], ring: [1369, 1384], neck: [1579, 1088], eyes: [[1534, 982], [1608, 986]], side: -1 }];
+  var ICE_KIDS = [{ hand: [1102, 1155], tip: [1264, 1000], ring: [1264, 1380], neck: [1005, 1076], eyes: [[982, 964], [1054, 963]], side: 1, dx: -58 }, { hand: [1500, 1159], tip: [1356, 992], ring: [1369, 1384], neck: [1579, 1088], eyes: [[1534, 982], [1608, 986]], side: -1, dx: 62 }];   // dx: how far each has moved up, to make room for the penguin
   function newAngler(key, lift) {
     var c = ANGLER_NEW[key], cut = ANGLER_CUT[c.pic], k = c.k, ox = c.ox, oy = lift === undefined ? c.oy : -lift - 770 * k, n = function (v) { return +v.toFixed(2); };
     var X = function (x) { return n(ox + x * k); }, Y = function (y) { return n(oy + y * k); }, T = 'transform="translate(' + ox + ' ' + n(oy) + ') scale(' + k + ')"';
@@ -153,39 +161,96 @@
       out.wl = [m, Y(560)]; out.box = [400, 2 * (22 - Y(560)) + 90]; out.front = ''; out.hang = Math.max(52, (out.fl[1] - (hand[1] + tip[1])) - out.wlf - 84);
       out.water = '<ellipse cx="' + m + '" cy="23" rx="' + (W + 11) + '" ry="7.500" fill="none" stroke="#86a5f2" stroke-width="1.600" opacity=".4"/><ellipse cx="' + m + '" cy="23" rx="' + W + '" ry="6" fill="#ffcf7a" opacity=".2"/><ellipse cx="' + m + '" cy="23" rx="' + (W - 14) + '" ry="4" fill="none" stroke="#ffe2a0" stroke-width="1.300" opacity=".5"/>'; out.fit = [.8, 6, 13];
     } else {
-      out.far = actWait(actFish('fish-char').concat(Object.keys(PENG_BOX).map(function (l) { return ['peng', l]; }))) + '<g class="apBack">' + back + smoke(1746, 62, 1) + '</g><g class="apFar"' + own + ' ' + T + '>' + im('far') + '</g>' + shine;
+      out.far = actWait(actFish('fish-char').concat([['peng', 'star']])) + '<g class="apBack">' + back + smoke(1746, 62, 1) + '</g><g class="apFar"' + own + ' ' + T + '>' + im('far') + '</g>' + shine;
       var pup = g('apSeal', look([2133, 1380], -7, 10, g('apTail', im('tail'))) + im('seal') + look([1943, 1341], 7, 12, g('apSealh', im('sealh') + g('apSeall', im('seall') + smile([[1846, 1275], [1922, 1285]], 13, 7), ' opacity="0"'))));
-      out.body = '<g ' + T + '><g class="apAll" data-pic="ice">' + ICE_KIDS.map(function (d, i) { i++; return g('apKid' + i, g('ig-r' + i, im('rod' + i)) + im('kid' + i) + g('ig-h' + i, g('apHd' + i, im('head' + i) + g('apShut' + i, im('lids' + i), ' opacity="0"') + g('apJoy' + i, im('joy' + i), ' opacity="0"')))); }).join('') + pup + '</g>' +
+      out.body = '<g ' + T + '><g class="apAll" data-pic="ice">' + explorer([1318, 1344], .8) + ICE_KIDS.map(function (d, i) { i++; return '<g transform="translate(' + d.dx + ' 0)">' + g('apKid' + i, g('ig-r' + i, im('rod' + i)) + im('kid' + i) + g('ig-h' + i, g('apHd' + i, im('head' + i) + g('apShut' + i, im('lids' + i), ' opacity="0"') + g('apJoy' + i, im('joy' + i), ' opacity="0"')))) + '</g>'; }).join('') + pup + '</g>' +
         // The floats sit in the hole: whatever is below its water is not seen.
-        '<svg x="1000" y="640" width="700" height="822" viewBox="1000 640 700 822" overflow="hidden">' + ICE_KIDS.map(function (d, i) { var cx = d.ring[0], cy = d.ring[1] + 58, q = cut['float' + (i + 1)]; return '<g transform="translate(' + cx + ' ' + (cy + 20) + ')"><g class="floatwake"' + (i ? ' style="animation-delay:calc(var(--fc,15s)*-.5)"' : '') + '><ellipse rx="58" ry="11" fill="none" stroke="#9cc6ff" stroke-width="5" opacity=".55"/></g></g>' + g('ig-f' + (i + 1), '<circle cx="' + cx + '" cy="' + cy + '" r="29" fill="#dc3b24" stroke="#3b1512" stroke-width="4"/>' + im('float' + (i + 1))); }).join('') + '</svg>' +
-        ICE_KIDS.map(function (d, i) { var w = [d.tip[0] - d.ring[0], d.tip[1] - d.ring[1]], l = Math.hypot(w[0], w[1]); return '<g class="ig-l' + (i + 1) + '" transform="translate(' + d.ring + ') rotate(' + n(Math.atan2(w[1], w[0]) * 180 / Math.PI) + ')"><path d="M0 0H' + n(l) + '" stroke="#1d1a2c" stroke-width="4.500"/></g>'; }).join('') + im('lip') + '</g>';
-      out.rod = ''; out.fl = [wx, 23]; out.fw = out.fh = out.wlf = 10; out.kids = true; out.box = [400, 560]; out.fit = [.68, -4, 1];
+        '<svg x="1000" y="640" width="700" height="822" viewBox="1000 640 700 822" overflow="hidden">' + ICE_KIDS.map(function (d, i) { var cx = d.ring[0], cy = d.ring[1] + 58, q = cut['float' + (i + 1)]; return '<g transform="translate(' + d.dx + ' 0)"><g transform="translate(' + cx + ' ' + (cy + 20) + ')"><g class="floatwake' + (i ? ' b2' : '') + '"><ellipse rx="58" ry="11" fill="none" stroke="#9cc6ff" stroke-width="5" opacity=".55"/></g></g>' + g('ig-f' + (i + 1), '<circle cx="' + cx + '" cy="' + cy + '" r="29" fill="#dc3b24" stroke="#3b1512" stroke-width="4"/>' + im('float' + (i + 1))) + '</g>'; }).join('') + '</svg>' +
+        ICE_KIDS.map(function (d, i) { var w = [d.tip[0] - d.ring[0], d.tip[1] - d.ring[1]], l = Math.hypot(w[0], w[1]); return '<g transform="translate(' + d.dx + ' 0)"><g class="ig-l' + (i + 1) + '" transform="translate(' + d.ring + ') rotate(' + n(Math.atan2(w[1], w[0]) * 180 / Math.PI) + ')"><path d="M0 0Q' + n(l / 2) + ' ' + (i ? 34 : -34) + ' ' + n(l) + ' 0" fill="none" stroke="#1d1a2c" vector-effect="non-scaling-stroke" style="stroke-width:calc(1.05px*var(--s,1))"/></g></g>'; }).join('') + im('lip') + '</g>';
+      out.rod = ''; out.say[0] += n(ICE_KIDS[0].dx * k); out.fl = [wx, 23]; out.fw = out.fh = out.wlf = 10; out.kids = true; out.box = [400, 560]; out.fit = [.68, -4, 1];
       var a = X(30), b = X(2330);
       out.water = '<ellipse cx="' + wx + '" cy="17" rx="168" ry="17" fill="none" stroke="#86a5f2" stroke-width="1.600" opacity=".42"/><ellipse cx="' + wx + '" cy="17" rx="160" ry="14" fill="#0a1230" opacity=".5"/>';
       out.front = '<path d="M' + a + ' 9Q' + n(a + 62) + ' 24 ' + n(wx - 10) + ' 25.500T' + b + ' 14" stroke="#86a5f2" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".7"/><path d="M' + n(wx - 105) + ' 33h50M' + n(wx - 20) + ' 38h44M' + n(wx + 70) + ' 32h36" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".4"/>';
     }
     return out;
   }
-  /* The children fish in turns, each with a rod of their own: a nibble, a pull that brings up nothing, and the float goes back in.
-     The line runs from the tip of the rod to the float wherever both are, so its movement is worked out from theirs. */
-  function iceTackle() {
-    var n = function (v) { return +v.toFixed(2); }, soft = function (x) { return x * x * (3 - 2 * x); };
-    var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * soft((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return k[k.length - 1][1]; };
-    var turn = function (at, d, x, y) { return '{transform:translate(' + n(at[0] + (x || 0)) + 'px,' + n(at[1] + (y || 0)) + 'px) rotate(' + n(d) + 'deg) translate(' + -at[0] + 'px,' + -at[1] + 'px)}'; }, css = '';
-    ICE_KIDS.forEach(function (d, i) {
-      var rod = '', head = '', flo = '', line = '', s = d.side, w0 = [d.tip[0] - d.ring[0], d.tip[1] - d.ring[1]], len = Math.hypot(w0[0], w0[1]); i++;
-      for (var t = 0; t <= 100; t++) {
-        var a = s * (track(t, [[0, 0], [58, 0], [60, 2.5], [62, 0], [64.5, 7], [68, 7], [71, -17], [74, -14], [86, -14], [89, 3], [92, 1.5], [95, 0], [100, 0]]) + .8 * Math.sin(t / 100 * Math.PI * 6) * (t < 56 ? 1 : 0)), r = a * Math.PI / 180;
-        var v = [d.tip[0] - d.hand[0], d.tip[1] - d.hand[1]], p = [d.hand[0] + v[0] * Math.cos(r) - v[1] * Math.sin(r), d.hand[1] + v[0] * Math.sin(r) + v[1] * Math.cos(r)];
-        var up = track(t, [[0, 0], [69, 0], [73, 1], [86, 1], [90, 0], [100, 0]]), dip = 4 * Math.sin(t / 100 * Math.PI * 10) + track(t, [[0, 0], [58, 0], [60, 11], [62, 0], [64.5, 36], [69, 32], [71, 0], [88, 0], [91, 32], [94, -6], [97, 0], [100, 0]]);
-        var sw = t < 70 || t > 90 ? 0 : 26 * Math.exp(-(t - 70) / 9) * Math.cos((t - 72) * .75), x = d.ring[0] + (p[0] + sw - d.ring[0]) * up, y = d.ring[1] + dip + (p[1] + 200 - d.ring[1]) * up, w = [p[0] - x, p[1] - y];
-        rod += t + '%' + turn(d.hand, a); flo += t + '%' + turn(d.ring, -sw * .25 + 3 * Math.sin(t / 100 * Math.PI * 8) * (1 - up), x - d.ring[0], y - d.ring[1]);
-        line += t + '%{transform:translate(' + n(x) + 'px,' + n(y) + 'px) rotate(' + n(Math.atan2(w[1], w[0]) * 180 / Math.PI) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / len).toFixed(4) + ',1)}';
-        head += t + '%' + turn(d.neck, s * track(t, [[0, 0], [14, 0], [18, -6], [30, -6], [34, 0], [56, 0], [60, 4], [68, 6], [71, -8], [75, -6], [78, 5], [86, 5], [92, 0], [100, 0]]));
-      }
-      [['r', rod], ['f', flo], ['l', line], ['h', head]].forEach(function (q) { css += '@keyframes ig' + q[0] + i + '{' + q[1] + '}.boatrock .ig-' + q[0] + i + '{animation:ig' + q[0] + i + ' var(--fc,17s) linear infinite' + (i > 1 ? ' calc(var(--fc,17s)*-.5)' : '') + '}'; });
+  /* What happens at the end of a line. Three casts make a round (three times --fc), and no two of them are alike: a quick one, one where something
+     fights back before it gets away, and one where he only thinks he felt it. The rod, the float, the line and the lean are all springs: the round only
+     says where each of them wants to be, and they get there in their own time, overshoot and tremble. Everybody has a round of their own (seed).
+     Out of it come lists with 60 values a second: rod (degrees, down is +), lean (0 to -1), dip (0 to 1), up (0 in the water, 1 in the air), sw (how the
+     float swings, radians), side (how far it is dragged about), sag (the belly of the line), look (degrees); and when things happen. */
+  function fishRound(seed, T) {
+    var x = seed * 7919 + 13, rnd = function () { x = (x * 16807) % 2147483647; return x / 2147483647; }, between = function (a, b) { return a + (b - a) * rnd(); }; rnd(); rnd(); rnd();
+    var kinds = [[0, 1, 2], [1, 0, 2], [2, 1, 0], [0, 2, 1], [1, 2, 0]][seed % 5], share = [.29, .41, .30], sum = 0, at = 0, C = [], rings = [];
+    kinds.forEach(function (k) { sum += share[k]; });
+    kinds.forEach(function (k) {
+      var len = T * share[k] / sum, e = at + len, c = { kind: k, back: e - 1.9, nib: [], jerk: [] }; at = e;
+      c.off = c.back - between(2.3, 3.5) - (k === 1 ? .3 : 0); c.pull = k === 1 ? c.off - between(2.1, 2.7) : c.off; c.bite = c.pull - (k === 0 ? between(.75, 1.1) : k === 1 ? between(1, 1.4) : .16);
+      for (var n = [2, 4, 3][k], w = c.bite - between(.5, .9); n > 0 && w > at - len + 1.2; n--) { c.nib.unshift([w, between(.35, 1)]); w -= rnd() < .45 ? between(.32, .6) : between(1, 2.3); }
+      if (k === 1) for (w = c.pull + .3; w < c.off - .25; w += between(.27, .52)) c.jerk.push([w, between(.55, 1), rnd() < .5 ? -1 : 1]);
+      C.push(c); rings.push([c.bite, .8], [c.off, 1.25], [c.back + .74, 1.15]); c.jerk.forEach(function (j) { rings.push([j[0], .9]); }); c.nib.forEach(function (j) { if (j[1] > .6) rings.push([j[0], .55]); });
     });
-    return '<style>' + css + '</style>';
+    rings.sort(function (a, b) { return a[0] - b[0]; });
+    var N = Math.round(T * 60), dt = 1 / 60, o = { T: T, N: N, casts: C, rings: rings, rod: [], lean: [], dip: [], up: [], sw: [], side: [], sag: [], look: [] }, spring = function (f, z) { var v = 0, p = 0, w = 6.283 * f; return function (to, kick) { v += (kick || 0) + (w * w * (to - p) - 2 * z * w * v) * dt; p += v * dt; return p; }; };
+    var rod = spring(2.15, .2), lean = spring(.95, .45), dip = spring(1.55, .17), side = spring(1.25, .3), sag = spring(2.3, .13), look = spring(.85, .6), th = 0, tv = 0, r1 = 0, r2 = 0, g1 = 9 * rnd(), ease = function (v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    // Twice round: the first time only so that the end runs into the beginning.
+    for (var i = 0; i < 2 * N; i++) {
+      var t = (i % N) * dt, c = C[0]; for (var q = 1; q < 3; q++) if (t > C[q - 1].back + 1.9) c = C[q];
+      var slow = 6.283 / T, R = .5 * Math.sin(t * slow * 9 + g1), Le = 0, D = 0, S = 0, G = 1 + .1 * Math.sin(t * slow * 11), H = 2.5 * Math.sin(t * slow * 5) - 3 * Math.max(0, Math.sin(t * slow * 7 + 2)), up = 0, shake = .6 * Math.sin(t * 25.7) + .4 * Math.sin(t * 41 + 1);
+      c.nib.forEach(function (j) { if (t >= j[0] && t < j[0] + .15) { R += 5 * j[1]; D += .55 * j[1]; G -= .5 * j[1]; } if (t >= j[0] && t < j[0] + .7) H = 4; });
+      if (t >= c.bite && t < c.pull) { R += 5 + 2.6 * shake; D = 1 + .3 * shake; G = .2; H = 6; S = .3 * shake; }
+      if (t >= c.pull && t < c.off) { // it holds on: he pulls, it pulls back
+        var jk = null; c.jerk.forEach(function (j) { if (t >= j[0]) jk = j; }); var hold = jk && t < jk[0] + .2;
+        R = (hold ? -1 + 6 * jk[1] : -11) + 1.8 * shake; Le = hold ? -.45 : -1; D = hold ? 1.15 : .45; S = jk ? jk[2] * jk[1] : 0; G = .04; H = 1;
+      }
+      if (t >= c.off && t < c.back) { up = ease((t - c.off) / (c.kind === 1 ? .3 : .42)); R = c.kind === 2 ? -11 : -13; R += .8 * Math.sin((t - c.off) * 2.3); Le = t < c.off + .5 ? -1 : -.55; G = .12; H = t < c.off + .6 ? -8 : 5 + 2 * Math.sin((t - c.off) * 2.1); }
+      if (t >= c.back) { var b = t - c.back; up = 1 - ease((b - .34) / .42); R = b < .36 ? -18 : b < .6 ? 6 : 0; Le = b < .4 ? -.95 : b < .75 ? .3 : 0; G = b < .5 ? .15 : 1.15; if (b >= .74 && b < .92) D = 1; H = b < .9 ? 2 : 0; }
+      var a = rod(R), acc = ((a - r1) - (r1 - r2)) / dt / dt * .01745; r2 = r1; r1 = a;
+      if (up > .02) { if (th === 0 && tv === 0) { th = .34; tv = -1.6; } tv += (-44 * Math.sin(th) - .8 * tv - .34 * Math.max(-90, Math.min(90, acc))) * dt; th += tv * dt; } else th = tv = 0;
+      var v2 = [a, lean(Le), dip(D), up, th, side(S), sag(G), look(H)];
+      if (i >= N) ['rod', 'lean', 'dip', 'up', 'sw', 'side', 'sag', 'look'].forEach(function (k, z) { o[k].push(v2[z]); });
+    }
+    // The moments worth drawing: many where something moves, few where it only waits.
+    var busy = function (t) { return C.some(function (c) { return (t > c.bite - .2 && t < c.back + 2.6) || (t < c.back + 2.6 - T) || c.nib.some(function (j) { return t > j[0] - .08 && t < j[0] + 1.1; }); }); };
+    o.at = [0]; for (var m = 0; m < N;) { m += busy(m * dt) ? 5 : 24; o.at.push(Math.min(N, m)); if (!busy((m - 24) * dt) && busy(m * dt) && m < N) o.at[o.at.length - 1] = m; }
+    return o;
+  }
+  // The rest of the round, in the same time: the ripples, the bubbles over his head, the drops from the hook and the shadow of the float.
+  function fishCss(o, key, second) {
+    var pc = function (t) { return Math.max(0, Math.min(100, t / o.T * 100)).toFixed(3) + '%'; }, R = '', B = '', H = '', D = '', W = '', hide = 'opacity:0;transform:scale(.3)';
+    o.rings.forEach(function (r, i) { var e = Math.min(r[0] + .95, (o.rings[i + 1] || [o.T])[0] - .02), u = (e - r[0]) / .95; if (u < .1) return; R += pc(r[0] - .015) + '{opacity:0;transform:scale(.4)}' + pc(r[0]) + '{opacity:.9;transform:scale(.4)}' + pc(e) + '{opacity:' + (.9 * (1 - u)).toFixed(2) + ';transform:scale(' + (.4 + 1.8 * r[1] * u).toFixed(2) + ')}'; });
+    o.casts.forEach(function (c) {
+      var b1 = c.kind === 2 ? c.bite - .05 : c.bite + .12, b2 = c.off + .3, h1 = c.off + (c.kind === 1 ? 1 : .75), h2 = c.back - .15;
+      B += pc(b1) + '{' + hide + '}' + pc(b1 + .16) + '{opacity:1;transform:scale(1.16)}' + pc(b1 + .3) + '{opacity:1;transform:scale(1)}' + (c.kind === 1 ? c.jerk.map(function (j, i) { return j[0] > b1 + .5 && j[0] < b2 - .2 ? pc(j[0]) + '{opacity:1;transform:scale(1.13) rotate(' + (i % 2 ? 7 : -7) + 'deg)}' : ''; }).join('') : '') + pc(b2) + '{opacity:1;transform:scale(1)}' + pc(b2 + .2) + '{opacity:0;transform:scale(.85)}';
+      H += pc(h1) + '{' + hide + '}' + pc(h1 + .18) + '{opacity:1;transform:scale(1.1)}' + pc(h1 + .32) + '{opacity:1;transform:scale(1)}' + pc(h2) + '{opacity:1;transform:scale(1)}' + pc(h2 + .2) + '{opacity:0;transform:scale(.85)}';
+      [.55, .95, 1.5, 2.05].forEach(function (d) { var a = c.off + d; if (a > c.back - .5) return; D += pc(a) + '{opacity:0;transform:translateY(0)}' + pc(a + .03) + '{opacity:.9;transform:translateY(1px)}' + pc(a + .36) + '{opacity:.9;transform:translateY(38px)}' + pc(a + .38) + '{opacity:0;transform:translateY(38px)}'; });
+      W += pc(c.off + .06) + '{opacity:1}' + pc(c.off + .22) + '{opacity:0}' + pc(c.back + .62) + '{opacity:0}' + pc(c.back + .78) + '{opacity:1}';
+    });
+    var rule = function (cls, name, body, first) { return '@keyframes ' + name + key + '{0%{' + first + '}' + body + '100%{' + first + '}}.ang-' + key + ' .' + cls + '{animation:' + name + key + ' ' + o.T + 's linear infinite}'; };
+    if (second) return rule('floatwake.b2', 'fw2-', W, 'opacity:1');
+    return rule('biteRing', 'fr-', R, 'opacity:0;transform:scale(.4)') + rule('bubble.bang', 'fo-', B, hide) + rule('bubble.huh', 'fq-', H, hide) + rule('drip', 'fd-', D, 'opacity:0;transform:translateY(0)') + rule('floatwake', 'fw-', W, 'opacity:1');
+  }
+  var FISH_CSS = {}, FISH_SEED = { captain: 1, raincoat: 2, gentleman: 3, fox: 4, ferryman: 5, boatman: 6, pirate: 7, wizard: 8, alien: 9 };
+  /* The children fish side by side, each with a rod and a round of their own. The line runs from the tip of the rod to the float wherever both are, so its
+     movement is worked out from theirs. */
+  function iceTackle() {
+    if (FISH_CSS.igloo) return FISH_CSS.igloo;
+    var n = function (v) { return +v.toFixed(2); }, T = 3 * ANGLERS.igloo.move.t, css = '';
+    var turn = function (at, d, x, y) { return '{transform:translate(' + n(at[0] + (x || 0)) + 'px,' + n(at[1] + (y || 0)) + 'px) rotate(' + n(d) + 'deg) translate(' + -at[0] + 'px,' + -at[1] + 'px)}'; };
+    ICE_KIDS.forEach(function (d, i) {
+      var o = fishRound(i ? 23 : 11, T), rod = '', head = '', flo = '', line = '', s = d.side, w0 = [d.tip[0] - d.ring[0], d.tip[1] - d.ring[1]], len = Math.hypot(w0[0], w0[1]); i++;
+      o.at.forEach(function (m) {
+        var z = m % o.N, t = (m / o.N * 100).toFixed(3), a = s * o.rod[z] * 1.15, r = a * Math.PI / 180, up = o.up[z], w8 = m / o.N * 6.283;
+        var v = [d.tip[0] - d.hand[0], d.tip[1] - d.hand[1]], p = [d.hand[0] + v[0] * Math.cos(r) - v[1] * Math.sin(r), d.hand[1] + v[0] * Math.sin(r) + v[1] * Math.cos(r)];
+        var x = d.ring[0] + 22 * o.side[z] * (1 - up) + (p[0] + 200 * Math.sin(o.sw[z] * .7) - d.ring[0]) * up, y = d.ring[1] + (4 * Math.sin(w8 * 13) + 34 * o.dip[z]) * (1 - up) + (p[1] + 200 * Math.cos(o.sw[z] * .7) - d.ring[1]) * up, w = [p[0] - x, p[1] - y];
+        rod += t + '%' + turn(d.hand, a); flo += t + '%' + turn(d.ring, -o.sw[z] * 40 * up + (3 * Math.sin(w8 * 11) + 14 * o.side[z]) * (1 - up), x - d.ring[0], y - d.ring[1]);
+        line += t + '%{transform:translate(' + n(x) + 'px,' + n(y) + 'px) rotate(' + n(Math.atan2(w[1], w[0]) * 180 / Math.PI) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / len).toFixed(4) + ',' + (o.sag[z] * (1 - .6 * up)).toFixed(3) + ')}';
+        head += t + '%' + turn(d.neck, s * o.look[z]);
+      });
+      css += i > 1 ? fishCss(o, 'igloo', true) : fishCss(o, 'igloo');
+      [['r', rod], ['f', flo], ['l', line], ['h', head]].forEach(function (q) { css += '@keyframes ig' + q[0] + i + '{' + q[1] + '}.boatrock .ig-' + q[0] + i + '{animation:ig' + q[0] + i + ' ' + T + 's linear infinite}'; });
+    });
+    return (FISH_CSS.igloo = '<style>' + css + '</style>');
   }
   // The saucer flies as high as the picture allows: on a wide, low screen it comes down a little, so that it never leaves it.
   var ufoAt = null, ufo = null;
@@ -193,11 +258,8 @@
   ['captain', 'pirate', 'wizard', 'igloo'].forEach(function (k) { ANGLERS[k] = newAngler(k); });
   Object.defineProperty(ANGLERS, 'alien', { get: function () { var l = ufoLift(); if (l !== ufoAt) { ufoAt = l; ufo = newAngler('alien', l); } return ufo; } });
   var ANGLER_ORDER = ['captain', 'raincoat', 'gentleman', 'fox', 'ferryman', 'boatman', 'pirate', 'wizard', 'igloo', 'alien'];
-  /* The float and the line. The float sits in the water by itself: it bobs and dips on a bite. On the strike it is pulled out,
-     swings from the tip of the rod with its empty hook while they look at it, and is cast back in. The line hangs between
-     the float and the rod's tip, wherever the rocking, the lean and the bend have taken it, so its movement is worked out from
-     theirs (the same round, the same steps as in the stylesheet). */
-  var BEND = [[0, 0], [58, 0], [60, 1.5], [61.5, 0], [64, 5], [68, 5], [70.5, -13], [73, -16], [86, -15], [88.5, -20], [90.5, 5], [93, 0], [100, 0]], LEANS = [[0, 0], [69, 0], [71, -1], [76, -.6], [86, -.6], [88.5, -1], [90.5, .25], [94, 0], [100, 0]];
+  /* The float and the line. The line hangs between the float and the rod's tip, wherever the rocking, the lean and the rod have taken it, so its movement
+     is worked out from theirs (the rocking is in the stylesheet: four quarters of --fc, back and forth). */
   function anglerTackle(a, key) {
     if (a.kids) return { css: key ? iceTackle() : '', charms: '', art: '' };
     var hand = a.hand || [10, -30];
@@ -207,31 +269,29 @@
     var anim = function (p) { return key ? ' style="animation-name:' + p + key + '"' : ''; };
     if (key) {
       var ease = function (x) { x = Math.max(0, Math.min(1, x)); var lo = 0, hi = 1, m = x; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; var q = 3 * (1 - m) * (1 - m) * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m * m * m; if (q < x) lo = m; else hi = m; } return 3 * (1 - m) * m * m + m * m * m; };
-      var track = function (t, k) { for (var i = 1; i < k.length; i++) if (t <= k[i][0]) { var p = k[i - 1], q = k[i]; return p[1] + (q[1] - p[1]) * ease((t - p[0]) / (q[0] - p[0])); } return k[k.length - 1][1]; };
       var turn = function (p, c, d) { d *= Math.PI / 180; var x = p[0] - c[0], y = p[1] - c[1], co = Math.cos(d), si = Math.sin(d); return [c[0] + x * co - y * si, c[1] + x * si + y * co]; };
-      var line = '', bob = '', m = a.move, last = 0, hang = a.hang || Math.min(52, a.reel || 92 - H), still = Math.min(1, 52 / hang), sways = a.charms.map(function () { return ''; }), lag = 0, spin = 0, was = null;
-      for (var g = 0; g <= 128; g++) {
-        var t = g < 28 ? g * 2 : g < 112 ? 56 + (g - 28) * 0.5 : 98 + (g - 112) * 0.125;
-        var half = Math.min(3, Math.floor(t / 25)), u = ease((t - half * 25) / 25); if (half % 2) u = 1 - u;
-        var p = turn(T, hand, track(t, BEND));
-        p = turn(p, a.seat, m.lean * track(t, LEANS));
-        p = turn(p, a.wl, m.rock * (2 * u - 1)); p[1] += m.bob * (1 - 2 * u);
-        // In the water, and hanging from the rod: the float goes from one to the other and back.
-        var wave = 0.8 * Math.sin(t / 100 * Math.PI * 8), dy = wave + track(t, [[0, 0], [58, 0], [60, 3], [61.5, 0], [64, dip], [69, dip * .85], [90, 5], [92.5, dip * .6], [94.5, -1.5], [96.5, 0], [100, 0]]);
-        var sw = t < 69 ? 0 : 0.42 * still * Math.exp(-Math.max(0, t - 72.5) / 7) * Math.cos(0.6 * (t - 72.5)), rh = -sw * 180 / Math.PI, rw = 4 * Math.sin(t / 100 * Math.PI * 8 + 1);
-        var up = track(t, [[0, 0], [69.3, 0], [73, 1], [88.8, 1], [92.3, 0], [100, 0]]), rot = rw + (rh - rw) * up;
-        var kh = [p[0] + hang * Math.sin(sw), p[1] + hang * Math.cos(sw)];
-        // It turns about its ring in the air, and about the waterline in the sea.
-        var kw = turn([F[0], F[1] + dy - a.wlf], [F[0], F[1] + dy], rw), k = [kw[0] + (kh[0] - kw[0]) * up, kw[1] + (kh[1] - kw[1]) * up - (t > 88 ? 26 * Math.sin(Math.PI * up) : 0)];
-        var w = [p[0] - k[0], p[1] - k[1]], ang = Math.atan2(w[1], w[0]) * 180 / Math.PI;
-        line += n(t) + '%{transform:translate(' + n(k[0] - K[0]) + 'px,' + n(k[1] - K[1]) + 'px) rotate(' + n(ang) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / LEN).toFixed(4) + ',' + n(1 - .88 * up) + ')}';
-        bob += n(t) + '%{transform:translate(' + n(k[0] - K[0]) + 'px,' + n(k[1] - K[1]) + 'px) rotate(' + n(rot) + 'deg)}';
-        var tilt = track(t, BEND) + m.lean * track(t, LEANS) + m.rock * (2 * u - 1);
-        if (was !== null) for (var z = 0, hs = (t - last) / 8; z < 8; z++) { spin += (-0.32 * (lag + 0) - 0.16 * spin - (tilt - was) / 8 / Math.max(hs, .01) * 0.10) * hs; lag += spin * hs; }
-        was = tilt; last = t;
-        sways.forEach(function (_, q) { sways[q] += n(t) + '%{transform:rotate(' + n(-tilt + (t >= 98 ? lag * (100 - t) / 2 : lag) * (1 - q * .15)) + 'deg)}'; });
+      var line = '', bob = '', bend = '', lean2 = '', m = a.move, o = fishRound(FISH_SEED[key] || 1, 3 * m.t), hang = a.hang || Math.min(52, a.reel || 92 - H), still = Math.min(1, 52 / hang), sways = a.charms.map(function () { return ''; }), lags = [], lag = 0, spin = 0, was = 0;
+      var rock = function (sec) { var half = Math.floor(sec / (m.t / 4) + 1e-9), u = ease(sec / (m.t / 4) - half); return half % 2 ? 1 - u : u; };
+      // What dangles from the rod swings after it, a moment late.
+      for (var z2 = 0; z2 < 2 * o.N; z2++) { var z = z2 % o.N, tl = o.rod[z] + m.lean * o.lean[z] + m.rock * (2 * rock(z / 60) - 1), hs = 1 / 60; if (z2) for (var y2 = 0; y2 < 2; y2++) { spin += (-46 * lag - 1.7 * spin - (tl - was) / hs * 5.5) * hs / 2; lag += spin * hs / 2; } was = tl; lags[z] = lag; }
+      if (!FISH_CSS[key + a.tip]) {
+        o.at.forEach(function (g) {
+          var z = g % o.N, sec = g / 60, t = (g / o.N * 100).toFixed(3) + '%', u = rock(sec % (3 * m.t)), w8 = g / o.N * 6.283, up = o.up[z];
+          var p = turn(T, hand, o.rod[z]); p = turn(p, a.seat, m.lean * o.lean[z]); p = turn(p, a.wl, m.rock * (2 * u - 1)); p[1] += m.bob * (1 - 2 * u);
+          // In the water, and hanging from the rod: the float goes from one to the other and back.
+          var dy = .8 * Math.sin(w8 * 13) + dip * o.dip[z], dx = 7 * o.side[z], sw = o.sw[z] * still, rh = -sw * 180 / Math.PI, rw = 4 * Math.sin(w8 * 11 + 1) + 15 * o.side[z], rot = rw + (rh - rw) * up, kh = [p[0] + hang * Math.sin(sw), p[1] + hang * Math.cos(sw)];
+          // It turns about its ring in the air, and about the waterline in the sea.
+          var kw = turn([F[0] + dx, F[1] + dy - a.wlf], [F[0] + dx, F[1] + dy], rw), k = [kw[0] + (kh[0] - kw[0]) * up, kw[1] + (kh[1] - kw[1]) * up - (o.casts.some(function (c) { return sec > c.back && sec < c.back + 1.2; }) ? 26 * Math.sin(Math.PI * up) : 0)];
+          var w = [p[0] - k[0], p[1] - k[1]], ang = Math.atan2(w[1], w[0]) * 180 / Math.PI;
+          line += t + '{transform:translate(' + n(k[0] - K[0]) + 'px,' + n(k[1] - K[1]) + 'px) rotate(' + n(ang) + 'deg) scale(' + (Math.hypot(w[0], w[1]) / LEN).toFixed(4) + ',' + o.sag[z].toFixed(3) + ')}';
+          bob += t + '{transform:translate(' + n(k[0] - K[0]) + 'px,' + n(k[1] - K[1]) + 'px) rotate(' + n(rot) + 'deg)}';
+          bend += t + '{transform:rotate(' + n(o.rod[z]) + 'deg)}'; lean2 += t + '{transform:rotate(' + n(m.lean * o.lean[z]) + 'deg)}';
+          var tilt = o.rod[z] + m.lean * o.lean[z] + m.rock * (2 * u - 1); sways.forEach(function (_, q) { sways[q] += t + '{transform:rotate(' + n(-tilt + lags[z] * (1 - q * .15)) + 'deg)}'; });
+        });
+        var own = function (cls, name) { return '.ang-' + key + ' .' + cls + '{animation:' + name + '-' + key + ' ' + o.T + 's linear infinite}'; };
+        FISH_CSS[key + a.tip] = '<style>@keyframes fl-' + key + '{' + line + '}@keyframes fb-' + key + '{' + bob + '}@keyframes rb-' + key + '{' + bend + '}@keyframes le-' + key + '{' + lean2 + '}' + sways.map(function (x, q) { return '@keyframes ch' + q + '-' + key + '{' + x + '}'; }).join('') + own('rodbend', 'rb') + own('lean', 'le') + '.ang-' + key + ' :is(.floatbob,.fishline,.charm){animation-duration:' + o.T + 's}' + fishCss(o, key) + '</style>';
       }
-      css = '<style>@keyframes fl-' + key + '{' + line + '}@keyframes fb-' + key + '{' + bob + '}' + sways.map(function (x, q) { return '@keyframes ch' + q + '-' + key + '{' + x + '}'; }).join('') + '</style>';
+      css = FISH_CSS[key + a.tip];
     }
     var y = F[1], bx = v[0] * .42 + v[1] * .03, by = v[1] * .52, co = Math.cos(-ANG), si = Math.sin(-ANG), rx = n(Math.max(11, a.fw * .5 + 4)), ry = n(rx * .3), W = 260, up = 240, box = Math.max(a.fw, H + 26) + 4;
     return { css: css,

@@ -7,11 +7,17 @@ cello, tuba, flute, folkharp, strings, tpt, bone, tenor, and the bass drum, wood
   VSCO 2 Community Edition and VCSL by Sam Gossner / Versilian Studios, released under CC0 1.0 (public domain).
 nylon: Spanish Classical Guitar by Roberto, FreePats project (freepats.zenvoid.org), CC0 1.0.
 kawai: Upright Piano KW by Roberto and Gonzalo, FreePats project, CC0 1.0.
-upright, alto, sousa, ebass and most of rockkit: Meatbass, Weresax, War Tuba (played by Jakub Lewicki), Growlybass and Big Rusty Drums by
+upright, alto, sousa and most of rockkit: Meatbass, Weresax, War Tuba (played by Jakub Lewicki) and Big Rusty Drums by
   Karoryfer Samples (D. Smolken), CC0 1.0. The ride cymbals of rockkit: Virtuosity Drums by Versilian Studios
   and Karoryfer (played by Austin McMahon), CC0 1.0.
-drive, jazzbox: Electric Guitar FSBS, FreePats project, CC0 1.0.
-power: "Power Chords Std DI" by Carbonthief (Renoise community), CC0 1.0, played through an amplifier of our own (tools/sounds/acoustic.py).
+jazzbox: Electric Guitar FSBS, FreePats project, CC0 1.0.
+searchlight: the band of Counter-Snipe, played and mixed by tools/sounds/searchlight.py from Unruly Drums, Black And Green Guitars and Growlybass by
+  Karoryfer Samples (D. Smolken), and the tenor sax of VCSL by Versilian Studios, all CC0 1.0.
+act-pirate: "Macaw Parrot screaming in a park" (felix.blume, freesound.org 504988, CC0 1.0), as cut for @storytype/sounds-earshot (Leon Lin, MIT);
+  "Male Laughter" (Eneasz, freesound.org 119459, CC0 1.0, through ESC-50); coins by Kenney (kenney.nl, CC0 1.0); wing beats from OpenGameArt (CC0 1.0).
+act-dog: "Dog Barking" (Jace, freesound.org 155312, CC0 1.0, through ESC-50) and the same laughter, higher and softer.
+act-wizard: bar chimes, hand chimes, folk harp and suspended cymbal from VCSL by Versilian Studios (CC0 1.0); fireworks and an owl from freesound.org and
+  whooshes from OpenGameArt (all CC0 1.0). These, the coins and the wing beats come from the collection game-sound-effects.
 fans: voices from freesound.org, all CC0 1.0: "CRWDCheer" and "CRWDCele" from the GameSoundCon 2024 walla session led by Shane Vincent
   (ShangusBurger, 763827, 763829, 763830), "Hey - Men Shouting together" (khenshom, 527740), "Men Shouting Hey" (Jace, 57204) and
   "Big Hey" (letztergeist, 653386). Hand claps from Body Percussion (sfzinstruments), CC0 1.0. Layered, cleaned and given a common room.
