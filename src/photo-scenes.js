@@ -22,7 +22,7 @@
   function photoBase(season) { return String(season).replace(/-alt$/, ''); }
   var photoState = {};   // season + orientation -> 'loading' | 'ok' | 'failed'
   function photoPortrait() { return window.innerWidth / Math.max(1, window.innerHeight) < 0.8; }
-  function photoUrl(season, port) { return 'bg/' + season + (/^(pitch|spring-alt|summer-alt|autumn-alt)$/.test(season) ? '-2-' : '-') + (port ? 'portrait' : 'landscape') + '.webp'; }
+  function photoUrl(season, port) { return 'bg/' + season + (season === 'pitch' ? '-3-' : /^(spring|summer|autumn)-alt$/.test(season) ? '-2-' : '-') + (port ? 'portrait' : 'landscape') + '.webp'; }
   // A picture that could not load (no bg folder next to the page, or offline) falls back to the drawn scene.
   function photoSeason(season) { return !!PHOTO_GEO[season] && !window.unwindDrawnSeasons && photoState[season + photoPortrait()] !== 'failed'; }
   function photoReady(season) { var k = season + photoPortrait(); return photoState[k] === 'ok' || photoState[k] === 'failed'; }
