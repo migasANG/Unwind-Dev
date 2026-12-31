@@ -18,7 +18,7 @@
     pitch: { master: [1672, 941], land: [1.5311, 0, 0], port: [2.4, 862, 0], panW: 4013, clouds: { big: [300, 48, 292, 134], small: [1432, 32, 194, 104] } },
     'autumn-alt': { master: [2016, 1044], land: [1.26984, 0, -114], port: [1.41716, 1640, 0], panW: 2857, clouds: { big: [1248, 86, 334, 128] } }
   };
-  // An alternative scene has its season's weather, wildlife and music.
+  // An alternative scene has its season's weather and wildlife.
   function photoBase(season) { return String(season).replace(/-alt$/, ''); }
   var photoState = {};   // season + orientation -> 'loading' | 'ok' | 'failed'
   function photoPortrait() { return window.innerWidth / Math.max(1, window.innerHeight) < 0.8; }
@@ -88,6 +88,8 @@
       var pr = (34 + r() * 10) * sk;
       out += '<circle class="psmoke" style="--dx:' + Math.round(lean * sk * 2.2 + r() * 40) + ';--dy:' + Math.round(-(300 + r() * 80) * sk * 1.4) + ';animation-duration:8.4s;animation-delay:' + (-i * 1.2).toFixed(1) + 's" cx="' + f(ch[0] + (r() - 0.5) * 10 * sk) + '" cy="' + f(ch[1] - pr * 0.4) + '" r="' + f(pr) + '" fill="url(#pSmoke)"/>';
     }
+    // Whoever hides here, until they are found.
+    out += huntArt(season, T, k);
     // Each season's own weather and wildlife.
     out += photoExtras(base, W, H, U, r, f, Tw, k, port);
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="' + (port && !G.panW ? 'xMidYMax' : 'xMinYMax') + ' slice"' + (port && G.panW ? ' data-pan="1"' : '') + ' aria-hidden="true"><defs>' +

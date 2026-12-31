@@ -1,0 +1,1 @@
+const {chromium}=require('/home/claude/ufo/pw');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:680,height:520},deviceScaleFactor:3});await p.goto('file:///home/claude/ufo/l.html');await p.screenshot({path:'l.png',omitBackground:true});await b.close()})()

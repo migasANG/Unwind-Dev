@@ -83,7 +83,7 @@
     coast: { name: 'Coast', a: '#0f1736', b: '#26315c', ink: '#e7ecff', twin: '#ffa6b8', compass: '#8ee8c6', sun: '#dfe6ff', card: '#1b2348', hint: '#ffe14d', music: 9, mirror: '#7cc4ff', twins: ['#ffa6b8', '#ffd479', '#a8f08a', '#a9d4ff', '#c4b5fd', '#f0abfc', '#7ef0d0'] },
     autumn: { name: 'Autumn', a: '#e8b070', b: '#b5763c', ink: '#311705', twin: '#a01f4b', compass: '#2f4f8f', sun: '#ffd892', card: '#fff4e3', hint: '#0f6a79', music: 7, mirror: '#1f4fa6', twins: ['#a01f4b', '#14603f', '#2f4f8f', '#6a2fa0', '#4d7c0f', '#0369a1', '#9d174d'] }
   };
-  // The alternative painted scenes share their season's colours and music.
+  // The alternative painted scenes share their season's colours.
   SEASON_ORDER.forEach(function (k) { SEASONS[k + '-alt'] = Object.assign({}, SEASONS[k], { name: SEASONS[k].name + ' - Alternative' }); });
   // Matchday is played on its own painted pitch.
   SEASONS.pitch = Object.assign({}, SEASONS.spring, { name: 'Matchday', a: '#5fc0ff', b: '#9ad94a', ink: '#0f3320', card: '#f6fdf0' });
@@ -91,6 +91,8 @@
   SEASONS.farm = Object.assign({}, SEASONS.spring, { name: 'Fowl Play', a: '#8fd2fb', b: '#a5d153', ink: '#1f3a17', card: '#fffbef' });
   SEASONS.prison = Object.assign({}, CHAPTERS[4], { name: 'Counter-Snipe', a: '#143463', b: '#34647f', ink: '#eaf3ff', card: '#172a4c', music: 9 });
   SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#23237f', b: '#7a4690', ink: '#fff1d9', card: '#2a1c5a' });
+  // Every background has a song of its own.
+  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'harvest-road'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'searchlight'], ['fair', 'carousel']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
   // Dark scenes (Dusk, Night, Coast, Counter-Snipe, Golden ticket) write in light ink: everything that picks between a light
   // and a dark colour asks this, so a new background only has to choose its ink.
   function isDark(ch) { if (ch._dark === undefined) { var v = parseInt(ch.ink.slice(1), 16); ch._dark = (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11 > 140; } return ch._dark; }
@@ -677,7 +679,7 @@
     setTimeout(function () { hint.classList.add('gone'); }, 2600);
     var back = function (e) {
       if (e && e.type === 'keydown' && e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
-      if (e && e.type === 'pointerdown' && flagAt(e.clientX, e.clientY) >= 0) return;   // something in the scene plays instead
+      if (e && e.type === 'pointerdown' && ((e.target.closest && e.target.closest('.foundskin')) || flagAt(e.clientX, e.clientY) >= 0)) return;   // something in the scene plays instead
       if (e) { e.preventDefault(); e.stopPropagation(); }
       document.body.classList.remove('bgfocus'); hint.remove();
       if (extra) { extra.classList.add('pending'); setTimeout(function () { extra.remove(); }, 1500); }
@@ -692,7 +694,75 @@
   }
   /* What the player has chosen to see inside a background: { coast: who is out fishing }. */
   var skins = load('unwind.skins', {});
-  function skinOf(scene) { var k = skins[scene]; return ANGLERS[k] ? k : ANGLER_ORDER[0]; }
+  function skinOf(scene) { var k = skins[scene]; return ANGLERS[k] && skinState(k).open ? k : ANGLER_ORDER[0]; }
+  /* Only the old captain is there from the start. The others have to be found: some hide inside a background and wait to be
+     tapped (scene), the rest turn up once the player has done something (count, of). say is the clue on their locked card. */
+  var SKIN_FIND = {
+    raincoat: { scene: 'spring', say: 'One flower in Spring is not like the others.' },
+    gentleman: { of: 15, count: function () { return doneIn(setIds()); }, say: 'Clear 15 levels.' },
+    fox: { scene: 'autumn', say: 'Somebody is peeking out of the bushes in Autumn.' },
+    ferryman: { of: 1, full: true, count: function () { return doneIn(goalIds('moon')); }, say: 'Clear a Moonlight\u2019s Shine challenge.' },
+    boatman: { of: 3, count: function () { return progress.whale || 0; }, say: 'He wants to see the old captain\u2019s whale. Call her 3 times.' },
+    pirate: { of: 3, count: function () { return doneIn(goalIds('golden')); }, say: 'Clear 3 Golden ticket challenges.' },
+    wizard: { of: 10, count: function () { return Object.keys(progress.perfect).length; }, say: 'Finish 10 levels perfectly.' },
+    igloo: { scene: 'winter', say: 'Look closely at the snow in Winter.' },
+    alien: { scene: 'coast', say: 'One star over the Coast will not stay still.' }
+  };
+  function setIds() { var ids = []; Object.keys(SET_INFO).forEach(function (k) { if (SETS[k]) for (var i = 0; i < SETS[k].length; i++) ids.push(SET_INFO[k].prefix + (i + 1)); }); return ids; }
+  function goalIds(goal) { var ids = []; CHALLENGES.forEach(function (c, i) { if (c.goal === goal) ids.push('ch-' + (i + 1)); }); return ids; }
+  function doneIn(ids) { return ids.filter(function (id) { return progress.done[id]; }).length; }
+  function skinState(k) {
+    var f = SKIN_FIND[k], got = !f || !!(progress.found && progress.found[k]), n = f && f.of ? Math.min(f.of, f.count()) : 0;
+    return { open: got || devLight, found: got, done: n, of: f ? f.of : 0, ready: !got && !!f.of && n >= f.of };
+  }
+  // Someone turns up: remembered for good, and announced with a small card that puts them on the water when tapped.
+  var foundQueue = [], foundOn = false;
+  function foundSkin(k) {
+    if (skinState(k).found) return;
+    progress.found = progress.found || {}; progress.found[k] = 1; save('unwind.progress2', progress); track('skin_found', { who: k });
+    foundQueue.push(k); if (!foundOn) nextFound();
+  }
+  // After a win, or anything else that counts: whoever has been earned turns up.
+  function checkSkins(wait) { setTimeout(function () { ANGLER_ORDER.forEach(function (k) { if (skinState(k).ready) foundSkin(k); }); }, wait || 0); }
+  function nextFound() {
+    var k = foundQueue.shift(); foundOn = !!k; if (!k) return;
+    var el = document.createElement('button'), gone = false; el.type = 'button'; el.className = 'foundskin'; el.setAttribute('aria-live', 'polite');
+    el.innerHTML = anglerPicture(k).replace(/ag-/g, 'fd-') + '<span><small>New on the Coast!</small><b>' + ANGLERS[k].name + '</b><i>Tap to send them out fishing</i></span>';
+    document.body.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    if (!ended) duckFor(1.8, 0.45);
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (f, i) { pluck(f, 0.05 + i * 0.09, 0.17, 1.1); }); buzz(25);
+    var leave = function (ms) { setTimeout(function () { if (gone) return; gone = true; el.classList.remove('on'); setTimeout(function () { el.remove(); nextFound(); }, 420); }, ms); };
+    el.onclick = function (ev) {
+      ev.stopPropagation(); skins.coast = k; save('unwind.skins', skins); track('skin', { coast: k, from: 'found' });
+      el.querySelector('i').textContent = 'Out on the water now'; el.classList.add('picked'); pluck(987.77, 0, 0.15, 0.6);
+      var bg = $('seasonBg'); if (!bg.hidden && bg.getAttribute('data-season') === 'coast') bakeScene(bg, 'coast');
+      leave(1300);
+    };
+    leave(7000);
+  }
+  // Whoever hides in the background on screen, still waiting to be found.
+  function huntEl() { var pv = document.querySelector('.bgpreview'), host = pv || ($('seasonBg').hidden ? null : $('seasonBg')); return host && host.querySelector('.mover.hunt:not(.got)'); }
+  function huntFound() {
+    var el = huntEl(); if (!el) return;
+    var k = el.getAttribute('class').match(/hunt-(\w+)/)[1], b = el.getBoundingClientRect();
+    el.classList.add('got'); [b.width].forEach(function () { for (var i = 0; i < 9; i++) { var s = document.createElement('i'), a = i / 9 * 6.28; s.className = 'huntspark'; s.style.cssText = 'left:' + (b.left + b.width / 2) + 'px;top:' + (b.top + b.height / 2) + 'px;--dx:' + Math.round(Math.cos(a) * 62) + 'px;--dy:' + Math.round(Math.sin(a) * 62) + 'px'; document.body.appendChild(s); setTimeout(function (x) { x.remove(); }, 900, s); } });
+    ({ fox: function () { slideNote(700, 1250, 0, 0.16, 0.12, 'sine', 4000); slideNote(900, 1500, 0.2, 0.14, 0.1, 'sine', 4000); }, igloo: function () { slideNote(430, 300, 0, 0.12, 0.3, 'sawtooth', 1100); slideNote(470, 300, 0.2, 0.12, 0.3, 'sawtooth', 1100); }, alien: function () { slideNote(500, 1900, 0, 0.45, 0.1, 'sine', 5000); }, raincoat: function () { [1046.5, 1318.5, 1568].forEach(function (f, i) { pluck(f, i * 0.06, 0.12, 0.7); }); } }[k] || function () {})();
+    setTimeout(function () { el.remove(); foundSkin(k); }, reduced ? 100 : 750);
+  }
+  // The hiding places. T maps the painting's own measures onto the picture in use (portrait or landscape).
+  function huntArt(season, T, k) {
+    var who = { spring: 'raincoat', autumn: 'fox', winter: 'igloo', coast: 'alien' }[season]; if (!who || skinState(who).found) return '';
+    var g = function (x, y, s, art) { var p = T ? T(x, y) : [x, y]; return '<g class="hunt hunt-' + who + '"><g transform="translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') scale(' + (s * (k || 1)).toFixed(3) + ')">' + art + '</g></g>'; };
+    // The girl's own flower, with a warm light in it, growing among the others.
+    if (who === 'raincoat') return g(1012, 1640, 1, '<path d="M6 0C2 40 10 70 4 112" fill="none" stroke="#3f8f3a" stroke-width="9" stroke-linecap="round"/><path d="M6 66C-22 52-40 60-48 78-26 88-8 82 6 66Z" fill="#56a83f"/><g class="huntsway"><circle r="78" fill="url(#pGlow)"/><image href="bg/coast-girl-bloom.webp" x="-70" y="-46" width="140" height="82"/><circle class="hunttwink" cx="-34" cy="-34" r="5" fill="#fff"/><circle class="hunttwink b" cx="44" cy="-22" r="4" fill="#fff"/></g>');
+    // Two ears over the red bush, and now and then the whole face. The bush's own outline hides the rest.
+    if (who === 'fox') return g(0, 0, 1, '<clipPath id="huntBush"><path d="' + FOX_BUSH + '"/></clipPath><g clip-path="url(#huntBush)"><g class="huntpeek"><g transform="translate(576 1602)"><path d="M-66 8C-74-44-66-74-52-84-30-70-14-44-8-14ZM66 8C74-44 66-74 52-84 30-70 14-44 8-14Z" fill="#ef7420" stroke="#5d2413" stroke-width="5" stroke-linejoin="round"/><path d="M-52-6C-56-36-53-54-48-62-36-52-26-34-22-16ZM52-6C56-36 53-54 48-62 36-52 26-34 22-16Z" fill="#6b2f1c"/><image href="bg/coast-fox-head.webp" x="-80" y="-38" width="160" height="127"/></g></g></g>');
+    // A white seal asleep on white snow. Her tail gives her away.
+    if (who === 'igloo') return g(790, 1606, 1, '<ellipse cx="8" cy="42" rx="92" ry="13" fill="#a9c8ec" opacity=".75"/><g class="huntseal"><g class="hunttail"><image href="bg/coast-flo-tail.webp" x="57" y="-13" width="50" height="43"/></g><image href="bg/coast-flo-seal.webp" x="-86" y="-52" width="180" height="94"/><g class="hunthead"><image href="bg/coast-flo-sealh.webp" x="-91" y="-82" width="114" height="95"/><g class="huntnap"><image href="bg/coast-flo-seall.webp" x="-79" y="-48" width="62" height="34"/></g></g></g>');
+    // A star that is not a star.
+    return '<g class="hunt hunt-alien"><g transform="translate(345 392)"><circle r="20" fill="none"/><circle r="4.500" fill="#8dffb0" opacity=".22"/><ellipse class="hunttwink" rx="5.500" ry="1.800" fill="#c9ffd9"/><circle cy="-1.300" r="2.500" fill="#f4fff4"/></g></g>';
+  }
+  var FOX_BUSH = 'M0 0H1300V1741L659 1741L673 1709L668 1670L646 1637L611 1618L575 1615L536 1628L504 1653L479 1685L0 1700Z';
   var FOCUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2"/></svg>';
   // Every background that can be customised, each with a small live view of how it looks now.
   var CUSTOM_SCENES = [{ key: 'coast', name: 'Coast', view: function () { return coastScene().replace('viewBox="0 0 1000 800"', 'viewBox="190 300 640 370"'); }, now: function () { return ANGLERS[skinOf('coast')].name; }, open: function () { coastSheet(); } }];
@@ -705,16 +775,24 @@
     s.querySelector('#skinBack').onclick = backgroundSheet;
     s.querySelectorAll('[data-scene]').forEach(function (b) { b.onclick = CUSTOM_SCENES[+b.getAttribute('data-scene')].open; });
   }
+  // Not found yet: only their shape against the sky, and a clue.
+  function lockedSkin(k) {
+    var f = SKIN_FIND[k], q = skinState(k), full = DEMO && f.full, id = 'sh-' + k;
+    var pic = anglerPicture(k).replace('<defs>', '<defs><filter id="' + id + '" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .035 0 0 0 0 .06 0 0 0 0 .2 0 0 0 1 0"/></filter>').replace(/<g transform="translate\(([^"]*)"><(?!text)(?=[^]*$)/, '<g filter="url(#' + id + ')"><g transform="translate($1"><').replace(/<\/svg>$/, '</g><text x="8" y="-22" text-anchor="middle" font-size="58" font-weight="700" fill="#dfe6ff">?</text></svg>');
+    return '<button type="button" class="locked" data-locked="' + k + '" aria-disabled="true">' + pic + '<span>???<small>' + (full ? 'Full game only' : f.say) + '</small>' + (f.of > 1 && !full ? '<small class="notr skinbar"><i style="width:' + Math.round(100 * q.done / f.of) + '%"></i><b>' + q.done + ' / ' + f.of + '</b></small>' : '') + '</span></button>';
+  }
   function coastSheet() {
+    ANGLER_ORDER.forEach(function (k) { if (skinState(k).ready) foundSkin(k); });
     var s = sheet('<div class="row"><h2>Coast</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
       '<button class="bgfocusbtn" id="skinFocus" type="button">' + FOCUS_ICON + 'Focus background</button>' +
       '<p class="note">Choose who is out fishing by the lighthouse.</p>' +
-      '<div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
+      '<p class="note skincount">Found ' + ANGLER_ORDER.filter(function (k) { return skinState(k).open; }).length + ' of ' + ANGLER_ORDER.length + '</p><div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { if (!skinState(k).open) return lockedSkin(k); return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + anglerPicture(k) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
     s.querySelector('#x').onclick = closeSheet;
     s.querySelector('#skinBack').onclick = customSheet;
     // Coming back returns to this menu, so the next one is a tap away.
     s.querySelector('#skinFocus').onclick = function () { focusBackground('coast', coastSheet); };
+    s.querySelectorAll('[data-locked]').forEach(function (b) { b.onclick = function () { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); pluck(196, 0, 0.09, 0.2); }; });
     s.querySelectorAll('[data-skin]').forEach(function (b) {
       b.onclick = function () {
         skins.coast = b.getAttribute('data-skin'); save('unwind.skins', skins); track('skin', { coast: skins.coast });
@@ -3381,7 +3459,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.51', BUILD = '2026.12.30-b113';
+  var VERSION = '0.9.1.52', BUILD = '2026.12.31-b114';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5029,7 +5107,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xsweep,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -5075,7 +5153,7 @@
   function flagAt(x, y) {
     var hit = -1;
     // Things to tap in the other scenes: the guard (100), the sniper (101), the slingshot (102), whoever is fishing on the coast (105).
-    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8], [coastBody() && coastBody().closest('.boatrock').querySelector('.apFar'), 105, 0]].forEach(function (q) {
+    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8], [coastBody() && coastBody().closest('.boatrock').querySelector('.apFar'), 105, 0], [huntEl(), 106, 10]].forEach(function (q) {
       if (!q[0]) return; var b = q[0].getBoundingClientRect(), pw = Math.max(q[2], (52 - b.width) / 2), ph = Math.max(q[2], (52 - b.height) / 2); if (x >= b.left - pw && x <= b.right + pw && y >= b.top - ph && y <= b.bottom + ph) hit = q[1];
     });
     if (hit >= 0) return hit;
@@ -5297,7 +5375,7 @@
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
     var LEN = { cap: 5.55, girl: 5.4, gent: 4.6, fox: 5.3, gon: 5, tug: 4, pir: 5, wiz: 5.4, ali: 5.6, ice: 4.9 }[pic];
-    track('angler_tap', { who: pic }); ANGLER_SOUNDS[pic](); buzz(12);
+    track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
     if (reduced) { anglerUntil = now + 1500; return; }
@@ -5535,7 +5613,7 @@
     setTimeout(function () { made.forEach(function (g) { g.remove(); }); bubbles.forEach(function (b) { b.style.visibility = ''; }); }, LEN * 1000 + 40);
   }
   function flagPlay(i) {
-    if (i >= 100) { (i === 105 ? anglerAct : i === 100 ? guardWake : i === 101 ? sniperShot : i === 102 ? slingPlay : i === 103 ? wheelPlay : vanePlay)(); return; }
+    if (i >= 100) { (i === 106 ? huntFound : i === 105 ? anglerAct : i === 100 ? guardWake : i === 101 ? sniperShot : i === 102 ? slingPlay : i === 103 ? wheelPlay : vanePlay)(); return; }
     var el = pitchFlags()[i], now = performance.now(); if (!el || now < flagBusy) return;
     flagBusy = now + (reduced ? 700 : 1500);
     var side = i ? 1 : -1, layer = flagLayer();
@@ -5576,7 +5654,7 @@
       down = [ev.clientX, ev.clientY, arrow];
     }, true);
     document.addEventListener('click', function (ev) {
-      if ((activeScene !== 'pitch' && activeScene !== 'prison' && activeScene !== 'farm' && activeScene !== 'fair' && !coastBody()) || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
+      if ((activeScene !== 'pitch' && activeScene !== 'prison' && activeScene !== 'farm' && activeScene !== 'fair' && !coastBody() && !huntEl()) || !down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12 || $('sheetHost').firstChild) return;
       if (ev.target.closest && ev.target.closest('button,a,input,select,label,.chip,#sheetHost')) return;
       var i = flagAt(ev.clientX, ev.clientY); if (i < 0) return;
       // An arrow under the finger is a move, not a flag.
@@ -5758,7 +5836,7 @@
       '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble bang"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g></g>' +
       '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble huh"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g></g></g>' + who.near +
       '</g></g><g transform="translate(470 616)" style="' + pace + '">' + who.front + tackle.art + '</g>' +
-      coastFish() +
+      coastFish() + huntArt('coast') +
       // Dark rocks along the near shore give the board a calm, deep backdrop.
       '<path d="M-40 800 L-40 742 C60 724 140 736 220 730 C320 722 380 744 470 738 C560 732 640 718 740 728 C840 738 920 724 1040 732 L1040 800 Z" fill="#0c1130"/>');
   }
@@ -7043,7 +7121,7 @@
         if (coop && coop.room.boarding !== undefined) { progress.done['bu-' + (coop.room.boarding + 1)] = true; if (perfect) progress.perfect['bu-' + (coop.room.boarding + 1)] = true; }
         if (coop && coop.room.endless) progress.endlessBy[coop.room.endless] = (progress.endlessBy[coop.room.endless] || 0) + 1;
       } else progress.daily = todayKey();
-      save('unwind.progress2', progress);
+      save('unwind.progress2', progress); checkSkins(3200);
       var lead = why === 'saved' ? 0 : 620;
       setTimeout(function () {
         victoryMusic(perfect);
@@ -7319,7 +7397,7 @@
           tile('daily', 'Daily puzzle', progress.daily === todayKey() ? 'Cleared today' : 'New board each day') + tile('online', 'Play online', DEMO ? 'Full game only' : 'Rooms with friends', !DEMO && (!tutSeen('twins') || !tutSeen('sniper'))) +
           tile('extra', 'Challenges', 'Special goals') + tile('settings', 'Settings', 'Sound and music') + '</div>';
       })() +
-      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 1 January. Merry Christmas!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonlit Glade Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '#' + window.UnwindI18n.lang() + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
+      languageRow() + (EVENT_ON ? '<p class="note eventNote" style="text-align:center">' + T0('Holiday gift: the full game is free until 8 January. Happy New Year!') + '</p>' : '') + '<p class="note" style="text-align:center">Sound on for the full experience</p><p class="note" style="margin:0;text-align:center">© 2026 Moonlit Glade Games. All rights reserved.<br>Version ' + VERSION + (DEMO ? ' · Demo' : EVENT_ON ? ' · Holiday' : '') + ' · <a href="' + PRIVACY_URL + '#' + window.UnwindI18n.lang() + '" target="_blank" rel="noopener">' + T0('Privacy Policy') + '</a></p>';
     var s = sheet(html, 'start');
     s.classList.add('startsheet');
     wireLanguage(s);
