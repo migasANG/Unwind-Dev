@@ -3,7 +3,7 @@
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen-brown-body', 'hen-brown-head', 'hen-brown-wing', 'hen-brown-leg1', 'hen-brown-leg2', 'hen-white-body', 'hen-white-head', 'hen-white-wing', 'hen-white-leg1', 'hen-white-leg2'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'hen2-brown-body', 'hen2-brown-head', 'hen2-brown-wing', 'hen2-brown-leg1', 'hen2-brown-leg2', 'hen2-brown-front', 'hen2-brown-back', 'hen2-white-body', 'hen2-white-head', 'hen2-white-wing', 'hen2-white-leg1', 'hen2-white-leg2', 'hen2-white-front', 'hen2-white-back'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -133,11 +133,20 @@
       [[1070, 424], [1130, 428], [1215, 427], [1290, 428], [1362, 424]].forEach(function (g, n) { o += tuft(g[0], g[1], 0.55 + (n % 3) * 0.1, n % 2 ? '#6db43c' : '#5aa238'); });
       /* The creatures of the farm go about their day: each has a routine of its own, played round and round. A routine is a list of things to do:
          ['look'], ['peck', times], ['walk', how far], ['turn'], ['flutter'], ['wait', seconds], ['fly', across, down]. Out of it come the movements of
-         every part: x (where), y (hops and which way it looks), b (the body, tipping), h (the head), w (the wing), l and m (the legs). */
+         every part: x (where), y (hops and which way it looks), b (the body, tipping), h (the head), w (the wing), l and m (the legs). A hen can also turn
+         round, by way of her front or her back: s (her side is showing), f and r (her front, her back). */
       var routines = 0, routine = function (list, o2) {
         var id2 = 'fw' + (++routines), t = 0, X = o2.x0 || 0, Y = 0, side = 1, K = { x: [], y: [], b: [], h: [], w: [], l: [], m: [] }, big = o2.big, down = o2.down;
         var at3 = function (k, dt, v) { K[k].push([t + dt, v]); }, pos = function (dt) { at3('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px)'); }, hop2 = function (dt, up, sc) { at3('y', dt, 'translateY(' + f(-up) + 'px) scale(' + (sc === undefined ? side : sc) + ',1)'); }, tip = function (dt, a, dx, dy) { at3('b', dt, 'translate(' + f(dx || 0) + 'px,' + f(dy || 0) + 'px) rotate(' + f(a) + 'deg)'); }, rot = function (k, dt, a) { at3(k, dt, 'rotate(' + f(a) + 'deg)'); };
-        var still2 = function () { pos(0); hop2(0, 0); tip(0, 0); ['h', 'w', 'l', 'm'].forEach(function (k) { rot(k, 0, 0); }); };
+        if (big) { K.s = []; K.f = []; K.r = []; }
+        var show2 = function (k, dt, on) { at3(k, dt, 'none;opacity:' + on); }, whole = function (k, dt, sx, up, a, on) { at3(k, dt, 'translateY(' + f(-up) + 'px) scale(' + sx + ',1) rotate(' + a + 'deg);opacity:' + on); };
+        // Round she goes: her side narrows, her front (or her back) takes over, stays for a while if she likes, and then the other side comes out.
+        var round = function (k, hold, flip) {
+          hop2(0, 0); show2('s', 0, 1); whole(k, 0, 0.9, 0, 0, 0); t += 0.13; hop2(0, o2.lift * 1.4, 0.74 * side); show2('s', 0, 1); show2('s', 0.012, 0); whole(k, 0, 0.93, o2.lift * 1.4, 0, 0); whole(k, 0.012, 0.93, o2.lift * 1.4, 0, 1); t += 0.13; whole(k, 0, 1, 0, 0, 1);
+          if (hold) { if (k === 'f') { [[0.3, 0], [0.5, -5], [hold * 0.5, -5], [hold * 0.5 + 0.2, 5], [hold - 0.2, 5], [hold, 0]].forEach(function (e) { whole(k, e[0], 1, 0, e[1], 1); }); } else for (var z6 = 1; z6 <= 8; z6++) whole(k, 0.25 + z6 * 0.08, 1, 0, z6 === 8 ? 0 : z6 % 2 ? 3.5 : -3.5, 1); t += hold; whole(k, 0, 1, 0, 0, 1); }
+          if (flip) side = -side; hop2(-0.02, o2.lift * 1.4, 0.74 * side); t += 0.13; hop2(0, o2.lift * 1.4, 0.74 * side); show2('s', 0, 0); show2('s', 0.012, 1); whole(k, 0, 0.93, o2.lift * 1.4, 0, 1); whole(k, 0.012, 0.93, o2.lift * 1.4, 0, 0); t += 0.14; hop2(0, 0); t += 0.08;
+        };
+        var still2 = function () { if (big) { show2('s', 0, 1); whole('f', 0, 0.9, 0, 0, 0); whole('r', 0, 0.9, 0, 0, 0); } pos(0); hop2(0, 0); tip(0, 0); ['h', 'w', 'l', 'm'].forEach(function (k) { rot(k, 0, 0); }); };
         still2();
         list.forEach(function (q) {
           var a = q[1], n, d;
@@ -151,13 +160,16 @@
             n = Math.max(1, Math.round(Math.abs(a) / o2.step)); d = a / n; pos(0); hop2(0, 0); tip(0, 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, 0);
             for (var z4 = 0; z4 < n; z4++) { var g = z4 % 2 ? 1 : -1, half = o2.pace / 2; hop2(half, o2.lift); tip(half, big ? 2.5 : -6); rot('l', half, 20 * g); rot('m', half, -20 * g); rot('h', half, 5); t += o2.pace; X += d; pos(0); hop2(0, 0); tip(0, big ? -1.5 : 0); rot('l', 0, 0); rot('m', 0, 0); rot('h', 0, -3); }
             t += 0.12; tip(0, 0); rot('h', 0, 0);
-          } else if (q[0] === 'turn') { hop2(0, 0); t += 0.11; hop2(0, o2.lift * 1.6, 0.12 * side); side = -side; t += 0.03; hop2(0, o2.lift * 1.6, 0.12 * side); t += 0.11; hop2(0, 0); t += 0.1; }
+          } else if (big && q[0] === 'turn') round(a || 'f', 0, true);
+          else if (q[0] === 'face') round('f', a, q[2]);
+          else if (q[0] === 'away') round('r', a, q[2]);
+          else if (q[0] === 'turn') { hop2(0, 0); t += 0.11; hop2(0, o2.lift * 1.6, 0.12 * side); side = -side; t += 0.03; hop2(0, o2.lift * 1.6, 0.12 * side); t += 0.11; hop2(0, 0); t += 0.1; }
           else if (q[0] === 'flutter') { rot('w', 0, 0); hop2(0, 0); [9, -4, 9, -4, 9].forEach(function (e, z5) { rot('w', 0.12 + z5 * 0.13, e); }); hop2(0.28, o2.lift * 4); hop2(0.56, 0); hop2(0.74, o2.lift * 2); hop2(0.92, 0); rot('w', 0.9, 0); t += 1.1; }
           else if (q[0] === 'fly') { pos(0); hop2(0, 0); tip(0, 0); tip(0.12, 12); hop2(0.3, 26 + Math.abs(q[2]) * 0.25); tip(0.34, -10); X += a; Y += q[2]; pos(0.62); hop2(0.62, 0); tip(0.62, 6); tip(0.78, 0); t += 0.9; }
         });
         still2(); var css2 = '', name;
         for (name in K) css2 += '@keyframes ' + id2 + name + '{' + K[name].map(function (e, n) { return (n === K[name].length - 1 ? 100 : n ? Math.min(99.99, e[0] / t * 100).toFixed(2) : 0) + '%{transform:' + e[1] + '}'; }).join('') + '}';
-        return { css: '<style>' + css2 + '</style>', part: function (k, inner, from) { return '<g class="fw" style="animation:' + id2 + k + ' ' + f(t) + 's ease-in-out ' + f(-(o2.lag || 0)) + 's infinite;transform-origin:' + (from ? from[0] + 'px ' + from[1] + 'px' : '0 0') + '">' + inner + '</g>'; } };
+        return { css: '<style>' + css2 + '</style>', part: function (k, inner, from) { return '<g class="fw" style="animation:' + id2 + k + ' ' + f(t) + 's ease-in-out ' + f(-(o2.lag || 0)) + 's infinite;transform-origin:' + (from ? from[0] + 'px ' + from[1] + 'px' : '0 0') + (k === 'f' || k === 'r' ? ';opacity:0' : '') + '">' + inner + '</g>'; } };
       };
       // Somebody small: a bird that hops along, its shadow with it.
       var hopper = function (x, y, k, color, list, o2, dark) { var q = routine(list, o2); return '<g>' + q.css + q.part('x', shade(x, y - 1, 20 * k, 4.200 * k, dark, 0.45) + '<g transform="translate(' + x + ' ' + y + ')"><g' + (o2.cls ? ' class="' + o2.cls + '"' : '') + '>' + q.part('y', q.part('b', bird(0, 0, k, color, true), [-4, -3])) + '</g></g>') + '</g>'; };
@@ -165,18 +177,22 @@
       o += hopper(1216, 108.500, 0.72, '#4b8fe0', [['look'], ['wait', 1.2], ['walk', -14], ['peck', 2], ['look'], ['turn'], ['walk', 26], ['wait', 0.8], ['look'], ['fly', 48, 62], ['look'], ['peck', 3], ['wait', 1], ['walk', 8], ['turn'], ['look'], ['fly', -54, -62], ['wait', 1.4], ['walk', -14], ['peck', 2], ['wait', 0.6]], { step: 7, pace: 0.24, lift: 5, down: [-34, 0, 1], cls: 'fwfright' }, '#4a2a12');
       // Another one on the grass, by the eggs.
       o += hopper(646, 448, 0.8, '#e8743b', [['peck', 3], ['look'], ['turn'], ['walk', 52], ['peck', 2], ['look'], ['walk', 40], ['peck', 4], ['wait', 0.7], ['turn'], ['look'], ['walk', -39], ['peck', 2], ['walk', -52], ['wait', 0.9], ['look']], { step: 13, pace: 0.27, lift: 8, down: [-38, 0, 1], lag: 6 }, '#2f6a24');
-      // The two hens are from Miguel's own picture (tools/skins/cuthens.py), in parts: legs, body, head and wing. Measures: [x, y, wide, tall] in it.
-      var HENS = { brown: { body: [9.67,53.33,290.0,214.33], head: [141.67,6.33,174.33,173.67], wing: [62.33,120.33,170.67,124.33], leg1: [114.33,254.33,64.33,46.33], leg2: [174.33,254.33,58.67,42.67], sh: [200.0,156.67], nk: [230.0,143.33], mid: [200,185.33] }, white: { body: [10.33,52.33,286.0,216.33], head: [141.67,6.0,168.0,168.33], wing: [69.33,118.0,165.0,127.67], leg1: [112.67,255.33,62.67,45.67], leg2: [165.0,255.33,63.33,41.0], sh: [200.0,155.0], nk: [230.0,140.0], mid: [198.67,186.67] } };
+      // The two hens are from Miguel's character sheet (tools/skins/cuthens.py): her side in parts (legs, body, head and wing), her front and back whole.
+      // Measures: [x, y, wide, tall] in it; sh, nk, mid: where the wing, the head and the body turn.
+      var HENS = { brown: { body: [22.0,92.0,448.0,349.0], head: [226.67,11.67,273.0,298.33], wing: [120.0,203.0,244.0,190.33], leg1: [195.67,420.33,115.67,83.67], leg2: [283.0,420.33,100.0,72.67], front: [10.33,11.0,260.33,396.67], back: [11.0,11.0,260.0,393.67] }, white: { body: [22.0,92.0,448.0,349.0], head: [226.67,11.67,273.0,298.33], wing: [120.0,203.0,244.0,190.33], leg1: [195.67,420.33,115.67,83.67], leg2: [283.0,420.33,100.0,72.67], front: [10.33,11.0,260.33,396.67], back: [11.0,11.0,260.0,393.67] } }, HENP = { sh: [314.29,257.14], nk: [332.14,214.29], mid: [303.57,291.07] };
       var hen = function (x, y, k, who, list, lag) {
-        var h = HENS[who], q = routine(list, { big: 1, step: 10, pace: 0.32, lift: 1.800, down: [66, -2, 16], lag: lag }), im = function (l) { var e = h[l]; return '<image href="bg/farm-hen-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; };
-        return '<g>' + q.css + q.part('x', shade(x + 2 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g transform="translate(' + x + ' ' + y + ')">' + q.part('y', '<g transform="scale(' + f(k * 262) / 1000 + ') translate(-178 -299)">' + q.part('m', im('leg2'), [196, 256]) + q.part('l', im('leg1'), [143, 256]) + q.part('b', im('body') + q.part('h', im('head'), h.nk) + q.part('w', im('wing'), h.sh), h.mid) + '</g>') + '</g>') + '</g>';
+        var h = HENS[who], q = routine(list, { big: 1, step: 10, pace: 0.32, lift: 1.800, down: [66, -3, 26], lag: lag }), im = function (l) { var e = h[l]; return '<image href="bg/farm-hen2-' + who + '-' + l + '.webp" x="' + e[0] + '" y="' + e[1] + '" width="' + e[2] + '" height="' + e[3] + '" preserveAspectRatio="none"/>'; }, S = k * 0.1576;
+        var view = function (l, big2, cx, by) { return '<g transform="scale(' + f(S * big2 * 10000) / 10000 + ') translate(' + -cx + ' ' + -by + ')">' + im(l) + '</g>'; };
+        return '<g>' + q.css + q.part('x', shade(x + 2 * k, y + 1, 33 * k, 4.800 * k, '#2f6a24', 0.45) + '<g transform="translate(' + x + ' ' + y + ')">' +
+          q.part('s', q.part('y', '<g transform="scale(' + f(S * 10000) / 10000 + ') translate(-279 -501.33)">' + q.part('m', im('leg2'), [315.54, 424]) + q.part('l', im('leg1'), [243.39, 424]) + q.part('b', im('body') + q.part('h', im('head'), HENP.nk) + q.part('w', im('wing'), HENP.sh), HENP.mid) + '</g>')) +
+          q.part('f', view('front', 1.246, 140.3, 405.0)) + q.part('r', view('back', 1.256, 140.8, 402.0)) + '</g>') + '</g>';
       };
       var chick = function (x, y, list, lag) {
         var q = routine(list, { step: 6, pace: 0.2, lift: 2.500, down: [44, 1, 2], lag: lag });
         return '<g>' + q.css + q.part('x', shade(x, y + 1, 10, 2.400, '#2f6a24', 0.4) + '<g transform="translate(' + x + ' ' + y + ') scale(.82)">' + q.part('y', line('M-3-6V0M4-6V0', '#e08a1e', 2) + q.part('b', P('M-11-13C-16-14-17-19-15-22C-12-20-10-18-8-17Z', '#f2bd2c') + '<ellipse cx="0" cy="-12" rx="11" ry="9" fill="#ffd94d"/>' + C(7, -22, 7.500, '#ffe26b') + P('M13-24L20-21.500L13-19Z', '#f08c1c') + C(9.500, -23, 1.500, '#2a1a16') + P('M5-13.500C3-17.500-4-17.500-8.500-14Q-7.500-12.800-6-12.900Q-6-11-4.300-10.700Q-3.600-9-1.800-9.200C2-9 5-10.500 5-13.500Z', '#f2bd2c', 'stroke="#d99a1c" stroke-width=".8" stroke-linejoin="round"'), [0, -10])) + '</g>') + '</g>';
       };
-      o += hen(1459, 426, 0.97, 'white', [['look'], ['peck', 3], ['wait', 0.5], ['flutter'], ['turn'], ['walk', -40], ['peck', 4], ['look'], ['wait', 0.6], ['turn'], ['peck', 2], ['walk', 40], ['look'], ['peck', 3], ['wait', 0.8]], 3) +
-        hen(1367, 447, 1.080, 'brown', [['peck', 3], ['look'], ['turn'], ['walk', -60], ['peck', 4], ['look'], ['walk', -70], ['peck', 3], ['wait', 0.6], ['flutter'], ['turn'], ['look'], ['walk', 50], ['peck', 5], ['walk', 80], ['wait', 0.5], ['look']], 0) +
+      o += hen(1459, 426, 0.97, 'white', [['look'], ['peck', 3], ['wait', 0.5], ['face', 2.2, 1], ['walk', -40], ['peck', 4], ['look'], ['wait', 0.6], ['turn', 'r'], ['peck', 2], ['walk', 40], ['flutter'], ['look'], ['peck', 3], ['wait', 0.8]], 3) +
+        hen(1367, 447, 1.080, 'brown', [['peck', 3], ['look'], ['turn', 'f'], ['walk', -60], ['peck', 4], ['look'], ['walk', -70], ['peck', 3], ['wait', 0.6], ['flutter'], ['away', 1.3, 1], ['look'], ['walk', 50], ['peck', 5], ['face', 2.4], ['walk', 80], ['wait', 0.5], ['look']], 0) +
         chick(1414, 462, [['peck', 3], ['wait', 0.6], ['turn'], ['walk', -24], ['peck', 4], ['flutter'], ['turn'], ['walk', 12], ['peck', 2], ['walk', 12], ['wait', 0.8]], 2) + chick(1442, 456, [['flutter'], ['peck', 2], ['wait', 0.9], ['turn'], ['walk', -10], ['peck', 3], ['turn'], ['peck', 2], ['walk', 10], ['wait', 1.2]], 5) + chick(1470, 466, [['walk', 24], ['peck', 4], ['wait', 0.5], ['turn'], ['peck', 2], ['walk', -24], ['flutter'], ['peck', 3], ['turn'], ['wait', 1.1]], 1);
       // The game's own birds on their way across, and feathers that come down after them.
       [['#e8743b', 32, -262, 5], ['#4b8fe0', 45, -318, 15], ['#f1c232', 57, -228, 31]].forEach(function (q) {
