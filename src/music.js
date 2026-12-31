@@ -113,18 +113,18 @@
       chords: [[43,59,62,67],[40,55,59,64],[36,55,60,64],[38,54,57,62],[43,59,62,67],[47,54,59,62],[45,52,57,60],[38,54,60,62]],
       melody: [[[0,74],[2,79]],[[0,76],[1,79],[2,83]],[[0,84],[2,79]],[[0,78],[1,81],[2,78]],[[0,83],[2,86]],[[0,86],[1,83],[2,78]],[[0,84],[1,81],[2,76]],[[0,78],[1,76],[2,74]]],
       pent: [55,57,59,62,64,67,69,71,74,76,79] },
-    { id: 'cherry-brook', trim: 1.85, name: 'Cherry Brook', mood: 'Spring stream: a quiet piano, a few harp strings and a cello far away', bpm: 57, beats: 4, style: 'brook', form: 'AB', with: ['piano', 'harp', 'cello'],
-      chords: [[35,54,58,63],[32,54,59,63],[40,56,59,63],[42,54,59,61],[39,54,59,63],[40,56,59,63],[37,52,56,59],[42,54,58,61]], melody: [[[0,75]],[[0,73],[2.5,71]],[[0,71],[2,75]],[[0,73]],[[0,78],[2.5,75]],[[0,75]],[[0,76],[2,73]],[[0,70]]],
-      parts: { A: { chords: [[35,54,58,63],[32,54,59,63],[40,56,59,63],[42,54,59,61],[39,54,59,63],[40,56,59,63],[37,52,56,59],[42,54,58,61]],
-          melody: [[[0,75]],[[0,73],[2.5,71]],[[0,71],[2,75]],[[0,73]],[[0,78],[2.5,75]],[[0,75]],[[0,76],[2,73]],[[0,70]]] },
-        B: { chords: [[40,56,59,63],[42,54,58,61],[39,54,58,61],[32,54,59,63],[40,56,59,64],[39,54,59,63],[37,52,56,59],[42,54,58,61]],
-          melody: [[[0,80]],[[0,78],[2.5,75]],[[0,73]],[[0,75]],[[0,71],[2,76]],[[0,75]],[[0,73],[2.5,71]],[[0,73]]] } },
-      pent: [47,49,51,54,56,59,61,63,66,68,71] },
+    { id: 'cherry-brook', trim: 1.86, name: 'Cherry Brook', mood: 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom', bpm: 80, beats: 4, style: 'brook', form: 'AABA', with: ['nylon', 'flute', 'upright', 'folkharp'],
+      chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]], melody: [[[0,74],[1.5,76],[2,79]],[[0,78],[1,76],[2,74]],[[0,76],[1.5,74],[2,72],[3,71]],[[0,69]],[[0,74],[1.5,76],[2,79],[3,81]],[[0,83],[1.5,81],[2,79]],[[0,76],[1,72],[2,74],[3,78]],[[0,79]]],
+      parts: { A: { chords: [[43,59,62,67],[40,59,64,67],[48,60,64,67],[38,57,62,66],[43,59,62,67],[48,60,64,67],[45,57,60,64],[43,59,62,67]],
+          melody: [[[0,74],[1.5,76],[2,79]],[[0,78],[1,76],[2,74]],[[0,76],[1.5,74],[2,72],[3,71]],[[0,69]],[[0,74],[1.5,76],[2,79],[3,81]],[[0,83],[1.5,81],[2,79]],[[0,76],[1,72],[2,74],[3,78]],[[0,79]]] },
+        B: { chords: [[40,59,64,67],[47,59,62,66],[48,60,64,67],[43,59,62,67],[45,57,60,64],[40,59,64,67],[48,60,64,67],[38,57,60,66]],
+          melody: [[[0,71],[1,76],[2,79]],[[0,78],[1.5,76],[2,74]],[[0,76],[1,79],[2,84]],[[0,83],[1.5,81],[2,79]],[[0,81],[1,79],[2,76]],[[0,79],[1,76],[2,71]],[[0,72],[1,74],[2,76],[3,79]],[[0,78]]] } },
+      pent: [55,57,59,62,64,67,69,71,74,76,79] },
     { id: 'sea-breeze', trim: 1.36, name: 'Sea Breeze', mood: 'Summer cliffs: easy fingerpicked guitar and vibraphone', bpm: 88, beats: 4, style: 'breeze',
       chords: [[45,57,61,64],[40,56,59,64],[42,57,61,66],[38,57,62,66],[45,61,64,69],[49,56,61,64],[38,57,62,66],[40,56,62,64]],
       melody: [[[0,76],[1,73],[2,76],[3,81]],[[0.5,80],[2,76]],[[0,78],[1.5,81],[3,85]],[[0.5,83],[2,81]],[[0,85],[1,83],[2,81],[3,76]],[[0.5,80],[2,85]],[[0,86],[1.5,83],[3,81]],[[0,80],[2,83]]],
       pent: [57,59,61,64,66,69,71,73,76,78,81] },
-    { id: 'harvest-road', trim: 0.97, name: 'Harvest Road', mood: 'Autumn hills: a slow waltz for clarinet and cello, with piano and double bass', bpm: 80, beats: 3, style: 'folk', form: 'AABA', with: ['clarinet', 'cello', 'piano', 'bass'],
+    { id: 'harvest-road', trim: 0.97, name: 'Harvest Road', mood: 'Autumn hills: a slow waltz for cello and piano, with a fingerpicked guitar and a double bass', bpm: 78, beats: 3, style: 'folk', form: 'AABA', with: ['solo', 'kawai', 'nylon', 'upright'],
       chords: [[41,57,60,64],[38,57,60,65],[43,58,62,65],[48,58,62,64],[45,55,60,64],[38,57,60,66],[43,58,62,65],[48,58,60,64]], melody: [[[0,72],[2,74]],[[0,69],[2,67]],[[0,70],[1,74],[2,77]],[[0,74],[2,72]],[[0,72],[2,76]],[[0,78],[2,74]],[[0,70],[1,69],[2,67]],[[0,67]]],
       parts: {
         A: { chords: [[41,57,60,64],[38,57,60,65],[43,58,62,65],[48,58,62,64],[45,55,60,64],[38,57,60,66],[43,58,62,65],[48,58,60,64]],
@@ -134,7 +134,7 @@
           melody: [[[0,77],[1,74],[2,70]],[[0,77],[2,73]],[[0,76],[1,72],[2,69]],[[0,74]],[[0,74],[1,70],[2,67]],[[0,76],[2,72]],[[0,69],[1,72],[2,76]],[[0,74],[2,70]]],
           second: [[[0,62]],[[1,61],[2,58]],[[0,60]],[[0,66],[1,62],[2,60]],[[0,62]],[[1,64],[2,60]],[[0,60]],[[1,64],[2,62]]] } },
       pent: [53,55,57,60,62,65,67,69,72,74,77] },
-    { id: 'kick-off', trim: 0.46, name: 'Kick-Off', mood: 'Matchday: a brass band, a big drum, and the fans singing, clapping and shouting along', bpm: 116, beats: 4, style: 'match', form: 'AABA', with: ['trumpet', 'trombone', 'tuba', 'kit', 'fans'],
+    { id: 'kick-off', trim: 0.58, name: 'Kick-Off', mood: 'Matchday: a brass band strolling to the ground, and real fans clapping, shouting and cheering along', bpm: 106, beats: 4, style: 'match', form: 'AABA', with: ['trumpet', 'trombone', 'tuba', 'kit', 'fans'],
       chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]], melody: [[[0,67],[0.5,72],[1,72],[1.5,74],[2,76]],[[0,76],[0.5,74],[1,72],[2,69]],[[0,74],[0.5,74],[1,77],[1.5,76],[2,74]],[[0,71],[1,74],[2,79]],[[0,79],[1,76],[1.5,77],[2,79]],[[0,81],[1,79],[2,76]],[[0,77],[0.5,76],[1,74],[1.5,72],[2,71],[3,74]],[[0,72]]],
       parts: {
         A: { chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]],
@@ -150,15 +150,15 @@
         B: { chords: [[46,58,62,65],[41,57,60,65],[48,60,64,67],[38,57,62,65],[46,58,62,67],[41,57,60,65],[43,59,62,65],[48,58,60,64]],
           melody: [[[0,74],[0.66,77],[1,82]],[[0,81],[2,77]],[[0,79],[1,76],[2,72]],[[0,74],[1,77]],[[0,82],[1,79],[2,77]],[[0,77],[2,72]],[[0,71],[1,74],[2,77]],[[0,76],[2,72]]] } },
       pent: [53,55,57,60,62,65,67,69,72,74,77] },
-    { id: 'searchlight', trim: 0.6, name: 'Searchlight', mood: 'Counter-Snipe: a chase in the dark for cellos, timpani and a lone guitar', bpm: 126, beats: 4, style: 'sneak', form: 'MAAMBA', with: ['bowed', 'bass', 'guitar', 'timpani', 'horn', 'piano', 'cello', 'kit'],
-      chords: [[38,53,57,62],[38,53,57,62],[43,58,62,67],[43,58,62,67],[46,58,62,65],[45,57,61,64],[38,53,57,62],[45,57,61,67]], melody: [[[0,62],[1.5,65],[2,69]],[[0,69],[0.5,67],[1,65],[2,62]],[[0,67],[1.5,70],[2,74]],[[0,74],[0.5,72],[1,70],[2,67]],[[0,74],[1,77],[2,74]],[[0,73],[1.5,76],[2,69]],[[0,74],[2,69],[3,65]],[[0,69],[2,73]]],
+    { id: 'searchlight', trim: 0.56, name: 'Searchlight', mood: 'Counter-Snipe: a night-time heist for upright bass, brushed drums, a cool guitar and brass, and quiet hiding in between', bpm: 122, beats: 4, style: 'sneak', form: 'MAAMBA', with: ['upright', 'brushes', 'archtop', 'bowed', 'horn', 'trumpet', 'timpani', 'piano', 'cello', 'kit'],
+      chords: [[38,53,57,62],[38,53,57,62],[43,58,62,65],[38,53,57,62],[46,58,62,65],[45,57,61,67],[38,53,57,62],[45,57,61,67]], melody: [[[0,62],[1.5,65],[2,69],[3.5,67]],[[0,68],[1,67],[1.5,65],[2,62]],[[0,67],[1.5,70],[2,74],[3.5,72]],[[0,70],[0.5,69],[1,67],[2,69]],[[0,74],[1.5,77],[2,74],[3,70]],[[0,73],[1.5,76],[2,73],[3,69]],[[0,74],[0.5,72],[1,69],[1.5,67],[2,68],[2.5,67],[3,65]],[[0,62]]],
       parts: {
         M: { chords: [[38,53,57,62],[37,53,57,62],[36,53,57,62],[35,53,56,62]],
           melody: [[[1,81],[2.5,77]],[[1,77],[2.5,74]],[[1,74],[2.5,69]],[[1,68],[2,71],[3,74]]] },
-        A: { chords: [[38,53,57,62],[38,53,57,62],[43,58,62,67],[43,58,62,67],[46,58,62,65],[45,57,61,64],[38,53,57,62],[45,57,61,67]],
-          melody: [[[0,62],[1.5,65],[2,69]],[[0,69],[0.5,67],[1,65],[2,62]],[[0,67],[1.5,70],[2,74]],[[0,74],[0.5,72],[1,70],[2,67]],[[0,74],[1,77],[2,74]],[[0,73],[1.5,76],[2,69]],[[0,74],[2,69],[3,65]],[[0,69],[2,73]]] },
-        B: { chords: [[43,58,62,67],[38,53,57,62],[39,55,58,63],[45,57,61,64],[43,58,62,67],[38,53,57,62],[39,55,58,63],[45,57,61,67]],
-          melody: [[[0,79],[1,77],[2,74]],[[0,77],[1,74],[2,69]],[[0,75],[1,79],[2,82]],[[0,81],[2,76]],[[0,79],[0.5,81],[1,82],[2,79]],[[0,81],[1,77],[2,74]],[[0,75],[1,74],[2,70]],[[0,73],[1,76],[2,79],[3,81]]] } },
+        A: { chords: [[38,53,57,62],[38,53,57,62],[43,58,62,65],[38,53,57,62],[46,58,62,65],[45,57,61,67],[38,53,57,62],[45,57,61,67]],
+          melody: [[[0,62],[1.5,65],[2,69],[3.5,67]],[[0,68],[1,67],[1.5,65],[2,62]],[[0,67],[1.5,70],[2,74],[3.5,72]],[[0,70],[0.5,69],[1,67],[2,69]],[[0,74],[1.5,77],[2,74],[3,70]],[[0,73],[1.5,76],[2,73],[3,69]],[[0,74],[0.5,72],[1,69],[1.5,67],[2,68],[2.5,67],[3,65]],[[0,62]]] },
+        B: { chords: [[43,58,62,67],[38,53,57,62],[39,55,58,63],[45,57,61,67],[43,58,62,67],[38,53,57,62],[46,58,62,65],[45,57,61,67]],
+          melody: [[[0,70],[1.5,69],[2,67]],[[0,69],[1.5,67],[2,65]],[[0,67],[1,70],[2,75]],[[0,73],[2,69]],[[0,74],[1.5,72],[2,70]],[[0,69],[1.5,72],[2,74]],[[0,77],[1.5,74],[2,70]],[[0,69],[1,73],[2,76]]] } },
       pent: [50,53,55,57,60,62,65,67,69,72,74] },
     { id: 'carousel', trim: 1, name: 'Carousel', mood: 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine', bpm: 118, beats: 3, style: 'carousel', form: 'AABA', with: ['accordion', 'clarinet', 'glock', 'tuba', 'guitar', 'kit'],
       chords: [[48,59,64,67],[45,60,64,67],[41,57,60,64],[43,59,62,65],[45,60,64,69],[38,57,60,65],[43,59,62,67],[43,59,62,65]], melody: [[[0,79],[1,76],[2,79]],[[0,84],[2,79]],[[0,81],[1,77],[2,81]],[[0,79],[2,74]],[[0,76],[1,81],[2,84]],[[0,81],[1,77],[2,74]],[[0,79],[1,83],[2,79]],[[0,77],[2,74]]],
@@ -290,7 +290,7 @@
   /* ---------- Real instruments ---------- */
   // Recorded notes, packed by tools/sounds/bank.py: one file for each instrument in snd/, many short MP3s one after the other, as [note, bytes].
   // Sources and licences: snd/licenses.txt.
-  var BANK = { timpani: [[36,10800],[40,10800],[44,10800],[48,10800],[52,10800]], kit: [['bass',5832],['snare',2376],['rim',1512],['tamb',2376],['shaker',1080],['hat',1296],['wood',1728],['clave',1944],['triangle',7776],['cymbal',11232],['clap',1944]], fans: [['whoa',18144],['whoa2',15372],['goal',27972],['claps',4032],[53,12600],[57,12600],[60,12600],[64,12600],[67,12600]], piano: [[36,31752],[44,31752],[52,31752],[60,31752],[64,25704],[68,25704],[72,25704],[76,25704],[80,25704],[84,25704]], harp: [[48,14904],[56,14904],[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,12096],[88,12096]], guitar: [[40,12528],[44,12528],[48,12528],[52,12528],[56,12528],[60,12528],[64,12528],[68,12528],[72,12528],[76,12528],[80,12528]], bass: [[28,9504],[32,9504],[36,9504],[40,9504],[44,9504],[48,9504],[52,9504]], clarinet: [[56,18576],[60,18576],[64,18576],[68,18576],[72,18576],[76,18576],[80,18576],[84,18576]], cello: [[40,28080],[47.04,28080],[53.01,28080],[60.02,28080],[64,28080],[71.01,28080]], bowed: [[36.07,4752],[39.98,4752],[43,4752],[47.1,4752],[50.02,4752],[53.02,4752],[57.05,4752],[60.14,4752]], whistle: [[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], accordion: [[56,13824],[60,13824],[64,13824],[68,13824],[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], glock: [[76,11232],[80,11232],[84,11232],[88,11232],[92,11232],[96,11232],[100,11232]], trumpet: [[60,10800],[64,10800],[68,10800],[72,10800],[76,10800],[80,10800],[84,10800]], trombone: [[48,10584],[52,10800],[56,10800],[60,10800],[64,10800],[68,10584]], tuba: [[34,7776],[40.99,7776],[46.04,7776],[49.91,7776]], horn: [[42.76,14904],[45.84,14904],[52.88,14904],[56.97,14904],[59.92,14904]], harmonica: [[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,14904]] };
+  var BANK = { timpani: [[36,10800],[40,10800],[44,10800],[48,10800],[52,10800]], kit: [['bass',5832],['snare',2376],['rim',1512],['tamb',2376],['shaker',1080],['hat',1296],['wood',1728],['clave',1944],['triangle',7776],['cymbal',11232],['clap',1944]], fans: [['hey',8352],['hey2',8352],['whoa',22176],['whoa2',20736],['yeah',21600],['cheer',37440],['goal',42336],['claps',4032],['claps2',4032]], piano: [[36,31752],[44,31752],[52,31752],[60,31752],[64,25704],[68,25704],[72,25704],[76,25704],[80,25704],[84,25704]], guitar: [[40,12528],[44,12528],[48,12528],[52,12528],[56,12528],[60,12528],[64,12528],[68,12528],[72,12528],[76,12528],[80,12528]], bass: [[28,9504],[32,9504],[36,9504],[40,9504],[44,9504],[48,9504],[52,9504]], clarinet: [[56,18576],[60,18576],[64,18576],[68,18576],[72,18576],[76,18576],[80,18576],[84,18576]], cello: [[40,28080],[47.04,28080],[53.01,28080],[60.02,28080],[64,28080],[71.01,28080]], bowed: [[36.07,4752],[39.98,4752],[43,4752],[47.1,4752],[50.02,4752],[53.02,4752],[57.05,4752],[60.14,4752]], whistle: [[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], accordion: [[56,13824],[60,13824],[64,13824],[68,13824],[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], glock: [[76,11232],[80,11232],[84,11232],[88,11232],[92,11232],[96,11232],[100,11232]], trumpet: [[60,10800],[64,10800],[68,10800],[72,10800],[76,10800],[80,10800],[84,10800]], trombone: [[48,10584],[52,10800],[56,10800],[60,10800],[64,10800],[68,10584]], tuba: [[34,7776],[40.99,7776],[46.04,7776],[49.91,7776]], horn: [[42.76,14904],[45.84,14904],[52.88,14904],[56.97,14904],[59.92,14904]], harmonica: [[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,14904]], nylon: [[40.02,16632],[43.11,16632],[47.1,16632],[50.07,16632],[53.05,16632],[57.1,16632],[60.08,16632],[64,16632],[67.04,16632],[71.14,13860],[74.11,9324],[76.99,11340],[81.09,11844],[84.07,6804]], solo: [[36,26460],[41.95,26460],[45.01,26460],[48.01,26460],[51.02,26460],[54,26460],[57,26460],[59.99,26460],[63.01,26460],[66.02,26460],[69.04,26460],[71.98,26460]], upright: [[27,12600],[30,12600],[32.92,12600],[35.91,12600],[39.04,12600],[42.01,12600],[44.9,12600],[48.03,12600],[50.9,12600]], kawai: [[35.9,21672],[41.93,21672],[48.01,21672],[53.94,21672],[59.97,21672],[62.96,21672],[68.99,14616],[72.02,18900],[75.04,18900],[81.02,11088],[83.98,15120]], flute: [[59.99,19584],[64,19584],[68.87,19584],[72.01,19584],[75.98,19584],[81.01,19584],[83.99,19584]], folkharp: [[48.05,12852],[52.07,12852],[56.05,12852],[59.99,12852],[64.04,12852],[68.06,12852],[71.97,10332],[75.93,10332],[80.03,10332],[84.03,10332]], archtop: [[40.12,16128],[45.06,16128],[47.98,16128],[50.98,16128],[54.04,16128],[57,16128],[60.05,16128],[63.05,16128],[66.08,16128],[69.06,16128],[72.05,16128],[75.06,16128]], brushes: [['kick',4608],['snare',4032],['soft',3168],['hat',2592],['ride',11232],['ride2',7776],['stir',6336],['low',7776],['mid',6336],['bongo',3168],['bongo2',4608],['slap',3168]] };
   var banks = {};   // name: { notes: [[note, AudioBuffer]] } once it is ready, or { failed } when it could not be had
   function fetchBank(ctx, name) {
     var b = banks[name]; if (b) return b.wait;
@@ -332,40 +332,50 @@
     var inp = ctx.createGain(), send = ctx.createGain(), v = ctx.createConvolver(); v.buffer = k.ir; send.gain.value = wet; inp.connect(dest); inp.connect(send); send.connect(v); v.connect(dest);
     if (k.rooms) k.rooms.set(dest, inp); return inp;
   }
+  // Nobody plays like a clock: every note comes a hair early or late (t, seconds) and a little softer or louder (v).
+  function human(seed, loose) { var q = dice(seed * 7919 + 17); q(); q(); return { t: function () { return (q() - 0.5) * 2 * loose + loose; }, v: function () { return 0.9 + 0.2 * q(); } }; }
   function under(m, chord) { var best = m - 3, i; for (i = 3; i < 10; i++) if (chord.some(function (c) { return (m - i - c) % 12 === 0; })) { best = m - i; break; } return best; }
   Object.assign(bars, {
     match: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // A brass band by the pitch and the fans behind it. The band plays a line and the stand answers: singing, clapping, or one long "whoooa".
-      var D = room(ctx, dest, 0.3), sw = function (b) { var w = Math.floor(b), x = b - w; return t + (w + (x === 0.5 ? 0.55 : x)) * beat; }, fan = function (what, b, vol) { play(ctx, dest, 'fans', what, sw(b), vol); }, sing = function (m, b, beats, vol) { play(ctx, dest, 'fans', m, sw(b), vol, beats * beat, { a: 0.03, r: 0.22 }); };
-      var brass = function (name, m, b, beats, vol, o) { play(ctx, D, name, m, sw(b), vol, beats * beat, Object.assign({ a: 0.012, r: 0.1 }, o || {})); };
+      // A brass band on its way to the ground, in no hurry, and the fans around it. They are real people, recorded in the stands: they clap on the
+      // off-beats, shout "hey!" when a line ends, and once in a while something nearly happens and all of them go "whoooa".
+      var D = room(ctx, dest, 0.26), H = human(S.bar, 0.011), sw = function (b) { var w = Math.floor(b), x = b - w; return t + (w + (x === 0.5 ? 0.57 : x)) * beat; }, fan = function (what, b, vol, pan) { play(ctx, dest, 'fans', what, sw(b), vol * 0.4, 0, { pan: pan || 0 }); }, clap = function (b, vol) { fan(b % 2 ? 'claps' : 'claps2', b, vol, b % 2 ? 0.18 : -0.18); };
+      var brass = function (name, m, b, beats, vol, o) { play(ctx, D, name, m, sw(b) + H.t(), vol * H.v(), beats * beat, Object.assign({ a: 0.02, r: 0.13 }, o || {})); }, drum = function (n, b, vol) { play(ctx, D, 'kit', n, sw(b) + H.t() * 0.5, vol * H.v()); };
       if (S.last) {
-        [0, 1.5, 2].forEach(function (b, i) { var d = i === 2 ? 1.9 : 0.4; brass('trumpet', chord[3] + 12, b, d, 0.26); brass('trumpet', chord[2] + 12, b, d, 0.18); brass('trombone', chord[1], b, d, 0.2); brass('tuba', chord[0] - 12, b, d, 0.3); play(ctx, D, 'kit', 'bass', sw(b), 0.5); });
-        play(ctx, D, 'kit', 'cymbal', sw(2), 0.16); fan('goal', 1.7, 0.58); [2.6, 3, 3.4, 3.8].forEach(function (b) { fan('claps', b, 0.28); }); return;
+        [0, 1.5, 2].forEach(function (b, i) { var d = i === 2 ? 1.9 : 0.4; brass('trumpet', chord[3], b, d, 0.24); brass('trumpet', chord[2], b, d, 0.17); brass('trombone', chord[1], b, d, 0.19); brass('tuba', chord[0] - 12, b, d, 0.28); drum('bass', b, 0.4); });
+        fan('goal', 1.4, 0.85); fan('cheer', 2.2, 0.4, -0.25); return;
       }
       // The drums keep it walking, no more than that.
-      [0, 2].forEach(function (b) { play(ctx, D, 'kit', 'bass', sw(b), b ? 0.26 : 0.36); }); [1, 3].forEach(function (b) { play(ctx, D, 'kit', 'snare', sw(b), 0.13); }); if (S.k % 4 === 3) [3.5, 3.75].forEach(function (b, i) { play(ctx, D, 'kit', 'snare', sw(b), 0.08 + i * 0.03); });
-      [[0, chord[0], 0.8], [2, chord[0] + (S.k % 2 ? 7 : -5), 0.8]].forEach(function (q) { var m = q[1] - 12; brass('tuba', m < 29 ? m + 12 : m, q[0], q[2], 0.2); });
-      if (S.k % 4 !== 3) [1, 3].forEach(function (b) { brass('trombone', chord[1], b, 0.4, 0.13); brass('trombone', chord[2], b, 0.4, 0.13); });
+      drum('bass', 0, 0.3); drum('bass', 2, 0.21); drum('snare', 1, 0.085); drum('snare', 3, 0.095); if (S.k % 4 === 3) { drum('snare', 3.5, 0.055); drum('snare', 3.75, 0.07); }
+      [[0, chord[0]], [2, chord[0] + (S.k % 2 ? 7 : -5)]].forEach(function (q) { var m = q[1] - 12; brass('tuba', m < 29 ? m + 12 : m, q[0], 0.8, 0.18); });
+      if (S.k % 4 !== 3) [1, 3].forEach(function (b) { brass('trombone', chord[1], b, 0.38, 0.1); brass('trombone', chord[2], b, 0.38, 0.1); });
       var L = lengths(melody, 4, 2);
       if (S.part === 'B') {
-        // Their song: the whole stand sings it, and the band only colours it in.
-        melody.forEach(function (n, i) { sing(n[1] - 12, n[0], L[i] * 0.97, 0.42); brass('trumpet', n[1] - 12, n[0], L[i] * 0.9, 0.18); }); brass('trombone', chord[3] - 12, 0, 3.4, 0.13, { a: 0.08 }); [1, 3].forEach(function (b) { fan('claps', b, 0.3); });
-        if (S.k === 7) fan('whoa', 2, 0.6); return;
+        // The middle: low and easy, trombone first, and the stand keeps time.
+        melody.forEach(function (n, i) { brass('trombone', n[1] - 12, n[0], L[i] * 0.94, 0.25); brass('trumpet', under(n[1], chord), n[0], L[i] * 0.94, 0.1); }); clap(1, 0.3); clap(3, 0.34); if (S.k % 2) clap(3.5, 0.26);
+        if (S.k === 3) fan('hey', 3, 0.66); if (S.k === 5) fan('whoa2', 0, 0.6); if (S.k === 7) fan('yeah', 1, 0.62); return;
       }
-      melody.forEach(function (n, i) { var d = Math.max(0.35, L[i] * 0.88); brass('trumpet', n[1], n[0], d, 0.33); if (S.again) brass('trumpet', under(n[1], chord), n[0], d, 0.17); });
-      if (S.k === 1 || S.k === 5) [[2.5, chord[2], 0.4], [3, chord[3], 0.9]].forEach(function (q) { sing(q[1] > 69 ? q[1] - 12 : q[1], q[0], q[2], 0.42); });
-      if (S.k === 2 || S.k === 6) [0, 1, 2, 2.5, 3].forEach(function (b) { fan('claps', b, 0.34); }); else fan('claps', 3, 0.16);
-      if (S.k === 3) fan('whoa', 1.5, 0.64); if (S.k === 7) fan(S.n === 0 ? 'whoa2' : 'whoa', 1, 0.62);
+      melody.forEach(function (n, i) { var d = Math.max(0.35, L[i] * 0.9); brass('trumpet', n[1] - (S.again ? 0 : 12), n[0], d, S.again ? 0.24 : 0.28); if (S.again) brass('trumpet', under(n[1], chord), n[0], d, 0.14); });
+      if (S.k === 1 || S.k === 5) { clap(3, 0.36); fan('hey', 3, 0.6, 0.15); } else if (S.k === 2 || S.k === 6) [0, 1, 2, 2.5, 3].forEach(function (b) { clap(b, 0.34); }); else { clap(1, 0.2); clap(3, 0.24); }
+      if (S.k === 3) fan('whoa', 1.5, 0.85); if (S.k === 7) fan(S.n === 0 ? 'cheer' : 'whoa2', 1, S.n === 0 ? 0.62 : 0.85);
     },
     brook: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // Almost nothing: one soft chord, two strings of the harp, a cello far away, and a tune with room around every note.
-      var D = room(ctx, dest, 0.55), P = { cut: 1500 };
-      play(ctx, D, 'piano', chord[0], t, 0.17, len * 1.05, { cut: 900, r: 1 }); play(ctx, D, 'cello', chord[S.k % 2 ? 1 : 0] + (chord[0] < 40 && !(S.k % 2) ? 12 : 0), t, 0.05, len * 1.02, { a: 1.1, r: 1.2, cut: 700 });
-      if (S.last) { [1, 2, 3].forEach(function (i) { play(ctx, D, 'harp', th.chords[0][i], t + i * beat * 0.6, 0.09, 0, { cut: 2200 }); }); play(ctx, D, 'piano', 71, t + 2.4 * beat, 0.13, 0, P); return; }
-      play(ctx, D, 'piano', chord[1], t + 0.02, 0.06, len, { cut: 1100, r: 1 }); play(ctx, D, 'piano', chord[2], t + 0.04, 0.06, len, { cut: 1100, r: 1 });
-      [[1, chord[2]], [2, chord[3]]].forEach(function (q, i) { play(ctx, D, 'harp', q[1], t + q[0] * beat, 0.075 - i * 0.01, 0, { cut: 2000 }); });
-      melody.forEach(function (n, i) { play(ctx, D, 'piano', n[1], t + n[0] * beat + 0.02, 0.165 - (i ? 0.03 : 0), 0, P); });
-      if (S.k === 7) play(ctx, D, 'harp', chord[3] + 12, t + 3 * beat, 0.045, 0, { cut: 2400 });
+      // The first warm morning: thumb and fingers on a classical guitar, a flute with all the time in the world, a double bass that only leans in, and a
+      // few drops from the harp. In the middle the guitar has the tune, and the flute waits.
+      var D = room(ctx, dest, 0.34), H = human(S.bar + 40, 0.012), g = function (m, b, vol, o) { play(ctx, D, 'nylon', m, t + b * beat + H.t(), vol * H.v(), 0, Object.assign({ pan: -0.14 }, o || {})); }, drops = function (list, b0, step, vol) { list.forEach(function (m, i) { play(ctx, D, 'folkharp', m, t + (b0 + i * step) * beat + H.t(), vol * 1.4 * (1 - i * 0.1), 0, { pan: 0.3 }); }); };
+      if (S.last) { [43, 59, 62, 67, 71, 74].forEach(function (m, i) { g(m, i * 0.16, i ? 0.15 : 0.2); }); play(ctx, D, 'upright', 43, t, 0.13, len); play(ctx, D, 'flute', 79, t + 0.5 * beat, 0.13, 2.1, { a: 0.09, r: 0.5, pan: 0.12 }); drops([74, 79, 83], 2, 0.5, 0.07); return; }
+      play(ctx, D, 'upright', chord[0], t + H.t(), 0.085 * H.v(), beat * 1.9, { r: 0.35 }); if (S.part === 'B' || S.k % 4 === 3) play(ctx, D, 'upright', chord[0] + (chord[0] > 43 ? -5 : 7), t + 2 * beat + H.t(), 0.055 * H.v(), beat * 1.6, { r: 0.35 });
+      if (S.part === 'B') {
+        // Broken chords, slower, with the tune on the top string.
+        g(chord[0], 0, 0.13); [[0.5, 1], [1.5, 2], [2.5, 1], [3.5, 2]].forEach(function (q) { g(chord[q[1]], q[0], 0.075); });
+        melody.forEach(function (n, i) { g(n[1], n[0], 0.18 - (n[0] % 1 ? 0.025 : 0), { pan: 0, a: 0.007 }); if (i === 0) g(under(n[1], chord), n[0], 0.08); });
+        drops(S.k % 2 ? [chord[2] + 12, chord[3] + 12] : [chord[3] + 12], S.k % 2 ? 2.5 : 3, 0.5, 0.06); return;
+      }
+      g(chord[0], 0, 0.165); g(chord[0] + (chord[0] > 43 ? -5 : 7), 2, 0.115);
+      [[0.5, 2, 0.085], [1, 3, 0.1], [1.5, 1, 0.08], [2.5, 2, 0.085], [3, 3, 0.1], [3.5, 1, 0.075]].forEach(function (q) { if (S.k === 7 && q[0] > 2.5) return; g(chord[q[1]], q[0], q[2]); });
+      var L = lengths(melody, 4, 3); melody.forEach(function (n, i) { var d = L[i] * beat; play(ctx, D, 'flute', n[1], t + n[0] * beat + 0.012 + H.t() * 0.6, (S.again ? 0.155 : 0.145) * H.v(), d * (i === melody.length - 1 ? 0.88 : 1.02), { a: i ? 0.045 : 0.075, r: 0.17, pan: 0.12 }); });
+      // The harp answers where the flute breathes.
+      if (S.k === 3) drops([62, 66, 69, 74], 1.5, 0.5, 0.07); if (S.k === 7) drops([67, 71, 74, 79], 1.5, 0.5, 0.075); if (S.again && S.k % 2 === 0) drops([chord[3] + 12], 3.5, 0, 0.05);
     },
     breeze: function (ctx, dest, th, chord, melody, t, beat) {
       // Thumb and fingers: an unhurried guitar pattern with a light push before the third beat.
@@ -374,29 +384,40 @@
       if (melody) melody.forEach(function (n) { vibe(ctx, dest, hz(n[1]), t + n[0] * beat, 0.085, beat * 2.4); });
     },
     folk: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // A slow waltz by the window: double bass on one, the piano after it, a clarinet in no hurry, and a cello with a tune of its own underneath.
-      var D = room(ctx, dest, 0.42);
-      if (S.last) { th.chords[0].forEach(function (m, i) { play(ctx, D, 'piano', m, t + i * 0.13, i ? 0.09 : 0.18, 0, { cut: 1700 }); }); play(ctx, D, 'clarinet', 72, t + beat * 0.6, 0.12, 2.4, { a: 0.09, r: 0.6, cut: 2200 }); play(ctx, D, 'cello', 57, t + beat * 0.3, 0.17, 2.7, { a: 0.2, r: 0.8, cut: 1700 }); return; }
-      play(ctx, D, 'bass', chord[0], t, 0.135, len * 0.92, { r: 0.3 });
-      [1, 2].forEach(function (b) { chord.slice(1).forEach(function (m, i) { play(ctx, D, 'piano', m, t + b * beat + i * 0.014 + (b === 2 ? 0.02 : 0), b === 1 ? 0.052 : 0.036, beat * 1.3, { cut: 1500, r: 0.4 }); }); });
-      var L = lengths(melody, 3, 3); melody.forEach(function (n, i) { play(ctx, D, 'clarinet', n[1], t + n[0] * beat + 0.015, 0.15, L[i] * beat * 1.0, { a: 0.06, r: 0.18, cut: 2400 }); });
-      var K = lengths(S.second, 3, 3); S.second.forEach(function (n, i) { play(ctx, D, 'cello', n[1], t + n[0] * beat + 0.02, 0.2, K[i] * beat * 1.02, { a: 0.1, r: 0.24, cut: 2000 }); });
+      // A slow waltz by the window. A cello sings the tune and an old piano answers with one of its own; under them a classical guitar, picked with the
+      // fingers, and a double bass. In the middle the two change places.
+      var D = room(ctx, dest, 0.32), H = human(S.bar + 90, 0.014), pl = function (name, m, b, vol, beats, o) { play(ctx, D, name, m, t + b * beat + H.t(), vol * H.v(), beats ? beats * beat : 0, o); }, bow = { a: 0.085, r: 0.26, pan: 0.1 };
+      if (S.last) { [41, 57, 60, 64, 69].forEach(function (m, i) { play(ctx, D, 'nylon', m, t + i * 0.12, i ? 0.13 : 0.18, 0, { pan: -0.2 }); }); play(ctx, D, 'upright', 41, t, 0.14, len); play(ctx, D, 'solo', 60, t + 0.25, 0.2, 3.1, { a: 0.18, r: 0.7, pan: 0.1 }); [72, 76, 81].forEach(function (m, i) { play(ctx, D, 'kawai', m, t + (1 + i * 0.5) * beat, 0.11); }); return; }
+      pl('upright', chord[0], 0, 0.115, 2.6, { r: 0.4 });
+      // The guitar: thumb, then the fingers one after the other.
+      pl('nylon', chord[1], 0.5, 0.12, 0, { pan: -0.2 }); [[1, 2, 0.16], [1.5, 3, 0.145], [2, 2, 0.135], [2.5, 1, 0.11]].forEach(function (q) { pl('nylon', chord[q[1]], q[0], q[2], 0, { pan: -0.2 }); }); if (S.k % 2 === 0) pl('nylon', chord[0], 0, 0.1, 0, { pan: -0.2 });
+      var L = lengths(melody, 3, 3), K = lengths(S.second, 3, 3), sing = function (list, len2, vol, down) { list.forEach(function (n, i) { pl('solo', n[1] - down, n[0] + 0.01, vol * (n[0] ? 0.94 : 1), len2[i] * 1.06, bow); }); }, key = function (list, vol, up) { list.forEach(function (n) { pl('kawai', n[1] + up, n[0], vol * (n[0] ? 0.9 : 1), 0, { pan: -0.05 }); }); };
+      if (S.part === 'B') { key(melody, 0.31, 0); melody.forEach(function (n) { if (n[0] === 0) pl('kawai', under(n[1], chord), 0, 0.1, 0, { pan: -0.05 }); }); sing(S.second, K, 0.235, 0); return; }
+      sing(melody, L, 0.27, 12); key(S.second, S.again ? 0.29 : 0.25, 12);
     },
     sneak: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // The chase: cellos running, a timpani behind them and one guitar. In between, everything stops, and something moves in the dark.
-      var D = room(ctx, dest, 0.42), third = [3, 4].filter(function (x) { return chord.slice(1).some(function (c) { return (c - chord[0] - x + 120) % 12 === 0; }); })[0] || 3, low = function (m) { return m < 40 ? m + 12 : m; };
-      if (S.last) { [0, 0.5, 1].forEach(function (b, i) { var d = i === 2 ? beat * 1.6 : beat * 0.3; [50, 57].forEach(function (m) { play(ctx, D, 'horn', m, t + b * beat, 0.16, d, { a: 0.02, r: 0.25 }); }); play(ctx, D, 'bowed', 38, t + b * beat, 0.3); play(ctx, D, 'timpani', 38, t + b * beat, 0.42); }); play(ctx, D, 'piano', 74, t + 2.4 * beat, 0.12, 0, { cut: 1800 }); return; }
+      // The heist: an upright bass on the prowl, brushes on the drums, a cool guitar with the tune, and brass that jumps out from behind a corner.
+      // In between, everything stops, and something moves in the dark.
+      var D = room(ctx, dest, 0.42), H = human(S.bar + 7, 0.008), low = function (m) { return m < 40 ? m + 12 : m; }, minor = chord.slice(1).some(function (c) { return (c - chord[0] - 3 + 120) % 12 === 0; }), dr = function (n, b, vol, o) { play(ctx, dest, 'brushes', n, t + b * beat + H.t() * 0.6, vol * H.v(), 0, o); }, bass = function (m, b, vol, beats) { play(ctx, dest, 'upright', m, t + b * beat + H.t() * 0.6, vol * 0.85 * H.v(), (beats || 0.9) * beat, { r: 0.09 }); }, stab = function (b, vol, beats) { [['trumpet', chord[3]], ['trumpet', chord[2]], ['horn', chord[1]]].forEach(function (q, i) { play(ctx, D, q[0], q[1], t + b * beat + H.t(), vol * (1 - i * 0.12), beats * beat, { a: 0.014, r: 0.1, pan: 0.2 - i * 0.2 }); }); };
+      if (S.last) { bass(38, 0, 0.34); bass(45, 0.5, 0.26); bass(38, 1, 0.34, 2.6); [0, 0.5].forEach(function (b) { stab(b, 0.17, 0.3); }); stab(1, 0.2, 1.6); ['low', 'mid', 'kick'].forEach(function (n, i) { dr(n, i * 0.5, 0.4); }); dr('ride', 1, 0.3); [62, 65, 69, 74].forEach(function (m, i) { play(ctx, D, 'archtop', m, t + (2.2 + i * 0.1) * beat, 0.2); }); return; }
       if (S.part === 'M') {
-        play(ctx, D, 'cello', low(chord[0]), t, 0.17, len * 1.04, { a: 0.3, r: 0.4, cut: 800 }); play(ctx, D, 'bass', chord[0], t, 0.2, beat * 2); [0, 0.42].forEach(function (b, i) { play(ctx, D, 'timpani', 36, t + b * beat, 0.13 - i * 0.05, 0, { cut: 260 }); });
-        [1, 3].forEach(function (b) { play(ctx, D, 'kit', 'rim', t + b * beat, 0.05); }); melody.forEach(function (n) { play(ctx, D, 'piano', n[1], t + n[0] * beat, 0.22, 0, { cut: 2000 }); }); play(ctx, D, 'guitar', chord[3], t + 3.5 * beat, 0.11);
+        play(ctx, D, 'cello', low(chord[0]), t, 0.17, len * 1.04, { a: 0.3, r: 0.4, cut: 800 }); play(ctx, D, 'upright', chord[0], t, 0.19, beat * 2); [0, 0.42].forEach(function (b, i) { play(ctx, D, 'timpani', 36, t + b * beat, 0.13 - i * 0.05, 0, { cut: 260 }); });
+        [1, 3].forEach(function (b) { play(ctx, D, 'kit', 'rim', t + b * beat, 0.05); }); melody.forEach(function (n) { play(ctx, D, 'piano', n[1], t + n[0] * beat, 0.22, 0, { cut: 2000 }); }); play(ctx, D, 'archtop', chord[3], t + 3.5 * beat, 0.1, 0, { cut: 2600 });
         if (S.k === 3) [2, 2.5, 3, 3.25, 3.5, 3.75].forEach(function (b, i) { play(ctx, D, 'timpani', 45, t + b * beat, 0.07 + i * 0.05); });
         return;
       }
-      [0, 0, 7, 0, 12, 7, third, 7].forEach(function (x, i) { play(ctx, D, 'bowed', low(chord[0]) + x, t + i * beat / 2, i === 0 ? 0.2 : i % 2 ? 0.095 : 0.13, 0, { cut: 2400 }); });
-      [0, 2].forEach(function (b) { play(ctx, D, 'bass', chord[0], t + b * beat, b ? 0.11 : 0.16, beat * 1.3); }); play(ctx, D, 'timpani', low(chord[0]), t, 0.17); [1, 3].forEach(function (b) { play(ctx, D, 'kit', 'snare', t + b * beat, 0.07); });
-      if (S.k % 4 === 3) [3, 3.5].forEach(function (b, i) { play(ctx, D, 'timpani', i ? 45 : 41, t + b * beat, 0.2 + i * 0.06); });
-      if (S.part === 'B') [1, 2].forEach(function (i) { play(ctx, D, 'horn', chord[i], t, 0.11, len * 0.98, { a: 0.12, r: 0.2 }); });
-      melody.forEach(function (n) { play(ctx, D, 'guitar', n[1], t + n[0] * beat, 0.4); });
+      // The bass walks a figure of its own and never quite stands still: root, a low answer, and a slide back up through the blue note.
+      var R = chord[0], T3 = R + (minor ? 3 : 4); (S.k % 2 ? [[0, R, 0.3], [1, R, 0.2, 0.4], [1.5, T3, 0.25], [2, R + 5, 0.27, 0.5], [2.5, R + 6, 0.23, 0.4], [3, R + 7, 0.27, 0.6], [3.5, T3, 0.2, 0.4]] : [[0, R, 0.31, 1.3], [1.5, R, 0.21, 0.4], [2, R + 7, 0.26, 0.6], [2.5, R + 10, 0.23, 0.4], [3, R + 7, 0.25, 0.5], [3.5, R + 5, 0.2, 0.4]]).forEach(function (q) { bass(q[1] > 53 ? q[1] - 12 : q[1], q[0], q[2], q[3]); });
+      // Brushes: the ride goes ding, ding-a-ding; the hat closes on two and four; two little drums chatter behind.
+      [0, 1, 1.5, 2, 3, 3.5].forEach(function (b) { dr(b % 1 ? 'ride2' : 'ride', b, b % 1 ? 0.12 : 0.17, { pan: 0.25 }); }); [1, 3].forEach(function (b) { dr('hat', b, 0.3); dr('soft', b, 0.26); }); dr('kick', 0, 0.36); dr('kick', S.k % 2 ? 2.5 : 1.5, 0.22);
+      [[0.5, 'bongo', 0.13], [1.5, 'bongo2', 0.14], [2.25, 'bongo', 0.08], [2.5, 'bongo', 0.13], [3.5, 'bongo2', 0.15], [3.75, 'bongo', 0.1]].forEach(function (q) { dr(q[1], q[0], q[2], { pan: -0.3 }); });
+      if (S.k % 4 === 3) [['mid', 3, 0.22], ['mid', 3.25, 0.18], ['low', 3.5, 0.28], ['low', 3.75, 0.24]].forEach(function (q) { dr(q[0], q[1], q[2]); });
+      // The second time round the cellos run along, low and light: somebody is on to them.
+      if (S.again || S.part === 'B') [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach(function (b, i) { play(ctx, D, 'bowed', low(R) + [0, 0, 7, 0, 3, 0, 7, 5][i] + (i === 4 && !minor ? 1 : 0), t + b * beat + H.t() * 0.5, (i % 4 ? 0.06 : 0.095) * H.v()); });
+      if (S.part === 'B') { var q9 = lengths(melody, 4, 2); melody.forEach(function (n, i) { play(ctx, D, 'horn', n[1] - 12, t + n[0] * beat, 0.17, q9[i] * beat * 0.95, { a: 0.03, r: 0.14 }); play(ctx, D, 'archtop', n[1], t + n[0] * beat + H.t(), 0.3 * H.v()); }); if (S.k % 2) stab(3.5, 0.13, 0.3); if (S.k === 7) { stab(2.5, 0.14, 0.3); stab(3, 0.15, 0.3); } return; }
+      melody.forEach(function (n) { play(ctx, D, 'archtop', n[1], t + n[0] * beat + H.t(), (n[0] % 1 ? 0.38 : 0.44) * H.v(), 0, { pan: -0.08 }); if (S.again && n[0] % 1 === 0) play(ctx, D, 'archtop', n[1] - 12, t + n[0] * beat + 0.012, 0.16); });
+      // Out jumps the brass, always in the gap after a line.
+      if (S.k === 1) { stab(3, 0.15, 0.25); stab(3.5, 0.17, 0.4); } if (S.k === 3) stab(3.5, 0.15, 0.3); if (S.k === 7) { [1.5, 2.5].forEach(function (b) { stab(b, 0.16, 0.28); }); stab(3, 0.18, 0.7); }
     },
     barn: function (ctx, dest, th, chord, melody, t, beat, len, S) {
       // Late afternoon on the porch: a guitar, a double bass, hooves on the path and a harmonica. In the middle somebody whistles along.

@@ -28,8 +28,8 @@
     ice: { seal: [1782, 1250, 375, 195], tail: [2122, 1327, 100, 86], sealh: [1794, 1187, 237, 197], seall: [1824, 1245, 123, 68], rod1: [1075, 939, 242, 224], kid1: [800, 1019, 382, 349], head1: [783, 776, 371, 330], lids1: [956.9, 929.9, 118.4, 62.1], joy1: [930, 929.9, 173.6, 114.5], float1: [1225, 1371, 79, 101], rod2: [1321, 939, 208, 235], kid2: [1433, 1048, 385, 319], head2: [1442, 790, 376, 324], lids2: [1509.9, 949.9, 121.4, 66.1], joy2: [1485, 949.9, 174.6, 115.1], float2: [1331, 1377, 84, 102], far: [20, 48, 2326, 1675], lip: [984, 1423, 677, 84] }
   };
   // Who else turns up when a boat is tapped (painted by tools/skins/paint): the parts of the two fish and of the penguin, [x, y, width, height].
-  var FISH_BOX = { tail: [0.8, 24.5, 119.8, 165.5], body: [83.5, 4.2, 265.5, 204], fin: [182.8, 105.2, 83.2, 50.2] };
-  var PENG_BOX = { body: [76.2, 132, 259.5, 316.2], foot: [154, 396.5, 84.8, 54.8], wing: [114.5, 53.5, 113.8, 168], head: [89, 0, 222.2, 214.2], happy: [100.2, 68.8, 161.8, 126.8], open: [100.2, 68.8, 161.8, 126.8], beak: [138.8, 110.5, 88.8, 45.8] };
+  var FISH_BOX = { tail: [24.0, 37.0, 103.0, 142.0], body: [108.0, 4.0, 276.0, 203.0], fin: [202.0, 108.0, 70.0, 54.0] };
+  var PENG_BOX = { body: [72.0, 166.0, 258.0, 314.0], scarf: [94.0, 210.0, 214.0, 153.0], head: [80.0, -6.0, 242.0, 248.0], eyes: [138.0, 116.0, 124.0, 44.0], happy: [134.0, 124.0, 132.0, 23.0], shut: [158.0, 146.0, 85.0, 51.0], open: [156.0, 144.0, 89.0, 79.0], wing: [63.0, 18.0, 79.0, 186.0] };
   var actPic = function (who, l) { var q = (who === 'peng' ? PENG_BOX : FISH_BOX)[l]; return '<image href="bg/coast-' + who + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; };
   // Loaded with the boat, unseen, so that nobody is late on stage.
   var actWait = function (l) { return '<g opacity="0" transform="scale(.001)">' + l.map(function (q) { return actPic(q[0], q[1]); }).join('') + '</g>'; }, actFish = function (who) { return ['tail', 'body', 'fin'].map(function (l) { return [who, l]; }); };

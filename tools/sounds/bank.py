@@ -56,7 +56,6 @@ def breathy(k,x): # somebody really whistling: air around the note, a pitch that
 INDEX=json.load(open(OUT+'index.json')) if os.path.exists(OUT+'index.json') else {}
 JOBS={
  'piano':lambda:pack('piano',gm(0,[36,44,52,60],5.2,2600,to=.14,ring=5.2)+gm(0,[64,68,72,76,80,84],4.2,2600,to=.14,ring=4.2)),
- 'harp':lambda:pack('harp',gm(46,[48,56,60,64,68,72,76,80,84,88],2.4)),
  'guitar':lambda:pack('guitar',gm(24,[40,44,48,52,56,60,64,68,72,76,80],2.0)),
  'bass':lambda:pack('bass',gm(32,[28,32,36,40,44,48,52],1.5,to=.2)),
  'clarinet':lambda:pack('clarinet',gm(71,[56,60,64,68,72,76,80,84],3.0,hold=3.0,to=.14)),

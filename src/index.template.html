@@ -22,7 +22,7 @@ body.dimsun #sun{opacity:.13;box-shadow:none}
 .scenebg.baking *{animation:none!important}
 .scenebg .ppan{position:absolute;inset:0;animation:ppan 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes ppan{from{transform:translateX(0)}to{transform:translateX(var(--pan))}}
-.lessmove :is(.scenebg .ppan,.ptree,.xvane,.xspin,.xchase,.xray,.xwave,.xbobh,.xflut,.xreach,.xtick,.xlaser,.xglance2,.xband,.xrocket,.xflash,.xglit,.xball,.xaway,.xarm,.xqa,.xqb,.xheld,.xnod,.xblink,.xtail,.xgrip,.xdoze,.glance,.xhop,.xflag,.xrope,.xsweep,.xpeek,.xlook,.xbreathe,.xbob,.xboom){animation:none}.lessmove :is(.pitchfx){display:none}
+.lessmove :is(.scenebg .ppan,.ptree,.xvane,.xspin,.xchase,.xray,.xwave,.xbobh,.xflut,.xreach,.xtick,.xlaser,.xglance2,.xband,.xrocket,.xflash,.xglit,.xball,.xaway,.xarm,.xqa,.xqb,.xheld,.xnod,.xblink,.xtail,.xgrip,.xdoze,.glance,.xhop,.xflag,.xrope,.xlamp,.xbeam,.xpool,.xpeek,.xlook,.xbreathe,.xbob,.xboom){animation:none}.lessmove :is(.pitchfx){display:none}
 .scenebg svg.mover{will-change:transform,opacity}
 .scenebg.pending{opacity:.001;pointer-events:none}
 .scenebg{transition:opacity var(--bgfade,1.4s) ease-in-out;will-change:opacity}
@@ -401,8 +401,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .xreach{animation:xreach 8s ease-in-out infinite;transform-origin:0 0}@keyframes xreach{0%,34%,92%,100%{transform:rotate(62deg)}45%,80%{transform:rotate(0)}}
 .xtick{animation:xtick 8s linear infinite}@keyframes xtick{0%,79%{opacity:1}80%,95%{opacity:0}96%,100%{opacity:1}}
 /* Hens: no turning. The head bobs, the wing flutters. */
-.xbobh{animation:xbobh 6.4s ease-in-out infinite;transform-origin:51px -36px}@keyframes xbobh{0%,22%,100%{transform:none}25%,33%{transform:rotate(7deg)}36%,44%{transform:rotate(1deg)}47%,55%{transform:rotate(7deg)}60%,72%{transform:none}76%,92%{transform:rotate(-7deg)}}
-.xflut{animation:xflut 6.5s ease-in-out infinite;transform-origin:46px -30px}@keyframes xflut{0%,54%,78%,100%{transform:none}58%,66%,74%{transform:rotate(16deg)}62%,70%{transform:rotate(-3deg)}}
+.xbobh{animation:xbobh 6.4s ease-in-out infinite}@keyframes xbobh{0%,22%,100%{transform:none}25%,33%{transform:rotate(4.5deg)}36%,44%{transform:rotate(.5deg)}47%,55%{transform:rotate(4.5deg)}60%,72%{transform:none}76%,92%{transform:rotate(-4deg)}}
+.xflut{animation:xflut 6.5s ease-in-out infinite}@keyframes xflut{0%,54%,78%,100%{transform:none}58%,66%,74%{transform:rotate(9deg)}62%,70%{transform:rotate(-4deg)}}
 /* The sniper on the wall; .fired is the moment after his shot. */
 .xlaser{animation:xlaser 3.7s linear infinite;transform-box:fill-box;transform-origin:100% 0}@keyframes xlaser{0%,100%{opacity:.75;transform:none}22%{opacity:.6;transform:rotate(.25deg)}47%{opacity:.85;transform:rotate(-.2deg)}70%{opacity:.55;transform:rotate(.15deg)}}
 .fired .xlaser{visibility:hidden}.xglance2{animation:xglance2 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes xglance2{0%,70%,100%{opacity:0;transform:scale(.2)}82%{opacity:1;transform:scale(1.1) rotate(40deg)}}
@@ -420,8 +420,7 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .xray{animation:xray 1.8s ease-in-out infinite}@keyframes xray{0%,100%{opacity:1}50%{opacity:.08}}
 .xwave{animation:xwave 2.4s ease-in-out infinite;transform-origin:-3px -16px}@keyframes xwave{0%,50%,100%{transform:rotate(-6deg)}60%,80%{transform:rotate(14deg)}70%,90%{transform:rotate(-10deg)}}
 .xtail{animation:xtail 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 10%}@keyframes xtail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
-/* The watchtower: lamp and beam turn as one; the guard dozes, and .awake is his startled pose. */
-.xsweep{animation:xsweep 13s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes xsweep{0%,6%{transform:rotate(9deg)}94%,100%{transform:rotate(-26deg)}}
+/* The watchtower: the searchlight's moves are worked out with the scene; the guard dozes, and .awake is his startled pose. */
 .xdoze{animation:xdoze 5s ease-in-out infinite;transform-box:fill-box;transform-origin:60% 100%}@keyframes xdoze{0%,100%{transform:none}62%{transform:rotate(-9deg) translateY(3px)}70%{transform:rotate(1deg)}}
 .xguard .gwake,.xguard.awake .gsleep{opacity:0}.xguard.awake .gwake{opacity:1}.guardup .gz{visibility:hidden}.glance{animation:glance 1.5s ease-in-out infinite}@keyframes glance{0%,18%{transform:translateX(-2.4px)}42%,68%{transform:translateX(2.4px)}100%{transform:translateX(-2.4px)}}
 /* Nodding off: the arms sink, the lids droop, start open and close, the head tips over, and only then the poses fade across. */
