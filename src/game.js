@@ -240,7 +240,7 @@
   // The pictures of the next few are fetched now, so a change never has to wait for one. Locked backgrounds are left out.
   function fetchAhead() {
     if (!cycleOn()) return;
-    setTimeout(function () { var i = bgCycle.i; for (var k = 0; k < 4; k++) { i = nextInCycle(i); var n = CYCLE[i]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); } }, 200);
+    setTimeout(function () { var i = bgCycle.i; for (var k = 0; k < 4; k++) { i = nextInCycle(i); var n = CYCLE[i]; if (photoSeason(n)) photoLoad(n); else if (EVENT_SCENES[n]) eventLoad(n); if (k < 2 && ac && audioPrefs.music && audioPrefs.theme === 'auto') M.need(ac, themeOf(n)); } }, 200);
   }
   // Games where the backgrounds and songs rotate (and Next Theme can skip ahead): Open Waters, multi-board play,
   // Boarding Up and the challenges.
@@ -251,6 +251,7 @@
   // Poems and challenges have no Rewind: Restart is the way back.
   function noRewind() { return !!current && (current.mode === 'challenge' || current.mode === 'daily'); }
   function cycleOn() { return rotating() && backgroundChoice() === 'default'; }
+  function themeOf(b) { return (SEASONS[b] || CHAPTERS[+b]).music; }
   function shownBackground() { var b = backgroundChoice(); return b === 'default' ? CYCLE[bgCycle.i] : b; }
   function cycleSeconds() { return M.patternSeconds(colors.music); }
   function startCycleSection() {
@@ -296,11 +297,14 @@
   function musicTick() {
     if (!ac || ac.state !== 'running' || !audioPrefs.music) return;
     // The intro has its own piece, written to its length; the themes wait until it ends.
-    if (introMusic) return;
+    if (introMusic) { M.need(ac, wantedTheme()); return; }
     var want = wantedTheme(), cycling = cycleOn() && audioPrefs.theme === 'auto';
     // Open Water's rotation: silent during the gap, and nothing plays past the end of the song.
     if (cycling && (bgCycle.gapUntil || (!cycleWaiting() && want === playingTheme && musicBar >= M.patternBars(playingTheme)))) return;
+    // Songs with real instruments fetch them first; until they are here, the song that is playing goes on.
+    if (want !== playingTheme && !M.need(ac, want)) { if (playingTheme < 0 || (cycling && musicBar >= M.patternBars(playingTheme))) return; want = playingTheme; }
     if (want !== playingTheme) {
+      M.keepOnly([want, playingTheme].concat(cycling ? [themeOf(CYCLE[nextInCycle()]), themeOf(CYCLE[nextInCycle(nextInCycle())])] : []));
       // Fade the old theme out at once, including notes already queued, and start the new one straight away.
       fadeSection();
       sectionBus = ac.createGain(); sectionBus.gain.value = M.THEMES[want].trim || 1; sectionBus.connect(duckBus);
@@ -3542,7 +3546,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.55', BUILD = '2026.12.31-b117';
+  var VERSION = '0.9.1.56', BUILD = '2026.12.31-b118';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {

@@ -20,5 +20,6 @@ const CG=process.env.CG==='1', DEMO=CG||process.env.DEMO==='1', OUT=CG?'public-c
  fs.mkdirSync(p(OUT),{recursive:true});
  fs.writeFileSync(p(OUT+'/index.html'),`<!doctype html>\n<!-- ${NOTICE} -->\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="copyright" content="${NOTICE}"><style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>\n${CG?'<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>\n':''}${t}\n</html>\n`);
  fs.mkdirSync(p(OUT+'/bg'),{recursive:true});fs.readdirSync(p('src/bg')).filter(f=>!(DEMO&&/^keeper-/.test(f))).forEach(f=>fs.copyFileSync(p('src/bg/'+f),p(OUT+'/bg/'+f)));
+ fs.mkdirSync(p(OUT+'/snd'),{recursive:true});fs.readdirSync(p('src/snd')).filter(f=>f!=='index.json').forEach(f=>fs.copyFileSync(p('src/snd/'+f),p(OUT+'/snd/'+f)));
  console.log(OUT+' bytes',fs.statSync(p(OUT+'/index.html')).size);
 })().catch(e=>{console.error(e);process.exit(1)});

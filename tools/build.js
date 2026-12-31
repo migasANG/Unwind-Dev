@@ -11,4 +11,6 @@ fs.writeFileSync(p('dist/artifact.html'),t);
 fs.writeFileSync(p('dist/index.html'),'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>\n'+t+'\n</html>\n');
 // The painted backgrounds are separate files, next to the page.
 fs.mkdirSync(p('dist/bg'),{recursive:true});fs.readdirSync(p('src/bg')).forEach(f=>fs.copyFileSync(p('src/bg/'+f),p('dist/bg/'+f)));
+// So are the instruments.
+fs.mkdirSync(p('dist/snd'),{recursive:true});fs.readdirSync(p('src/snd')).filter(f=>f!=='index.json').forEach(f=>fs.copyFileSync(p('src/snd/'+f),p('dist/snd/'+f)));
 console.log('built',fs.statSync(p('dist/artifact.html')).size,'bytes');
