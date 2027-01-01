@@ -48,39 +48,9 @@ for _ in range(40):
     s=int((.18+.85*rng.random())*SR);L=int(rng.uniform(.03,.07)*SR)
     if s+L<n:q=np.arange(L)/SR;f0=rng.uniform(260,900);bub[s:s+L]+=rng.uniform(.1,.5)*np.sin(2*np.pi*(f0*q+f0*4*q*q))*np.exp(-q*60)*np.minimum(1,q*400)
 S['plunge']=out('plunge',fades(sea(th*.8+wash+bub*.6,.2,.6,3500)[:int(1.4*SR)],.004,.3),.85,'56k')
-# --- the spirits: a dark gong, a far choir that swells and turns, and glass bells falling through it (no breath or whispers: they sounded like wind)
-n=int(5.0*SR);t=np.arange(n)/SR;y=np.zeros(n)
-for f,a,dc in [(73.4,1,2.6),(110.6,.55,2.2),(173.9,.4,1.8),(241,.25,1.3),(329,.16,.9),(447,.1,.6)]:y+=.55*a*np.sin(2*np.pi*f*t+rng.uniform(0,6))*np.exp(-t/dc)*np.minimum(1,t*60)
-def voice(f0,f1,a,b,amp,glide=.5):
-    v=np.zeros(n);env=np.interp(t,[a,a+.9,b-1.1,b],[0,1,.8,0])**1.4
-    for _ in range(5):
-        f=np.interp(t,[a+(b-a)*glide-.25,a+(b-a)*glide+.25],[f0,f1])*2**(rng.normal(0,7)/1200)*(1+.006*np.sin(2*np.pi*rng.uniform(4.2,5.6)*t+rng.uniform(0,6)));ph=2*np.pi*np.cumsum(f)/SR+rng.uniform(0,6)
-        for h in range(1,9):
-            fh=f*h;v+=np.sin(ph*h)/h*(np.exp(-((fh-360)/170.)**2)+.5*np.exp(-((fh-820)/210.)**2)+.12*np.exp(-((fh-2600)/500.)**2))
-    return amp*v*env/5
-# D minor with its ninth, sinking to B flat and back up into the open fifth
-for v in [(146.8,146.8,.15,4.9,.9),(220,233.1,.3,4.9,.95),(329.6,293.7,.45,4.8,.9),(440,466.2,.6,4.7,.75),(698.5,587.3,.9,4.6,.5)]:y+=1.15*voice(*v)
-g=np.interp(t,[.6,1.6,2.6,3.6,4.4],[587,880,784,1046,698]);ph=2*np.pi*np.cumsum(g*(1+.012*np.sin(2*np.pi*5.4*t)))/SR;y+=.16*(np.sin(ph)+.2*np.sin(2*ph))*np.interp(t,[.6,1.5,3.6,4.5],[0,1,.8,0])
-for i,(w0,f) in enumerate(zip([.45,.7,.95,1.35,1.6,2.0,2.3,2.7,3.05,3.45],[1760,1396.9,1174.7,1864.7,1396.9,1174.7,2093,1760,1396.9,1174.7])):
-    k=int(w0*SR);q=t[:n-k]
-    for r,a,dc in [(1,1,.9),(2.76,.45,.45),(5.4,.2,.2)]:y[k:]+=.17*a*np.sin(2*np.pi*f*r*q)*np.exp(-q/dc)*np.minimum(1,q*400)
-# Its room: not a hiss of echoes but a dozen clear, darker ones that melt into each other.
-def hall(x,wet,secs):
-    y=np.concatenate([x,np.zeros(int(secs*SR))]);v=low(y,2600);tail=np.zeros(len(y))
-    for d,g in [(.0297,.83),(.0371,.81),(.0411,.80),(.0437,.79),(.0533,.77),(.0617,.75)]:
-        k=int(d*SR);w=v.copy()
-        for i in range(k,len(w),k):w[i:i+k]+=g*w[i-k:i-k+len(w[i:i+k])]
-        tail+=w
-    for d in (.0051,.0123):
-        k=int(d*SR);w=np.zeros(len(tail));g=.6
-        for i in range(0,len(w),k):
-            m=len(w[i:i+k]);w[i:i+m]=-g*tail[i:i+m]+(tail[i-k:i-k+m]+g*w[i-k:i-k+m] if i else 0)
-        tail=w
-    return y+wet*low(tail,2400)/6
-S['spirits']=out('spirits',fades(np.tanh(low(hall(y,.34,2.4)[:int(5.9*SR)],7000)*.6)/.6,.004,1.2),.92,'96k')
+# --- the spirits: the ferryman has a theme of his own now, see ferryman.py
 import sys
 p=R+'/../../src/game.js';s=open(p).read()
-if len(sys.argv)>1:   # only some of them: python3 make.py spirits
-    for k in sys.argv[1:]:s=re.sub(r"\b%s: '[A-Za-z0-9+/=]*'"%k,lambda _:"%s: '%s'"%(k,S[k]),s)
-else:s=re.sub(r"  var SAMPLES = \{[\s\S]*?\n?\s*shot: '","  var SAMPLES = { "+",\n    ".join("%s: '%s'"%kv for kv in S.items())+",\n    shot: '",s,count=1)
+for k in sys.argv[1:] or S:   # all of them, or only some: python3 make.py plunge
+    s=re.sub(r"\b%s: '[A-Za-z0-9+/=]*'"%k,lambda _:"%s: '%s'"%(k,S[k]),s)
 open(p,'w').write(s);print({k:len(v) for k,v in S.items()})

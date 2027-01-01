@@ -21,7 +21,7 @@
   };
   // The four newer ones (tools/skins/cutnew.py): every part of a picture as [x, y, width, height] in the pixels of that picture.
   var ANGLER_CUT = {
-    cap: { rod: [1438, 746, 524, 420], charm: [1622, 982, 90, 211], flag: [557, 211, 360, 366], hook: [85, 953, 121, 281], lamp: [1034, 408, 219, 306], torso3: [1050, 1068, 484, 412], stand: [1050, 1068, 484, 508], head: [1070, 804, 321, 375], lids: [1235, 983, 108, 59], wheel: [778, 1204, 278, 303], far: [18, 11, 1927, 2103], near: [1029, 1502, 480, 167], float: [-28.35, -3.18, 56.06, 73.58] },
+    cap: { rod: [1438, 891, 524, 420], charm: [1622, 1127, 90, 211], flag: [557, 211, 360, 366], hook: [85, 953, 121, 281], lamp: [1034, 408, 219, 306], coat: [1050, 1213, 484, 400], seat: [1050, 1213, 484, 430], head: [1070, 949, 321, 375], lids: [1235, 1128, 108, 59], wheel: [778, 1204, 278, 303], far: [18, 11, 1927, 2103], near2: [1029, 1502, 480, 167], float: [-28.35, -3.18, 56.06, 73.58] },
     pir: { flag: [850, 74, 893, 434], charm: [2271, 598, 187, 298], rod: [1673, 433, 935, 671], torso: [1228, 949, 570, 650], head: [1122, 566, 534, 497], lids: [1510, 798, 59, 82], wing: [803, 1075, 251, 238], parrot: [706, 1035, 436, 480], poll: [858, 792, 318, 284], plid: [1022, 932, 64, 83], far: [35, 32, 2243, 1882], near: [1184, 1392, 671, 262], float: [98, 23, 874, 1111] },
     wiz: { charm: [1991, 477, 92, 298], charm1: [2233, 334, 111, 286], charm2: [2395, 252, 91, 250], rod: [1481, 143, 1178, 906], torso: [783, 844, 802, 595], head: [725, 257, 805, 796], lids: [1162, 642, 158, 103], owl: [447, 1035, 390, 338], hoot: [557, 895, 266, 218], olid: [656, 968, 143, 81], far: [28, 101, 2243, 1711], near: [758, 1332, 892, 247], float: [44, 22, 742, 762] },
     ali: { rod: [843, 212.5, 507.5, 294], torso: [750.5, 328.5, 185.5, 183], head: [749, 175.5, 141, 190], lids: [791, 270, 98.5, 63], far: [302.5, 82, 903.5, 684], near: [673, 440, 456.5, 143.5], lamp: [444, 127, 85, 142], float: [1292, 610.5, 168, 136] },
@@ -90,8 +90,8 @@
   /* The four newer ones. ox, oy, k place the picture in the scene: x = ox + k * pixel. hand: the fist that holds the rod;
      tip: the end of the rod; neck: where the head turns; ring: where the float hangs, wl: where the water cuts it (float pixels). */
   var ANGLER_NEW = {
-    captain: { pic: 'cap', file: 'skp', name: 'Old captain', boat: 'Harbour steamer', k: .1, ox: -110, oy: -187.5, hand: [1477, 1167], tip: [1926, 776], neck: [1260, 1122], head: [1230, 812], seat: [1215, 1420], move: [15, .6, 1, 5], drift: 15, glow: .6,
-      fl: { art: 'anchor', k: .45, ring: [0, 0], wl: 61.16 }, mid: 960, half: 728, wy: 2068, lamps: [[615, 1086, 15, .4], [870, 1065, 18, .4], [669, 1872, 15, .4], [936, 1872, 15, .4]], eyes: [[1254, 1015], [1325, 1008, 15]], charms: [['charm', 1665, 989]] },
+    captain: { pic: 'cap', file: 'skp', name: 'Old captain', boat: 'Harbour steamer', k: .1, ox: -110, oy: -187.5, hand: [1477, 1312], tip: [1926, 921], neck: [1260, 1267], head: [1230, 957], seat: [1190, 1540], move: [15, .6, 1, 1.6], drift: 15, glow: .6,
+      fl: { art: 'anchor', k: .45, ring: [0, 0], wl: 61.16 }, mid: 960, half: 728, wy: 2068, lamps: [[615, 1086, 15, .4], [870, 1065, 18, .4], [669, 1872, 15, .4], [936, 1872, 15, .4]], eyes: [[1254, 1160], [1325, 1153, 15]], charms: [['charm', 1665, 1134]] },
     pirate: { pic: 'pir', name: 'Pirate', boat: 'Treasure ship', k: .082, ox: -116.5, oy: -132.2, hand: [1722, 1030], tip: [2578, 467], neck: [1488, 1017], head: [1480, 590], seat: [1500, 1500], move: [16, .6, .9, 5], drift: 13, glow: .85,
       fl: { k: .034, ring: [526, 30], wl: 1040 }, mid: 1160, half: 906, wy: 1862, lamps: [[380, 720, 27, .8], [280, 1280, 17, .4], [554, 1290, 17, .4]], eyes: [[1541, 842]], charms: [['charm', 2361, 600]] },
     wizard: { pic: 'wiz', name: 'Wizard', boat: 'Enchanted boat', k: .078, ox: -101, oy: -117.6, hand: [1500, 977], tip: [2618, 184], neck: [1203, 934], head: [1230, 290], seat: [1200, 1400], move: [17, .65, 1, 5], drift: 16, glow: .4,
@@ -129,14 +129,14 @@
     out.water = '<ellipse cx="' + wx + '" cy="' + n(wy - .5) + '" rx="' + n(w + 15) + '" ry="5" fill="none" stroke="#86a5f2" stroke-width="2" opacity=".5"/><ellipse cx="' + wx + '" cy="' + wy + '" rx="' + w + '" ry="4" fill="#0a1230" opacity=".7"/><path d="M' + n(wx - 50) + ' ' + n(wy + 6) + 'h38M' + n(wx + 6) + ' ' + n(wy + 9) + 'h26" stroke="#ffc46a" stroke-width="1.800" stroke-linecap="round" opacity=".5"/>';
     var smoke = function (x, y, z) { return [0, 1, 2, 3].map(function (i) { return '<g transform="translate(' + X(x) + ' ' + Y(y) + ') scale(' + z + ')"><g class="ansmoke" style="animation-delay:' + n(-i * 1.5) + 's"><path d="M-6 2.500C-9 1-8.500-3-5-3C-4.500-7 2-7.500 3-4.500C7-5.200 9-1 6 1.500C5 4.500 1 4.800 0 3.200C-1.500 4.800-5 4.500-6 2.500Z" fill="' + (i % 2 ? '#dbe2f6' : '#c4cdea') + '"/></g></g>'; }).join(''); };
     var back = c.lamps.map(function (l, i) { return lamp(l, l[3], i ? 1 : 1.15); }).join(''), shine = c.lamps.map(function (l, i) { return '<g class="twinkle' + ['', ' b', ' c'][i % 3] + '">' + lamp(l, .45, .75) + '</g>'; }).join('');
-    var person = function (extra) { return '<g ' + T + '><g class="apAll" data-pic="' + c.pic + '">' + im(cut.torso3 ? 'torso3' : 'torso') + g('apHd', im('head') + g('apShut', im('lids') + (key === 'alien' ? '' : smile(c.eyes, 24, 12)), ' opacity="0"') + (extra || '')) + '</g></g>'; };
-    out.rod = '<g ' + T + '>' + (cut.rod ? im('rod') : '') + '</g>'; out.near = '<g class="apNear">' + (cut.near ? '<g ' + T + '>' + im('near') + '</g>' : '') + '</g>';
+    var person = function (extra) { return '<g ' + T + '><g class="apAll" data-pic="' + c.pic + '">' + im(cut.coat ? 'coat' : 'torso') + g('apHd', im('head') + g('apShut', im('lids') + (key === 'alien' ? '' : smile(c.eyes, 24, 12)), ' opacity="0"') + (extra || '')) + '</g></g>'; };
+    out.rod = '<g ' + T + '>' + (cut.rod ? im('rod') : '') + '</g>'; out.near = '<g class="apNear">' + (cut.near || cut.near2 ? '<g ' + T + '>' + im(cut.near2 ? 'near2' : 'near') + '</g>' : '') + '</g>';
     if (key === 'captain') {
       // His steamer: the lantern, the hook of the crane and the flag move a little in the wind, and the funnel smokes.
       var swing = function (at, a, t, art, cls) { return g(cls || '', '<g class="answing" style="--x:' + at[0] + 'px;--y:' + at[1] + 'px;--a:' + a + 'deg;animation-duration:' + t + 's">' + art + '</g>'); };
       out.far = '<g class="apBack">' + back + smoke(475, 660, 1) + '</g><g class="apFar"' + own + ' ' + T + '>' + swing([890, 700], 1.6, 5.2, im('flag'), 'apFlag') + im('far') + swing([1150, 410], 5, 4.4, '<circle cx="1146" cy="588" r="250" fill="url(#cLamp)" opacity=".9"/>' + im('lamp') + '<circle cx="1146" cy="588" r="190" fill="url(#cLamp)" opacity=".5"/>') + swing([144, 965], 6, 3.8, im('hook'), 'apHook') + g('apWheel', im('wheel')) + '</g>' + shine;
-      // He stands on deck: his legs stay with the boat, and the rest of him leans and turns from the hips.
-      out.legs = '<g ' + T + '><ellipse cx="1262" cy="1561" rx="130" ry="13" fill="#4a2a22" opacity=".38"/>' + im('stand') + '</g>';
+      // He sits on deck, as in the picture (tools/skins/captainsit.py): his legs never move, and the rest of him leans a little from the hips.
+      out.legs = '<g ' + T + '>' + im('seat') + '</g>';
       out.body = person(); out.box = [400, 520]; out.fit = [.62, 0, 3];
     } else if (key === 'pirate') {
       // The flag: fourteen strips, each a moment behind the one before it, swinging more the further they are from the mast.
