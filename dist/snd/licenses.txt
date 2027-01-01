@@ -19,8 +19,8 @@ golden: the waltz of the alternative Autumn, played and mixed by tools/sounds/au
   (CC0 1.0), the harp of VCSL and the strings and flute of VSCO 2 Community Edition by Versilian Studios (CC0 1.0), Meatbass by Karoryfer Samples (CC0 1.0), and
   the solo cello of MuseScore_General.sf2 (MIT, see below).
 act-dog: "Dog Barking" (Jace, freesound.org 155312, CC0 1.0, through ESC-50) and "Male Laughter" (Eneasz, freesound.org 119459, CC0 1.0, through ESC-50).
-The Night Ferryman's melody (inside the game's own file), written and mixed by tools/sounds/ferryman.py: made by the program itself, with cello, harp, celesta, bass and
-  voices of MuseScore_General.sf2 (MIT, see below).
+The Night Ferryman's melody (inside the game's own file), written and mixed by tools/sounds/ferryman.py: made by the program itself, with voices, celesta, harp and
+  cello of MuseScore_General.sf2 (MIT, see below).
 The mother duck's quacks (inside the game's own file): a recording of a duck from freesound.org, CC0 1.0, through FSD50K and game-sound-effects 0.2.6 (npm).
 Many of these notes were taken from the ready-cut sets of iieo/synthetic-instruments (MIT for its code, the licences above for the notes).
 
