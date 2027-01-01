@@ -48,7 +48,7 @@ for _ in range(40):
     s=int((.18+.85*rng.random())*SR);L=int(rng.uniform(.03,.07)*SR)
     if s+L<n:q=np.arange(L)/SR;f0=rng.uniform(260,900);bub[s:s+L]+=rng.uniform(.1,.5)*np.sin(2*np.pi*(f0*q+f0*4*q*q))*np.exp(-q*60)*np.minimum(1,q*400)
 S['plunge']=out('plunge',fades(sea(th*.8+wash+bub*.6,.2,.6,3500)[:int(1.4*SR)],.004,.3),.85,'56k')
-# --- the spirits: the ferryman has a theme of his own now, see ferryman.py
+# --- the spirits: the ferryman has a theme of his own now, see ferry.py
 import sys
 p=R+'/../../src/game.js';s=open(p).read()
 for k in sys.argv[1:] or S:   # all of them, or only some: python3 make.py plunge

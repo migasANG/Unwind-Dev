@@ -1,6 +1,6 @@
-# Mock sounds of the Night Ferryman, all built from the original one (the demo version's: make.py of 0.9.1.45, same seed, so the same gong, choir, gliding tune and bells, note for note).
-#   python3 tools/sounds/ferry_mocks.py <samples folder> <out folder>
-import subprocess,sys,os,re
+# The Night Ferryman's sound (A, the original one without its wind, is the one in the game) and the other versions that were tried, all built from the original one (the demo version's: make.py of 0.9.1.45, same seed, so the same gong, choir, gliding tune and bells, note for note).
+#   python3 tools/sounds/ferry.py <samples folder> <out folder> [--game]     (--game puts A into src/game.js)
+import subprocess,sys,os,re,base64
 H=os.path.dirname(os.path.abspath(__file__));src=subprocess.run(['git','-C',H,'show','2d5c271:tools/sounds/make.py'],capture_output=True,text=True,check=True).stdout
 # the original, up to its mix, with every part kept by itself
 src=src.replace("R=os.path.dirname(os.path.abspath(__file__))","R=%r"%H).split("p=R+'/../../src/game.js'")[0]
@@ -39,6 +39,8 @@ def finish(x,name):
 finish(st(pad(O['ORIG'])[:N]),'Night Ferryman 0 - as in the demo')
 # A: the original itself, without the whispers and the hiss
 finish(room(gong*.95+choir()+st(tune0)+bell(.8),.30),'Night Ferryman A - cleaned')
+if '--game' in sys.argv:
+    m=subprocess.run(['ffmpeg','-v','error','-i','/tmp/_f.wav','-c:a','libmp3lame','-b:a','128k','-map_metadata','-1','-f','mp3','-'],capture_output=True,check=True).stdout;p=H+'/../../src/game.js';s=open(p).read();s,k=re.subn(r"\bspirits: '[A-Za-z0-9+/=]*'",lambda _:"spirits: '%s'"%base64.b64encode(m).decode(),s);assert k==1;open(p,'w').write(s);print('in the game:',len(m),'bytes');sys.exit()
 # B: the same, and its tune steps forward
 T=lead([(1,1),(2,.30),(3,.13),(4,.05)]);b=lambda c,l:gong*.9+sidestep(choir(2600)*c,T,.35)+st(T*l,.05)+bell(.8)*.85
 finish(room(b(.72,.50),.30),'Night Ferryman B - tune in front')
