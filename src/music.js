@@ -155,7 +155,7 @@
         B: { chords: [[46,58,62,65],[41,57,60,65],[48,60,64,67],[38,57,62,65],[46,58,62,67],[41,57,60,65],[43,59,62,65],[48,58,60,64]],
           melody: [[[0,74],[0.66,77],[1,82]],[[0,81],[2,77]],[[0,79],[1,76],[2,72]],[[0,74],[1,77]],[[0,82],[1,79],[2,77]],[[0,77],[2,72]],[[0,71],[1,74],[2,77]],[[0,76],[2,72]]] } },
       pent: [53,55,57,60,62,65,67,69,72,74,77] },
-    { id: 'crosshairs', trim: 0.37, name: 'Crosshairs', mood: 'Counter-Snipe: a ticking clock and a music box in the dark, then galloping metal with two lead guitars', bpm: 140, beats: 4, style: 'crosshairs', form: 'IAMBO', with: ['crosshairs'],
+    { id: 'crosshairs', trim: 0.56, name: 'Crosshairs', mood: 'Counter-Snipe: a ticking clock and a music box in the dark, then galloping metal with two lead guitars', bpm: 140, beats: 4, style: 'crosshairs', form: 'IAMBO', with: ['crosshairs'],
       chords: [[40,55,59,64],[40,55,59,64],[40,55,59,64],[40,55,59,64],[43,55,59,62],[38,54,57,62],[36,55,60,64],[35,54,59,63]], melody: [[[0,64]],[[0,64]],[[0,64]],[[0,62]],[[0,67]],[[0,66]],[[0,64]],[[0,63]]],
       parts: {
         I: { chords: [[40,55,59,64],[40,55,59,64],[40,55,59,64],[40,55,59,64],[36,55,60,64],[36,55,60,64],[35,54,59,63],[35,54,59,63]],
@@ -169,7 +169,7 @@
         O: { chords: [[40,55,59,64],[40,55,59,64],[40,55,59,64],[40,55,59,64],[40,55,59,64],[40,55,59,64],[40,55,59,64]],
           melody: [[[0,64],[2,70]],[[0,76]],[],[[0,76],[2,79]],[[0,76],[2,79]],[[0,76]],[[0,76]]] } },
       pent: [52,55,57,59,62,64,67,69,71,74,76] },
-    { id: 'midnight-ride', trim: 0.36, name: 'Midnight Ride', mood: 'Golden ticket: a music box in the dark, then a rock waltz with electric guitars and a fairground organ', bpm: 176, beats: 3, style: 'midnight', form: 'IAMBO', with: ['midnight'],
+    { id: 'midnight-ride', trim: 0.54, name: 'Midnight Ride', mood: 'Golden ticket: a music box in the dark, then a rock waltz with electric guitars and a fairground organ', bpm: 176, beats: 3, style: 'midnight', form: 'IAMBO', with: ['midnight'],
       chords: [[45,57,60,64],[45,57,60,64],[40,56,59,64],[40,56,59,64],[40,56,59,64],[40,56,59,64],[45,57,60,64],[45,57,60,64],[38,57,62,65],[38,57,62,65],[45,57,60,64],[45,57,60,64],[47,57,63,66],[47,57,63,66],[40,56,59,64],[40,56,59,64]], melody: [[[0,69],[1,72],[2,76]],[[0,75],[1,76],[2,72]],[[0,71],[2,74]],[[0,68]],[[0,68],[1,71],[2,77]],[[0,76],[1,74],[2,71]],[[0,72],[2,71]],[[0,69]],[[0,74],[1,77],[2,81]],[[0,80],[1,81],[2,77]],[[0,76],[2,72]],[[0,69]],[[0,75],[1,78],[2,81]],[[0,78],[1,75],[2,71]],[[0,76]],[[0,71],[1,74],[2,76]]],
       parts: {
         I: { chords: [[45,57,60,64],[45,57,60,64],[40,56,59,64],[40,56,59,64],[40,56,59,64],[40,56,59,64],[45,57,60,64],[45,57,60,64],[38,57,62,65],[38,57,62,65],[45,57,60,64],[45,57,60,64],[47,57,63,66],[47,57,63,66],[40,56,59,64],[40,56,59,64]],
@@ -325,9 +325,10 @@
   function keepOnly(list) { var use = {}; list.forEach(function (i) { (THEMES[i] && THEMES[i].with || []).forEach(function (n) { use[n] = 1; }); }); Object.keys(banks).forEach(function (n) { if (!use[n] && banks[n].notes) delete banks[n]; }); }
   // One bar of a part that was recorded in one go. Each bar starts exactly where the last one is, the two cross over in a moment, and the last bar rings out.
   function tape(ctx, dest, name, part, k, of, len, t, vol) {
-    var b = banks[name], q = b && b.notes && b.notes.filter(function (n) { return n[0] === part; })[0]; if (!q) return;
-    var src = ctx.createBufferSource(), g = ctx.createGain(), x = 0.012, end = k === of - 1; src.buffer = q[1]; src.connect(g); g.connect(dest);
-    g.gain.setValueAtTime(k ? 0 : vol, t); if (k) g.gain.linearRampToValueAtTime(vol, t + x);
+    var N = banks[name] && banks[name].notes, i = N ? N.findIndex(function (n) { return n[0] === part; }) : -1; if (i < 0) return;
+    // A passage goes on into the first moment of the next one, so the two are faded into each other like any two bars. Only the very end of the song rings out.
+    var src = ctx.createBufferSource(), g = ctx.createGain(), x = 0.012, first = !k && !i, end = k === of - 1 && i === N.length - 1; src.buffer = N[i][1]; src.connect(g); g.connect(dest);
+    g.gain.setValueAtTime(first ? vol : 0, t); if (!first) g.gain.linearRampToValueAtTime(vol, t + x);
     if (!end) { g.gain.setValueAtTime(vol, t + len); g.gain.linearRampToValueAtTime(0, t + len + x); }
     src.start(t, k * len, end ? 60 : len + x);
   }

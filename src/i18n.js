@@ -776,6 +776,8 @@ window.UnwindI18n = (function () {
     'HELP! HAHA!': 'SOCORRO! HAHA!',
     'MY TUMMY!': 'A MINHA BARRIGA!',
     'AGAIN!': 'OUTRA VEZ!',
+    'QUACK!': 'QUÁ QUÁ!',
+    'PEEP!': 'PIU PIU!',
     'FOUL!': 'FALTA!',
     'General': 'Geral',
     'Play your way': 'Joga à tua maneira',

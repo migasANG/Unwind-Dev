@@ -12,10 +12,11 @@
     var chain = function () { var m = arguments[0]; for (var i = 1; i < arguments.length; i++) m = mul(m, arguments[i]); return m; }, about = function (p, m) { return chain(move(p[0], p[1], p[2]), m, move(-p[0], -p[1], -p[2])); };
     var norm = function (a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
     // A figure is a list of points: place 3, normal 3, colour 3, bone, second bone, how much of the second, how thick its outline is.
-    function Shape() { this.v = []; this.i = []; }
+    // detail: how many of the asked rings are really made (small figures need fewer).
+    function Shape(detail) { this.v = []; this.i = []; this.detail = detail || 1; }
     // A ball of so many rings, pushed into any shape: f(direction) gives [place, normal], paint(place, normal) the colour, bone: a number, or bone(place) -> [one, other, how much of the other].
     Shape.prototype.ball = function (rings, sides, f, paint, bone, line) {
-      var base = this.v.length / 13, r, s;
+      var base = this.v.length / 13, r, s; rings = Math.max(4, Math.round(rings * this.detail)); sides = Math.max(6, Math.round(sides * this.detail));
       for (r = 0; r <= rings; r++) for (s = 0; s <= sides; s++) {
         var a = PI * r / rings, b = 2 * PI * s / sides, q = f([SIN(a) * COS(b), COS(a), SIN(a) * SIN(b)]), c = typeof paint === 'function' ? paint(q[0], q[1]) : paint, w = typeof bone === 'number' ? [bone, bone, 0] : bone(q[0]);
         this.v.push(q[0][0], q[0][1], q[0][2], q[1][0], q[1][1], q[1][2], c[0], c[1], c[2], w[0], w[1], w[2], line === undefined ? 1 : line);
@@ -53,6 +54,9 @@
     var FS = 'precision mediump float;varying vec3 vn,vc;varying float h;uniform vec4 ink,dim;uniform vec3 look;void main(){if(h<look.z)discard;vec3 c;if(ink.a>0.)c=ink.rgb;else{vec3 n=normalize(vn);float l=dot(n,normalize(vec3(-.38,.72,.58)));c=vc*(.80+.24*smoothstep(-.45,.75,l));c+=(1.-c)*.10*smoothstep(.62,1.,l);c*=1.-.12*pow(1.-clamp(n.z,0.,1.),2.);}c=mix(c,dim.rgb,dim.a);gl_FragColor=vec4(c,1.)*look.y;}';
     // A soft spot on the ground (ring 0) or a ring on the water.
     var SVS = 'attribute vec2 p;uniform vec4 view;uniform vec4 at;varying vec2 u;void main(){u=p;gl_Position=vec4((at.x+p.x*at.z)*view.x-1.,(at.y+p.y*at.w)*view.y-1.,.98,1.);}', SFS = 'precision mediump float;varying vec2 u;uniform vec4 ink;uniform float ring;void main(){float d=length(u);float a=ring>0.?smoothstep(1.,1.-ring,d)*smoothstep(1.-3.*ring,1.-2.*ring,d)*(.55+.45*u.y*-1.):smoothstep(1.,.55,d);gl_FragColor=ink*a;}';
+    // Flat things beside the figures: coloured triangles, and pictures.
+    var PVS = 'attribute vec2 p;attribute vec4 c;uniform vec4 view;varying vec4 q;void main(){q=c;gl_Position=vec4(p.x*view.x-1.,1.-p.y*view.y,0.,1.);}', PFS = 'precision mediump float;varying vec4 q;void main(){gl_FragColor=vec4(q.rgb*q.a,q.a);}';
+    var IVS = 'attribute vec2 p;uniform vec4 view;uniform vec4 at;uniform vec4 cut;varying vec2 u;void main(){u=cut.xy+p*cut.zw;vec2 q=at.xy+p*at.zw;gl_Position=vec4(q.x*view.x-1.,1.-q.y*view.y,0.,1.);}', IFS = 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}';
     // A stage on one canvas. shapes: { name: a Shape }.
     function stage(canvas, shapes, keep) {
       var gl = null; try { gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power', preserveDrawingBuffer: !!keep }); } catch (e) {} if (!gl) return null;
@@ -65,6 +69,22 @@
       var buf = new Float32Array(BONES * 16), still = move(0, 0, 0), W, H, me = { gl: gl, lost: false };
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); me.lost = true; if (me.onlost) me.onlost(); });
       me.end = function () { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };
+      // Pictures: make one of a loaded image, then put a part of it (cut: x, y, wide, tall, each 0 to 1) somewhere (canvas pixels, y downwards).
+      var F = null, I = null, unitQ, heap;
+      me.image = function (img) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); }); return t; };
+      me.picture = function (t, x, y, w, h, cut) {
+        if (!I) { var p = prog(IVS, IFS); I = { p: p, a: gl.getAttribLocation(p, 'p'), view: gl.getUniformLocation(p, 'view'), at: gl.getUniformLocation(p, 'at'), cut: gl.getUniformLocation(p, 'cut') }; unitQ = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, unitQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); }
+        cut = cut || [0, 0, 1, 1]; gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(I.p); gl.bindTexture(gl.TEXTURE_2D, t); gl.bindBuffer(gl.ARRAY_BUFFER, unitQ); gl.enableVertexAttribArray(I.a); gl.vertexAttribPointer(I.a, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform4f(I.view, 2 / W, 2 / H, 0, 0); gl.uniform4f(I.at, x, y, w, h); gl.uniform4f(I.cut, cut[0], cut[1], cut[2], cut[3]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(I.a);
+      };
+      // Triangles: [x, y, r, g, b, a, ...], three points each.
+      me.paper = function (list) {
+        if (!F) { var p = prog(PVS, PFS); F = { p: p, a: gl.getAttribLocation(p, 'p'), c: gl.getAttribLocation(p, 'c'), view: gl.getUniformLocation(p, 'view') }; heap = gl.createBuffer(); }
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(F.p); gl.bindBuffer(gl.ARRAY_BUFFER, heap); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STREAM_DRAW); gl.enableVertexAttribArray(F.a); gl.enableVertexAttribArray(F.c); gl.vertexAttribPointer(F.a, 2, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(F.c, 4, gl.FLOAT, false, 24, 8);
+        gl.uniform4f(F.view, 2 / W, 2 / H, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, list.length / 6); gl.disableVertexAttribArray(F.a); gl.disableVertexAttribArray(F.c);
+      };
+      // The next figure stands in front of all that is there.
+      me.over = function () { gl.clear(gl.DEPTH_BUFFER_BIT); };
       me.clear = function () { W = canvas.width; H = canvas.height; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.frontFace(gl.CCW); };
       // Spots and rings: [[x, y, half wide, half tall, [r, g, b, a], ring], ...], in the canvas's own pixels, y downwards.
       me.spots = function (list) { gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(Q); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(AP); gl.vertexAttribPointer(AP, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(R.view, 2 / W, 2 / H, 0, 0); list.forEach(function (q) { var c = q[4]; gl.uniform4f(R.ink, c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3]); gl.uniform1f(R.ring, q[5] || 0); gl.uniform4f(R.at, q[0], H - q[1], q[2], q[3]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); gl.disableVertexAttribArray(AP); };

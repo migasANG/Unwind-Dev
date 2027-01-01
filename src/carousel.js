@@ -18,7 +18,7 @@
     // The skins that are melted together take a while to work out, and are the same for all four: they are kept.
     var kept = {}, melt = function (name, eye, blobs, k, unit) { var L = kept[name] || (kept[name] = []), f = L.length ? null : Toon.melt(eye, blobs, k, unit), i = 0; return function (d) { return f ? (L[i++] = f(d)) : L[i++]; }; };
     function pair(c) {
-      var S = new Toon.Shape(), egg = Toon.egg, stick = Toon.stick, hex = Toon.hex, coat = Toon.fade(c.coat[0], c.coat[1], 8, 52), skin = Toon.fade(c.skin[0], c.skin[1], 62, 84), turn = function (d) { return Toon.rz(d * PI / 180); }, each = function (f) { f(1); f(-1); };
+      var S = new Toon.Shape(0.66), egg = Toon.egg, stick = Toon.stick, hex = Toon.hex, coat = Toon.fade(c.coat[0], c.coat[1], 8, 52), skin = Toon.fade(c.skin[0], c.skin[1], 62, 84), turn = function (d) { return Toon.rz(d * PI / 180); }, each = function (f) { f(1); f(-1); };
       // The pony: body and neck are one skin, the head another. Mane, ears, eyes, tail, four legs at a gallop, and the saddle.
       S.ball(36, 40, melt('body', [11, 41, 0], [[-5, 33, 0, 23, 11.8, 10.6], [-17, 34.5, 0, 11, 12, 11], [9, 35, 0, 11.5, 12, 10.2], [14.5, 43.5, 0, 8.6, 9, 7.4], [19.5, 51, 0, 7.2, 8.4, 5.9], [23.5, 57.5, 0, 6.4, 6.6, 5.2]], 0.12, 12), coat, function (p) { var w = Math.max(0, Math.min(1, (p[1] - 40) / 16)) * (p[0] > 6 ? 1 : 0); return [ALL, PHEAD, w * w * (3 - 2 * w)]; });
       S.ball(22, 26, melt('head', [29, 55.5, 0], [[27.5, 56.5, 0, 8, 7.4, 5.9], [37, 51.6, 0, 6.6, 5.4, 4.9], [32.5, 54, 0, 7, 6, 5.2]], 0.1, 6), coat, PHEAD);
@@ -67,15 +67,47 @@
 
     function soft(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
     function load(n, done) { var i = new Image(); i.onload = function () { if (i.decode) i.decode().then(done, done); else done(); }; i.src = 'bg/fair-' + n + '.webp'; return i; }
+    // 2 D stands in where there is no 3D: see flat below.
     function start(canvas, opt) {
-      var g = canvas.getContext('2d'), k = canvas.width / BOX[2], left = 2, sheet, riders, t = opt.t0 || 0, last = 0, solid, pen, rush = 1, hold = 0, goal = 1, spin = (t / TURN * 2 * PI) % (2 * PI), rise = 2 * PI * t / 3.4, seen = [];
-      if (!g) return false;
-      // The ponies are drawn side by side on a canvas of their own, and put into the picture one after the other.
-      var CW = 124, CH = 126, CX0 = 62, CY0 = 112, big = k * 1.04; if (!opt.flat) { pen = document.createElement('canvas'); pen.width = Math.ceil(CW * big) * 4; pen.height = Math.ceil(CH * big); solid = Toon.stage(pen, models()); }
-      var ready = function () { if (--left || !opt.alive()) return; if (riders) sheet = sized(); paint(); opt.ready(); requestAnimationFrame(tick); }, ride = load('ride', ready); if (solid) ready(); else riders = load('riders', ready);
-      function figures(all) {
-        solid.clear(); var w = pen.width / 4; all.forEach(function (p) { var dim = soft(0.25, -0.75, p.z); solid.figure({ shape: p.n, bones: bones({ way: p.a, up: p.up, t: t, n: p.n, e: p.e }), x: p.n * w + CX0 * big, y: CY0 * big, k: big, near: 0.05, tilt: TILT, dim: [0.172, 0.086, 0.33, 0.46 * dim] }); });
+      var k = canvas.width / BOX[2], t = opt.t0 || 0, last = 0, rush = 1, hold = 0, goal = 1, spin = (t / TURN * 2 * PI) % (2 * PI), rise = 2 * PI * t / 3.4, seen = [], st = opt.flat ? null : Toon.stage(canvas, models(), opt.keep), draw = null, base;
+      if (st) { var ride = load('ride', function () { if (!opt.alive()) return; base = st.image(ride); draw = solid; go(); }); st.onlost = function () { draw = null; if (opt.lost) opt.lost(); }; }
+      else { draw = flat(canvas, k, function () { if (opt.alive()) go(); }); if (!draw) return false; }
+      function go() { paint(); opt.ready(); requestAnimationFrame(tick); }
+      // Where one pony is: its place across, how big, the height of its hooves, and how much in the shade.
+      function spot(p) { var z = p.z, size = 0.965 + 0.075 * z, x = CX + RING * p.x, y = 372 + (HOME - 372) * size + (4.6 + 1.6 * p.e) * Math.sin(p.up) - 1.5; seen[p.n] = [x, y + 22 * size, z]; return { x: x, y: y, size: size, foot: TOP + 6.5 * Math.max(0, z), dim: soft(0.25, -0.75, z) }; }
+      /* All of it by the graphics card, back to front: the far ponies, the column with the platform, the near ones, and the roof. */
+      var X = function (x) { return (x - BOX[0]) * k; }, Y = function (y) { return (y - BOX[1]) * k; }, NIGHT = [0.172, 0.086, 0.33], rgb = {}, ink = function (h) { return rgb[h] || (rgb[h] = Toon.hex(h)); };
+      function tri(o, a, b, c) { [a, b, c].forEach(function (p) { o.push(X(p[0]), Y(p[1]), p[2][0], p[2][1], p[2][2], p[3] === undefined ? 1 : p[3]); }); }
+      function solid(all) {
+        st.clear();
+        var one = function (p) {
+          var q = spot(p), w = 2.5 * q.size, o = [], d = 0.46 * q.dim, c = function (h) { var v = ink(h); return [0, 1, 2].map(function (i) { return v[i] + (NIGHT[i] - v[i]) * d; }); }, l = c('#ffdc78'), m = c('#ffd05a'), r = c('#dd9c34'), y0 = RIM - 8;
+          [[q.x - w, l, q.x, m], [q.x, m, q.x + w, r]].forEach(function (e) { tri(o, [e[0], y0, e[1]], [e[2], y0, e[3]], [e[0], q.foot, e[1]]); tri(o, [e[2], y0, e[3]], [e[2], q.foot, e[3]], [e[0], q.foot, e[1]]); });
+          if (p.z > 0) for (var i = 0, h = 1.5 * Math.min(1, p.z * 4), v = ink('#e39a2c'); i < 14; i++) { var a = i / 14 * 2 * PI, b = (i + 1) / 14 * 2 * PI; tri(o, [q.x, q.foot, v], [q.x + 1.9 * w * Math.cos(a), q.foot + h * Math.sin(a), v], [q.x + 1.9 * w * Math.cos(b), q.foot + h * Math.sin(b), v]); }
+          st.paper(o); st.over(); st.figure({ shape: p.n, bones: bones({ way: p.a, up: p.up, t: t, n: p.n, e: p.e }), x: X(q.x), y: Y(q.y + 96.5 * q.size), k: k * q.size, near: 0.05, tilt: TILT, dim: [NIGHT[0], NIGHT[1], NIGHT[2], d] });
+        };
+        all.forEach(function (p) { if (p.z <= 0) one(p); }); st.picture(base, X(1316), Y(208), 280 * k, 230 * k); all.forEach(function (p) { if (p.z > 0) one(p); });
+        // The roof: its stripes go round, the light on it stays where it is.
+        var A = 0.6, at = function (a) { a = Math.max(-PI / 2, Math.min(PI / 2, a)); return CX + R * Math.sin(A * a) / Math.sin(A * PI / 2); }, step = 2 * PI / STRIPES, o = [], full = at(step / 2) - at(-step / 2), n0 = Math.floor((-PI / 2 - spin) / step), lit = function (h, x) { var u = (x - CX + R) / (2 * R), a = u < 0.22 ? 0.16 * (1 - u / 0.22) : u > 0.7 ? 0.2 * (u - 0.7) / 0.3 : 0, v = ink(h); return [v[0] + (0.275 - v[0]) * a, v[1] + (0.118 - v[1]) * a, v[2] + (0.235 - v[2]) * a]; };
+        for (var i = n0; spin + i * step < PI / 2; i++) {
+          var a = at(spin + i * step), b = at(spin + (i + 1) * step), green = ((i % 2) + 2) % 2, h = HANG * Math.min(1, 0.35 + 0.75 * Math.sqrt((b - a) / full)) * Math.min(1, (b - a) / full * 5), c = green ? '#339588' : '#fee2b5', e = ink(green ? '#0b7e77' : '#fac692'), px = a, py = RIM - 0.2;
+          if (b - a < 0.05) continue;
+          tri(o, [CX, TIP, ink(c)], [a, RIM, lit(c, a)], [b, RIM, lit(c, b)]);
+          for (var j = 1; j <= 12; j++) { var u = j / 12, x = a + (b - a) * (0.5 - 0.5 * Math.cos(PI * u) * (0.72 + 0.28 * Math.abs(Math.cos(PI * u)))), y = RIM + h * Math.pow(Math.sin(PI * u), 0.72); if (j === 12) { x = b; y = RIM - 0.2; } tri(o, [(a + b) / 2, RIM - 0.2, e], [px, py, e], [x, y, e]); px = x; py = y; }
+        }
+        st.paper(o); st.picture(base, X(1316 + 320 * 280 / 694), Y(208), 56 * 280 / 694 * k, 62 * 230 / 570 * k, [320 / 694, 0, 56 / 694, 62 / 570]);
       }
+      function paint() { var e = soft(1.2, 3.2, rush), all = [0, 1, 2, 3].map(function (n) { var a = spin + n * PI / 2; return { n: n, a: a, e: e, x: Math.sin(a), z: Math.cos(a), up: rise + n * 2.2 }; }).sort(function (a, b) { return a.z - b.z; }); if (draw === solid) solid(all); else if (draw) draw(all, spin, spot); }
+      function tick(now) { if (!opt.alive()) { if (st) st.end(); return; } if (!draw) return; requestAnimationFrame(tick); if (last && opt.still()) { last = now; return; } if (last && now - last < 10.6) return; if (last) { step(Math.min(0.1, (now - last) / 1000)); paint(); } last = now; }
+      // It takes a moment to get going, holds that, and runs out slowly.
+      function step(dt) { t += dt; hold -= dt; if (hold < 0) goal = 1; rush += (goal - rush) * (1 - Math.exp(-dt * (goal > rush ? 2.4 : 0.75))); spin = (spin + dt * 2 * PI / TURN * rush) % (2 * PI); rise += dt * 2 * PI / 3.4 * Math.sqrt(rush); }
+      var me = { push: function () { goal = Math.min(7.5, hold > 0 ? goal + 1.6 : 4.6); hold = 4.2; return goal; }, heads: function () { return seen; }, rush: function () { return rush; }, step: step, paint: paint }; canvas.ride = me; if (opt.hand) opt.hand.me = me;
+      return true;
+    }
+    // Without 3D: the ponies as pictures, on an ordinary canvas.
+    function flat(canvas, k, ready) {
+      var g = canvas.getContext('2d'), left = 2, sheet; if (!g) return null;
+      var got = function () { if (--left) return; sheet = sized(); ready(); }, ride = load('ride', got), riders = load('riders', got);
       // The ponies at the size they have here, and a second time in the shade, for the far side.
       function sized() {
         var w = Math.round(CELL[0] * k * 1.05) * 3, h = Math.round(CELL[1] * k * 1.05) * 4, make = function (shade) {
@@ -89,16 +121,12 @@
         g.save(); g.translate(x, y); g.scale(wide * size, size); g.globalAlpha = alpha; g.drawImage(sheet.lit, view * sheet.w, n * sheet.h, sheet.w, sheet.h, -CELL[0] / 2, 0, CELL[0], CELL[1]);
         if (dim > 0) { g.globalAlpha = alpha * dim; g.drawImage(sheet.dim, view * sheet.w, n * sheet.h, sheet.w, sheet.h, -CELL[0] / 2, 0, CELL[0], CELL[1]); } g.restore();
       }
-      function pony(p) {
-        var z = p.z, x = CX + RING * p.x, size = 0.965 + 0.075 * z, foot = TOP + 6.5 * Math.max(0, z), dim = soft(0.25, -0.75, z), wide = Math.abs(z), w = 5 * size;
+      function pony(p, q) {
+        var z = p.z, x = q.x, size = q.size, foot = q.foot, dim = q.dim, wide = Math.abs(z), w = 5 * size, y = q.y;
         var pole = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); pole.addColorStop(0, '#ffdc78'); pole.addColorStop(0.5, '#ffd05a'); pole.addColorStop(1, '#dd9c34');
         g.fillStyle = pole; g.fillRect(x - w / 2, RIM - 8, w, foot - RIM + 8); if (dim) { g.fillStyle = 'rgba(44,22,84,' + 0.46 * dim + ')'; g.fillRect(x - w / 2, RIM - 8, w, foot - RIM + 8); }
         if (z > 0) { g.fillStyle = '#e39a2c'; g.beginPath(); g.ellipse(x, foot, w * 0.95, 1.5 * Math.min(1, z * 4), 0, 0, 7); g.fill(); }
         // Seen from the side it gets narrower as it turns; near the end of its way we see it from the front (on the left, coming) or from behind (on the right, going).
-        var y = 372 + (HOME - 372) * size + (4.6 + 1.6 * p.e) * Math.sin(p.up) - 1.5;
-        // Where the child's head is, for what it has to say.
-        seen[p.n] = [x, y + 22 * size, z]; if (solid && !solid.lost) { var w0 = pen.width / 4; g.drawImage(pen, p.n * w0, 0, w0, pen.height, x - CX0 * size, y + (96.5 - CY0) * size, w0 / big * size, pen.height / big * size); return; }
-        if (!sheet) return;
         cell(p.n, 0, x, y, (z < 0 ? -1 : 1) * Math.max(0.26, wide), size, soft(0.26, 0.33, wide), dim); cell(p.n, p.x < 0 ? 1 : 2, x, y, 0.9 + 0.1 * Math.abs(p.x), size, 1 - soft(0.3, 0.38, wide), dim);
       }
       function roof(turn) {
@@ -114,21 +142,13 @@
         var l = g.createLinearGradient(CX - R, 0, CX + R, 0); l.addColorStop(0, 'rgba(70,30,60,.16)'); l.addColorStop(0.22, 'rgba(70,30,60,0)'); l.addColorStop(0.7, 'rgba(70,30,60,0)'); l.addColorStop(1, 'rgba(70,30,60,.2)');
         g.fillStyle = l; g.beginPath(); g.moveTo(CX, TIP); g.lineTo(CX - R, RIM); g.lineTo(CX + R, RIM); g.closePath(); g.fill();
       }
-      function paint() {
-        var turn = spin, e = soft(1.2, 3.2, rush), all = [0, 1, 2, 3].map(function (n) { var a = turn + n * PI / 2; return { n: n, a: a, e: e, x: Math.sin(a), z: Math.cos(a), up: rise + n * 2.2 }; }).sort(function (a, b) { return a.z - b.z; });
-        if (solid && !solid.lost) figures(all);
+      return function (all, turn, spot) {
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(k, 0, 0, k, -BOX[0] * k, -BOX[1] * k); g.imageSmoothingQuality = 'high';
-        all.forEach(function (p) { if (p.z <= 0) pony(p); });
+        all.forEach(function (p) { if (p.z <= 0) pony(p, spot(p)); });
         g.drawImage(ride, 1316, 208, 280, 230);
-        all.forEach(function (p) { if (p.z > 0) pony(p); });
+        all.forEach(function (p) { if (p.z > 0) pony(p, spot(p)); });
         roof(turn); g.drawImage(ride, 320, 0, 56, 62, 1316 + 320 * 280 / 694, 208, 56 * 280 / 694, 62 * 230 / 570);
-      }
-      function tick(now) { if (!opt.alive()) { if (solid) solid.end(); return; } requestAnimationFrame(tick); if (last && opt.still()) { last = now; return; } if (last && now - last < 10.6) return; if (last) { step(Math.min(0.1, (now - last) / 1000)); paint(); } last = now; }
-      // It takes a moment to get going, holds that, and runs out slowly.
-      function step(dt) { t += dt; hold -= dt; if (hold < 0) goal = 1; rush += (goal - rush) * (1 - Math.exp(-dt * (goal > rush ? 2.4 : 0.75))); spin = (spin + dt * 2 * PI / TURN * rush) % (2 * PI); rise += dt * 2 * PI / 3.4 * Math.sqrt(rush); }
-      if (solid) solid.onlost = function () { if (!riders) { left = 1; riders = load('riders', function () { sheet = sized(); }); } };
-      var me = { push: function () { goal = Math.min(7.5, hold > 0 ? goal + 1.6 : 4.6); hold = 4.2; return goal; }, heads: function () { return seen; }, rush: function () { return rush; }, step: step, paint: paint }; canvas.ride = me; if (opt.hand) opt.hand.me = me;
-      return true;
+      };
     }
     return { start: start, box: BOX, models: models, bones: bones, kids: KIDS };
   })();

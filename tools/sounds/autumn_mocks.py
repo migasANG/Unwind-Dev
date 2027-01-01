@@ -117,3 +117,85 @@ if WHICH=='a4': # Long Way Home: my own way. A steel-string guitar picks its way
     for b in(11,): [ST().play(tr('guitar'),m,b*4+q,1.2,.95,.1,r=.4) for q,m in((0,74),(1,73),(1.5,69),(2,66),(3,64))]
     [VIB().play(tr('vibes'),m,b*4+q,3,.7,.35,r=1.,cut=4600) for b in(12,14,16,18,20,22,24) for q,m in((1,C_[F_[b]][1][3]+12),(2.5,C_[F_[b]][1][4]+12))]
     finish(dict(guitar=.2,horn=.34,bass=.06,drums=.12,brush=.12,pad=.4,vibes=.4),dict(guitar=-21.5,horn=-21,bass=-23.5,drums=-32,brush=-37,pad=-31,vibes=-30),'Autumn mock 4 - Long Way Home',desk=dict(bass=(HighpassFilter(38),PeakFilter(700,3,.8),LowpassFilter(2400)),guitar=(HighpassFilter(80),PeakFilter(240,-2,.8)),horn=(HighpassFilter(150),PeakFilter(1800,-2,.8),LowpassFilter(3200))))
+# ---------- Amber Cafe again, four ways (v1 .. v4): the same song, other players and another hour of the evening
+if WHICH[0]=='v':
+    O={'v1':dict(name='Amber Cafe B - Corner Table',bpm=86,sw=.64,seed=11,comp='guitar',bass='two',drums='brush',form=['A','B','C']),
+       'v2':dict(name='Amber Cafe C - Last Orders',bpm=70,sw=.62,seed=12,comp='rolled',bass='two',drums='stir',form=['A','B','C4']),
+       'v3':dict(name='Amber Cafe D - Evening Stroll',bpm=116,sw=.645,seed=13,comp='piano',bass='walk',drums='ride',form=['A','S','B','C']),
+       'v4':dict(name='Amber Cafe E - Two Pianos Down',bpm=98,sw=.65,seed=14,comp='freddie',bass='mix',drums='ride',form=['A','B','C'])}[WHICH]
+    A=[[(41,[57,60,64,67])],[(38,[54,60,63,66])],[(43,[58,62,65,69])],[(36,[52,58,62,69])],[(45,[55,60,64,67]),(38,[54,60,63,69])],[(43,[53,58,62,65]),(36,[52,58,62,64])],[(41,[55,57,60,64])],[(43,[53,58,62,65]),(36,[52,58,61,64])]]
+    B=[[(46,[57,62,65,69])],[(46,[55,61,65,67])],[(45,[55,60,64,67])],[(38,[54,60,64,69])],[(43,[53,58,62,65])],[(36,[53,58,62,67])],[(45,[55,60,64,67]),(44,[56,59,62,65])],[(43,[53,58,62,65]),(36,[52,58,62,64])]]
+    MA=[[(.5,60,.5),(1,65,1),(2,69,1.5),(3.5,67,.5)],[(0,66,1.5),(1.5,69,.5),(2,72,1.5),(3.5,70,.5)],[(0,70,2.5),(3,67,.5),(3.5,69,.5)],[(0,64,1),(1,67,1),(2,69,1.5),(3.5,67,.5)],[(0,67,1.5),(1.5,64,.5),(2,66,1),(3,63,1)],[(0,62,1.5),(1.5,65,.5),(2,64,1),(3,67,1)],[(0,65,3)],[]]
+    MC=[[(0,72,1),(1,69,.5),(1.5,67,.5),(2,69,1.5),(3.5,65,.5)],[(0,66,1),(1,69,.5),(1.5,72,1),(2.5,75,.5),(3,74,1)],[(0,70,2),(2.5,69,.5),(3,67,.5),(3.5,65,.5)],[(0,64,.5),(.5,67,.5),(1,70,.5),(1.5,74,1.5),(3,72,1)],[(0,72,1.5),(1.5,67,.5),(2,66,.5),(2.5,69,.5),(3,72,1)],[(0,70,1.5),(1.5,67,.5),(2,64,1),(3,67,1)],[(0,65,1),(1,67,.5),(1.5,69,2)],[]]
+    MB=[[(0,69,1.5),(1.5,70,.5),(2,74,2)],[(0,73,1.5),(1.5,72,.5),(2,70,1),(3,67,1)],[(0,72,2.5),(3,67,.5),(3.5,69,.5)],[(0,66,3)],[(0,67,.5),(.5,70,.5),(1,74,1.5),(2.5,72,.5),(3,70,1)],[(0,72,1.5),(1.5,70,.5),(2,67,2)],[(0,69,1.5),(1.5,72,.5),(2,71,1),(3,68,1)],[(0,67,2),(2,64,1),(3,67,1)]]
+    SO=[[(.5,74,.5),(1,77,.5),(1.5,76,.5),(2,74,.5),(2.5,72,.5),(3,70,1)],[(0,67,.5),(.5,70,.5),(1,73,.5),(1.5,77,1),(3,75,.5),(3.5,73,.5)],[(0,72,1),(1.5,67,.5),(2,69,.5),(2.5,72,.5),(3,76,1)],[(0,75,.5),(.5,74,.5),(1,72,.5),(1.5,69,.5),(2,66,1.5),(3.5,69,.5)],[(0,70,1),(1,74,.5),(1.5,77,1),(2.5,76,.5),(3,74,1)],[(0,72,.5),(.5,70,.5),(1,67,1),(2.5,65,.5),(3,64,1)],[(0,67,.5),(.5,69,.5),(1,72,1),(2,71,.5),(2.5,68,.5),(3,65,1)],[(0,67,1.5),(1.5,70,.5),(2,69,.5),(2.5,67,.5),(3,64,1)]]
+    SEC={'A':(A,MA),'B':(B,MB),'C':(A,MC),'C4':(A[4:],MC[4:]),'S':(B,SO)}
+    F=[A[6],A[7]];at=[];
+    for s in O['form']: at.append((s,len(F)));F=F+SEC[s][0]
+    F=F+[A[6],[(41,[55,57,60,64])]];N=len(F);SW=O['sw'];tempo(O['bpm'],N*4,3.4);seed(O['seed']);lo=lambda m:m-12 if m>45 else m
+    def chord_at(b,q): bar=F[b];r,c=bar[min(len(bar)-1,int(q//(4/len(bar))))];return [r%12]+[x%12 for x in c]
+    def under(m,b,q): # a second voice: the next note of the chord, a third to a sixth below
+        for d in range(3,10):
+            if (m-d)%12 in chord_at(b,q): return m-d
+        return m-12
+    def sing(who,M,b0,v=1.,pan=0.,up=0,second=False):
+        for j,bar in enumerate(M):
+            for q,m,d in bar:
+                n=under(m,b0+j,q) if second else m;x=(b0+j)*4+sw(q);l=sw(q+d)-sw(q)
+                if who=='sax': SAXP().play(tr('sax'),n+up,x,l-.03,v,pan,loose=.008,early=-.02,held=True,a=.035,r=.12,vib=15 if d>1 else 0,scoop=38 if d>=1 else 15,rate=4.9,swell=.25,cut=4200)
+                elif who=='horn': TPT().play(tr('horn'),n+up,x,l-.03,v,pan,loose=.008,early=-.015,held=True,a=.05,r=.15,vib=10 if d>=1.5 else 0,scoop=22 if d>=1 else 8,rate=4.8,swell=.25,cut=2200)
+                elif who=='vibes': VIB().play(tr('vibes'),n+up,x,l+.5,v,pan,loose=.006,r=.6,cut=5000)
+                elif who=='guitar': JG().play(tr('lead'),n+up,x,l+.05,v,pan,loose=.008,early=-.018,r=.16,cut=3800)
+                elif who=='piano':
+                    GR().play(tr('solo'),n+up,x,l+.03,v,pan,loose=.006,early=-.01,r=.25,cut=5200)
+                    if d>=1.5: [GR().play(tr('solo'),p_,x,l,v*.55,pan,loose=.006,r=.25,cut=3600) for p_ in (under(n,b0+j,q)+up,)]
+    for b,bar in enumerate(F):
+        w=4//len(bar);end=b>=N-1;walkin=O['bass']=='walk' and b>=2 or O['bass']=='mix' and any(s in('B','S') and a<=b<a+8 for s,a in at)
+        for i,(r,c) in enumerate(bar):
+            nx=F[b+1][0][0] if b+1<N and i==len(bar)-1 else (bar[i+1][0] if i+1<len(bar) else r);x=b*4+i*w
+            if end: UP().play(tr('bass'),r-12 if r>43 else r,x,5,1.1,r=.8);[(JG() if O['comp']=='guitar' else GR()).play(tr('comp'),m,x+.11*k,5,.8,.1,r=1.2,cut=4200) for k,m in enumerate([53]+c+[72,77])];continue
+            if walkin: [UP().play(tr('bass'),lo(m),x+q,.95,1. if q%2==0 else .9,r=.08) for q,m in enumerate(walk(lo(r),lo(nx),w))]
+            else:
+                UP().play(tr('bass'),lo(r),x,min(w,2)*.96,1.,r=.12)
+                if w==4: UP().play(tr('bass'),lo(r)+(7 if lo(r)+7<=45 else -5),x+2,1.5,.85,r=.1);b%2 and O['comp']!='rolled' and UP().play(tr('bass'),lo(nx)+(1 if lo(nx)<lo(r) else -1),x+sw(3.5),.4,.7,r=.06)
+            if O['comp']=='guitar':
+                for q,d in (((0,1.2),(1.5,.5),(2.5,1.3)) if w==4 and b%2==0 else ((.5,.9),(2,.4),(3,.9)) if w==4 else ((0,1.1),(1.5,.4))): chordal(JG(),'comp',c,x+sw(q),d,.62,.28,.01,r=.14,cut=2900)
+            elif O['comp']=='freddie': # four to the bar, short, on a guitar; the piano keeps to the melody
+                for q in range(w): chordal(JG(),'comp',c[:3],x+q,.34 if q%2 else .5,.5 if q%2 else .42,.35,.006,r=.05,cut=2600)
+            elif O['comp']=='rolled':
+                chordal(GR(),'comp',[lo(r)+12]+c,x,w*.95,.62,.12,.05,r=.5,cut=3400);w==4 and chordal(GR(),'comp',[m+12 for m in c[1:3]],x+sw(2.5),1.2,.4,.2,.04,r=.5,cut=3800)
+            else:
+                for q,d in ((((0,.4),(1.5,1.2)) if b%4!=3 else ((.5,.4),(1.5,.4),(3.5,.4))) if w==4 and b%2==0 else ((1,.5),(2.5,.9)) if w==4 else ((0,.9),) if i==0 else ((.5,.8),)): chordal(GR(),'comp',c,x+sw(q),d,.6,.14,r=.18,cut=3600)
+        if end: continue
+        if O['drums']=='ride':
+            b>1 and [kit('ride',b*4+sw(q),v,.3,cut=6800) for q,v in((0,.32),(1,.4),(1.5,.22),(2,.32),(3,.4),(3.5,.22))];[kit('hihatPedal',b*4+q,.45,.35) for q in(1,3)];kit('kick',b*4,.28);walkin and [kit('kick',b*4+q,.16) for q in(1,2,3)];[kit('brushStir',b*4+q,.4,-.2,'swirly-drums','brush',cut=5200) for q in(0,2)]
+            b%2 and b>1 and kit('snare',b*4+sw(3.5 if b%4==1 else 1.5),.2,-.1,'swirly-drums',cut=4200)
+            b%8==1 and [kit('snare',b*4+sw(q),v,-.1,'swirly-drums',cut=4200) for q,v in((2,.24),(2.5,.28),(3,.34),(3.5,.4))]
+        else:
+            [kit('brushStir',b*4+q,.6,-.2,'swirly-drums','brush',cut=5000) for q in(0,2)];[kit('hihatPedal',b*4+q,.34,.35) for q in(1,3)];kit('kick',b*4,.24)
+            if O['drums']=='brush' and b>1: [kit('snare',b*4+sw(q),v,-.1,'swirly-drums',cut=3600) for q,v in((1,.2),(1.5,.1),(3,.22),(3.5,.12))]
+        if WHICH=='v2' and b>=10: [STR().play(tr('pad'),m,b*4,4,.6,p_,held=True,a=.8,r=.9,cut=1900) for m,p_ in zip(F[b][0][1][1:4],(-.5,.1,.5))]
+    for s,b0 in at:
+        M=SEC[s][1]
+        if WHICH=='v1': # a guitar trio; the sax and the vibraphone take turns, and end together
+            if s=='A': sing('sax',M,b0,1.,-.1)
+            elif s=='B': sing('vibes',M,b0,1.,.2);sing('sax',[[] if j%2==0 else [(1.5 if m_[0][0]==0 and len(m_)<2 else 2.5,under(m_[-1][1],b0+j,3),1.4)] if m_ else [] for j,m_ in enumerate(M)],b0,.55,-.2)
+            else: sing('sax',M,b0,1.,-.1);sing('vibes',M,b0,.5,.25,12)
+        if WHICH=='v2': # nearly closing time: a soft horn, then the sax, then both
+            if s=='A': sing('horn',M,b0,1.,.1)
+            elif s=='B': sing('sax',M,b0,1.,-.1)
+            else: sing('sax',M,b0,1.,-.12);sing('horn',M,b0,.75,.15,0,True)
+        if WHICH=='v3': # out for a walk: two horns side by side, a piano solo, and home
+            if s in('A','C'): sing('sax',M,b0,1.,-.15);sing('horn',M,b0,.8,.18,0,True)
+            elif s=='S': sing('piano',M,b0,1.,.1)
+            else: sing('horn',M,b0,1.,.12)
+        if WHICH=='v4': # the piano has the song; the sax only comes in for the middle and the end
+            if s=='A': sing('piano',M,b0,1.,.05,12)
+            elif s=='B': sing('sax',M,b0,1.,-.1)
+            else: sing('sax',M,b0,1.,-.12);sing('piano',[bar if j%2 else [] for j,bar in enumerate(MA)],b0,.6,.15,12)
+    fill={'v1':('guitar',0),'v2':('piano',12),'v3':('piano',12),'v4':('piano',12)}[WHICH]
+    sing(fill[0],[[(1,60,1),(2,64,.5),(2.5,62,.5),(3,60,1)],[(0,58,1),(1,57,.5),(1.5,55,.5),(2,53,1),(3,52,1)]],0,.85,.15,fill[1])
+    for s,b0 in at[1:]: sing(fill[0],[[(.5,62,.5),(1,65,1),(2,64,.5),(2.5,62,.5),(3,58,.5),(3.5,55,.5)]],b0-1,.55,.2,fill[1]) if not SEC[dict((b,a) for a,b in at).get(b0-8,'A') if b0-8>=2 else 'A'][1][-1] else None
+    wet={'sax':.3,'horn':.36,'vibes':.32,'lead':.24,'solo':.22,'comp':.18,'bass':.06,'brush':.12,'drums':.13,'pad':.42};lev={'sax':-20.5,'horn':-21.5,'vibes':-22,'lead':-22.5,'solo':-22,'comp':-26 if O['comp'] in('guitar','freddie') else -25,'bass':-23 if not O['bass']=='walk' else -22,'brush':-35,'drums':-32.5,'pad':-32}
+    if WHICH=='v2': lev['horn']=-21;lev['comp']=-23.5
+    bodyeq=(HighpassFilter(120),PeakFilter(2400,-2,.8));finish({k:wet[k] for k in T},{k:lev[k] for k in T},O['name'],desk={k:v for k,v in dict(comp=(HighpassFilter(110),PeakFilter(320,-2,.8)),solo=(HighpassFilter(110),PeakFilter(320,-1.5,.8)),bass=(HighpassFilter(38),PeakFilter(700,3,.8),LowpassFilter(2600)),sax=bodyeq,horn=(HighpassFilter(130),PeakFilter(900,-1.5,.8))).items() if k in T})

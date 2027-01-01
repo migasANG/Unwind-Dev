@@ -18,7 +18,7 @@
     function Shape() { this.v = []; this.i = []; }
     // A ball of so many rings, pushed into any shape: f(direction) gives [place, normal], paint(place, normal) the colour.
     Shape.prototype.ball = function (rings, sides, f, paint, bone, line) {
-      var base = this.v.length / 13, r, s;
+      var base = this.v.length / 13, r, s; rings = Math.max(4, Math.round(rings * 0.7)); sides = Math.max(6, Math.round(sides * 0.7));   // small on the screen: this many are enough
       for (r = 0; r <= rings; r++) for (s = 0; s <= sides; s++) {
         var a = PI * r / rings, b = 2 * PI * s / sides, d = [SIN(a) * COS(b), COS(a), SIN(a) * SIN(b)], q = f(d), c = paint(q[0], q[1]), w = bone(q[0]);
         this.v.push(q[0][0], q[0][1], q[0][2], q[1][0], q[1][1], q[1][2], c[0], c[1], c[2], w[0], w[1], w[2], line === undefined ? 1 : line);
