@@ -2,7 +2,7 @@
      A mother and three little ones on their way up the river and down again (DUCK_WAY in photo-scenes.js). Being solid, they show their front, their sides and their back as they
      turn. In calm mode and in Low devices mode the pictures of them stay instead. One unit is half the length of their body; y = 0 is the water. */
   var Ducks = (function () {
-    var T = Toon, D = T.D, SIN = Math.sin, COS = Math.cos, PI = Math.PI, TILT = 19 * D, GROUND = SIN(TILT), BODY = 0, NECK = 1, HEAD = 2, WINGL = 3, WINGR = 4, TAIL = 5, EYES = 6;
+    var T = Toon, D = T.D, SIN = Math.sin, COS = Math.cos, PI = Math.PI, TILT = 19 * D, GROUND = SIN(TILT), BODY = 0, NECK = 1, HEAD = 2, WINGL = 3, WINGR = 4, TAIL = 5, EYES = 6, FOOTL = 7, FOOTR = 8;
     // The part of the picture they swim in, [x, y, wide, tall] in pixels of the wide one.
     var BOX = [1180, 1060, 960, 400], shapes = null;
     function duck(c, small) {
@@ -23,8 +23,20 @@
       S.ball(10, 14, T.egg([small ? -0.98 : -1.42, small ? 0.74 : 0.98, 0], small ? [0.2, 0.1, 0.13] : [0.3, 0.12, 0.2], T.rz(-28 * D), 0.55), skin, TAIL);
       return S;
     }
+    // Legs with webbed feet, in a shape of their own: under water they show through it, and out of the water they are whole. hip: where each of them swings.
+    var HIP = { mum: [-0.16, 0.16, 0.27], chick: [-0.06, 0.16, 0.2] };
+    function feet(c, small) {
+      var S = new T.Shape(1), h = HIP[small ? 'chick' : 'mum'], ank = small ? -0.3 : -0.38, w = small ? 0.8 : 1, hi = T.hex(c.beak), lo = T.hex(c.beakLow);
+      [1, -1].forEach(function (s) {
+        var b = s > 0 ? FOOTL : FOOTR, z = s * h[2];
+        S.ball(6, 8, T.stick([h[0], h[1], z], [h[0] + 0.02, ank, z], 0.085 * w, 0.062 * w), lo, b, 0.8);
+        [-0.5, 0, 0.5].forEach(function (a) { S.ball(6, 8, T.egg([h[0] + 0.02 + 0.2 * w * COS(a), ank - 0.03, z + 0.2 * w * SIN(a)], [0.23 * w, 0.042 * w, 0.065 * w], T.ry(-a), 0.2), hi, b, 0.8); });
+        S.ball(6, 10, T.egg([h[0] + 0.19 * w, ank - 0.03, z], [0.2 * w, 0.03 * w, 0.15 * w], T.ry(0), -0.5), hi, b, 0.8);
+      });
+      return S;
+    }
     var WHITE = { low: '#c3d3e6', high: '#ffffff', wingLow: '#bccbe0', wing: '#f4f8fd', beak: '#ffa733', beakLow: '#ef8420', ink: '#7f97b4' }, YELLOW = { low: '#f5ae1e', high: '#ffe26a', wingLow: '#efa51c', wing: '#ffd34f', beak: '#ff9130', beakLow: '#e8741c', ink: '#b9760f' };
-    function models() { return shapes || (shapes = { mum: duck(WHITE, false), chick: duck(YELLOW, true) }); }
+    function models() { return shapes || (shapes = { mum: duck(WHITE, false), chick: duck(YELLOW, true), mumfeet: feet(WHITE, false), chickfeet: feet(YELLOW, true) }); }
     // way: [seconds, [[percent, x, y], ...]]. Smoothed here, so that they turn in a bow and not at a corner.
     function course(way) {
       var P = way[1].filter(function (q, i, a) { return !i || q[0] - a[i - 1][0] > 0.6; }), n = P.length;
@@ -78,8 +90,11 @@
           m[NECK] = T.mul(body, T.chain(T.move(nod, 0, 0), T.about(np, T.chain(T.ry((b.ahead * 0.6 + look * 0.4)), T.rz(-nod * 1.2 + o.neck * D))))); m[HEAD] = T.mul(m[NECK], T.chain(T.move(nod, 0, 0), T.about(hp, T.chain(T.ry(b.ahead * 0.5 + look * 0.6), T.rx(look * 0.16), T.rz(nod * 1.5)))));
           var bl = (t + b.i * 1.3) % 3.7, shut = bl < 0.15 ? Math.max(0.1, 1 - SIN(PI * bl / 0.15)) : 1, ey = big ? 1.81 : 1.19; m[EYES] = T.mul(m[HEAD], T.about([0, ey, 0], T.size(1, shut, 1)));
           m[TAIL] = T.mul(body, T.about([big ? -1.15 : -0.8, big ? 0.85 : 0.62, 0], T.ry((wag * 24 + 4 * SIN(pad * 0.5) + 26 * (o.dive || 0) * SIN(A * 24 + b.i)) * D))); [WINGL, WINGR].forEach(function (w, j) { var sd = j ? -1 : 1, W = o.wing; m[w] = T.mul(body, T.about([big ? 0.3 : 0.15, big ? 0.8 : 0.58, sd * 0.5], T.chain(T.rx(-sd * ((1.2 * SIN(t * 2.1) + 5 * Math.abs(wag)) * (1 - W) + (16 + 44 * o.beat) * W) * D), T.ry(sd * 72 * W * D), T.size(1 + 0.3 * W, 1, 1)))); });
+          // They paddle one foot after the other; out of the water the legs dangle and kick, and with the tail in the air they paddle hard.
+          var hip = HIP[b.kind], out = T.clamp(o.up * 2.2, 0, 1), dv = o.dive || 0; [FOOTL, FOOTR].forEach(function (w, j) { var sw = (1 - dv) * (1 - out) * 30 * SIN(pad + j * PI) + (out * (-18 + 20 * SIN(A * 15 + j * 2.4 + b.i)) + dv * (-52 + 24 * SIN(A * 17 + j * PI + b.i))); m[w] = T.mul(body, T.about([hip[0], hip[1], j ? -hip[2] : hip[2]], T.rz(sw * D))); });
           var f = { shape: b.kind, bones: m, x: b.x, y: b.y, k: b.k, tilt: TILT, near: 0.6 - n * 0.28, ink: ink[b.kind], wide: Math.max(0.8, (big ? 0.035 : 0.045) * b.k), from: 0 };
-          st.figure(Object.assign({}, f, { flip: -0.5, solid: 0.16, wide: 0, near: 0.9 - n * 0.02 })); st.gl.clear(st.gl.DEPTH_BUFFER_BIT); st.figure(f);
+          st.figure(Object.assign({}, f, { flip: -0.5, solid: 0.16, wide: 0, near: 0.9 - n * 0.02 })); st.gl.clear(st.gl.DEPTH_BUFFER_BIT);
+          st.figure(Object.assign({}, f, { shape: b.kind + 'feet', from: -99, solid: 0.5, dim: [0.2, 0.56, 0.9, 0.3], wide: 0 })); st.gl.clear(st.gl.DEPTH_BUFFER_BIT); st.figure(f); st.figure(Object.assign({}, f, { shape: b.kind + 'feet' }));
         });
         if (A >= 0) drops(list);
       }
