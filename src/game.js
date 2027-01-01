@@ -92,7 +92,7 @@
   SEASONS.prison = Object.assign({}, CHAPTERS[4], { name: 'Counter-Snipe', a: '#143463', b: '#34647f', ink: '#eaf3ff', card: '#172a4c', music: 9 });
   SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#23237f', b: '#7a4690', ink: '#fff1d9', card: '#2a1c5a' });
   // Every background has a song of its own.
-  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'golden-hour'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'searchlight'], ['fair', 'carousel']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
+  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'golden-hour'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'searchlight'], ['fair', 'midnight-ride']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
   // Dark scenes (Dusk, Night, Coast, Counter-Snipe, Golden ticket) write in light ink: everything that picks between a light
   // and a dark colour asks this, so a new background only has to choose its ink.
   function isDark(ch) { if (ch._dark === undefined) { var v = parseInt(ch.ink.slice(1), 16); ch._dark = (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11 > 140; } return ch._dark; }
@@ -3567,7 +3567,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.66', BUILD = '2027.01.01-b128';
+  var VERSION = '0.9.1.67', BUILD = '2027.01.01-b129';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {

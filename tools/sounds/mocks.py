@@ -4,7 +4,7 @@ from band import *
 from scipy.ndimage import gaussian_filter1d
 OUT,WHICH=sys.argv[2],sys.argv[3]
 T={};K={}
-for m_ in(25,28): BASS[m_]=[f for f in BASS[m_] if not f.endswith('1_2.wav')] # (these two takes slide down from too high, so they never sound quite in tune)
+for m_ in(25,28) if WHICH[:2]=='s2' else(): BASS[m_]=[f for f in BASS[m_] if not f.endswith('1_2.wav')] # (these two takes slide down from too high, so they never sound quite in tune)
 def tr(k): return T.setdefault(k,Track(2))
 def P(w,**k):
     if w not in K: K[w]=Player(w,**k)
@@ -71,6 +71,7 @@ def finish(bus,wet,lev,name,strength=.4,target=-16.5,room=2.4,cut=0.):
         mix=mix+x+(air(x,room,.03 if room>1.5 else .015,4600,200)*w if w else 0)
     x=fx(mix,HighpassFilter(32),PeakFilter(320,-1.5,.7),HighShelfFilter(6500,1.5),Compressor(-15,1.5,35,220));x=even(x,target,strength,7,until=LEN-1.5)
     k=int(1.8*SR);e=int((LEN+TAIL-cut)*SR);x=x[:,:e];x[:,-k:]*=np.linspace(1,0,k)**1.5;x=ceiling(x,.9);print(name,report(x));save(x,OUT+'/'+name+'.mp3')
+    if 'wav' in sys.argv: save(x,OUT+'/'+name+'.wav')
 def letgo(beat,beats,*tracks): # the last chord dies away
     a=int(beat*BEAT*SR);n=int(beats*BEAT*SR)
     for t in tracks: t.x[:,a:a+n]*=np.linspace(1,0,min(n,t.x.shape[1]-a))**1.3;t.x[:,a+n:]=0
@@ -191,11 +192,38 @@ if WHICH=='s2': # Crosshairs: E minor, 140. A clock, a music box, a choir; then 
     for b in range(37,42): clock(b,1.1-.12*(b-37)+.1);[BOX().play(tr('box'),m,b*4+i*.5,1.5,.9,-.2+.05*i,r=.5,cut=6500) for i,m in enumerate(box[0]) if b>=38 and(b<41 or i==0)]
     BOX().play(tr('box'),76,168,4,1.,r=1.5,cut=6500)
     letgo(149,7,B,L,Rr);bus=rockbus(D,L,Rr,B,None,None,cl);bus['drums']=fx(bus['drums'],PeakFilter(3800,2.5,.7));bus.update(bass=growl(B,.68),bass2=growl(B3,.95),bass3=growl(B4,1.),guitars2=scoop(L3,R3));bus.update({k:t.x for k,t in T.items()})
+    bus['clean']=fx(bus['clean'],HighpassFilter(200),PeakFilter(1500,5,.7),PeakFilter(3000,3,.8))
     for name,A_ in RIFF_.items():
         a,b=Track(1),Track(1);wail(a,A_,20,16);wail(a,[[(0,76,22)]],37,16)
         wail(b,[[(q,over(m,W[j]) if name!='riff B' else m-12,d) for q,m,d in bar] for j,bar in enumerate(A_)],20,16,.95,g='black',sway=.6,late=.006);wail(b,[[(0,71,22)]],37,16,.9,g='black',sway=.6)
         bus.update(lead=scream(a,-.3),lead2=scream(b,.38,.045))
-        finish(bus,dict(box=.45,strings=.4,choir=.5,timp=.4,tick=.25,up=.1,sweep=.3),dict(drums=-18,bass=-19.8,bass2=-17.6,bass3=-17.5,guitars=-20.2,guitars2=-19,lead=-19.8,lead2=-21.3,clean=-25.5,box=-25.5,strings=-31.5,choir=-28.5,timp=-27.5,tick=-30,up=-25,sweep=-30),'Counter-Snipe mock 2 - Crosshairs'+(' '+name if name else ''),cut=3.)
+        finish(bus,dict(box=.45,strings=.4,choir=.5,timp=.4,tick=.25,up=.1,sweep=.3),dict(drums=-18,bass=-19.8,bass2=-17.6,bass3=-17.5,guitars=-20.2,guitars2=-19,lead=-19.8,lead2=-21.3,clean=-16.8,box=-25.5,strings=-31.5,choir=-28.5,timp=-27.5,tick=-30,up=-25,sweep=-30),'Counter-Snipe mock 2 - Crosshairs'+(' '+name if name else ''),cut=3.)
+if WHICH=='s2v': # Crosshairs again, with variants of riff B; everybody else as they were played last time (the stems of s2, in the out folder)
+    tempo(140,43*4,3.5);seed(9);W=[40,40,36,38,40,40,45,47]+[40,47,36,38,40,38,45,47];TRI={40:[4,7,11],36:[0,4,7],38:[2,6,9],45:[9,0,4],47:[11,3,6]}
+    def over(m,R):
+        q=m+3;k=TRI[R] if m%12 in TRI[R] else [4,6,7,9,11,0,3 if R==47 else 2]
+        while q%12 not in k: q+=1
+        return q
+    mot=lambda a,b,c,d: [(0,a,2),(2,a,1),(3,b,1),(4,a,2),(6,c,2),(8,d,2),(10,c,2),(12,b,2),(14,a,2)] # the figure it starts with
+    gal=lambda a,b,c,d: [(0,a,2),(2,a,1),(3,a,1),(4,b,2),(6,a,1),(7,a,1),(8,c,2),(10,a,1),(11,a,1),(12,d,2),(14,b,2)]
+    O1=mot(64,67,69,70);O2=[(0,64,2),(2,64,1),(3,67,1),(4,64,2),(6,71,2),(8,74,4),(12,71,2),(14,69,2)];C3=mot(67,72,76,74)[:5]+[(8,74,2),(10,72,2),(12,71,2),(14,67,2)];go=lambda a,b,c,d=12: [(0,a,2),(2,a,1),(3,b,1),(4,c,d)]
+    V={'B1':('o'*16,[O1,O2,mot(60,64,67,69),[(0,62,2),(2,62,1),(3,66,1),(4,62,2),(6,69,2),(8,74,4),(12,69,2),(14,66,2)],O1,[(0,64,2),(2,64,1),(3,67,1),(4,64,2),(6,71,2),(8,76,6),(14,74,2)],mot(69,72,74,75),[(0,71,2),(2,71,1),(3,75,1),(4,71,2),(6,78,2),(8,75,4),(12,71,4)],
+                O1,[(0,63,2),(2,63,1),(3,66,1),(4,63,2),(6,71,2),(8,75,4),(12,71,2),(14,66,2)],C3,[(0,62,2),(2,62,1),(3,66,1),(4,62,2),(6,69,2),(8,74,4),(12,69,2),(14,66,2)],O1,[(0,62,2),(2,62,1),(3,66,1),(4,62,2),(6,69,2),(8,74,4),(12,78,4)],mot(69,72,74,75),[(0,71,2),(2,71,1),(3,75,1),(4,71,2),(6,78,2),(8,75,8)]]),
+       'B2':('ohohohohohohohoh'.replace('h','t'),[O1,go(64,67,71),C3,go(69,74,74),O1,go(64,67,76),[(0,72,2),(2,72,1),(3,76,1),(4,72,2),(6,69,2),(8,72,2),(10,74,2),(12,76,4)],[(0,75,12),(12,71,4)],O1,go(63,66,71),[(0,67,2),(2,67,1),(3,72,1),(4,67,2),(6,72,2),(8,76,8)],[(0,74,12),(12,69,4)],O1,[(0,62,2),(2,62,1),(3,66,1),(4,69,2),(6,74,2),(8,78,8)],[(0,76,4),(4,72,4),(8,69,2),(10,72,2),(12,76,4)],[(0,75,16)]]),
+       'B3':('o'*16,[O1,O2,gal(60,64,67,69),gal(62,66,69,74),O1,gal(64,67,71,74),gal(69,72,76,74),gal(71,75,78,75),O1,gal(63,66,71,75),gal(64,67,72,76),gal(66,69,74,78),O1,gal(62,66,69,74),gal(69,72,76,72),[(0,71,2),(2,71,1),(3,71,1),(4,75,2),(6,71,1),(7,71,1),(8,78,4),(12,75,4)]]),
+       'B4':('o'*8+'t'*8,[O1,O2,C3,[(0,69,2),(2,69,1),(3,74,1),(4,69,2),(6,66,2),(8,69,4),(12,66,2),(14,62,2)],O1,O2,[(0,72,2),(2,72,1),(3,76,1),(4,72,2),(6,69,2),(8,72,4),(12,69,2),(14,72,2)],[(0,71,2),(2,71,1),(3,75,1),(4,71,2),(6,66,2),(8,71,8)],
+                O1,[(0,71,4),(4,75,4),(8,71,4),(12,66,4)],[(0,72,6),(6,71,2),(8,67,8)],[(0,74,6),(6,72,2),(8,69,8)],O1,[(0,74,6),(6,76,2),(8,74,4),(12,69,4)],[(0,72,6),(6,74,2),(8,76,8)],[(0,75,6),(6,76,2),(8,71,8)]])}
+    for name,(how,A_) in V.items(): # o: the second guitar an octave below, t: in harmony above
+        assert len(A_)==16 and all(sum(d for _,_,d in b)==16 for b in A_),(name,[i for i,b in enumerate(A_) if sum(d for _,_,d in b)!=16]);al=[m for b in A_ for _,m,_ in b]
+        print(name,'range',min(al),max(al),'held outside the chord',[(j+1,m) for j,b in enumerate(A_) for _,m,d in b if d>=4 and m%12 not in TRI[W[j]]])
+    if 'check' in sys.argv: sys.exit()
+    bus={os.path.basename(f)[8:-4]:np.load(f).astype(float) for f in glob.glob(OUT+'/stem-s2-*.npy')};WET=dict(box=.45,strings=.4,choir=.5,timp=.4,tick=.25,up=.1,sweep=.3);LEV=dict(drums=-18,bass=-19.8,bass2=-17.6,bass3=-17.5,guitars=-20.2,guitars2=-19,lead=-19.8,lead2=-21.3,clean=-16.8,box=-25.5,strings=-31.5,choir=-28.5,timp=-27.5,tick=-30,up=-25,sweep=-30)
+    bus['clean']=fx(bus['clean'],HighpassFilter(200),PeakFilter(1500,5,.7),PeakFilter(3000,3,.8))
+    for name,(how,A_) in V.items():
+        if len(sys.argv)>4 and sys.argv[4][0]=='B' and name not in sys.argv[4].split(','): continue
+        a,b=Track(1),Track(1);wail(a,A_,20,16);wail(a,[[(0,76,22)]],37,16)
+        wail(b,[[(q,over(m,W[j]) if how[j]=='t' else m-12,d) for q,m,d in bar] for j,bar in enumerate(A_)],20,16,.95,g='black',sway=.6,late=.006);wail(b,[[(0,71,22)]],37,16,.9,g='black',sway=.6)
+        bus.update(lead=scream(a,-.3),lead2=scream(b,.38,.045));finish(bus,WET,LEV,'Counter-Snipe mock 2 - Crosshairs riff '+name,cut=3.)
 if WHICH=='s3': # Showdown at the Tower: C minor, 80. A bell, somebody whistling, a trembling guitar; then it gets very heavy.
     tempo(80,27*4,4.);seed(13);D=Kit();L,Rr,B,ld,l2=[Track(1) for _ in range(5)];cl=Track(2)
     CC=[(48,[55,60,63]),(48,[55,60,63]),(44,[56,60,63]),(43,[55,59,62]),(48,[55,60,63]),(46,[53,58,62]),(44,[56,60,63]),(43,[55,59,65])]
