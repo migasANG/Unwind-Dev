@@ -857,7 +857,8 @@
     s.querySelector('#x').onclick = leavePlace(s, customSheet, 'Customise'); stepBack(s, backgroundSheet);
     ANGLER_ORDER.forEach(function (k) { new Image().src = 'bg/skin-' + k + (skinState(k).open ? '' : '-lock') + '.webp'; });   // the next window's cards, ready before it opens
     s.querySelector('#skinBack').onclick = backgroundSheet;
-    s.querySelectorAll('[data-scene]').forEach(function (b) { b.onclick = CUSTOM_SCENES[+b.getAttribute('data-scene')].open; });
+    // The one that is chosen here also becomes the background that is on, so every change shows at once.
+    s.querySelectorAll('[data-scene]').forEach(function (b) { b.onclick = function () { var c = CUSTOM_SCENES[+b.getAttribute('data-scene')]; if (backgroundChoice() !== c.key) { setBackground(c.key); if (rotating()) { bgCycle.waiting = 0; bgCycle.gapUntil = 0; applyBackgroundNow(); } } c.open(); }; });
   }
   // What a card shows: a picture of the boat (or of its shape), made ahead by tools/skins/thumbs.js. Ten living scenes at once were too much.
   function skinCard(k, locked, live) { return window.unwindLiveSkins ? live() : '<img src="bg/skin-' + k + (locked ? '-lock' : '') + '.webp" width="584" height="316" alt="" decoding="async">'; }
@@ -3566,7 +3567,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.64', BUILD = '2027.01.01-b126';
+  var VERSION = '0.9.1.65', BUILD = '2027.01.01-b127';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5231,7 +5232,7 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pduck,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pduck,.pgull,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
@@ -5534,21 +5535,21 @@
     },
     ice: function () {
       playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
-      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 10.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 9.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
       // Up like a rocket, a bonk with a wooden ring to it, and down on the snow.
       loud(3.2, slideNote, 4, 340, 980, 1.46, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.84, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.845, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.92, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.3, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.3, 0.25, 0.05);
       // The stars going round.
       for (i = 0; i < 9; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.55 + i * 0.25, 0.022, 0.5);
       [3.15, 3.35, 3.6, 3.85, 4.1].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
       for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 4.91 + i * 0.075, 0.07, 0.03, 'triangle', 1600);
-      [8.05, 8.32].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 10.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 10.34);
+      [7.05, 7.32].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 9.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 9.34);
     }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 11.2 }[pic], pull = null;
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 10.2 }[pic], pull = null;
     // The UFO is never in the same hurry twice: when the fish is up, when it is let down, and when it is back in the water.
     // Then the ship runs out of power: fail, when the lamps start to flicker, and back, when they come on again.
     if (pic === 'ali') { var up9 = 1.25 + 2.2 + Math.random() * 0.6; pull = { top: up9, down: up9 + 0.85, fail: up9 + 0.45, wet: up9 + 0.85 + 0.8, back: up9 + 0.85 + 0.8 + 0.5 }; LEN = pull.back + 1.35; }
@@ -5900,7 +5901,7 @@
       // A fish leaps out of the hole, right past the hooks, and the explorer penguin shoots up after it: too high. He bumps his head on the arch of
       // the igloo, comes down on the snow and sits there, dazed, with stars around his head. He shakes it off and gets his breath back, sees one child, then the
       // other, waits a moment, and only then waves, a little shyly. He puts his wing down, has a last look, and hops back in.
-      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .97, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.9, LOOK1 = 5.95, LOOK2 = 6.85, WAVE = 7.95, DONE = 9.15, GO = 9.85, IN = 10.42, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
+      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .85, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.9, LOOK1 = 5.95, LOOK2 = 6.42, WAVE = 6.95, DONE = 8.15, GO = 8.85, IN = 9.42, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
         // Up a little to the right, where the arch comes out, and back down on the snow between the two rods.
         slide = function (t) { return key(t, [[0, 0], [UP, 0], [HIT, 34], [LAND, -20], [GO + .2, -20], [IN, 0]]); };
       var STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
@@ -5911,7 +5912,7 @@
       var J = add(inHole(2, 270, 64, P(0, 1424)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
       var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 3.05, 3.25, 4.4, 4.7); };
       // Which way he looks: to the girl on his right, then to the boy on his left, and ahead again.
-      var gaze = function (t) { return key(t, [[0, 0], [LOOK1, 0], [LOOK1 + .3, -1], [LOOK2, -1], [LOOK2 + .38, 1], [WAVE - .45, 1], [WAVE - .1, .15], [DONE + .1, .1], [DONE + .35, -.4], [GO - .05, 0]]); }, breathe = function (t) { return sin((t - WAKE) * 3.1) * bump(t, WAKE + .7, WAKE + 1, GO - .3, GO - .05); };
+      var gaze = function (t) { return key(t, [[0, 0], [LOOK1, 0], [LOOK1 + .22, -1], [LOOK2, -1], [LOOK2 + .28, 1], [WAVE - .1, 1], [WAVE + .14, .15], [DONE + .1, .1], [DONE + .35, -.4], [GO - .05, 0]]); }, breathe = function (t) { return sin((t - WAKE) * 3.1) * bump(t, WAKE + .7, WAKE + 1, GO - .3, GO - .05); };
       // Where he is: [turn, across, down, wide, tall].
       var at2 = function (t) {
         var y, rot = 0, sx = 1, sy = 1, u, c = bump(t, LAND - .02, LAND + .05, LAND + .1, LAND + .34), g = bump(t, GO - .02, GO + .12, GO + .16, GO + .26);
@@ -5928,14 +5929,14 @@
       var flap = function (t, wave) { return key(t, [[0, 10], [UP, 20], [UP + .16, 118], [HIT, 128], [HIT + .12, 66], [LAND - .05, 98], [LAND + .08, 30], [LAND + .3, 6], [WAKE, 6], [WAKE + .6, 12], [WAVE, 10], [GO, 10], [GO + .24, 92], [IN, 116]]) + 3 * breathe(t) + 5 * sin(t * 2.7 + (wave ? 1 : 0)) * dazed(t) + (wave ? (112 + 19 * sin((t - WAVE) * 12.5)) * bump(t, WAVE, WAVE + .3, DONE - .2, DONE + .15) : 0); };
       play(one('pw1'), [140, 311], function (t) { return [flap(t, false)]; }); play(one('pw2'), [364.4, 311], function (t) { return [-flap(t, true)]; });
       play(one('phead'), [252, 292], function (t) { return [5.5 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 7 * shake(t) + key(t, [[0, 0], [WAVE - .05, 0], [WAVE + .3, 6], [DONE, 5], [DONE + .35, 0]]) + 7 * gaze(t), 9 * gaze(t) + 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 16 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 9 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
-      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE + .1 && t < DONE + .1 ? 1 : 0; }, blink = function (t) { return [WAKE + .62, WAKE + .84, LOOK2 + .12, WAVE - .5, DONE + .42].reduce(function (m, a) { return Math.max(m, bump(t, a, a + .04, a + .09, a + .14)); }, 0); };
+      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE + .1 && t < DONE + .1 ? 1 : 0; }, blink = function (t) { return [WAKE + .62, WAKE + .84, LOOK2 + .1, DONE + .42].reduce(function (m, a) { return Math.max(m, bump(t, a, a + .04, a + .09, a + .14)); }, 0); };
       show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); show(one('pswirl'), spin); show(one('pshut'), function (t) { return Math.max(shy(t), blink(t)); }); all('pturn', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300]; }); });
       // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
       [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + slide(t) + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 192 * SZ + 34 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
       play(one('pow'), O, function (t) { var u = (t - HIT) / .26; return [18, hx + 34, arch + 6, .55 + .6 * Math.max(0, Math.min(1, u * 2)), .55 + .6 * Math.max(0, Math.min(1, u * 2)), u < 0 || u > 1 ? 0 : 1 - ease((u - .5) * 2)]; });
       // The fish: up on one side, over, and down on the other.
       var F1 = one('leap1').firstChild, lean = function (h, w, u) { return Math.max(-58, Math.min(58, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
-      play(F1, O, function (t, u) { var h = 600; return [lean(h, 760, u), hx - 215 + 430 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
+      play(F1, O, function (t, u) { var h = 600; return [lean(h, 760, u), hx - 215 + 430 * u, hy + 215 - 4 * h * u * (1 - u), .85, .85, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
       K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 330; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : IN + .18) + b * .055, .3); });
       splash(K, hx - 180, .4, 8, 130, 100, hy); splash(K, hx + 4, UP + .05, 18, 340, 260, hy); splash(K, hx + 185, 1.42, 6, 110, 80, hy); splash(K, hx, IN - .04, 14, 330, 220, hy);
       // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
@@ -6045,7 +6046,7 @@
     if (!src || window.unwindNoBake) return;
     if (low) src.querySelectorAll('animate,animateTransform,animateMotion').forEach(function (e) { e.remove(); });
     bg.classList.add('baking');
-    var inv = src.getScreenCTM().inverse(), box = bg.getBoundingClientRect(), scale = Math.abs(src.getScreenCTM().a) || 1;
+    var ctm = src.getScreenCTM(), inv = ctm.inverse(), box = bg.getBoundingClientRect(), scale = Math.abs(src.getScreenCTM().a) || 1;
     var chunks = [], last = null, stars = null;
     Array.prototype.slice.call(src.children).forEach(function (el) {
       var defs = el.tagName.toLowerCase() === 'defs';
@@ -6075,7 +6076,8 @@
         root.appendChild(c.els[0].cloneNode(true)); made.appendChild(root); return;
       }
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      c.els.forEach(function (el) { var r = el.getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+      // data-box: the place it takes [x, y, wide, tall], for what would be measured wrong (a piece cut out of a bigger picture). It also decides what it turns around.
+      c.els.forEach(function (el) { var q = el.getAttribute('data-box'), r = q ? (q = q.split(' ').map(Number), q = [new DOMPoint(q[0], q[1]).matrixTransform(ctm), new DOMPoint(q[0] + q[2], q[1] + q[3]).matrixTransform(ctm)], { left: q[0].x, top: q[0].y, right: q[1].x, bottom: q[1].y, width: q[1].x - q[0].x, height: q[1].y - q[0].y }) : el.getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
       if (x0 === Infinity) return;
       x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; x1 = Math.ceil(x1) + 1; y1 = Math.ceil(y1) + 1;
       var a = new DOMPoint(x0, y0).matrixTransform(inv), b = new DOMPoint(x1, y1).matrixTransform(inv);

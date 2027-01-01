@@ -1,7 +1,6 @@
   /* ---------- The hens and chicks of the farm, in 3D ----------
      Modelled after Miguel's character sheet of the hen (side, front, back and 3/4), so they can turn round, look about and walk like the real thing. The
-     shapes are made here out of soft blobs and drawn on one small canvas, by the graphics card, a little different every time: nothing is recorded and
-     nothing jumps from picture to picture. One unit is 100 pixels of the sheet; x is ahead, y is up, z is to its left. Where a device has no 3D, in the
+     shapes are made here out of soft blobs and drawn live on one small canvas, by the graphics card. One unit is 100 pixels of the sheet; x is ahead, y is up, z is to its left. Where a device has no 3D, in the
      calm mode and in Low devices mode, a still picture of the same yard stands there (tools/skins/yardpic.js). */
   var FarmYard = (function () {
     var SIN = Math.sin, COS = Math.cos, PI = Math.PI, clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; }, mixv = function (a, b, t) { return a + (b - a) * t; }, soft = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -96,99 +95,141 @@
     var BROWN = { low: '#c9581e', high: '#f79b4b', tailLow: '#a9431a', tailHigh: '#d56a2a', wingLow: '#c4561f', wingHigh: '#f0924a', pink: '#ff8d72', line: '#7c3212' };
     var WHITE = { low: '#d9cbd6', high: '#fffaf2', tailLow: '#c4b6c8', tailHigh: '#f3ebe8', wingLow: '#cdbfcf', wingHigh: '#faf3ee', pink: '#ffb3ae', line: '#6f5662' };
     // Where the parts turn, in the measures of each model.
-    var HEN = { hip: [0.2, 0.95, 0], neck: [0.85, 2.1, 0], head: [1.22, 2.9, 0], wing: [0.75, 2.3, 0.95], tail: [-1.0, 1.95, 0], eye: 3.4, leg: [0.25, 0.8, 0.46], bend: [40, 50, -16], stride: 0.56, lift: 0.36 };
-    var CHICK = { hip: [0, 0.4, 0], neck: [0.1, 0.75, 0], head: [0.25, 1.0, 0], wing: [0.15, 0.85, 0.45], tail: [0, 0, 0], eye: 1.35, leg: [0.04, 0.34, 0.2], bend: [38, 42, -10], stride: 0.2, lift: 0.16 };
+    var HEN = { hip: [0.2, 0.95, 0], neck: [0.85, 2.1, 0], head: [1.22, 2.9, 0], wing: [0.75, 2.3, 0.95], tail: [-1.0, 1.95, 0], eye: 3.4, leg: [0.25, 0.8, 0.46], bend: [40, 50, -16], step: 0.74, lift: 0.34, beat: [0.2, 0.36], down: 0.55 };
+    var CHICK = { hip: [0, 0.4, 0], neck: [0.1, 0.75, 0], head: [0.25, 1.0, 0], wing: [0.15, 0.85, 0.45], tail: [0, 0, 0], eye: 1.35, leg: [0.04, 0.34, 0.2], bend: [38, 42, -10], step: 0.44, lift: 0.17, beat: [0.095, 0.2], down: 0.3 };
 
-    /* ---- How they live. Everything they do is a wish (where to go, where to look, how low to bend), and springs carry it out, so no movement starts or stops with a
-       jerk. They walk on their own feet: a foot stays exactly where it stands until the body has gone too far from it; then it is lifted, swung ahead and put down,
-       never two at once. They keep out of each other's way, and the chicks run after the brown hen. Places are in units of their own model: X to the right, Z towards us. ---- */
-    var TILT = 17 * D, GROUND = SIN(TILT), any = function (a, b) { return a + (b - a) * Math.random(); }, one = function (l) { return l[Math.floor(Math.random() * l.length)]; };
+    /* ---- What they do. Every movement is a small animation made beforehand (CLIPS: a list of moments for each part of the body), and every animal has a score of its
+       own (YARD): where to walk, what to do there, what next. The scores have different lengths, so the yard never looks the same twice, and they are laid out so that
+       nobody ever stands or walks in front of somebody else: the white hen has the right of the yard, the brown one the left, and the chicks the grass in front of
+       them, where each keeps its turn. tools/skins/yardcheck.js plays all of it and checks that. Places are in units of their own model: X to the right, Z towards us. ---- */
+    var TILT = 17 * D, GROUND = SIN(TILT);
     var glide = function (o, k, to, w, dt) { var v = '_' + k, a = Math.exp(-w * dt), x = o[k] - to, u = (o[v] + w * x) * dt; o[v] = (o[v] - w * u) * a; o[k] = to + (x + u) * a; };
-    // The grass where they live, in the scene: free of the crates on the left and the bales on the right.
-    var inYard = function (x, y) { return y > 436 && y < 480 && x > 1262 + (y < 446 ? 62 : 0) && x < 1502 - (y < 447 ? 26 : 0); };
-    function Bird(kind, o, flock) {
-      this.kind = kind; this.small = kind === 'chick'; this.K = this.small ? CHICK : HEN; this.o = o; this.k = o.k; this.flock = flock; this.to = { low: 0, hy: 0, hp: 0, hr: 0, up: 0 };
-      ['yaw', 'low', 'hy', 'hp', 'hr', 'up', 'run', 'bob'].forEach(function (k) { this[k] = 0; this['_' + k] = 0; }, this);
-      this.t = Math.random() * 9; this.blinkAt = 1 + Math.random() * 3; this.plan = []; this.wait = o.wait || 0; this.breath = Math.random() * 6; this.flap = this.shiver = 0; this.put(o.at[0], o.at[1], o.yaw * D);
+    var key = function (K, t) { if (!K || t <= K[0][0]) return K ? K[0][1] : 0; for (var i = 1; i < K.length; i++) if (t < K[i][0]) return mixv(K[i - 1][1], K[i][1], soft((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
+    /* d: how long. Then, each as [[seconds, value], ...]: low bends down (1: the beak is on the ground); hy, hp, hr turn, nod and tilt the head (degrees); up stretches
+       the neck; sit lets the body down; tip lifts it, hop lifts all of her; shake ruffles the feathers; flap beats the wings; roll leans sideways; back walks backwards;
+       eyes closes them. rake: [when, which leg] scratches the ground. */
+    var CLIPS = {
+      hen: {
+        peck: { d: 2, low: [[0, 0], [0.24, 0.76], [0.33, 1], [0.43, 0.8], [0.56, 0.8], [0.64, 1], [0.74, 0.78], [1.12, 0.76], [1.2, 1], [1.32, 0.8], [1.72, 0]], hy: [[0.43, 0], [0.55, 13], [1, 13], [1.12, -8], [1.4, -8], [1.7, 0]] },
+        busy: { d: 2.7, low: [[0, 0], [0.26, 0.78], [0.34, 1], [0.42, 0.84], [0.5, 1], [0.58, 0.82], [0.66, 1], [0.78, 0.8], [1.25, 0.72], [1.34, 1], [1.43, 0.82], [1.52, 1], [1.64, 0.78], [2, 0.7], [2.35, 0]], hy: [[0.1, 0], [0.26, -15], [0.66, -11], [0.95, 17], [1.55, 14], [1.8, 0]] },
+        worm: { d: 3.5, low: [[0, 0], [0.3, 0.74], [0.42, 1], [0.9, 1], [1.05, 0.82], [1.2, 0.97], [1.38, 0.74], [1.52, 0.9], [1.72, 0.2], [1.95, 0]], roll: [[0.9, 0], [1.05, 3], [1.2, -2], [1.38, 4], [1.55, 0]], up: [[1.7, 0], [1.95, 1], [2.15, 0.3], [2.32, 1], [2.5, 0.25], [2.9, 0]], hp: [[1.8, 0], [1.98, 26], [2.15, 4], [2.34, 28], [2.52, 0]], back: [[1.3, 0], [1.4, 1.1], [1.7, 1.1], [1.85, 0]] },
+        rake: { d: 3.9, rake: [[0.4, 0], [0.86, 0], [1.42, 1]], low: [[0, 0], [0.34, 0.36], [1.95, 0.36], [2.3, 0.72], [2.62, 0.76], [2.7, 1], [2.8, 0.8], [2.96, 0.8], [3.04, 1], [3.14, 0.8], [3.55, 0]], hy: [[1.9, 0], [2.1, -12], [2.5, -12], [2.66, 8], [3.1, 8], [3.4, 0]], back: [[1.9, 0], [2, 1.5], [2.3, 1.5], [2.42, 0]] },
+        dig: { d: 4.6, rake: [[0.35, 1], [0.8, 0], [1.25, 1], [1.7, 1]], low: [[0, 0], [0.3, 0.42], [2.15, 0.4], [2.5, 0.74], [2.58, 1], [2.68, 0.8], [3.1, 0.78], [3.18, 1], [3.27, 0.84], [3.36, 1], [3.48, 0.78], [3.95, 0]], hy: [[2.2, 0], [2.36, 16], [2.9, 16], [3.05, -10], [3.5, -10], [3.9, 0]], back: [[2.1, 0], [2.2, 1.5], [2.45, 1.5], [2.58, 0]] },
+        look: { d: 2.9, hy: [[0, 0], [0.13, 34], [0.95, 34], [1.07, 9], [1.55, 9], [1.69, -37], [2.5, -37], [2.64, 0]], hr: [[0.93, 0], [1.07, 9], [1.55, 9], [1.7, 0]] },
+        listen: { d: 2.8, up: [[0, 0], [0.22, 1], [2.1, 1], [2.55, 0]], hy: [[0.45, 0], [0.56, -24], [1.15, -24], [1.27, 28], [1.95, 28], [2.1, 0]], hr: [[0.5, 0], [0.62, -7], [1.15, -7], [1.27, 6], [1.9, 6], [2.05, 0]] },
+        ruffle: { d: 1.7, shake: [[0, 0], [0.14, 1], [0.72, 1], [1, 0]], low: [[0, 0], [0.2, 0.16], [0.8, 0.1], [1.05, 0]], up: [[0.9, 0], [1.1, 0.5], [1.5, 0]] },
+        wings: { d: 2.1, up: [[0, 0], [0.3, 1], [1.5, 1], [1.95, 0]], flap: [[0.28, 0], [0.42, 1], [1.28, 1], [1.5, 0]], tip: [[0.3, 0], [0.5, 1], [1.25, 1], [1.5, 0]], shake: [[1.5, 0], [1.6, 0.6], [1.8, 0.6], [1.95, 0]] },
+        sit: { d: 14, sit: [[0, 0], [0.45, 0.45], [0.7, 0.38], [1.25, 1], [12.6, 1], [13.15, 0.15], [13.5, 0]], roll: [[0.7, 0], [0.92, 6], [1.14, -6], [1.36, 4], [1.6, 0]], hy: [[1.9, 0], [2.03, 32], [3.1, 32], [3.25, -20], [4.3, -20], [4.5, 0], [9.4, 0], [9.53, -34], [10.5, -34], [10.64, 24], [11.6, 24], [11.8, 0]], low: [[4.8, 0], [6, 0.16], [6.8, 0.1], [8, 0.18], [8.9, 0.17], [9.05, 0]], eyes: [[4.9, 0], [5.5, 0.92], [6.6, 0.92], [6.75, 0.3], [7.05, 0.92], [8.95, 0.92], [9.05, 0]], shake: [[12.9, 0], [13.05, 0.7], [13.4, 0.7], [13.6, 0]] }
+      },
+      chick: {
+        peck: { d: 1.25, low: [[0, 0], [0.13, 0.78], [0.18, 1], [0.25, 0.74], [0.33, 1], [0.41, 0.74], [0.49, 1], [0.58, 0.74], [0.84, 0.74], [0.9, 1], [1, 0.7], [1.15, 0]], hy: [[0.5, 0], [0.6, 16], [0.95, 16], [1.1, 0]] },
+        nibble: { d: 1.75, low: [[0, 0], [0.15, 0.78], [0.21, 1], [0.29, 0.76], [0.6, 0.74], [0.66, 1], [0.74, 0.76], [0.82, 1], [0.9, 0.74], [1.2, 0.74], [1.26, 1], [1.36, 0.72], [1.55, 0]], hy: [[0.2, 0], [0.34, -20], [0.84, -20], [0.98, 14], [1.3, 14], [1.5, 0]] },
+        look: { d: 1.5, hy: [[0, 0], [0.09, -34], [0.55, -34], [0.64, 30], [1.15, 30], [1.24, 0]], hr: [[0.55, 0], [0.64, 12], [1.15, 12], [1.24, 0]] },
+        peep: { d: 1.3, up: [[0, 0], [0.1, 1], [0.24, 0.4], [0.34, 1], [0.48, 0.4], [0.72, 1], [0.95, 0]], hp: [[0, 0], [0.1, 18], [0.24, 4], [0.34, 18], [0.48, 4], [0.72, 20], [0.95, 0]], flap: [[0.68, 0], [0.76, 0.7], [0.96, 0]] },
+        hop: { d: 0.95, hop: [[0, 0], [0.14, 1], [0.27, 0], [0.33, 0], [0.45, 0.8], [0.57, 0]], flap: [[0.02, 0], [0.1, 1], [0.5, 1], [0.64, 0]], up: [[0, 0], [0.1, 0.7], [0.6, 0.5], [0.8, 0]] },
+        ruffle: { d: 0.9, shake: [[0, 0], [0.08, 1], [0.5, 1], [0.7, 0]], roll: [[0, 0], [0.2, 4], [0.4, -4], [0.6, 0]] },
+        rake: { d: 2, rake: [[0.2, 0], [0.5, 1], [0.8, 0]], low: [[0, 0], [0.18, 0.35], [1.1, 0.35], [1.3, 0.76], [1.36, 1], [1.44, 0.74], [1.5, 1], [1.6, 0.74], [1.8, 0]], back: [[1.05, 0], [1.12, 1.4], [1.28, 1.4], [1.35, 0]] },
+        nap: { d: 9, sit: [[0, 0], [0.3, 0.6], [0.45, 0.5], [0.8, 1], [8, 1], [8.35, 0]], roll: [[0.4, 0], [0.55, 7], [0.7, -7], [0.9, 0]], low: [[1.6, 0], [2.8, 0.24], [3.6, 0.17], [4.8, 0.27], [7.4, 0.26], [7.55, 0]], eyes: [[1.5, 0], [2.1, 0.92], [7.45, 0.92], [7.55, 0]], hy: [[7.6, 0], [7.7, -28], [8.1, -28], [8.2, 0]], shake: [[8.3, 0], [8.4, 0.8], [8.7, 0.8], [8.85, 0]] }
+      }
+    };
+    var PARTS = ['low', 'hy', 'hp', 'hr', 'up', 'sit', 'tip', 'hop', 'shake', 'flap', 'roll', 'eyes'];
+    /* One animal. Its score is a list of: a name (that clip), a number (stand so many seconds), [x, y] or [x, y, how fast] (walk there), { face: degrees }
+       (turn that way), { at: seconds } (wait until its score has come to that moment; the last of them is where it starts again). */
+    function Bird(kind, o) {
+      this.kind = kind; this.small = kind === 'chick'; this.K = this.small ? CHICK : HEN; this.o = o; this.k = o.k;
+      PARTS.concat('yaw', 'run', 'gait').forEach(function (k) { this[k] = 0; this['_' + k] = 0; }, this);
+      this.t = 0; this.clock = 0; this.n = 0; this.idle = 0; this.now = null; this.blinkAt = 1 + o.k % 1 * 3; this.scared = 0; this.ph = 1; this.land = 9; this.last = 1; this.put(o.at[0], o.at[1], o.yaw * D);
     }
-    Bird.prototype.put = function (x, y, yaw) { this.X = x / this.k; this.Z = y / this.k / GROUND; this.yaw = this.face = yaw; this.goal = null; this.feet = [1, -1].map(function (s) { var r = this.rest(s, 0, 0); return { x: r[0], z: r[1], yaw: yaw, up: 0, u: -1 }; }, this); };
+    Bird.prototype.put = function (x, y, yaw) { this.X = x / this.k; this.Z = y / this.k / GROUND; this.yaw = this.face = yaw; this.feet = [1, -1].map(function (s) { var r = this.rest(s, 0, 0, yaw); return { x: r[0], z: r[1], yaw: yaw, up: 0, pitch: 0, u: -1 }; }, this); };
     Bird.prototype.spot = function () { return [this.X * this.k, this.Z * this.k * GROUND]; };
     // Where a foot belongs under the body, so many units further along.
-    Bird.prototype.rest = function (s, dx, dz) { var l = this.K.leg, c = COS(this.yaw), n = SIN(this.yaw); return [this.X + dx + l[0] * c + s * l[2] * n, this.Z + dz - l[0] * n + s * l[2] * c]; };
+    Bird.prototype.rest = function (s, dx, dz, yaw) { var l = this.K.leg, c = COS(yaw), n = SIN(yaw); return [this.X + dx + l[0] * c + s * l[2] * n, this.Z + dz - l[0] * n + s * l[2] * c]; };
     Bird.prototype.near = function (a) { while (a - this.yaw > PI) a -= 2 * PI; while (a - this.yaw < -PI) a += 2 * PI; return a; };
-    // Is there room for me at this place of the scene? Side by side they need more of it than one behind the other.
-    Bird.prototype.room = function (x, y) { var me = this; return inYard(x, y) && !this.flock.some(function (b) { if (b === me) return false; var q = b.goal && !b.small ? [b.goal[0], b.goal[1]] : b.spot(), w = me.small ? b.small ? 15 : 34 : b.small ? 30 : 74; return Math.hypot((x - q[0]) / w, (y - q[1]) / (me.small ? 9 : b.small ? 15 : 30)) < 1; }); };
-    Bird.prototype.think = function () {
-      var me = this, small = this.small, p = this.plan, r = Math.random(), say = function (s, w) { p.push([s, w]); }, here = this.spot();
-      var look = function (n) { for (var i = 0; i < n; i++) say(any(0.7, 1.8), { hy: any(-50, 50) * D, hp: any(-5, 9) * D, hr: any(-8, 8) * D, up: any(0, 0.6) }); say(any(0.3, 0.7), { hy: 0, hp: 0, hr: 0, up: 0 }); };
-      var peck = function () { say(small ? 0.45 : 0.8, { side: 1 }); say(small ? 0.3 : 0.6, { low: 0.82, hy: any(-10, 10) * D, hp: 0, hr: 0, up: 0 }); for (var i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { say(small ? 0.13 : 0.2, { low: 1 }); say(any(0.16, small ? 0.3 : 0.5), { low: any(0.7, 0.84), hy: any(-12, 12) * D }); } say(small ? 0.35 : 0.7, { low: 0, hy: 0 }); };
-      var walk = function (far) { for (var i = 0; i < 30; i++) { var x = any(1262, 1502), y = any(437, 479), d = Math.hypot(x - here[0], (y - here[1]) * 2); if (d > far * (1 - i / 40) && me.room(x, y)) { say(0, { goal: [x, y], up: 0.1, hy: 0, hp: 0, hr: 0, low: 0 }); return true; } } return false; };
-      if (small) {
-        // Near their mother, or off to her: each has a place of its own around her.
-        var m = this.flock[this.o.mum], q = m.spot(), a = m.yaw + this.o.slot[0] * D, home = [q[0] + COS(a) * this.o.slot[1], q[1] - SIN(a) * this.o.slot[1] * 0.42];
-        home[1] = clamp(home[1], 438, 479); home[0] = clamp(home[0], 1266, 1498);
-        if (Math.hypot(home[0] - here[0], (home[1] - here[1]) * 2) > 30 && inYard(home[0], home[1])) { say(0, { goal: home, low: 0, hy: 0, up: 0 }); say(0.1, {}); return; }
-        if (r < 0.5) peck(); else if (r < 0.72) look(1); else walk(14);
-        say(any(0.3, 1), {}); return;
-      }
-      if (r < 0.55) { if (walk(60)) { if (Math.random() < 0.65) peck(); else say(0.8, { side: 1 }); } else look(1); } else if (r < 0.82) peck(); else look(1 + Math.floor(Math.random() * 2));
-      say(any(0.4, 1.5), {});
-    };
-    // She turns to where we see her from the side, or nearly, so that it is plain that she picks at the ground; and never with her beak in someone else's feathers. No such place, no pecking.
-    Bird.prototype.side = function () {
-      var me = this, p = this.spot(), c = COS(this.yaw) < 0 ? 1 : 0, n, best = null;
-      for (n = 0; n < 6 && best === null; n++) { var left = (n % 2 ? 1 - c : c), a = left ? any(186, 216) : any(-36, -6), t = [p[0] + COS(a * D) * 2.2 * this.k, p[1] - SIN(a * D) * 2.2 * this.k * GROUND]; if (!this.flock.some(function (b) { if (b === me) return false; var q = b.spot(); return Math.abs(t[0] - q[0]) < (b.small ? 16 : me.small ? 34 : 46) && Math.abs(t[1] - q[1]) < (b.small ? 7 : 20); })) best = a; }
-      if (best === null) { this.plan = [[any(0.5, 1), {}]]; return; }
-      this.face = this.near(best * D);
-    };
     Bird.prototype.live = function (dt) {
-      var w = this.to, small = this.small, K = this.K, me = this, k; this.t += dt;
-      // On the way: turn towards the place, round whoever stands there, and walk as fast as she is facing it.
-      var vx = 0, vz = 0, speed = 0;
-      if (this.goal) {
-        var p = this.spot(), gx = this.goal[0] - p[0], gy = (this.goal[1] - p[1]) / GROUND, d = Math.hypot(gx, gy), ax = gx / (d || 1), ay = gy / (d || 1);
-        this.flock.forEach(function (b) { if (b === me || b.small && !small) return; var q = b.spot(), x = p[0] - q[0], y = (p[1] - q[1]) / GROUND, e = Math.hypot(x, y) || 1, R = small ? b.small ? 16 : 40 : 78; if (e < R) { var f = (R - e) / R * 1.5; ax += x / e * f - y / e * f * 0.5; ay += y / e * f + x / e * f * 0.5; } });
-        if (d < (small ? 4 : 7) || (this.late += dt) > 9) { this.goal = null; this.wait = 0.15; } else { this.face = this.near(Math.atan2(-ay, ax)); var off = Math.abs(this.face - this.yaw); speed = this.o.pace * clamp(1.25 - off / 1.1, 0, 1) * clamp(d / (small ? 10 : 20), 0.35, 1); }
-      } else { this.wait -= dt; if (this.wait <= 0) { if (!this.plan.length) this.think(); var s = this.plan.shift(); this.wait = s[0]; for (k in s[1]) if (k === 'side') this.side(); else if (k === 'goal') { this.goal = s[1][k]; this.late = 0; } else w[k] = s[1][k]; } }
-      glide(this, 'run', speed, small ? 9 : 5.5, dt); glide(this, 'yaw', this.face, small ? 8 : 3.6, dt); vx = COS(this.yaw) * this.run; vz = -SIN(this.yaw) * this.run; this.X += vx * dt; this.Z += vz * dt;
-      glide(this, 'low', w.low, small ? 17 : w.low === 1 || w.low > 0.65 && this.low > 0.62 ? 15 : 6.5, dt); glide(this, 'hy', w.hy, small ? 16 : 10, dt); glide(this, 'hp', w.hp, 9, dt); glide(this, 'hr', w.hr, 8, dt); glide(this, 'up', w.up, 7, dt);
-      // The feet. T: how long one is in the air; ahead: how far in front of its place it comes down.
-      var T = small ? 0.13 : 0.24, air = this.feet[0].u >= 0 ? 0 : this.feet[1].u >= 0 ? 1 : -1, v = Math.abs(this.run);
-      if (air < 0) { var worst = -1, most = v > 0.15 ? K.stride * 0.42 : K.stride * 0.2; [1, -1].forEach(function (s2, i) { var f = me.feet[i], r = me.rest(s2, 0, 0), e = Math.hypot(r[0] - f.x, r[1] - f.z) + Math.abs(me.near(f.yaw) - me.yaw) * K.stride * 0.35 - (i === me.lastFoot ? K.stride * 0.12 : 0); if (e > most) { most = e; worst = i; } }); if (worst >= 0) { air = worst; var g = this.feet[air]; g.u = 0; g.fx = g.x; g.fz = g.z; g.fy = g.yaw; this.lastFoot = air; this.reach = Math.min(1, v / this.o.pace + 0.25); } }
-      if (air >= 0) {
-        var h = this.feet[air], lead = T * (1 - h.u) + (v > 0.1 ? K.stride / Math.max(v, this.o.pace * 0.5) * 0.52 : 0), to = this.rest(air ? -1 : 1, vx * lead, vz * lead); h.u = Math.min(1, h.u + dt / T); var e2 = soft(h.u);
-        h.x = mixv(h.fx, to[0], e2); h.z = mixv(h.fz, to[1], e2); h.yaw = mixv(this.near(h.fy), this.yaw, e2); h.up = SIN(PI * Math.pow(h.u, 0.85)) * K.lift * this.reach; this.phase = h.u; if (h.u >= 1) { h.u = -1; h.up = 0; }
+      var K = this.K, small = this.small, me = this, want = 0, off, c = null, q, back = 0; this.t += dt; this.clock += dt;
+      if (this.scared > 0) { this.scared -= dt; c = this.fright; c.t += dt; }
+      else {
+        if (!this.now) {
+          q = this.o.score[this.n]; this.n = (this.n + 1) % this.o.score.length;
+          this.now = typeof q === 'string' ? { clip: CLIPS[this.kind][q], t: 0 } : typeof q === 'number' ? { rest: q } : q.length ? { go: q } : q.face !== undefined ? { face: q.face * D } : { at: q.at, end: this.n === 0 };
+        }
+        q = this.now;
+        if (q.clip) { c = q; q.t += dt; if (q.t >= q.clip.d) this.now = null; }
+        else if (q.go) {
+          var gx = q.go[0] / this.k - this.X, gz = q.go[1] / this.k / GROUND - this.Z, d = Math.hypot(gx, gz), pace = this.o.pace * (q.go[2] || 1); if (d > 0.5) this.face = this.near(Math.atan2(-gz, gx)); off = Math.abs(this.face - this.yaw);
+          // She turns first, and then goes; and she slows down over the last step.
+          want = pace * clamp(1.5 - off / 0.6, 0, 1) * clamp(d / (small ? 1 : 1.3), 0.3, 1); if (d < (small ? 0.16 : 0.12) || d < 0.6 && gx * COS(this.yaw) - gz * SIN(this.yaw) < 0) this.now = null;
+        }
+        else if (q.face !== undefined) { this.face = this.near(q.face); if (Math.abs(this.face - this.yaw) < 0.05) this.now = null; }
+        else if (q.at !== undefined) {
+          // While it waits it still finds something to do, if there is time for that.
+          if (q.fill) { c = q.fill; c.t += dt; if (c.t >= c.clip.d) { q.fill = null; q.pause = 0.35 + 0.25 * (this.idle % 3); } }
+          else if (this.clock >= q.at) { if (q.end) { this.clock -= q.at; this.idle = 0; } this.now = null; }
+          else if ((q.pause = (q.pause === undefined ? 0.5 : q.pause) - dt) <= 0) { var some = CLIPS[this.kind][this.o.idle[this.idle++ % this.o.idle.length]]; if (this.clock + some.d + 0.2 < q.at) q.fill = { clip: some, t: 0 }; else q.pause = 0.3; }
+        }
+        else if ((q.rest -= dt) <= 0) this.now = null;
       }
-      glide(this, 'bob', air >= 0 ? (air ? -1 : 1) * SIN(PI * clamp(this.phase, 0, 1)) * this.reach : 0, 22, dt);
-      var sh = this.shakeAt !== undefined ? this.t - this.shakeAt : 9; this.flap = soft(sh / 0.12) * (1 - soft((sh - 0.5) / 0.3)); this.shiver = this.flap * SIN(this.t * 40);
-      if (this.t > this.blinkAt + 0.16) this.blinkAt = this.t + any(1.6, 5);
+      var K2 = c ? c.clip : null; for (var i = 0; i < PARTS.length; i++) { q = PARTS[i]; glide(this, q, K2 && K2[q] ? key(K2[q], c.t) : 0, small ? 42 : 34, dt); }
+      back = K2 && K2.back ? key(K2.back, c.t) : 0;
+      glide(this, 'run', want, small ? 16 : 11, dt); glide(this, 'yaw', this.face, small ? 12 : 5.6, dt); var v = this.run - back, vx = COS(this.yaw) * v, vz = -SIN(this.yaw) * v, going = Math.abs(v); this.X += vx * dt; this.Z += vz * dt;
+      glide(this, 'gait', clamp(this.run / this.o.pace, 0, 1), small ? 20 : 13, dt);
+      /* The feet. One after the other: lifted behind, swung ahead, put down half a step in front of its place, and there it stays, without sliding, until the body has gone past it.
+         beat: the time from one step to the next. On the spot they only step when she has turned too far for them. */
+      var beat = clamp(K.step / Math.max(going, 0.01), K.beat[0], K.beat[1]), feet = this.feet, air = feet[0].u >= 0 ? 0 : feet[1].u >= 0 ? 1 : -1, rk = null; this.land += dt;
+      if (K2 && K2.rake) K2.rake.forEach(function (r) { var u = (c.t - r[0]) / (small ? 0.28 : 0.44); if (u >= 0 && u < 1) rk = [r[1], u]; });
+      if (rk) {
+        var w = feet[rk[0]], s0 = rk[0] ? -1 : 1, base = this.rest(s0, 0, 0, this.yaw), f = key([[0, 0], [0.24, 0.5], [0.36, 0.56], [0.72, -0.75], [1, 0]], rk[1]) * K.step * 1.15; if (w.u >= 0) w.u = -1;
+        if (this.raked !== rk[0] || rk[1] < 0.05 && !(this.rakeU < 0.05)) { w.fx = w.x; w.fz = w.z; } this.raked = rk[0]; this.rakeU = rk[1]; var e0 = soft(rk[1] * 4);
+        w.x = mixv(w.fx, base[0] + COS(this.yaw) * f, e0); w.z = mixv(w.fz, base[1] - SIN(this.yaw) * f, e0); w.yaw = this.yaw; w.up = key([[0, 0], [0.2, 1], [0.38, 0.35], [0.72, 0.06], [0.84, 0.7], [1, 0]], rk[1]) * K.lift; w.pitch = key([[0, 0], [0.2, -0.8], [0.38, 0.35], [0.72, -0.5], [1, 0]], rk[1]); this.kick = key([[0, 0], [0.25, 1], [0.72, 0.8], [1, 0]], rk[1]) * s0; this.jolt = key([[0.3, 0], [0.6, 1], [1, 0]], rk[1]); air = -1;
+      } else {
+        this.kick = 0; this.jolt = 0; this.raked = -1;
+        if (air < 0) {
+          var miss = [0, 1].map(function (n) { var r = me.rest(n ? -1 : 1, 0, 0, me.yaw), g = feet[n]; return Math.hypot(r[0] - g.x, r[1] - g.z) + Math.abs(me.near(g.yaw) - me.yaw) * K.leg[2] * 0.8; }), worst = miss[0] > miss[1] ? 0 : 1;
+          if (going > 0.3 * this.o.pace) { if (this.land > beat * 0.14) air = 1 - this.last; } else if (miss[worst] > K.step * 0.24 && this.land > 0.04) air = worst;
+          if (air >= 0) { var g = feet[air]; g.u = 0; g.fx = g.x; g.fz = g.z; g.fy = g.yaw; this.last = air; this.ph = 0; this.big = clamp(0.35 + going / this.o.pace, 0, 1); }
+        }
+        if (air >= 0) {
+          var h = feet[air], T = going > 0.3 * this.o.pace ? beat * 0.86 : K.beat[1] * 0.62, lead = T * (1 - h.u) + (going > 0.3 * this.o.pace ? beat * 0.5 : 0), yaw = this.yaw + clamp(this._yaw * lead, -0.5, 0.5), to = this.rest(air ? -1 : 1, vx * lead, vz * lead, yaw); h.u = Math.min(1, h.u + dt / T);
+          var e = soft(h.u); h.x = mixv(h.fx, to[0], e); h.z = mixv(h.fz, to[1], e); h.yaw = mixv(this.near(h.fy), yaw, e); h.up = SIN(PI * Math.pow(h.u, 0.8)) * K.lift * this.big; h.pitch = key([[0, 0], [0.32, -0.95], [0.7, -0.3], [0.88, 0.25], [1, 0]], h.u) * this.big;
+          if (h.u >= 1) { h.u = -1; h.up = h.pitch = 0; this.land = 0; }
+        }
+        this.ph = Math.min(1, this.ph + dt / (going > 0.3 * this.o.pace ? beat : K.beat[1] * 0.62)); this.hold = going * beat;
+      }
+      if (this.t > this.blinkAt + 0.16) this.blinkAt = this.t + 1.7 + 3.1 * Math.abs(SIN(this.t * 7.3));
     };
     Bird.prototype.pose = function (out) {
-      var K = this.K, small = this.small, low = this.low, up = this.up, br = SIN((this.t + this.breath) * (small ? 5 : 2.6)), B = K.bend, m = [], pace = clamp(Math.abs(this.run) / this.o.pace, 0, 1), sway = this.bob;
-      var root = ry(this.yaw);
-      // Walking, the head goes ahead quickly and then waits, level, while the body comes after it.
-      var u = this.feet[0].u >= 0 || this.feet[1].u >= 0 ? this.phase : 1, nod = pace * (u < 0.45 ? mixv(-1, 1, soft(u / 0.45)) : mixv(1, -1, (u - 0.45) / 0.55)) * (small ? 5 : 8);
-      var body = chain(root, move(0, Math.abs(sway) * K.lift * 0.2 - low * 0.06, sway * K.leg[2] * -0.12), about(K.hip, chain(rz((-low * B[0] + up * 3 - pace * 3) * D), rx((sway * 3.5 + this.shiver * 4) * D), ry(sway * 2.5 * D), size(1 + 0.004 * br, 1 + 0.012 * br, 1 + 0.014 * br + this.flap * 0.04))));
-      m[BODY] = body; m[NECK] = mul(body, about(K.neck, chain(ry(this.hy * 0.32 - sway * 2.5 * D), rz((-low * B[1] + up * 7 - nod) * D)))); m[HEAD] = mul(m[NECK], about(K.head, chain(ry(this.hy * 0.68), rx(this.hr - sway * 3.5 * D), rz(this.hp - (low * B[2] + up * 6 - nod - pace * 3) * D))));
-      var b = this.t - this.blinkAt, shut = b > 0 && b < 0.16 ? 1 - 0.9 * SIN(PI * b / 0.16) : 1; m[EYES] = mul(m[HEAD], about([0, K.eye, 0], size(1, shut, 1)));
-      [1, -1].forEach(function (s) {
-        var f = this.flap, w = K.wing, i = s > 0 ? 0 : 1, q = this.feet[i]; m[WINGL + i] = mul(body, about([w[0], w[1], s * w[2]], chain(rx(-s * (f * (26 + 14 * SIN(this.t * 40)) + 1.2 * br + low * 4) * D), rz(-f * 6 * D))));
-        var foot = chain(move(q.x - this.X, q.up, q.z - this.Z), ry(q.yaw), rz(-q.up / K.lift * 0.5)); m[FOOTL + i] = foot;
+      var K = this.K, small = this.small, low = this.low, up = this.up, B = K.bend, m = [], g = this.gait, sit = this.sit, br = SIN(this.t * (small ? 5 : 2.6) * (1 - 0.3 * sit)), u = this.ph, side = this.last ? -1 : 1, mid = SIN(PI * u), shiver = this.shake * SIN(this.t * 46), beat = this.flap * SIN(this.t * (small ? 52 : 38));
+      /* Walking, a bird's head does not go along with its body: it waits in its place while the body comes after it, and then darts ahead. */
+      var far = 0.33 * (this.hold || 0), nod = g * (u < 0.34 ? mixv(-far, far, soft(u / 0.34)) : mixv(far, -far, (u - 0.34) / 0.66)) * (small ? 0.9 : 1.15);
+      var y = g * mid * K.lift * 0.2 - low * 0.06 - sit * K.down + this.hop * (small ? 0.5 : 0.2) + this.tip * 0.14 + this.jolt * 0.05, root = ry(this.yaw);
+      var body = chain(root, move(0, y, side * g * mid * K.leg[2] * 0.16 + this.kick * K.leg[2] * 0.14), about(K.hip, chain(rz((-low * B[0] + up * 3 - g * 4 + this.tip * 12 + this.jolt * 3) * D), rx((-side * g * mid * 3.5 + shiver * 4 - this.kick * 6 + this.roll) * D), ry((side * g * (u < 0.5 ? mixv(-1, 1, u * 2) : 1) * 2 + this.kick * 5) * D), size(1 + 0.004 * br, 1 + 0.012 * br - 0.05 * sit, 1 + 0.014 * br + this.shake * 0.06 + sit * 0.05))));
+      var ahead = (this.face - this.yaw) / D * 0.45 * g, hy = this.hy + clamp(ahead, -35, 35);
+      m[BODY] = body; m[NECK] = mul(body, chain(move(nod * 0.5, 0, 0), about(K.neck, chain(ry(hy * 0.32 * D), rz((-low * B[1] + up * 7 - nod * 9) * D))))); m[HEAD] = mul(m[NECK], chain(move(nod * 0.5, up * (small ? 0.03 : 0.12), 0), about(K.head, chain(ry(hy * 0.68 * D), rx((this.hr + shiver * 7 + side * g * mid * 2.5) * D), rz((this.hp - low * B[2] - up * 6 + nod * 9 + g * 4) * D)))));
+      var b = this.t - this.blinkAt, shut = Math.min(b > 0 && b < 0.16 ? 1 - 0.9 * SIN(PI * b / 0.16) : 1, 1 - this.eyes); m[EYES] = mul(m[HEAD], about([0, K.eye, 0], size(1, Math.max(0.08, shut), 1)));
+      [1, -1].forEach(function (s, i) {
+        var w = K.wing, q = this.feet[i]; m[WINGL + i] = mul(body, about([w[0], w[1], s * w[2]], chain(rx(-s * (this.flap * 46 + beat * 34 + this.shake * 9 + shiver * 5 + 1.2 * br + low * 4) * D), rz(-(this.flap * 8 + this.shake * 4) * D))));
+        var foot = chain(move(q.x - this.X, q.up + this.hop * (small ? 0.42 : 0.1), q.z - this.Z), ry(q.yaw), rz(q.pitch)); m[FOOTL + i] = foot;
         var h = mul(body, move(K.leg[0], K.leg[1], s * K.leg[2])), p = [foot[12], foot[13] + 0.05, foot[14]], d = [h[12] - p[0], h[13] - p[1], h[14] - p[2]];
         m[LEGL + i] = [1, 0, 0, 0, d[0], d[1], d[2], 0, 0, 0, 1, 0, p[0], p[1], p[2], 1];
       }, this);
-      m[TAIL] = mul(body, about(K.tail, chain(rz((low * 12 - up * 3 + 1.5 * br + Math.abs(sway) * 2) * D), ry((this.shiver * 10 - sway * 5) * D))));
+      m[TAIL] = mul(body, about(K.tail, chain(rz((low * 12 - up * 3 + 1.5 * br + g * mid * 4) * D), ry((shiver * 12 - side * g * mid * 5) * D))));
       for (var i = 0; i < BONES; i++) for (var j = 0; j < 16; j++) out[i * 16 + j] = m[i][j]; return out;
     };
 
     var VS = 'attribute vec3 p,n,c;attribute vec4 b;uniform mat4 B[11];uniform vec4 view;uniform vec4 at;uniform float line;varying vec3 vn,vc;void main(){mat4 M=B[int(b.x+.5)]*(1.-b.z)+B[int(b.y+.5)]*b.z;vec4 q=M*vec4(p,1.);vec3 m=normalize((M*vec4(n,0.)).xyz);float s=view.z,k=view.w;vec3 e=vec3(q.x,q.y*s+q.z*k*-1.,q.z*s+q.y*k);vec3 f=vec3(m.x,m.y*s-m.z*k,m.z*s+m.y*k);vn=f;vc=c;vec2 o=e.xy*at.z;if(line>0.){o+=normalize(f.xy+1e-5)*line*b.w;}gl_Position=vec4((at.x+o.x)*view.x-1.,(at.y+o.y)*view.y-1.,at.w-e.z*.018+(line>0.?.0035:0.),1.);}';
     var FS = 'precision mediump float;varying vec3 vn,vc;uniform vec4 ink;void main(){if(ink.a>0.){gl_FragColor=ink;return;}vec3 n=normalize(vn);float l=dot(n,normalize(vec3(-.38,.72,.58)));vec3 c=vc*(.80+.24*smoothstep(-.45,.75,l));c+=(1.-c)*.10*smoothstep(.62,1.,l);c*=1.-.12*pow(1.-clamp(n.z,0.,1.),2.);gl_FragColor=vec4(c,1.);}';
     var SVS = 'attribute vec2 p;uniform vec4 view;uniform vec4 at;varying vec2 u;void main(){u=p;gl_Position=vec4((at.x+p.x*at.z)*view.x-1.,(at.y+p.y*at.w)*view.y-1.,.98,1.);}', SFS = 'precision mediump float;varying vec2 u;uniform vec4 ink;void main(){float d=length(u);gl_FragColor=ink*smoothstep(1.,.55,d);}';
-    // at: the middle of its feet [x, y] in the scene; k: units of the scene for one unit of the model; slot: where a chick likes to be, seen from its mother [degrees, distance].
+    // at: the middle of its feet [x, y] in the scene; k: units of the scene for one unit of the model; pace: how fast it walks; score: see Bird.
     var YARD = [
-      { kind: 'hen', look: WHITE, at: [1452, 440], k: 15.2, yaw: 198, pace: 1.5, wait: 1.2 }, { kind: 'hen', look: BROWN, at: [1352, 452], k: 16.4, yaw: -20, pace: 1.5, wait: 0.5 },
-      { kind: 'chick', mum: 1, slot: [150, 52], at: [1318, 470], k: 14.2, yaw: 15, pace: 2.5, wait: 0.9 }, { kind: 'chick', mum: 1, slot: [215, 46], at: [1398, 470], k: 14.2, yaw: -25, pace: 2.6, wait: 1.5 }, { kind: 'chick', mum: 1, slot: [180, 84], at: [1428, 476], k: 14.2, yaw: 210, pace: 2.7, wait: 0.3 }];
-    var BOX = [1188, 346, 364, 148], MODELS = null, FLOCK = null, clock = 0;
+      // The white hen: takes her time, likes to sit in the sun by the hay.
+      { kind: 'hen', look: WHITE, at: [1440, 450], k: 15.2, yaw: 196, pace: 2.6, idle: ['peck'], score: [1.1, 'look', [1378, 462], 'peck', 0.5, 'worm', 0.4, 'listen', [1476, 449, 0.9], 0.3, 'rake', 'look', { face: 200 }, 0.4, 'sit', 0.6, [1404, 447], 'busy', 0.5, 'wings', 0.7, [1372, 466, 0.85], 'dig', 0.3, [1486, 462, 1.15], { face: 188 }, 'look', 'peck', 0.8, 'ruffle', [1440, 450, 0.9], { face: 196 }, 0.6, 'listen', 0.5, { at: 79 }] },
+      // The brown hen: always at work, and never far from her chicks.
+      { kind: 'hen', look: BROWN, at: [1240, 453], k: 16.4, yaw: -15, pace: 2.8, idle: ['peck', 'look'], score: [0.6, 'dig', 0.3, 'peck', { at: 8 }, [1124, 465], 'busy', 'rake', 0.4, 'listen', 'peck', { at: 25 }, [1068, 467, 0.9], 0.4, 'look', { face: 14 }, 'worm', 0.5, 'ruffle', { at: 39 }, [1206, 447, 1.1], 'rake', 'busy', 0.4, { at: 52 }, [1262, 467, 0.9], 'listen', 'dig', 'look', { at: 68 }, [1150, 456], 'peck', 'wings', 0.5, 'busy', { at: 83 }, [1240, 453], { face: -15 }, { at: 90 }] },
+      // Her chicks run where she goes, on the grass in front of her: the first keeps to the left, the second to the middle, and the third one likes to go and see the white hen.
+      { kind: 'chick', at: [1168, 512], k: 14.2, yaw: 12, pace: 3.9, idle: ['nibble', 'look', 'peck', 'ruffle', 'nibble', 'peep'], score: [0.4, 'peck', 0.5, 'look', [1186, 518, 0.7], 'nibble', { at: 8.6 }, [1046, 508], 0.3, 'hop', 'peck', [1056, 519, 0.6], { face: 20 }, 'rake', 0.5, 'peep', { at: 25.5 }, [1008, 506, 0.8], { face: -10 }, 'nibble', 0.4, 'ruffle', 0.6, [1040, 506, 0.7], 'peck', { at: 40.8 }, [1104, 510], 'look', 'peck', 0.3, [1122, 520, 0.7], 'nibble', { at: 53.5 }, [1170, 508], 0.4, 'nap', { at: 68.3 }, [1072, 514], 'hop', 'peck', 0.7, 'look', 'nibble', { at: 84.2 }, [1168, 512], { face: 12 }, { at: 90 }] },
+      { kind: 'chick', at: [1226, 520], k: 14.2, yaw: 190, pace: 4.2, idle: ['peck', 'peep', 'nibble', 'rake', 'look'], score: ['nibble', 0.7, 'hop', 0.4, 'peck', 'look', { at: 9.1 }, [1100, 518], 'peep', 0.5, 'peck', 'nibble', [1122, 508, 0.6], 'look', { at: 26 }, [1078, 516, 0.9], { face: 165 }, 'rake', 'peck', 0.6, 'hop', 0.5, { at: 40.3 }, [1176, 522], 'nibble', 0.3, 'peck', 'look', [1160, 509, 0.6], { at: 53 }, [1232, 518], 'peck', 0.4, 'rake', 'peep', 0.6, 'nibble', 'ruffle', { at: 68.8 }, [1134, 520], { face: 200 }, 0.5, 'peck', 'hop', 'nibble', { at: 83.7 }, [1226, 520], { face: 190 }, { at: 90 }] },
+      { kind: 'chick', at: [1296, 508], k: 14.2, yaw: -20, pace: 4.6, idle: ['look', 'nibble', 'hop', 'peck', 'nibble'], score: [0.9, 'look', 'peck', [1318, 516, 0.6], 'hop', { at: 6 }, [1444, 507], 0.4, 'peep', 'look', 0.5, 'nibble', [1462, 520, 0.6], 'rake', 'peck', 0.6, 'peep', 0.3, [1196, 512, 1.15], 'peck', 0.4, 'ruffle', { at: 26.6 }, [1138, 508], 'nibble', 0.5, 'look', 'peck', { at: 39.8 }, [1254, 512], 'hop', 'hop', 0.4, 'nibble', { at: 52.5 }, [1348, 520], 'rake', 'nibble', 0.5, [1366, 507, 0.7], 'peep', 'look', 'peck', { at: 69.4 }, [1200, 510, 1.1], 0.3, 'nibble', 'look', 'peck', { at: 83.2 }, [1296, 508], { face: -20 }, { at: 90 }] }];
+    var BOX = [956, 358, 590, 184], MODELS = null, FLOCK = null, clock = 0;
     function models() { return MODELS || (MODELS = { brown: henShape(BROWN), white: henShape(WHITE), chick: chickShape() }); }
     // canvas lies over BOX of the scene. alive() says whether it is still wanted, still() whether to hold for a moment (a menu is open, the tab is hidden).
     function start(canvas, opt) {
@@ -198,7 +239,7 @@
       var L = function (p, n) { return gl.getUniformLocation(p, n); }, U = { B: L(P, 'B[0]') || L(P, 'B'), view: L(P, 'view'), at: L(P, 'at'), line: L(P, 'line'), ink: L(P, 'ink') }, R = { view: L(Q, 'view'), at: L(Q, 'at'), ink: L(Q, 'ink') }, A = ['p', 'n', 'c', 'b'].map(function (n) { return gl.getAttribLocation(P, n); }), AP = gl.getAttribLocation(Q, 'p');
       var set = models(), mesh = {}; Object.keys(set).forEach(function (k) { var v = gl.createBuffer(), i = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(set[k].v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(set[k].i), gl.STATIC_DRAW); mesh[k] = { v: v, i: i, n: set[k].i.length }; });
       var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      var hatch = function () { var flock = []; YARD.forEach(function (o) { var b = new Bird(o.kind, o, flock); b.mesh = o.kind === 'chick' ? 'chick' : o.look === BROWN ? 'brown' : 'white'; b.ink = hex(o.kind === 'chick' ? '#a8650f' : o.look.line); flock.push(b); }); return flock; };
+      var hatch = function () { var flock = []; YARD.forEach(function (o) { var b = new Bird(o.kind, o); b.mesh = o.kind === 'chick' ? 'chick' : o.look === BROWN ? 'brown' : 'white'; b.ink = hex(o.kind === 'chick' ? '#a8650f' : o.look.line); flock.push(b); }); return flock; };
       // When the screen changes size a new canvas takes over, but they are the same birds, in the middle of whatever they were doing.
       var birds = opt.hand ? hatch() : FLOCK || (FLOCK = hatch()), bones = new Float32Array(BONES * 16), lost = false, first = true;
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; if (opt.lost) opt.lost(); });
@@ -227,7 +268,8 @@
       if (!opt.hand) requestAnimationFrame(tick);
       return { birds: birds, draw: draw, live: function (dt) { birds.forEach(function (b) { b.live(dt); }); } };
     }
-    // Something big has just happened: heads up, a flutter, and a look round before they go on.
-    function startle() { (FLOCK || []).forEach(function (b) { b.plan = [[any(0.7, 1.1), { hy: any(-40, 40) * D }], [any(0.5, 0.9), { hy: any(-30, 30) * D }], [0.6, { hy: 0, up: 0 }]]; b.wait = any(0.3, 0.5); b.goal = null; b.to.low = 0; b.to.up = 1; b.to.hy = 0; b.shakeAt = b.t + any(0, 0.15); }); }
-    return { start: start, startle: startle, box: BOX };
+    // Something big has just happened: heads up, a flutter, a look round, and then they go on where they were.
+    var FRIGHT = { d: 9, up: [[0, 0], [0.1, 1], [1.3, 1], [1.8, 0]], flap: [[0.02, 0], [0.12, 1], [0.6, 1], [0.8, 0]], hop: [[0, 0], [0.12, 0.8], [0.26, 0]], hy: [[0.75, 0], [0.86, 30], [1.2, 30], [1.32, -26], [1.7, -26], [1.85, 0]] };
+    function startle() { (FLOCK || []).forEach(function (b, i) { b.fright = { clip: FRIGHT, t: -0.06 * (i * 3 % 5) }; b.scared = 1.95 + 0.06 * i; }); }
+    return { start: start, startle: startle, box: BOX, models: models };
   })();
