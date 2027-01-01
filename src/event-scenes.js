@@ -3,7 +3,7 @@
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'yard'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'yard'], fair: ['scene-4', 'carousel', 'pony-a', 'pony-b', 'ride', 'riders', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -244,7 +244,7 @@
         for (q = 0; q < 34; q++) { a1 = R(0, 6.280); ca = R(0.350, 1.080) * R0; sa = R(1.300, 3); s2 += P('M0-' + f(sa * 2) + 'L' + f(sa * 0.500) + '-' + f(sa * 0.500) + 'L' + f(sa * 2) + ' 0L' + f(sa * 0.500) + ' ' + f(sa * 0.500) + 'L0 ' + f(sa * 2) + 'L-' + f(sa * 0.500) + ' ' + f(sa * 0.500) + 'L-' + f(sa * 2) + ' 0L-' + f(sa * 0.500) + '-' + f(sa * 0.500) + 'Z', q % 3 ? w[4] : '#fff8d8', 'transform="translate(' + f(Math.cos(a1) * ca) + ' ' + f(Math.sin(a1) * ca) + ')"'); }
         o += '<g class="xrocket" style="' + sty + '">' + at(w[0], w[1], 1, P('M-2.500 0Q0-7 2.500 0L1 46H-1Z', w[4]) + C(0, 0, 9, 'url(#frL)')) + '</g><g class="xflash" style="' + sty + '">' + C(w[0], w[1], R0 * 1.300, 'url(#frM)') + '</g><g class="xboom" style="' + sty + '">' + at(w[0], w[1], 1, s1) + '</g><g class="xglit" style="' + sty + '">' + at(w[0], w[1], 1, s2) + '</g>';
       });
-      o += P('M0 300Q400 250 840 290T1672 270V464H0Z', 'url(#frH)') + pic('scene-3', 0, 0, 1672, 573);
+      o += P('M0 300Q400 250 840 290T1672 270V464H0Z', 'url(#frH)') + pic('scene-4', 0, 0, 1672, 573);
       o += drift(436, 40, 1, 5, 230, 80);
       // Strings of lights: the wire hangs in a true curve between its hooks, and every bulb is the same, evenly spaced.
       var bulbs = [[], [], []], lamps = '', nth = 0;
@@ -296,8 +296,8 @@
           C(1, -29, 8.600, g.skin) + '<ellipse cx="6.500" cy="-29.500" rx="1.100" ry="1.600" fill="#2a1a22"/>' + line('M4-25Q6-23.300 8-25', '#9a3f3a', 1.200) + C(3.500, -26, 1.700, '#f08a7a', 'opacity=".5"') +
           (n ? P('M-8-30Q-8-39 1-39Q9-39 9.500-32Q0-34-8-30Z', '#3fb8c9') + P('M7-33.500Q14-34 15-31.500Q10-31 6-32Z', '#23849c') + P('M-8-30Q-5-31-4-26Q-7-24-7.500-27Z', g.hair) : P('M9-33Q6-39-1-38Q-9-37-8-27Q-6-23-4-24Q-4-30 0-33Q5-32 9-33Z', g.hair) + P('M-9-34L-13-38V-31Z', '#ffd64d'));
       };
-      // The carousel: poles, ponies going up and down, then its roof and platform.
-      o += box(1374, 300, 5, 108, 'url(#frP)') + box(1531, 300, 5, 108, 'url(#frP)') + '<g class="xbob">' + pic('pony-a', 1330, 328, 94, 74) + at(1370, 350, 1, rider(0)) + '</g><g class="xbob" style="animation-delay:-1.4s">' + pic('pony-b', 1488, 325, 94, 76) + at(1527, 349, 1, rider(1)) + '</g>' + pic('carousel', 1316, 208, 280, 230);
+      // The carousel, standing still: poles, ponies, then its roof and platform. The turning one (carousel.js) takes its place.
+      o += '<g class="xride" data-box="' + Carousel.box.join(' ') + '">' + box(1374, 300, 5, 108, 'url(#frP)') + box(1531, 300, 5, 108, 'url(#frP)') + pic('pony-a', 1330, 328, 94, 74) + at(1370, 350, 1, rider(0)) + pic('pony-b', 1488, 325, 94, 76) + at(1527, 349, 1, rider(1)) + pic('carousel', 1316, 208, 280, 230) + '</g>';
       o += '<g class="xflag">' + pic('flag', 243, 28, 95, 44) + '</g>';
       // Balloons on strings, each swaying in its own time, tied to a little weight.
       var toon = function (x, y, k, c, id) { return at(x, y, k, P('M0 31L-5 39H5Z', c[1]) + P('M0 33C-20 25-27 9-27-4C-27-21-15-33 0-33S27-21 27-4C27 9 20 25 0 33Z', c[0]) + P('M0 33C-20 25-27 9-27-4C-27-10-25-16-22-20C-20 4-6 20 19 19C14 26 7 30 0 33Z', c[1], 'opacity=".55"') + P('M5-26C15-24 21-16 21-7C17-12 11-17 3-19Z', '#fff', 'opacity=".62"') + C(20, -1, 2.200, '#fff', 'opacity=".6"')); };

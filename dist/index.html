@@ -387,9 +387,8 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .ptree{animation:ptree 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ptree{from{transform:skewX(.7deg)}to{transform:skewX(-1deg)}}
 .ptree.b{animation-name:ptreeb}@keyframes ptreeb{from{transform:skewX(1.6deg)}to{transform:skewX(-2.4deg) scaleY(1.015)}}
-/* The challenges' own scenes: turning sails and wheels, pecking hens, lens glints, a searchlight, somebody in a tunnel, carousel ponies, fireworks. */
+/* The challenges' own scenes: turning sails and wheels, pecking hens, lens glints, a searchlight, somebody in a tunnel, fireworks. */
 .xspin{animation:xspin 30s linear infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes xspin{to{transform:rotate(360deg)}}
-.xbob{animation:xbob 2.8s ease-in-out infinite alternate}@keyframes xbob{from{transform:translateY(calc(-8*var(--s,1)*1px))}to{transform:translateY(calc(5*var(--s,1)*1px))}}
 .xband{animation:xband 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes xband{from{transform:scaleY(.975)}to{transform:scaleY(1.03) skewX(1.5deg)}}
 /* The big wheel's cabins ride round and stay upright. */
 .xwheel{animation-duration:14s}
@@ -3489,16 +3488,20 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
       chords: [[45,57,61,64],[40,56,59,64],[42,57,61,66],[38,57,62,66],[45,61,64,69],[49,56,61,64],[38,57,62,66],[40,56,62,64]],
       melody: [[[0,76],[1,73],[2,76],[3,81]],[[0.5,80],[2,76]],[[0,78],[1.5,81],[3,85]],[[0.5,83],[2,81]],[[0,85],[1,83],[2,81],[3,76]],[[0.5,80],[2,85]],[[0,86],[1.5,83],[3,81]],[[0,80],[2,83]]],
       pent: [57,59,61,64,66,69,71,73,76,78,81] },
-    { id: 'harvest-road', trim: 1.89, name: 'Harvest Road', mood: 'Autumn hills: a mellow clarinet, an old piano, a double bass and a soft horn, as the leaves come down', bpm: 86, beats: 4, style: 'leaves', form: 'IAABA', with: ['clar', 'kawai', 'upright', 'horn'],
-      chords: [[39,58,62,67],[38,57,60,65],[36,58,63,67],[41,58,63,67],[34,57,62,65],[43,58,62,65],[36,58,63,67],[34,58,62,67]], melody: [[[0.5,77],[1,79],[1.5,77],[2,74]],[[0,72],[1.5,69],[2,72]],[[0.5,75],[1,77],[1.5,75],[2,72]],[[0,70],[1.5,69],[2,67]],[[0.5,69],[1,72],[1.5,74],[2,77]],[[0,74],[1.5,70],[2,67]],[[0.5,67],[1,70],[1.5,72],[2,75],[3.5,69]],[[0,70]]],
+    { id: 'golden-hour', trim: 0.48, name: 'Golden Hour', mood: 'Autumn hills: a slow, graceful waltz for an old piano, a cello, soft strings and a harp, as the leaves come down', bpm: 92, beats: 3, style: 'golden', form: 'IABCO', with: ['golden'],
+      chords: [[41,53,57,60,67],[40,53,57,60,64],[38,53,57,60,65],[36,53,57,60,62],[34,53,57,62,65],[33,53,57,60,65],[43,53,58,62,65],[36,52,58,60,64],[41,53,57,60,67],[40,55,57,61,64],[38,53,57,62,65],[35,53,55,59,62],[34,53,57,62,65],[33,52,55,60,64],[36,53,58,62,65],[41,53,57,60,62]], melody: [[[0,72],[2,74]],[[0,76],[2,77]],[[0,81],[2,79],[2.5,77]],[[0,76],[1,74]],[[0,77],[2,74]],[[0,72],[2,69]],[[0,70],[1.5,72],[2,74]],[[0,67]],[[0,72],[2,74]],[[0,76],[2,79]],[[0,77],[1,81]],[[0,79],[1,77],[2,74]],[[0,74],[1.5,76],[2,77]],[[0,76],[1,72]],[[0,70],[1,74],[2,76]],[[0,77]]],
       parts: {
-        I: { chords: [[39,58,62,67],[38,57,60,65],[36,58,63,67],[41,57,63,67]],
-          melody: [[],[],[],[]] },
-        A: { chords: [[39,58,62,67],[38,57,60,65],[36,58,63,67],[41,58,63,67],[34,57,62,65],[43,58,62,65],[36,58,63,67],[34,58,62,67]], second: [null, null, null, [41,57,63,67], null, null, [41,57,63,65], null],
-          melody: [[[0.5,77],[1,79],[1.5,77],[2,74]],[[0,72],[1.5,69],[2,72]],[[0.5,75],[1,77],[1.5,75],[2,72]],[[0,70],[1.5,69],[2,67]],[[0.5,69],[1,72],[1.5,74],[2,77]],[[0,74],[1.5,70],[2,67]],[[0.5,67],[1,70],[1.5,72],[2,75],[3.5,69]],[[0,70]]] },
-        B: { chords: [[43,58,62,65],[36,58,62,64],[41,57,60,64],[34,57,62,65],[39,58,60,67],[45,55,61,64],[38,57,60,65],[41,58,63,67]],
-          melody: [[[0,74],[1.5,72],[2,70]],[[0,72],[1.5,70],[2,76]],[[0,69],[1,72],[2,76]],[[0,74],[2,69]],[[0,70],[1.5,72],[2,75]],[[0,73],[2,76]],[[0,77],[1.5,74],[2,69]],[[0,70],[1,72],[2,75],[3,77]]] } },
-      pent: [58,60,62,65,67,70,72,74,77,79,82] },
+        I: { chords: [[41,53,57,60,67],[41,53,58,61,65],[41,53,57,60,67],[36,53,58,60,65]],
+          melody: [[[1,79],[2,76]],[],[[1,79],[2,77]],[[1.5,67],[2,69],[2.5,70]]] },
+        A: { chords: [[41,53,57,60,67],[40,53,57,60,64],[38,53,57,60,65],[36,53,57,60,62],[34,53,57,62,65],[33,53,57,60,65],[43,53,58,62,65],[36,52,58,60,64],[41,53,57,60,67],[40,55,57,61,64],[38,53,57,62,65],[35,53,55,59,62],[34,53,57,62,65],[33,52,55,60,64],[36,53,58,62,65],[41,53,57,60,62]],
+          melody: [[[0,72],[2,74]],[[0,76],[2,77]],[[0,81],[2,79],[2.5,77]],[[0,76],[1,74]],[[0,77],[2,74]],[[0,72],[2,69]],[[0,70],[1.5,72],[2,74]],[[0,67]],[[0,72],[2,74]],[[0,76],[2,79]],[[0,77],[1,81]],[[0,79],[1,77],[2,74]],[[0,74],[1.5,76],[2,77]],[[0,76],[1,72]],[[0,70],[1,74],[2,76]],[[0,77]]] },
+        B: { chords: [[38,53,57,62,65],[36,52,57,60,64],[34,53,57,62,65],[33,53,57,60,65],[43,53,58,62,65],[41,53,57,62,65],[40,55,58,62,64],[33,55,57,61,64],[38,53,57,62,65],[36,52,57,60,64],[34,53,57,62,65],[33,53,57,60,65],[43,53,58,62,65],[34,55,58,61,65],[36,53,57,60,65],[36,52,58,60,64]],
+          melody: [[[0,69],[2,65]],[[0,64],[2,60]],[[0,62],[1,65],[2,69]],[[0,65]],[[0,67],[2,70]],[[0,69],[2,65]],[[0,67],[1,70],[2,74]],[[0,73],[2,69]],[[0,74],[2,72]],[[0,72],[1,69]],[[0,70],[1,74],[2,77]],[[0,76],[1,72]],[[0,70],[2,74]],[[0,73],[2,70]],[[0,72]],[[0,74],[1,72],[2,70]]] },
+        C: { chords: [[41,53,57,60,67],[40,53,57,60,64],[38,53,57,60,65],[36,53,57,60,62],[34,53,57,62,65],[33,53,57,60,65],[43,53,58,62,65],[36,52,58,60,64],[41,53,57,60,67],[40,55,57,61,64],[38,53,57,62,65],[35,53,55,59,62],[34,53,57,62,65],[33,52,55,60,64],[36,53,58,62,65],[41,53,57,60,62]],
+          melody: [[[0,72],[2,74]],[[0,76],[2,77]],[[0,81],[2,79],[2.5,77]],[[0,76],[1,74]],[[0,77],[2,74]],[[0,72],[2,69]],[[0,70],[1.5,72],[2,74]],[[0,67]],[[0,72],[2,74]],[[0,76],[2,79]],[[0,77],[1,81]],[[0,79],[1,77],[2,74]],[[0,74],[1.5,76],[2,77]],[[0,76],[1,72]],[[0,70],[1,74],[2,76]],[[0,77]]] },
+        O: { chords: [[41,53,57,60,67],[41,53,58,61,65],[41,53,57,60,67],[41,53,57,60,67]],
+          melody: [[[1,79],[2,77]],[[1,77],[2,73]],[[1,72],[2,69]],[]] } },
+      pent: [53,55,57,60,62,65,67,69,72,74,77] },
     { id: 'kick-off', trim: 0.60, name: 'Kick-Off', mood: 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along', bpm: 104, beats: 4, style: 'match', form: 'AABA', with: ['tpt', 'alto', 'tenor', 'bone', 'sousa', 'rockkit', 'fans'],
       chords: [[48,60,64,67],[45,60,64,69],[38,57,62,65],[43,59,62,67],[48,60,64,67],[45,60,64,69],[43,59,62,65],[48,60,64,67]], melody: [[[0,67],[0.5,72],[1,72],[1.5,74],[2,76]],[[0,76],[0.5,74],[1,72],[2,69]],[[0,74],[0.5,74],[1,77],[1.5,76],[2,74]],[[0,71],[1,74],[2,79]],[[0,79],[1,76],[1.5,77],[2,79]],[[0,81],[1,79],[2,76]],[[0,77],[0.5,76],[1,74],[1.5,72],[2,71],[3,74]],[[0,72]]],
       parts: {
@@ -3657,7 +3660,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
   /* ---------- Real instruments ---------- */
   // Recorded notes, packed by tools/sounds/bank.py: one file for each instrument in snd/, many short MP3s one after the other, as [note, bytes].
   // Sources and licences: snd/licenses.txt.
-  var BANK = { timpani: [[36,10800],[40,10800],[44,10800],[48,10800],[52,10800]], kit: [['bass',5832],['snare',2376],['rim',1512],['tamb',2376],['shaker',1080],['hat',1296],['wood',1728],['clave',1944],['triangle',7776],['cymbal',11232],['clap',1944]], fans: [['hey',8352],['hey2',8352],['whoa',22176],['whoa2',20736],['yeah',21600],['cheer',37440],['goal',42336],['claps',4032],['claps2',4032]], piano: [[36,31752],[44,31752],[52,31752],[60,31752],[64,25704],[68,25704],[72,25704],[76,25704],[80,25704],[84,25704]], guitar: [[40,12528],[44,12528],[48,12528],[52,12528],[56,12528],[60,12528],[64,12528],[68,12528],[72,12528],[76,12528],[80,12528]], bass: [[28,9504],[32,9504],[36,9504],[40,9504],[44,9504],[48,9504],[52,9504]], clarinet: [[56,18576],[60,18576],[64,18576],[68,18576],[72,18576],[76,18576],[80,18576],[84,18576]], cello: [[40,28080],[47.04,28080],[53.01,28080],[60.02,28080],[64,28080],[71.01,28080]], whistle: [[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], accordion: [[56,13824],[60,13824],[64,13824],[68,13824],[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], glock: [[76,11232],[80,11232],[84,11232],[88,11232],[92,11232],[96,11232],[100,11232]], tuba: [[34,7776],[40.99,7776],[46.04,7776],[49.91,7776]], harmonica: [[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,14904]], nylon: [[40.02,16632],[43.11,16632],[47.1,16632],[50.07,16632],[53.05,16632],[57.1,16632],[60.08,16632],[64,16632],[67.04,16632],[71.14,13860],[74.11,9324],[76.99,11340],[81.09,11844],[84.07,6804]], upright: [[27,12600],[30,12600],[32.92,12600],[35.91,12600],[39.04,12600],[42.01,12600],[44.9,12600],[48.03,12600],[50.9,12600]], kawai: [[35.9,21672],[41.93,21672],[48.01,21672],[53.94,21672],[59.97,21672],[62.96,21672],[68.99,14616],[72.02,18900],[75.04,18900],[81.02,11088],[83.98,15120]], flute: [[63.99,25632],[68.99,25632],[72.01,25632],[76,25632],[81,25632],[84,25632]], folkharp: [[48.05,12852],[52.07,12852],[56.05,12852],[59.99,12852],[64.04,12852],[68.06,12852],[71.97,10332],[75.93,10332],[80.03,10332],[84.03,10332]], tpt: [[53.03,14616],[56.97,14616],[59.84,14616],[63,14616],[67.05,14616],[69.96,14616],[73.98,14616],[76.88,14616],[80.99,14616]], alto: [[49.01,14616],[53,14616],[56.99,14616],[61,14616],[65,14616],[68.99,14616],[72.99,14616],[76.99,14616]], tenor: [[48.01,13860],[52,13860],[56,13860],[60,13860],[64,13860],[68,13860],[72,13860],[75.99,13860]], bone: [[41.01,13104],[45.98,13104],[50,13104],[53,13104],[60,13104],[63,13104]], sousa: [[28.89,8316],[31.97,8316],[35.03,8316],[38.04,8316],[41.06,8316],[44.02,8316],[47.01,8316]], jazzbox: [[39.99,16632],[45.28,16632],[50.04,16632],[55.02,16632],[59.02,16632],[63.99,14616],[71.01,14616],[77.03,14616]], rockkit: [['kick',4320],['snare',4032],['snare2',4032],['ghost',2592],['hat',2016],['hat2',2016],['open',6336],['ride',10368],['bell',10368],['crash',14976],['tom1',5472],['tom2',7200],['stick',2304]], searchlight: [['A1',307617],['A2',307617],['B',307617],['A3',307617]], clar: [[50.03,19404],[53.01,19404],[58.01,19404],[62.04,19404],[65.05,19404],[70.03,19404],[74.04,19404],[77.01,19404],[81.99,19404]], horn: [[50.18,23688],[52.94,23688],[56.94,23688],[59.92,23688]] };
+  var BANK = { timpani: [[36,10800],[40,10800],[44,10800],[48,10800],[52,10800]], kit: [['bass',5832],['snare',2376],['rim',1512],['tamb',2376],['shaker',1080],['hat',1296],['wood',1728],['clave',1944],['triangle',7776],['cymbal',11232],['clap',1944]], fans: [['hey',8352],['hey2',8352],['whoa',22176],['whoa2',20736],['yeah',21600],['cheer',37440],['goal',42336],['claps',4032],['claps2',4032]], piano: [[36,31752],[44,31752],[52,31752],[60,31752],[64,25704],[68,25704],[72,25704],[76,25704],[80,25704],[84,25704]], guitar: [[40,12528],[44,12528],[48,12528],[52,12528],[56,12528],[60,12528],[64,12528],[68,12528],[72,12528],[76,12528],[80,12528]], bass: [[28,9504],[32,9504],[36,9504],[40,9504],[44,9504],[48,9504],[52,9504]], clarinet: [[56,18576],[60,18576],[64,18576],[68,18576],[72,18576],[76,18576],[80,18576],[84,18576]], cello: [[40,28080],[47.04,28080],[53.01,28080],[60.02,28080],[64,28080],[71.01,28080]], whistle: [[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], accordion: [[56,13824],[60,13824],[64,13824],[68,13824],[72,13824],[76,13824],[80,13824],[84,13824],[88,13824]], glock: [[76,11232],[80,11232],[84,11232],[88,11232],[92,11232],[96,11232],[100,11232]], tuba: [[34,7776],[40.99,7776],[46.04,7776],[49.91,7776]], harmonica: [[60,14904],[64,14904],[68,14904],[72,14904],[76,14904],[80,14904],[84,14904]], nylon: [[40.02,16632],[43.11,16632],[47.1,16632],[50.07,16632],[53.05,16632],[57.1,16632],[60.08,16632],[64,16632],[67.04,16632],[71.14,13860],[74.11,9324],[76.99,11340],[81.09,11844],[84.07,6804]], upright: [[27,12600],[30,12600],[32.92,12600],[35.91,12600],[39.04,12600],[42.01,12600],[44.9,12600],[48.03,12600],[50.9,12600]], flute: [[63.99,25632],[68.99,25632],[72.01,25632],[76,25632],[81,25632],[84,25632]], folkharp: [[48.05,12852],[52.07,12852],[56.05,12852],[59.99,12852],[64.04,12852],[68.06,12852],[71.97,10332],[75.93,10332],[80.03,10332],[84.03,10332]], tpt: [[53.03,14616],[56.97,14616],[59.84,14616],[63,14616],[67.05,14616],[69.96,14616],[73.98,14616],[76.88,14616],[80.99,14616]], alto: [[49.01,14616],[53,14616],[56.99,14616],[61,14616],[65,14616],[68.99,14616],[72.99,14616],[76.99,14616]], tenor: [[48.01,13860],[52,13860],[56,13860],[60,13860],[64,13860],[68,13860],[72,13860],[75.99,13860]], bone: [[41.01,13104],[45.98,13104],[50,13104],[53,13104],[60,13104],[63,13104]], sousa: [[28.89,8316],[31.97,8316],[35.03,8316],[38.04,8316],[41.06,8316],[44.02,8316],[47.01,8316]], jazzbox: [[39.99,16632],[45.28,16632],[50.04,16632],[55.02,16632],[59.02,16632],[63.99,14616],[71.01,14616],[77.03,14616]], rockkit: [['kick',4320],['snare',4032],['snare2',4032],['ghost',2592],['hat',2016],['hat2',2016],['open',6336],['ride',10368],['bell',10368],['crash',14976],['tom1',5472],['tom2',7200],['stick',2304]], searchlight: [['A1',307617],['A2',307617],['B',307617],['A3',307617]], golden: [['I',114102],['A',442513],['B',442513],['C',442513],['O',166399]] };
   var banks = {};   // name: { notes: [[note, AudioBuffer]] } once it is ready, or { failed } when it could not be had
   function fetchBank(ctx, name) {
     var b = banks[name]; if (b) return b.wait;
@@ -3777,36 +3780,11 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
       [[0.5, 2], [1, 3], [1.5, 1], [1.75, 2], [2.5, 3], [3, 2], [3.5, 3]].forEach(function (p) { voice(ctx, dest, hz(chord[p[1]]), t + p[0] * beat, 0.05, 0.95, 0.004, GUITAR); });
       if (melody) melody.forEach(function (n) { vibe(ctx, dest, hz(n[1]), t + n[0] * beat, 0.085, beat * 2.4); });
     },
-    leaves: function (ctx, dest, th, chord, melody, t, beat, len, S) {
-      // The last warm afternoon, and the leaves come down: the harmony goes down with them, step by step. A clarinet has the tune, low and woody; an old
-      // piano and a double bass stroll along with a light swing. When the tune comes round again a soft horn walks beside it, and in the middle the piano
-      // sings by itself. No drums, no cymbals: nobody here is in a hurry.
-      var D = room(ctx, dest, 0.36), H = human(S.bar + 17, 0.01), sw = function (b) { return t + (b % 1 === 0.5 ? b + 0.13 : b) * beat; }, two = S.second && S.second.length ? S.second : null;
-      var key = function (m, b, vol) { play(ctx, D, 'kawai', m, sw(b) + H.t(), vol * H.v(), 0, { pan: 0.18, cut: 3400 }); }, bass = function (m, b, vol, beats) { play(ctx, D, 'upright', m, sw(b) + H.t() * 0.6, vol * H.v(), beats * beat, { r: 0.22 }); };
-      // The clarinet breathes between its phrases and leans a little into the long notes.
-      var blow = function (name, m, b, beats, vol, o) { var d = beats * beat; play(ctx, D, name, m, sw(b) + H.t() * 0.7, vol * (0.96 + 0.04 * H.v()), d, Object.assign({ a: d > 0.5 ? 0.075 : 0.05, r: 0.16, swell: d > 0.9 ? 0.16 : 0, vib: d > 1.1 ? 5 : 0, rate: 4.4, pan: -0.06 }, o || {})); };
-      // A soft chord under the fingers, never all at once.
-      var press = function (c, b, vol) { c.slice(1).forEach(function (m, i) { play(ctx, D, 'kawai', m, sw(b) + i * 0.014 + H.t(), vol * (i === 2 ? 1.1 : 1) * H.v(), 0, { pan: 0.18, cut: 2600 }); }); };
-      if (S.last) { bass(34, 0, 0.13, 3.6); [58, 62, 65, 67].forEach(function (m, i) { key(m, i * 0.22, 0.1); }); blow('clar', 70, 0, 3.4, 0.15, { r: 0.7 }); blow('horn', 53, 0, 3.2, 0.06, { a: 0.3, r: 0.7, pan: 0.3 }); [[2, 77, 0.07], [2.5, 74, 0.06], [3, 79, 0.06]].forEach(function (q) { key(q[1], q[0], q[2]); }); return; }
-      var A = S.part === 'A', B = S.part === 'B', end = S.k === S.of - 1, R = chord[0], fifth = R + (R > 40 ? -5 : 7), late2 = A && S.again;
-      // Two easy steps for each bar in the bass, and now and then a little one on the way to the next chord.
-      bass(R, 0, 0.125, two ? 1.8 : 1.9); bass(two ? two[0] : fifth, 2, 0.1, 1.7); if (S.k % 2 && !two) bass(S.next[0] + (S.next[0] > R ? -1 : 1), 3.5, 0.07, 0.45);
-      if (S.part === 'I') { press(chord, 0, 0.1); [[1.5, chord[2] + 12, 0.07], [2, chord[3] + 12, 0.085], [3, chord[1] + 12, 0.065]].forEach(function (q) { key(q[1], q[0], q[2]); }); return; }
-      var L = lengths(melody, 4, 2.4);
-      if (B) {
-        // The piano has the tune now, with a low note here and there; the horn only holds the harmony.
-        press(chord, S.k % 2 ? 0.5 : 0, 0.07); press(chord, 2.5, 0.065); melody.forEach(function (n, i) { key(n[1], n[0], 0.2 * (n[0] % 1 ? 0.8 : 1)); if (i === 0) key(chord.slice(1).map(function (m) { while (m > n[1] - 3) m -= 12; while (m <= n[1] - 15) m += 12; return m; }).sort(function (a, b) { return b - a; })[0], n[0], 0.075); });
-        blow('horn', chord[1], 0, 3.7, 0.055, { a: 0.35, r: 0.4, pan: 0.32, vib: 0 }); if (S.k === 3) [[2.5, 65], [3, 67], [3.5, 69]].forEach(function (q, i) { blow('clar', q[1], q[0], i > 1 ? 0.5 : 0.45, 0.085); }); return;
-      }
-      if (two) { press(chord, 0, 0.085); press(two, 2, 0.085); } else if (S.k % 2) { press(chord, 0, 0.085); press(chord, 2.5, 0.08); } else { press(chord, 0.5, 0.085); if (!end) press(chord, 3, 0.08); }
-      melody.forEach(function (n, i) { blow('clar', n[1] - 12, n[0], L[i] * (i === melody.length - 1 ? 0.88 : 1.01), 0.165 * (n[0] % 1 ? 0.96 : 1)); });
-      // Where the clarinet takes a breath, two or three leaves fall from the top of the piano.
-      if (S.k % 4 === 3 && !end) [[2.5, 79], [3, 77], [3.5, 74]].forEach(function (q, i) { key(q[1], q[0], 0.07 - i * 0.008); }); if (end) [[1.5, 74], [2, 72], [2.5, 69], [3, 67]].forEach(function (q, i) { key(q[1], q[0], 0.085 - i * 0.008); });
-      // The second time the piano sometimes answers from above.
-      if (late2 && S.k % 4 === 1) [[3, chord[2] + 12, 0.055], [3.5, chord[3] + 12, 0.05]].forEach(function (q) { key(q[1], q[0], q[2]); });
-      if (late2) blow('horn', under(melody[0][1], chord) - 12, 0, two ? 1.8 : 3.6, 0.075, { a: 0.3, r: 0.4, pan: 0.32, vib: 0 });
+    golden: function (ctx, dest, th, chord, melody, t, beat, len, S) {
+      // The last warm hour of the day, and nobody is in a hurry. All of it is on tape, one piece for each part (tools/sounds/autumn_song.py plays and mixes it): an old
+      // upright piano has the tune first, then a cello sings, and then the strings take the tune up while a harp runs along. It is as loud at the end as at the start.
+      tape(ctx, dest, 'golden', S.part, S.k, S.of, len, t, 0.9);
     },
-
     sneak: function (ctx, dest, th, chord, melody, t, beat, len, S) {
       // A night shift: a heavy band that is in no hurry. The band itself is on tape (tools/sounds/searchlight.py plays and mixes it: a drum kit under several
       // microphones, a wall of two guitars, bass, lead guitars and a tenor sax), one piece for each part. In between, everything stops, and something moves in the dark.
@@ -3928,7 +3906,6 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
     'frozen-lake': [0,-1,0,-1,0,-1.5,-1,-0.5,2.5,2,2,1.5,2,1.5,1.5,1.5,0,-1,0,-1,0,-1.5,-1,-2],
     'cherry-brook': [1,-0.5,0,-0.5,0.5,0,0,1.5,0.5,-0.5,0,-1,0,0,-0.5,0.5,-0.5,1.5,0,2,1,0,0,3,0,-1,-0.5,-1,0.5,0,-0.5,-1],
     'sea-breeze': [-1,0.5,-1,0,-1.5,0,-0.5,0.5,2.5,2,2,2,2,1.5,2,2.5,-1.5,0.5,-0.5,0.5,-2,0,-0.5,-2.5],
-    'harvest-road': [4.5,2,4.5,2,0.5,-1.5,0,-0.5,-0.5,-0.5,0.5,0,0.5,-2,0,-1,-1,-0.5,0,-0.5,1.5,1,1,1,1,1.5,0,0.5,0,-2,0,-0.5,-0.5,-1,0.5,1],
     'kick-off': [1.5,1,1,-3,1,1,1,-1,0.5,2.5,1.5,-2.5,1,1,1.5,-2.5,1,0,2.5,1,0,-2.5,2,-2.5,2,1.5,2.5,-2.5,1,1.5,2,-4],
     'barnyard-hop': [-0.5,0.5,0,-0.5,-0.5,0,0.5,0,-0.5,0.5,0,-0.5,-0.5,0,0.5,0,1,0,0.5,0,0.5,0,0,-0.5,-0.5,0.5,0,-0.5,-0.5,0,0.5,-0.5],
     'searchlight': [3.5,3.5,4,1,-1.5,-1,0.5,-0.5,-1,0,-0.5,-1.5,-1,-1,-0.5,-0.5,-0.5,-0.5,0,-1.5,4,3.5,4,3.5,2.5,4,3.5,1,-1,-0.5,-0.5,-1.5,-1,-0.5,-1,-2,3.5,3.5,4,1,-2.5,-1,-0.5,-0.5,-2.5,-0.5,-1,-4],
@@ -6368,8 +6345,8 @@ window.UnwindI18n = (function () {
     'Spring. Flowers block arrows. After each launch, a bee carries one flower away.': 'Primavera. As flores bloqueiam as setas. Depois de cada lançamento, uma abelha leva uma flor.', 'A flower blocks the way': 'Uma flor bloqueia o caminho', 'After a launch, a bee takes it': 'Depois de um lançamento, uma abelha leva-a',
     'Autumn. Wind can spin an arrow around its tail when there is room, which can change everything.': 'Outono. O vento pode rodar uma seta à volta da cauda quando há espaço, e isso pode mudar tudo.', 'This arrow is blocked': 'Esta seta está bloqueada', 'A launch can bring a gust that spins an arrow': 'Um lançamento pode trazer uma rajada que roda uma seta', 'Now it has a new way out': 'Agora tem uma nova saída',
     // Who hides in the backgrounds, and the newer songs
-    'New on the Coast!': 'Alguém novo na Costa!', 'Tap to send them out fishing': 'Toca para o pores a pescar', 'Out on the water now': 'Já está na água', 'One flower in Spring is not like the others.': 'Uma das flores da Primavera não é como as outras.', 'Clear 15 levels.': 'Completa 15 níveis.', 'Somebody is peeking out of the bushes in Autumn.': 'Alguém espreita dos arbustos no Outono.', 'Clear a Moonlight\u2019s Shine challenge.': 'Completa um desafio Brilho do Luar.', 'He wants to see the old captain\u2019s whale. Call her 3 times.': 'Quer ver a baleia do velho capitão. Chama-a 3 vezes.', 'Clear 3 Golden ticket challenges.': 'Completa 3 desafios Bilhete dourado.', 'Finish 10 levels perfectly.': 'Termina 10 níveis na perfeição.', 'Look closely at the snow in Winter.': 'Olha bem para a neve no Inverno.', 'One star over the Coast will not stay still.': 'Uma estrela sobre a Costa não fica quieta.', 'Frozen Lake': 'Lago Gelado', 'Cherry Brook': 'Ribeiro das Cerejeiras', 'Sea Breeze': 'Brisa do Mar', 'Harvest Road': 'Estrada das Colheitas', 'Kick-Off': 'Pontapé de Saída', 'Barnyard Hop': 'Baile no Celeiro', 'Searchlight': 'Holofote', 'Carousel': 'Carrossel', 'Winter lake: a slow skating waltz on harp and celesta': 'Lago de inverno: uma valsa lenta de patinagem, com harpa e celesta', 'Spring stream: rippling harp and a soft flute': 'Ribeiro de primavera: harpa a correr e uma flauta suave', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada e vibrafone', 'Autumn hills: a folk guitar and an old fiddle': 'Colinas de outono: guitarra folk e um velho violino', 'Matchday: brass, a bouncing bass and clapping fans': 'Dia de jogo: metais, um baixo saltitante e adeptos a bater palmas', 'Fowl Play: rolling banjo and a hopping bass': 'Penas Eriçadas: banjo a rolar e um baixo aos saltos', 'Counter-Snipe: a tiptoeing bass, finger snaps and a sly clarinet': 'Counter-Snipe: um baixo em bicos de pés, estalos de dedos e um clarinete matreiro', 'Golden ticket: a merry fairground organ': 'Bilhete dourado: um alegre órgão de feira',
-    'Try the challenges': 'Experimenta os desafios', 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along': 'Dia de jogo: uma banda de rua a caminho do estádio, com saxofones, trompetes, trombone e sousafone, e adeptos a sério a bater palmas e a gritar', 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom': 'Ribeiro de primavera: uma guitarra dedilhada, uma flauta e um pouco de harpa debaixo das flores', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada com calma e vibrafone', 'Autumn hills: a mellow clarinet, an old piano, a double bass and a soft horn, as the leaves come down': 'Colinas de outono: um clarinete aveludado, um piano antigo, um contrabaixo e uma trompa suave, enquanto as folhas vão caindo', 'Counter-Snipe: laid-back rock with some metal in it: heavy guitars on both sides, real drums, a tenor sax in the middle, and long quiet stretches of hiding in the dark': 'Counter-Snipe: rock descontraído com um toque de metal: guitarras pesadas de cada lado, bateria a sério, um saxofone tenor pelo meio, e longos momentos de silêncio, escondido no escuro', 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back': 'Penas Eriçadas: uma guitarra no alpendre, uma harmónica e alguém a assobiar em resposta', 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine': 'Bilhete dourado: uma valsa de acordeão na feira, com clarinete, sininhos e pandeireta',
+    'New on the Coast!': 'Alguém novo na Costa!', 'Tap to send them out fishing': 'Toca para o pores a pescar', 'Out on the water now': 'Já está na água', 'One flower in Spring is not like the others.': 'Uma das flores da Primavera não é como as outras.', 'Clear 15 levels.': 'Completa 15 níveis.', 'Somebody is peeking out of the bushes in Autumn.': 'Alguém espreita dos arbustos no Outono.', 'Clear a Moonlight\u2019s Shine challenge.': 'Completa um desafio Brilho do Luar.', 'He wants to see the old captain\u2019s whale. Call her 3 times.': 'Quer ver a baleia do velho capitão. Chama-a 3 vezes.', 'Clear 3 Golden ticket challenges.': 'Completa 3 desafios Bilhete dourado.', 'Finish 10 levels perfectly.': 'Termina 10 níveis na perfeição.', 'Look closely at the snow in Winter.': 'Olha bem para a neve no Inverno.', 'One star over the Coast will not stay still.': 'Uma estrela sobre a Costa não fica quieta.', 'Frozen Lake': 'Lago Gelado', 'Cherry Brook': 'Ribeiro das Cerejeiras', 'Sea Breeze': 'Brisa do Mar', 'Golden Hour': 'Hora Dourada', 'Kick-Off': 'Pontapé de Saída', 'Barnyard Hop': 'Baile no Celeiro', 'Searchlight': 'Holofote', 'Carousel': 'Carrossel', 'Winter lake: a slow skating waltz on harp and celesta': 'Lago de inverno: uma valsa lenta de patinagem, com harpa e celesta', 'Spring stream: rippling harp and a soft flute': 'Ribeiro de primavera: harpa a correr e uma flauta suave', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada e vibrafone', 'Autumn hills: a folk guitar and an old fiddle': 'Colinas de outono: guitarra folk e um velho violino', 'Matchday: brass, a bouncing bass and clapping fans': 'Dia de jogo: metais, um baixo saltitante e adeptos a bater palmas', 'Fowl Play: rolling banjo and a hopping bass': 'Penas Eriçadas: banjo a rolar e um baixo aos saltos', 'Counter-Snipe: a tiptoeing bass, finger snaps and a sly clarinet': 'Counter-Snipe: um baixo em bicos de pés, estalos de dedos e um clarinete matreiro', 'Golden ticket: a merry fairground organ': 'Bilhete dourado: um alegre órgão de feira',
+    'Try the challenges': 'Experimenta os desafios', 'Matchday: a street band strolling to the ground, with saxophones, trumpets, trombone and sousaphone, and real fans clapping and shouting along': 'Dia de jogo: uma banda de rua a caminho do estádio, com saxofones, trompetes, trombone e sousafone, e adeptos a sério a bater palmas e a gritar', 'Spring stream: a fingerpicked guitar, a flute, and a little harp under the blossom': 'Ribeiro de primavera: uma guitarra dedilhada, uma flauta e um pouco de harpa debaixo das flores', 'Summer cliffs: easy fingerpicked guitar and vibraphone': 'Falésias de verão: guitarra dedilhada com calma e vibrafone', 'Autumn hills: a slow, graceful waltz for an old piano, a cello, soft strings and a harp, as the leaves come down': 'Colinas de outono: uma valsa lenta e elegante para um piano antigo, violoncelo, cordas suaves e harpa, enquanto as folhas caem', 'Counter-Snipe: laid-back rock with some metal in it: heavy guitars on both sides, real drums, a tenor sax in the middle, and long quiet stretches of hiding in the dark': 'Counter-Snipe: rock descontraído com um toque de metal: guitarras pesadas de cada lado, bateria a sério, um saxofone tenor pelo meio, e longos momentos de silêncio, escondido no escuro', 'Fowl Play: a guitar on the porch, a harmonica, and someone whistling back': 'Penas Eriçadas: uma guitarra no alpendre, uma harmónica e alguém a assobiar em resposta', 'Golden ticket: an accordion waltz at the fair, with a clarinet, bells and a tambourine': 'Bilhete dourado: uma valsa de acordeão na feira, com clarinete, sininhos e pandeireta',
     // Music
     'First Light': 'Primeira Luz', 'Still Water': 'Água Parada', 'Lantern Hour': 'Hora das Lanternas', 'Night Swim': 'Mergulho Noturno', 'Snowfall': 'Neve a Cair', 'Meadow': 'Prado', 'Sandbar': 'Banco de Areia', 'Amber Leaves': 'Folhas de Âmbar',
     'Rolling felt piano': 'Piano suave', 'Playful wooden kalimba': 'Kalimba de madeira brincalhona', 'Music box waltz': 'Valsa de caixa de música', 'Slow, dreamy electric piano': 'Piano elétrico lento e sonhador', 'Winter: a tiptoeing celesta dance': 'Inverno: uma dança de celesta em bicos de pés', 'Spring: a cheerful ukulele and a whistled tune': 'Primavera: um ukulele alegre e uma melodia assobiada', 'Summer: lazy bossa guitar': 'Verão: guitarra de bossa preguiçosa', 'Autumn: warm cello and a slow waltz': 'Outono: violoncelo quente e uma valsa lenta'
@@ -6588,7 +6565,7 @@ window.UnwindI18n = (function () {
   SEASONS.prison = Object.assign({}, CHAPTERS[4], { name: 'Counter-Snipe', a: '#143463', b: '#34647f', ink: '#eaf3ff', card: '#172a4c', music: 9 });
   SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#23237f', b: '#7a4690', ink: '#fff1d9', card: '#2a1c5a' });
   // Every background has a song of its own.
-  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'harvest-road'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'searchlight'], ['fair', 'carousel']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
+  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'golden-hour'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'searchlight'], ['fair', 'carousel']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
   // Dark scenes (Dusk, Night, Coast, Counter-Snipe, Golden ticket) write in light ink: everything that picks between a light
   // and a dark colour asks this, so a new background only has to choose its ink.
   function isDark(ch) { if (ch._dark === undefined) { var v = parseInt(ch.ink.slice(1), 16); ch._dark = (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11 > 140; } return ch._dark; }
@@ -10063,7 +10040,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.65', BUILD = '2027.01.01-b127';
+  var VERSION = '0.9.1.66', BUILD = '2027.01.01-b128';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11728,23 +11705,27 @@ window.UnwindI18n = (function () {
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pduck,.pgull,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pduck,.pgull,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xride,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
     if (season === 'farm') farmYard(bg);
+    if (season === 'fair') carouselRide(bg);
     if (/^winter/.test(season)) snowfall(bg, season);
+    if (/^autumn/.test(season)) leafFall(bg, season);
     if (season === 'spring-alt') riverWater(bg);
   }
   // A canvas for something that is drawn live in a scene, laid over that place, and when it may hold still.
   function liveCanvas(box, k) { var c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;pointer-events:none;left:' + box[0] + 'px;top:' + box[1] + 'px;width:' + box[2] + 'px;height:' + box[3] + 'px'; c.width = Math.round(box[2] * k); c.height = Math.round(box[3] * k); return c; }
   function sceneHeld(bg) { return function () { return document.hidden || document.body.classList.contains('sheetopen') && !bg.classList.contains('bgpreview'); }; }
-  // Winter: the snow falls over the whole scene, also over what moves in it. A gust of wind on the board sweeps it along.
+  // Winter: the snow falls over the whole scene, also over what moves in it. Autumn: so do the leaves.
   var sceneT0 = Date.now(), snowing = null;
-  function snowfall(bg, season) {
+  function snowfall(bg, season) { overScene(bg, season, 'snow', { ground: 0.66 }); }
+  function leafFall(bg, season) { overScene(bg, season, 'leaves', { ground: 0.78, shapes: LEAVES[season] }); }
+  function overScene(bg, season, what, more) {
     if (reduced || !photoSeason(season)) return;
     var b = bg.getBoundingClientRect(), c = liveCanvas([0, 0, b.width, b.height], Math.min(window.devicePixelRatio || 1, 2)); bg.appendChild(c);
-    var on = Weather.snow(c, { w: b.width, h: b.height, t0: 40 + (Date.now() - sceneT0) / 1000, ground: 0.66, alive: function () { return c.isConnected; }, still: sceneHeld(bg), gust: function () { var g = windAt && !bg.classList.contains('bgpreview') ? (performance.now() - windAt) / 1100 : 1; return g < 0 || g >= 1 ? 0 : 420 * Math.sin(g * Math.PI); } });
+    var on = Weather[what](c, Object.assign({ w: b.width, h: b.height, t0: 40 + (Date.now() - sceneT0) / 1000, alive: function () { return c.isConnected; }, still: sceneHeld(bg) }, more));
     if (!on) c.remove(); else if (!bg.classList.contains('bgpreview')) snowing = c;
   }
   // The river of the alternative Spring.
@@ -11755,6 +11736,12 @@ window.UnwindI18n = (function () {
       if (!Weather.river(c, { t0: 20 + (Date.now() - sceneT0) / 1000, alive: function () { return c.isConnected; }, still: sceneHeld(bg) })) c.remove();
     }
     at.remove();
+  }
+  // The carousel of the fair goes round, on a canvas in the place of its picture.
+  function carouselRide(bg) {
+    var at = bg.querySelector('.mover.xride'); if (!at || reduced) return;
+    var c = liveCanvas(['left', 'top', 'width', 'height'].map(function (k) { return parseFloat(at.style[k]); }), Math.min(window.devicePixelRatio || 1, 2)); at.parentNode.insertBefore(c, at.nextSibling);
+    if (!Carousel.start(c, { t0: 7 + (Date.now() - sceneT0) / 1000, alive: function () { return c.isConnected; }, still: sceneHeld(bg), ready: function () { at.style.visibility = 'hidden'; } })) c.remove();
   }
   // The hens of the farm, drawn live on a canvas over their picture. Without 3D, or when nothing should move, the picture stays.
   function farmYard(bg) {
@@ -12031,21 +12018,21 @@ window.UnwindI18n = (function () {
     },
     ice: function () {
       playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
-      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 9.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 8.3) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
       // Up like a rocket, a bonk with a wooden ring to it, and down on the snow.
       loud(3.2, slideNote, 4, 340, 980, 1.46, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.84, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.845, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.92, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.3, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.3, 0.25, 0.05);
       // The stars going round.
-      for (i = 0; i < 9; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.55 + i * 0.25, 0.022, 0.5);
-      [3.15, 3.35, 3.6, 3.85, 4.1].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
-      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 4.91 + i * 0.075, 0.07, 0.03, 'triangle', 1600);
-      [7.05, 7.32].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 9.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 9.34);
+      for (i = 0; i < 5; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.5 + i * 0.22, 0.022, 0.5);
+      [2.85, 3.05, 3.28, 3.52, 3.75].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
+      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 3.61 + i * 0.085, 0.07, 0.03, 'triangle', 1600);
+      [5.8, 6.07].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 7.72, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 8.04);
     }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 10.2 }[pic], pull = null;
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 8.9 }[pic], pull = null;
     // The UFO is never in the same hurry twice: when the fish is up, when it is let down, and when it is back in the water.
     // Then the ship runs out of power: fail, when the lamps start to flicker, and back, when they come on again.
     if (pic === 'ali') { var up9 = 1.25 + 2.2 + Math.random() * 0.6; pull = { top: up9, down: up9 + 0.85, fail: up9 + 0.45, wet: up9 + 0.85 + 0.8, back: up9 + 0.85 + 0.8 + 0.5 }; LEN = pull.back + 1.35; }
@@ -12111,12 +12098,10 @@ window.UnwindI18n = (function () {
       // The water comes down where she is: the captain stays dry.
       [].slice.call(W.querySelectorAll('.drop')).slice(22).forEach(function (p, i) { p.classList.remove('drop'); var r = E.rng32(i * 41 + 3), dx = (i % 2 ? 1 : -1) * (90 + r() * 150), h = 110 + r() * 90, s = .7 + r() * .6; play(p, O, function (t, u) { return [0, WX - 10 + dx * u, 20 - 4 * h * u * (1 - u) + 420 * u * u, s, s, Math.min(1, u * 8, (1 - u) * 6)]; }, 2.05 + i * .05, 1.1); });
       splash(W, WX, .8, 9, 260, 110); splash(W, WX, 4.85, 9, 260, 110);
-      // His wheel spins and the hook swings.
-      play(q('apWheel'), [930, 1354], function (t) { return [key(T(t), [[0, 0], [.5, 0], [1.1, 34], [1.7, 20], [2.6, -300], [3.6, -360], [5, -360]])]; });
-      play(q('apHook'), [144, 965], function (t) { return [ring(T(t), 1.2, 16, .9, .62)]; });
       // He turns to look, is delighted, and nods back to her.
-      head(function (t) { t = T(t); return [key(t, [[0, 0], [.35, 0], [.8, 9], [1.35, 6], [1.7, 1], [2.2, 4], [2.95, 5], [3.2, -3], [3.45, 11], [3.7, 5], [4.3, 7], [5.1, 0]]) + 1.4 * sin(t * 8) * bump(t, 1.8, 2.1, 2.7, 3), 0, 1.5 * sin(t * 8 + 1) * bump(t, 1.8, 2.1, 2.7, 3)]; });
-      frame(function (t) { t = T(t); return [key(t, [[0, 0], [.5, 0], [.95, 2.5], [1.7, 1], [2.9, 1.8], [3.2, .5], [3.45, 3], [3.9, 2], [4.9, 0]])]; });
+      // First a start: a little jump on his seat, leaning away from her. Then he sees who it is, leans over to her, laughs with his eyes shut, and nods twice.
+      head(function (t) { t = T(t); return [key(t, [[0, 0], [.42, 0], [.6, -9], [.85, -7], [1.15, 10], [1.6, 8], [2.2, 5], [2.95, 7], [3.12, 1], [3.28, 15], [3.46, 3], [3.64, 14], [3.9, 7], [4.4, 6], [5.1, 0]]) + 2.2 * sin(t * 8) * bump(t, 1.8, 2.1, 2.7, 3), 0, key(t, [[0, 0], [.42, 0], [.56, -8], [.72, 2], [.85, 0]]) + 2 * sin(t * 8 + 1) * bump(t, 1.8, 2.1, 2.7, 3)]; });
+      frame(function (t) { t = T(t); return [key(t, [[0, 0], [.42, 0], [.6, -4.5], [.85, -3.5], [1.2, 5], [1.7, 3.5], [2.9, 3.5], [3.12, 1], [3.28, 5.5], [3.46, 2], [3.64, 5], [3.9, 3], [4.9, 0]]), 0, key(t, [[0, 0], [.42, 0], [.55, -15], [.7, 2], [.8, 0]])]; });
       shut(function (t) { t = T(t); return bump(t, 1.68, 1.74, 3.3, 3.36); });
     } else if (pic === 'girl') {
       // The big flower takes a breath and opens. Its petals dance once and a half around her, then leave with the wind.
@@ -12397,7 +12382,7 @@ window.UnwindI18n = (function () {
       // A fish leaps out of the hole, right past the hooks, and the explorer penguin shoots up after it: too high. He bumps his head on the arch of
       // the igloo, comes down on the snow and sits there, dazed, with stars around his head. He shakes it off and gets his breath back, sees one child, then the
       // other, waits a moment, and only then waves, a little shyly. He puts his wing down, has a last look, and hops back in.
-      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .85, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.9, LOOK1 = 5.95, LOOK2 = 6.42, WAVE = 6.95, DONE = 8.15, GO = 8.85, IN = 9.42, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
+      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .85, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 3.6, LOOK1 = 4.6, LOOK2 = 5.12, WAVE = 5.7, DONE = 6.9, GO = 7.55, IN = 8.12, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
         // Up a little to the right, where the arch comes out, and back down on the snow between the two rods.
         slide = function (t) { return key(t, [[0, 0], [UP, 0], [HIT, 34], [LAND, -20], [GO + .2, -20], [IN, 0]]); };
       var STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
@@ -12406,7 +12391,7 @@ window.UnwindI18n = (function () {
       var K = add(inHole(1, 330, 60, hy, '<g class="leap1">' + fishArt('fish-char', 250) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
       // He is in front of the children and their rods, with nothing across him; only the splashes and the snow (K) come before him.
       var J = add(inHole(2, 270, 64, P(0, 1424)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
-      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 3.05, 3.25, 4.4, 4.7); };
+      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 27) * bump(t, WAKE, WAKE + .08, WAKE + .3, WAKE + .5); }, fun = function (t) { return bump(t, 2.75, 2.95, 3.9, 4.2); };
       // Which way he looks: to the girl on his right, then to the boy on his left, and ahead again.
       var gaze = function (t) { return key(t, [[0, 0], [LOOK1, 0], [LOOK1 + .22, -1], [LOOK2, -1], [LOOK2 + .28, 1], [WAVE - .1, 1], [WAVE + .14, .15], [DONE + .1, .1], [DONE + .35, -.4], [GO - .05, 0]]); }, breathe = function (t) { return sin((t - WAKE) * 3.1) * bump(t, WAKE + .7, WAKE + 1, GO - .3, GO - .05); };
       // Where he is: [turn, across, down, wide, tall].
@@ -12415,16 +12400,18 @@ window.UnwindI18n = (function () {
         if (t < HIT) { u = Math.max(0, (t - UP) / (HIT - UP)); y = hy + 260 + (hitY - hy - 260) * (1 - Math.pow(1 - u, 1.7)); sx = 1 - .07 * sin(PI * u); sy = 1 + .1 * sin(PI * u); }
         else if (t < HIT + .1) { u = (t - HIT) / .1; y = hitY + 14 * sin(PI * u); sx = 1 + .16 * sin(PI * u); sy = 1 - .2 * sin(PI * u); }
         else if (t < LAND) { u = (t - HIT - .1) / (LAND - HIT - .1); y = hitY + (restY - hitY) * u * u; rot = -13 * sin(PI * u); }
-        else if (t < GO + .2) { y = restY; rot = 5.5 * sin((t - LAND) * 2.7) * dazed(t) + 4 * shake(t); }
+        else if (t < GO + .2) { y = restY; rot = 4 * sin((t - LAND) * 3.1) * dazed(t) + 2 * shake(t); }
         else { u = Math.min(1.2, (t - GO - .2) / (IN - GO - .2)); y = restY - 4 * 120 * u * (1 - u) + (hy + 270 - restY) * u * u; rot = 7 * sin(PI * Math.min(1, u)); sx = sy = 1 + .05 * Math.min(1, u); }
-        c += .045 * breathe(t); rot += 2 * gaze(t) * (t < GO ? 1 : 0);
+        c += .045 * breathe(t); rot += 1.2 * gaze(t) * (t < GO ? 1 : 0);
         return [rot, hx + slide(t), y + 22 * SZ * (c + g), sx * (1 + .12 * c + .06 * g), sy * (1 - .14 * c - .1 * g)];
       };
       play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < IN + .12 ? 1 : 0); return q2; });
       // His wings: straight up on the way, flung out as he falls, limp while he is dazed. Then one of them waves.
       var flap = function (t, wave) { return key(t, [[0, 10], [UP, 20], [UP + .16, 118], [HIT, 128], [HIT + .12, 66], [LAND - .05, 98], [LAND + .08, 30], [LAND + .3, 6], [WAKE, 6], [WAKE + .6, 12], [WAVE, 10], [GO, 10], [GO + .24, 92], [IN, 116]]) + 3 * breathe(t) + 5 * sin(t * 2.7 + (wave ? 1 : 0)) * dazed(t) + (wave ? (112 + 19 * sin((t - WAVE) * 12.5)) * bump(t, WAVE, WAVE + .3, DONE - .2, DONE + .15) : 0); };
       play(one('pw1'), [140, 311], function (t) { return [flap(t, false)]; }); play(one('pw2'), [364.4, 311], function (t) { return [-flap(t, true)]; });
-      play(one('phead'), [252, 292], function (t) { return [5.5 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 7 * shake(t) + key(t, [[0, 0], [WAVE - .05, 0], [WAVE + .3, 6], [DONE, 5], [DONE + .35, 0]]) + 7 * gaze(t), 9 * gaze(t) + 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 16 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 9 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
+      // He looks about with his eyes; the head only goes along a little, and it never leaves the collar. It nods with the weight of a landing.
+      play(one('phead'), [252, 262], function (t) { return [3 * sin((t - LAND) * 3.1 - .6) * dazed(t) + 3.5 * shake(t) + key(t, [[0, 0], [WAVE - .05, 0], [WAVE + .35, 3.5], [DONE, 3], [DONE + .4, 0]]) + 1.8 * gaze(t), 1.5 * gaze(t), 7 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 5 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
+      play(one('peyes'), O, function (t) { return [0, 8.5 * gaze(t), 1.5 * Math.abs(gaze(t))]; });
       var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE + .1 && t < DONE + .1 ? 1 : 0; }, blink = function (t) { return [WAKE + .62, WAKE + .84, LOOK2 + .1, DONE + .42].reduce(function (m, a) { return Math.max(m, bump(t, a, a + .04, a + .09, a + .14)); }, 0); };
       show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); show(one('pswirl'), spin); show(one('pshut'), function (t) { return Math.max(shy(t), blink(t)); }); all('pturn', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300]; }); });
       // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
@@ -12436,19 +12423,19 @@ window.UnwindI18n = (function () {
       K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 330; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : IN + .18) + b * .055, .3); });
       splash(K, hx - 180, .4, 8, 130, 100, hy); splash(K, hx + 4, UP + .05, 18, 340, 260, hy); splash(K, hx + 185, 1.42, 6, 110, 80, hy); splash(K, hx, IN - .04, 14, 330, 220, hy);
       // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
-      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + 60 + (r() - .5) * 260, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 90 : -120), restY + 226 * SZ] : P(k ? 1665 : 705, 735), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
+      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + 60 + (r() - .5) * 260, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 90 : -120), restY + 226 * SZ] : P(k ? 1665 : 705, 735), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 2.8 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
       // The seal watches all of it, and has to laugh.
-      play(q('apSealh'), [1978, 1290], function (t) { var a = key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [WAVE - .1, 5], [WAVE + .3, 9], [GO, 6], [GO + .25, 11], [IN, -5], [IN + .6, 0]]); return [.35 * a + 2 * sin(t * 15) * fun(t), .5 * a, -.95 * a]; });
-      play(q('apSeal'), [2044, 1421], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
-      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, WAVE, WAVE + .2, DONE, DONE + .3))]; });
-      show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 3, 3.08, 4.3, 4.4); });
+      play(q('apSealh'), [1978, 1290], function (t) { var a = key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [3.9, 4], [WAVE - .1, 5], [WAVE + .3, 9], [GO, 6], [GO + .25, 11], [IN, -5], [IN + .6, 0]]); return [.35 * a + 2 * sin(t * 15) * fun(t), .5 * a, -.95 * a]; });
+      play(q('apSeal'), [2044, 1421], function (t) { var h = Math.abs(sin((t - 2.75) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
+      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.7, 2.9, 3.8, 4.1) + bump(t, WAVE, WAVE + .2, DONE, DONE + .3))]; });
+      show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 2.78, 2.86, 3.9, 4); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [749, 1008] : [1620, 1030], bt = n === 1 ? [691, 1306] : [1665, 1297], hop = function (t) { return Math.abs(sin((t - 3 + n * .06) * 7.5)) * fun(t); };
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [749, 1008] : [1620, 1030], bt = n === 1 ? [691, 1306] : [1665, 1297], hop = function (t) { return Math.abs(sin((t - 2.75 + n * .06) * 7.5)) * fun(t); };
         // Up after the fish, up after the penguin, a wince when he hits the arch, and then straight at him: is he all right? He is, so they may laugh.
-        var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4.7, 5], [WAVE, 2], [GO, 2], [GO + .2, -5], [IN, 8], [IN + .7, 0]];
+        var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4, 5], [WAVE, 2], [GO, 2], [GO + .2, -5], [IN, 8], [IN + .7, 0]];
         play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .04, look2) + 3.5 * sin(t * 15 + n) * fun(t), 0, -7 * hop(t)]; });
-        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4.6, 1.5], [GO + .05, 0], [GO + .25, -2], [IN + .2, 1], [IN + .7, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
-        show(q('apJoy' + n), function (t) { return bump(t, 2.9 + n * .06, 2.98 + n * .06, 4.55, 4.65) + bump(t, WAVE + .25 + n * .05, WAVE + .32 + n * .05, DONE + .1, DONE + .18); });
+        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4, 1.5], [GO + .05, 0], [GO + .25, -2], [IN + .2, 1], [IN + .7, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
+        show(q('apJoy' + n), function (t) { return bump(t, 2.72 + n * .06, 2.8 + n * .06, 4, 4.1) + bump(t, WAVE + .25 + n * .05, WAVE + .32 + n * .05, DONE + .1, DONE + .18); });
         show(q('apShut' + n), function (t) { return bump(t, HIT - .01, HIT + .03, HIT + .34, HIT + .42) + bump(t, 2.5 + n * .05, 2.54 + n * .05, 2.6 + n * .05, 2.66 + n * .05); });
       });
     } else {
@@ -12780,6 +12767,7 @@ window.UnwindI18n = (function () {
       // On tall screens a few more clouds spread over the extra sky, sized like the first scenes' clouds.
       var cb = G.clouds.big, cs = G.clouds.small || G.clouds.big, sm = G.clouds.small ? 'small' : 'big', zk = G.master ? 0.94737 * 446 / cb[2] : k;
       clouds.push(['big', 760 * pw, 520, cb[2] * zk * 0.9, cb[3] * zk * 0.9], [sm, 120 * pw, 980, cs[2] * zk * 0.85, cs[3] * zk * 0.85], ['big', 980 * pw, 1500, cb[2] * zk * 0.7, cb[3] * zk * 0.7]);
+      if (season === 'autumn-alt') { clouds.pop(); clouds[clouds.length - 2][2] = 250; clouds[clouds.length - 1][2] = 470; }   // its tree reaches high up, and clouds do not fly in front of it
       if (pw > 1.5) clouds.push(['big', 1300 * pw, 760, cb[2] * zk * 0.8, cb[3] * zk * 0.8]);
     } else if (G.land[2] < -150) {
       // A wide picture shown whole has extra sky above it: a couple more clouds drift there.
@@ -12875,6 +12863,9 @@ window.UnwindI18n = (function () {
     [[0, 0, 0], [3.5, 3, 1], [6, -2, 1], [8.5, 2, 1]].reverse().forEach(function (d, n) { var X = (d[2] ? 60 : 120) * z; out += '<g class="pduck" data-box="' + [f(home[0] - X), f(home[1] + d[1] * z - X * 0.8), f(2 * X), f(X)].join(' ') + '" style="animation-duration:' + WAY[0] + 's,' + f(2.3 + n * 0.17) + 's;animation-delay:' + f(d[0] - 24) + 's,' + f(-n * 0.7) + 's"><g transform="translate(' + f(home[0]) + ' ' + f(home[1] + d[1] * z) + ') scale(' + z.toFixed(3) + ')">' + duck(d[2]) + '</g></g>'; });
     return '<defs><style>' + css + '</style></defs>' + out;
   }
+  // The leaves of autumn, [outline, veins, size, colours]: the alternative one has them from five different trees: maple, oak, birch, ginkgo and willow.
+  var LEAVES = { autumn: [['M0-10C6-6 7 3 0 10-7 3-6-6 0-10Z', 'M0-8V9', 1.05, ['#e8642a', '#f2a23a', '#c9431f']], ['M0-10C6-6 7 3 0 10-7 3-6-6 0-10Z', 'M0-8V9', 0.95, ['#f7c548', '#d9822b', '#e8642a']]],
+    'autumn-alt': [['M0-11L2-6.500L5-8L4.500-3.500L10-4L8-.5L10 1.500L4.500 4L5 6L.8 5.200L.5 12H-.5L-.8 5.200L-5 6L-4.500 4L-10 1.500L-8-.5L-10-4L-4.500-3.500L-5-8L-2-6.500Z', 'M0-8V6M0 3L6-1.500M0 3L-6-1.500M0-1L3-5M0-1L-3-5', 1.15, ['#d8401c', '#ef6a25', '#c8331a']], ['M0-11C3-11 4-8.500 3-7C6-8 7.500-5 5-3.500C8.500-3.500 8.500.5 5 1C8 2.500 6.500 5.500 3.500 5C3 7 1.500 8 .6 8.200L.5 12H-.5L-.6 8.200C-1.500 8-3 7-3.500 5C-6.500 5.500-8 2.500-5 1C-8.500.5-8.500-3.500-5-3.500C-7.500-5-6-8-3-7C-4-8.500-3-11 0-11Z', 'M0-8V8M0-2L4-4M0-2L-4-4M0 2.500L4 1M0 2.500L-4 1', 1.12, ['#b9692a', '#d98a35', '#a5551f']], ['M0-11C5-6 8-1 5.500 3C3.500 6 1 6 .5 6L.4 11H-.4L-.5 6C-1 6-3.500 6-5.500 3C-8-1-5-6 0-11Z', 'M0-8V6M0 1L4-2M0 1L-4-2M0-3L2.500-5.500M0-3L-2.500-5.500', .95, ['#f7c548', '#f2a23a', '#ffd76a']], ['M0 12C-.3 7-.5 4-1 2C-6 0-10-3-11-7C-8-10-4-10.500-1-8.500L0-5L1-8.500C4-10.500 8-10 11-7C10-3 6 0 1 2C.5 4 .3 7 0 12Z', 'M0 3L-7-6M0 3L-3.500-7.500M0 3L3.500-7.500M0 3L7-6', 1, ['#ffd23f', '#f5b52a', '#ffe07a']], ['M0-14C3.200-8 3.400 4 0 13C-3.400 4-3.200-8 0-14Z', 'M0-11V11', 1, ['#e8842a', '#e6b03c', '#e05a24']]] };
   function photoExtras(season, W, H, U, r, f, T, k, port, full, L, z) {
     var out = '', i;
     if (season === 'pitch') {
@@ -12995,34 +12986,17 @@ window.UnwindI18n = (function () {
       }
       out += bigFlowers(full, L, z, f);
     } else if (season === 'autumn') {
-      // Leaves tumbling from the trees, blown along by the wind, and the wind itself as faint streaks.
-      var cols = ['#e8642a', '#f2a23a', '#c9431f', '#f7c548', '#d9822b'];
-      var leaf = function (x, y, a, b) { var s = (8 + a * 5) * U; return '<path transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + Math.round(b * 360) + ') scale(' + f(s / 10) + ')" d="M0-10C6-6 7 3 0 10-7 3-6-6 0-10Z" fill="' + cols[Math.floor(b * 5)] + '"/><path transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + Math.round(b * 360) + ') scale(' + f(s / 10) + ')" d="M0-8V9" stroke="#8a3a14" stroke-width="1" opacity=".6"/>'; };
-      // The alternative one has leaves from five different trees: maple, oak, birch, ginkgo and willow.
-      if (full === 'autumn-alt') {
-        var shapes = [['M0-11L2-6.500L5-8L4.500-3.500L10-4L8-.5L10 1.500L4.500 4L5 6L.8 5.200L.5 12H-.5L-.8 5.200L-5 6L-4.500 4L-10 1.500L-8-.5L-10-4L-4.500-3.500L-5-8L-2-6.500Z', 'M0-8V6M0 3L6-1.500M0 3L-6-1.500M0-1L3-5M0-1L-3-5', 1.15, ['#d8401c', '#ef6a25', '#c8331a']], ['M0-11C3-11 4-8.500 3-7C6-8 7.500-5 5-3.500C8.500-3.500 8.500.5 5 1C8 2.500 6.500 5.500 3.500 5C3 7 1.500 8 .6 8.200L.5 12H-.5L-.6 8.200C-1.500 8-3 7-3.500 5C-6.500 5.500-8 2.500-5 1C-8.500.5-8.500-3.500-5-3.500C-7.500-5-6-8-3-7C-4-8.500-3-11 0-11Z', 'M0-8V8M0-2L4-4M0-2L-4-4M0 2.500L4 1M0 2.500L-4 1', 1.12, ['#b9692a', '#d98a35', '#a5551f']], ['M0-11C5-6 8-1 5.500 3C3.500 6 1 6 .5 6L.4 11H-.4L-.5 6C-1 6-3.500 6-5.500 3C-8-1-5-6 0-11Z', 'M0-8V6M0 1L4-2M0 1L-4-2M0-3L2.500-5.500M0-3L-2.500-5.500', .95, ['#f7c548', '#f2a23a', '#ffd76a']], ['M0 12C-.3 7-.5 4-1 2C-6 0-10-3-11-7C-8-10-4-10.500-1-8.500L0-5L1-8.500C4-10.500 8-10 11-7C10-3 6 0 1 2C.5 4 .3 7 0 12Z', 'M0 3L-7-6M0 3L-3.500-7.500M0 3L3.500-7.500M0 3L7-6', 1, ['#ffd23f', '#f5b52a', '#ffe07a']], ['M0-14C3.200-8 3.400 4 0 13C-3.400 4-3.200-8 0-14Z', 'M0-11V11', 1, ['#e8842a', '#c9b23a', '#e05a24']]];
-        leaf = function (x, y, a, b) { var q = shapes[Math.floor(a * 97 + b * 53) % 5], s = (8.500 + a * 5) * U / 10 * q[2]; return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + Math.round(b * 360) + ') scale(' + s.toFixed(2) + ')"><path d="' + q[0] + '" fill="' + q[3][Math.floor(b * 3) % 3] + '"/><path d="' + q[1] + '" fill="none" stroke="#6d2c10" stroke-width=".8" stroke-linecap="round" opacity=".5"/></g>'; };
-      }
+      // The leaves fall on a canvas of their own (src/weather.js, started by leafFall in game.js).
       if (full === 'autumn-alt') [[1, 820.5, 182.5, 132.5, 30, 31, -6], [2, 914, 258, 87.5, 21.5, 37, -19]].forEach(function (g) {
         // The two birds of the painting glide over the valley, with a few wingbeats now and then.
         var q = PHOTO_GEO['autumn-alt'].land[0], a = L(g[1] * q, g[2] * q), b = L((g[1] + g[3]) * q, (g[2] + g[4]) * q);
         out += '<g class="pgull" style="animation-duration:' + g[5] + 's;animation-delay:' + g[6] + 's"><g class="pgflap" style="animation-delay:' + f(g[6] * 0.37) + 's;animation-duration:' + f(5.4 + g[0] * 0.9) + 's"><image href="bg/autumn-alt-gull-' + g[0] + '.webp" x="' + f(a[0]) + '" y="' + f(a[1]) + '" width="' + f(b[0] - a[0]) + '" height="' + f(b[1] - a[1]) + '"/></g></g>';
       });
-      var trees = port ? [[250, 500], [1150, 900]] : [[300, 400], [3100, 700], [2900, 1000]];
-      for (i = 0; i < 14; i++) {
-        var t = trees[i % trees.length], lp = T(t[0] + (r() - 0.5) * 400, t[1] + (r() - 0.5) * 300);
-        out += '<g class="pflutter" style="--fx:' + Math.round((port ? 300 : 520) + r() * 400) + ';--fy:' + Math.round((port ? 900 : 700) + r() * 400) + ';--r:' + Math.round(300 + r() * 400) + ';animation-duration:' + (9 + r() * 6).toFixed(1) + 's;animation-delay:' + (-r() * 15).toFixed(1) + 's">' + leaf(lp[0], lp[1], r(), r()) + '</g>';
-      }
-      out += photoSheet('pfall', 14, W, H, r, leaf, '--g:420;animation-duration:20s');
-      for (i = 0; i < 3; i++) {
-        var wy = H * (0.3 + i * 0.2) + r() * 60, wx = W * (0.05 + r() * 0.5), wl = 300 * U;
-        out += '<path class="pgust" style="--d:' + Math.round(W * 0.55) + ';animation-delay:' + (-i * 4.7).toFixed(1) + 's;animation-duration:13s" d="M' + f(wx) + ' ' + f(wy) + 'q' + f(wl * 0.5) + ' ' + f(-26 * U) + ' ' + f(wl) + ' 0t' + f(wl * 0.7) + ' ' + f(-10 * U) + '" fill="none" stroke="#fff4e0" stroke-width="' + f(2.4 * U) + '" stroke-linecap="round" opacity=".6"/>';
-      }
     }
     return out;
   }
-  // ---- Falling snow and running water ----
-  /* Two small moving pictures, each on a canvas of its own and drawn by the graphics card: the snow of the winter scenes, and the river of the alternative
+  // ---- Falling snow and leaves, and running water ----
+  /* Small moving pictures, each on a canvas of its own and drawn by the graphics card: the snow of the winter scenes, the leaves of autumn, and the river of the alternative
      Spring. Both go by the clock, so they look the same at 30 or 144 frames a second. Without 3D support, or when nothing should move, the
      painting stays as it is. opt: alive() says whether the canvas is still wanted, still() whether to hold for a moment (a menu is open, the tab is hidden). */
   var Weather = (function () {
@@ -13046,11 +13020,11 @@ window.UnwindI18n = (function () {
       if (opt.hand) return paint;
       requestAnimationFrame(tick); return paint;
     }
-    /* Snow. No two moments are alike: every flake is let go at a moment, a place and a speed of its own, and is given a new way of falling each time it starts
-       again. There are five ways (WAYS), all in the air at once, each with its own wind that keeps changing its mind: straight down, rocking from side to side like
-       a leaf, turning in small circles, hanging in the air and being blown along, and caught up in the slow eddies that wander across the picture. Each way has its
-       busy and its quiet spells. A flake also has a depth: far ones are small, slow and pale and settle on the hills, near ones are big, quick and a little out of
-       focus, and a few of those are real six-armed flakes. */
+    /* Snow, and the leaves of autumn. They come down along WAYS_DOWN: so many degrees to the left or right of straight down. All of these are in use all the time and
+       none of them ever changes: whatever has started to fall goes straight on, at one speed, to the end. Only where and when each one starts is left to chance, all
+       along the top edge (and as far beyond its corners as it takes for a slanting one to reach every part of the picture). Each also has a depth: far ones are small,
+       slow and pale and settle on the hills, near ones are big and quick; a few of the near flakes have six arms. */
+    var WAYS_DOWN = [-32, -24, -16, -9, -3, 4, 11, 18, 26, 34], LEAF_WAYS = [14, 21, 28, 35, 42, 49, -12, -22];
     var SNOW_VS = 'attribute vec4 a;attribute vec3 b;uniform vec2 size;uniform float k;varying vec4 v;varying float spin;' +
       'void main(){gl_Position=vec4(a.x/size.x*2.-1.,1.-a.y/size.y*2.,0.,1.);gl_PointSize=(a.z*2.+1.5)*k;v=vec4(a.w,b.x,b.y,a.z*k);spin=b.z;}';
     var SNOW_FS = 'precision mediump float;varying vec4 v;varying float spin;' +
@@ -13062,59 +13036,65 @@ window.UnwindI18n = (function () {
       'c=max(arm*.95,(1.-smoothstep(.0,1.,r))*.3);}' +
       'else c=1.-smoothstep(v.y,1.,r);' +
       'c*=v.x;gl_FragColor=vec4(c);}';
-    // [how fast it falls, how much wind it takes, how far it rocks, how often, how much it follows the eddies, its usual drift, how many of them]
-    var WAYS = [[1.25, 0.55, 0.12, 1.3, 0.35, 5, 0.27], [0.72, 0.8, 1, 1.5, 0.5, 15, 0.24], [0.85, 0.9, 0.62, 2.6, 0.6, -8, 0.18], [0.5, 1.7, 0.3, 0.7, 0.8, 24, 0.15], [0.9, 1, 0.22, 0.9, 2.3, 9, 0.16]];
+    // What falls: n of them, each on one of the ways. f.d is its depth, 0 to 1. make(f) gives each new one its looks: size (px) and speed (fall, in px a second).
+    function falling(n, ways, w, h, ground, power, make) {
+      var R = Math.random, all = [], turn = Math.floor(R() * ways.length), i, mix = function (a, b, u) { return a + (b - a) * (u < 0 ? 0 : u > 1 ? 1 : u); };
+      var start = function (f, first) {
+        make(f); f.end = mix(ground, 1, (f.d - 0.05) / 0.5) * h + (R() - 0.5) * h * 0.1 * (1 - f.d) + f.px * 2;
+        var far = f.end * f.lean;   // how far to the side it gets on its way down
+        f.x0 = -40 - Math.max(0, far) + R() * (w + 80 + Math.abs(far)); f.y = first ? -f.px * 2 + R() * (f.end + f.px * 2) : -f.px * 2; f.wait = first ? 0 : R() * 2.4;
+      };
+      // Every way gets its share of every depth.
+      for (i = 0; i < n; i++) { var f = { d: Math.pow((i + 0.5) / n, power), lean: Math.tan(ways[(i + turn) % ways.length] * Math.PI / 180) }; f.slow = Math.cos(Math.atan(f.lean)); all.push(f); start(f, true); }
+      return { all: all, step: function (dt) { for (var i = 0; i < n; i++) { var f = all[i]; if (f.wait > 0) { f.wait -= dt; continue; } f.y += f.fall * f.slow * dt; f.spin += f.turn * dt; if (f.y > f.end) start(f, false); } }, x: function (f) { return f.x0 + f.y * f.lean; }, seen: function (f) { return f.wait > 0 ? 0 : Math.min(1, Math.max(0, (f.end - f.y) / (h * mix(0.05, 0.012, f.d)))); } };
+    }
+    function some(a, b) { return a + (b - a) * Math.random(); }
+    function mixed(a, b, u) { return a + (b - a) * (u < 0 ? 0 : u > 1 ? 1 : u); }
+    function dots(canvas, opt, gl, p, n, per, parts) {   // the card's side of it: n points with so many numbers each
+      var data = new Float32Array(n * per), at = 0;
+      gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      parts.forEach(function (q) { var l = gl.getAttribLocation(p, q[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, q[1], gl.FLOAT, false, per * 4, at * 4); at += q[1]; });
+      gl.uniform2f(gl.getUniformLocation(p, 'size'), opt.w, opt.h); gl.uniform1f(gl.getUniformLocation(p, 'k'), canvas.width / opt.w);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); return data;
+    }
+    function play(canvas, gl, opt, air, data, per, fill) {
+      var was = opt.t0 || 40;
+      return run(canvas, gl, opt, was, function (t) {
+        var dt = t - was, i; was = t; while (dt > 0) { air.step(Math.min(dt, 0.1)); dt -= 0.1; }
+        for (i = 0; i < air.all.length; i++) fill(air.all[i], i * per);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, air.all.length);
+      });
+    }
     function snow(canvas, opt) {
       var gl = context(canvas, opt), p = gl && program(gl, SNOW_VS, SNOW_FS); if (!p) return null;
-      var w = opt.w, h = opt.h, n = Math.round(Math.max(110, Math.min(420, w * h / 4200))), R = Math.random, sin = Math.sin, cos = Math.cos, data = new Float32Array(n * 7), ground = opt.ground || 0.62, i;
-      var mix = function (a, b, u) { return a + (b - a) * (u < 0 ? 0 : u > 1 ? 1 : u); }, some = function (a, b) { return a + (b - a) * R(); };
-      // A value that wanders without ever repeating: three slow waves that do not fit together, different every time.
-      var wander = function (slow) { var q = [0.9, 0.55, 0.35].map(function (a, m) { return [a * some(0.7, 1.3), some(0.75, 1.3) * [1, 2.3, 5.1][m] / slow, R() * 6.3]; }); return function (t) { return q[0][0] * sin(q[0][1] * t + q[0][2]) + q[1][0] * sin(q[1][1] * t + q[1][2]) + q[2][0] * sin(q[2][1] * t + q[2][2]); }; };
-      var ways = WAYS.map(function (q) { return { q: q, wind: wander(5), busy: wander(9), at: 0 }; }), whole = wander(7), eddies = [0, 1, 2, 3].map(function () { return { x: wander(16), y: wander(13), turn: wander(6), r: some(0.16, 0.3) * Math.max(w, h), X: 0, Y: 0, T: 0 }; }), flakes = [];
-      // Lets a flake go. At the start they are already everywhere on their way down.
-      var start = function (f, t, first) {
-        var u = R(), m = 0; while (m < WAYS.length - 1 && u > WAYS[m][6]) { u -= WAYS[m][6]; m++; }
-        var d = f.d, q = WAYS[m], near = d * d;
-        f.way = ways[m]; f.px = mix(1.4, 7.2, near) * some(0.68, 1.35); f.fall = mix(17, 74, d) * q[0] * some(0.7, 1.35); f.rock = mix(4, 24, d) * q[2] * some(0.5, 1.5); f.often = q[3] * some(0.6, 1.5) / mix(1.15, 0.85, d); f.ph = R() * 6.3; f.ring = m === 2;
-        f.star = d > 0.68 && R() < 0.42; if (f.star) f.px *= 1.5; f.spin = R() * 6.3; f.turn = some(-0.9, 0.9); f.soft = f.star ? 0 : mix(0.44, some(0.45, 0.75), d); f.pale = mix(0.6, 0.95, d / 0.45) * mix(1, 0.8, (d - 0.8) / 0.2) * some(0.75, 1);
-        f.floor = mix(ground, 1, (d - 0.05) / 0.5) * h + (R() - 0.5) * h * 0.1 * (1 - d) + f.px * 2; f.x = some(-60, w + 60); f.y = first ? some(-20, f.floor) : -f.px * 2 - some(0, 30);
-        // In a quiet spell of its way a flake waits longer before it is let go.
-        f.wait = first ? 0 : Math.max(0, some(0, 2.6) - 1.1 * f.way.busy(t));
-      };
-      for (i = 0; i < n; i++) { flakes.push({ d: Math.pow((i + 0.5) / n, 1.5) }); start(flakes[i], 0, true); }
-      gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-      [['a', 4, 0], ['b', 3, 16]].forEach(function (q) { var l = gl.getAttribLocation(p, q[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, q[1], gl.FLOAT, false, 28, q[2]); });
-      gl.uniform2f(gl.getUniformLocation(p, 'size'), w, h); gl.uniform1f(gl.getUniformLocation(p, 'k'), canvas.width / w);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0);
-      var was = opt.t0 || 40, step = function (t, dt) {
-        var push = opt.gust ? opt.gust() : 0, all = whole(t) * 10, i, m, e, f, q, d, vx, vy, dx, dy, k, a;
-        for (m = 0; m < ways.length; m++) ways[m].at = ways[m].q[5] + 17 * ways[m].wind(t) + all;
-        for (m = 0; m < eddies.length; m++) { e = eddies[m]; e.X = w * (0.5 + 0.42 * e.x(t)); e.Y = h * (0.42 + 0.34 * e.y(t)); e.T = 34 * e.turn(t) / e.r; }
-        for (i = 0; i < n; i++) {
-          f = flakes[i]; if (f.wait > 0) { f.wait -= dt; continue; }
-          q = f.way.q; d = f.d; vx = (f.way.at + push) * q[1] * (0.35 + 0.95 * d); vy = f.fall; f.ph += f.often * dt; f.spin += f.turn * dt;
-          for (m = 0; m < eddies.length; m++) { e = eddies[m]; dx = f.x - e.X; dy = f.y - e.Y; k = e.T * q[4] * (0.5 + 0.8 * d) / (1 + (dx * dx + dy * dy) / (e.r * e.r * 0.4)); vx -= dy * k; vy += dx * k * 0.6; }
-          // It slides across the middle of its rocking and hangs for a moment at each end.
-          if (!f.ring && f.rock > 4) { a = cos(f.ph); vy *= 0.84 + 0.32 * a * a; }
-          f.x += vx * dt; f.y += Math.max(vy, f.fall * 0.15) * dt;
-          if (f.x < -70) f.x += w + 140; else if (f.x > w + 70) f.x -= w + 140;
-          if (f.y > f.floor) start(f, t, false);
-        }
-      };
-      return run(canvas, gl, opt, was, function (t) {
-        var dt = t - was, i, f, o, y; was = t; while (dt > 0) { step(t - dt, Math.min(dt, 0.1)); dt -= 0.1; }
-        for (i = 0; i < n; i++) {
-          f = flakes[i]; o = i * 7; y = f.y + (f.ring ? f.rock * 0.5 * cos(f.ph) : 0);
-          data[o] = f.x + f.rock * sin(f.ph); data[o + 1] = y; data[o + 2] = f.px; data[o + 3] = f.wait > 0 ? 0 : f.pale * Math.min(1, Math.max(0, (f.floor - f.y) / (h * mix(0.05, 0.012, f.d)))); data[o + 4] = f.soft; data[o + 5] = f.star ? 1 : 0; data[o + 6] = f.spin;
-        }
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, n);
+      var n = Math.round(Math.max(110, Math.min(420, opt.w * opt.h / 4200))), data = dots(canvas, opt, gl, p, n, 7, [['a', 4], ['b', 3]]);
+      var air = falling(n, WAYS_DOWN, opt.w, opt.h, opt.ground || 0.62, 1.5, function (f) {
+        var d = f.d; f.px = mixed(1.4, 7.2, d * d) * some(0.68, 1.35); f.fall = mixed(17, 78, d) * some(0.75, 1.3); f.star = d > 0.68 && Math.random() < 0.42; if (f.star) f.px *= 1.5; f.spin = some(0, 6.3); f.turn = some(-0.9, 0.9);
+        f.soft = f.star ? 0 : mixed(0.44, some(0.45, 0.75), d); f.pale = mixed(0.6, 0.95, d / 0.45) * mixed(1, 0.8, (d - 0.8) / 0.2) * some(0.75, 1);
       });
+      return play(canvas, gl, opt, air, data, 7, function (f, o) { data[o] = air.x(f); data[o + 1] = f.y; data[o + 2] = f.px; data[o + 3] = f.pale * air.seen(f); data[o + 4] = f.soft; data[o + 5] = f.star ? 1 : 0; data[o + 6] = f.spin; });
+    }
+    /* Leaves. opt.shapes: [outline, veins, size, [three colours]], drawn about [0, 0] and some 24 units tall. Each is drawn once in each of its colours into one small
+       picture (a row for every shape), and the falling ones show a piece of it, turning round and tumbling over as they go. */
+    var LEAF_VS = 'attribute vec4 a;attribute vec4 b;uniform vec2 size;uniform float k;varying vec4 v;varying vec2 c;void main(){gl_Position=vec4(a.x/size.x*2.-1.,1.-a.y/size.y*2.,0.,1.);gl_PointSize=a.z*2.*k;c=vec2(cos(b.x),sin(b.x));v=vec4(b.y,b.z,b.w,a.w);}';
+    var LEAF_FS = 'precision mediump float;varying vec4 v;varying vec2 c;uniform sampler2D leaves;uniform vec2 cells;void main(){vec2 p=gl_PointCoord*2.-1.;p=vec2(p.x*c.x+p.y*c.y,p.y*c.x-p.x*c.y);float q=max(abs(v.x),.3);p.x/=q;if(abs(p.x)>1.||abs(p.y)>1.)discard;vec4 t=texture2D(leaves,(vec2(v.y,v.z)+p*.5+.5)/cells);float l=v.x<0.?.82:1.;gl_FragColor=vec4(t.rgb*l,t.a)*v.w;}';
+    function leaves(canvas, opt) {
+      var gl = context(canvas, opt), p = gl && window.Path2D && program(gl, LEAF_VS, LEAF_FS); if (!p) return null;
+      var rows = opt.shapes.length, S = rows > 4 ? 128 : 128, sheet = document.createElement('canvas'), g = sheet.getContext('2d'); sheet.width = S * 3; sheet.height = S * rows;
+      opt.shapes.forEach(function (q, y) { q[3].forEach(function (color, x) { g.save(); g.translate((x + 0.5) * S, (y + 0.5) * S); g.scale(S / 30, S / 30); g.fillStyle = color; g.fill(new Path2D(q[0])); g.strokeStyle = '#6d2c10'; g.globalAlpha = 0.5; g.lineWidth = 0.8; g.lineCap = 'round'; g.stroke(new Path2D(q[1])); g.restore(); }); });
+      var n = Math.round(Math.max(16, Math.min(44, opt.w * opt.h / 42000))), data = dots(canvas, opt, gl, p, n, 8, [['a', 4], ['b', 4]]);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); texture(gl, 0, gl.CLAMP_TO_EDGE, function () { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet); });
+      gl.uniform1i(gl.getUniformLocation(p, 'leaves'), 0); gl.uniform2f(gl.getUniformLocation(p, 'cells'), 3, rows);
+      var air = falling(n, LEAF_WAYS, opt.w, opt.h, opt.ground || 0.7, 0.8, function (f) {
+        f.shape = Math.floor(Math.random() * rows); f.color = Math.floor(Math.random() * 3); f.px = mixed(11, 27, f.d) * some(0.85, 1.15) * opt.shapes[f.shape][2]; f.fall = mixed(34, 84, f.d) * some(0.85, 1.2); f.spin = some(0, 6.3); f.turn = some(0.4, 1.3) * (Math.random() < 0.5 ? -1 : 1); f.over = some(0, 6.3); f.tumble = some(0.9, 2.1);
+      });
+      return play(canvas, gl, opt, air, data, 8, function (f, o) { data[o] = air.x(f); data[o + 1] = f.y; data[o + 2] = f.px; data[o + 3] = air.seen(f); data[o + 4] = f.spin; data[o + 5] = Math.cos(f.over + f.tumble * f.y / f.fall); data[o + 6] = f.color; data[o + 7] = f.shape; });
     }
     /* The river. Its box in the landscape picture is BOX. WATER says for every spot whether it is water and how far the bank or the nearest rock is, FLOW which way
        the water runs there and how fast, and TINT its plain colour; all of it comes from the painting (tools/art/alt/river.py), so nothing can leave the river. The
-       water is painted anew, the way it is in the picture: long flat strokes, lighter and darker, and thin bright ripples, but these run along with the current. They
+       water is painted anew, the way it is in the picture: a few long flat strokes, a little lighter or darker than the water, but these drift along with the current. They
        lie flat on the water and are seen at a slant, smaller the farther away. The strokes are drawn once into a small picture that repeats (strokes), so the
-       graphics card only has to look them up: eight looks for every dot instead of the fifty it took before. */
+       graphics card only has to look them up. */
     var BOX = [1024, 1040, 1168, 400], WATER = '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', FLOW = 'gICAgICAgICAgICAgICAgYCJgIl/iH2Je5GDrZvJl9l02lzFSaM4iSd0LWVTbHyDgYWAgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAACAgICAgICAgH+AfYF5gnaEeol/iX+Jf4h+jHyrjdaN44Dkfd5wtmiWY4NwgH+GgYeBh4CEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAH6BfIJ3hXKHb4dth2yIaolpiW2KdIp6i3+VjrSZ4Yjvh+mR35i3ipKDiYKHgYiAiICHgIaAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAeod2h3KIcIlviG6IbIprimmLZIxgj1yTV6BWvGLjd/OA64Dce7l7lX6Jf4h/iICIgIeCh4KBgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAB7h3iHc4lxinCKbopti2yMaoxljmCSWZVNokW6U91x7X/wdetrzXylhpCKio6JlImnicWL0ozMh8WJvYqzhqyIoIiPhYKBgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAH2IeYh0inGLcYxxjXGPcZJwlW2Zap9mp2KzY8Ru14Hkke6d7bPQx7DTnNaU15DZjtqK14zZjNiI1IvVjNSJz47Ok9GX0pDIi8GKuIS0g6+GqIafhJmEjoOEgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAf4l+i3qPeJB5knqTfJR+l3+bf6F9qHuxerx9x4bRlNqn4cHc3sLop+Oc4ZXdkN2P24rYjNqL2InWi9eL1YrRjtGU1Zbbj9iN2ozahtaG0ovUjNSK0I3Qkc6Tw5C2iKyHoYiShoWCgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICCjYORgpOCk4OShZGIkYyTkJaUnZWolLSSvpPGmMujz7PRxszYvd+s4J/fl92S3pDbi9mN3IvZiNaN2YvVitGP05TZldyO2o3bjNqH1ofUi9aM1IrRjtKR05TWktWMzY3FkbmVrpigj5OEioGHgYWAgoCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIWPh5GKkoqRio6Mi46Hk4aaiqKTq6Gusai+pMOmxa7GucTGv9C216vaotub25fbk9qR2pDaj9mO2I7YjtaO1ZHWld2U3YzZjt2M24fWh9SM2IzVitKP05HVlNiR1Y3OjseTvZm+ndGa25DWicyIw4e8i66MnIuMh4GBgICAgICAgICAgICAgICAgICAgICAgICAh46KkI2QjY2MiIyDjH+RgJmGpZKwpLe2t8Gwwq/Atb29usa2za/Tqdai2J3ZmdmX2ZXZk9mS2JLYktiS15PXlNiV2pTbktqR24/ajdeN14/YjtaO1ZHVkteV2pHVjM6QyZXBnc+f25jdj9aKzonGib+NtZClkpaRjI6BgoCAgICAgICAgICAgICAgICAgICAgICKjo2PjY2MiYyEioCKfo19loGnkLaqur23wrPDsru4tcCxx67NqtGm1KLWnteb2JnYmNiW2JbYldeV15bXlteX15fYl9mW2ZXZlNiT15PXk9eT1pTVldaW15bYldWT0ZXOms+l3Z7elt2P14vQjMeKwI+0lKOWlZaOlJOPjoOFgYGAgICAgICAgICAgICAgICAgIaGjIyMiYuHi4OKgIl+inyOfaCOuba3wbC+qrmusLmqw6jJps6l0aPUodWe1pzXm9ea15nXmdeZ15nXmdaZ1prXmtea15nXmdeY15jWmNaY1pnVmdWa1ZrVmtWa1JrSnNKf1qHdnd2Y3JHWj9KPyo7Dk7SXnZycoamfzprWk9CRxYy6irCNoYyRh4SCgICAgICAgICEg4qHi4WLg4mAiX6IfYN/gYCUmai2o66jp6ufvJzGns2f0aDToNSf1Z7Wnded15zXnNec15zWnNac1p3Wndad1Z3VndWd1Z3VndWd1J3UndSe1J7Un9Sf05/ToNKh06LVoteg2J3XmtSY0ZjMmsaevKmyt8Gw1qXbmtaT0ZLNjsSNvZK5lrOUp5CYi4qGg4OAgICAgYCDgYWBhYCEf4GAgICAgIGBlpycnqOcr5u9msiaz5zSntSe1Z7Wntee157Xntee1p7Wn9af1Z/VoNWg1KHUodSh1KHUodOh06LTotOi0qPSo9Kk0qTSpNGl0aXRptKm06XUo9Oi0qHQoc2jyqjIsNG74LDgodya1pTRk8yQxJC9lLmXsZWkkZiNjYqHiICAgICAgICAgICAgICAgICAgICAgICGhpmVo5exl7+YyZrPnNKe057Untae15/XoNeg16HWodai1aLVo9Sj1KTTpNOk0qXSpdKl0abRptGn0afQp9Co0KjQqc+pz6nPqs+q0KrQqdCp0KjPqM6pzKrLrc2x07Partuk2Z3Ul9GXzZHDkr2XuJmulqGTlI+Ki4WJgICAgICAgICAgICAgICAgICAgICAgICAhIOUi6qSwJfKms+d0Z/Sn9Of1Z/WoNWi1qLXo9ak1aXVpdSm1KfTp9Ko0qjRqdCp0KrPqs+rz6vOq86szqzNrc2tza7Nrs2uza7Nrs2uza7Nrsyuy6/LsMqxy7POs9Gw0qzRp8+kzKLIoMGguqKzoamcnJaQj4aKg4mAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICFgpiJsJPIndGf0p/UoNSi1KPVpNam1ajUqNWo1KnTqtKr0azQrM+tz63Ors2uza/Mr8ywy7DLscuxyrLKssqyyrPKs8qzyrPJs8mzybPItMi1yLXItsq2y7TLssqwya7GrcGtu66zr6mvnKuOoYWXgI+AjICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIOBlomxlMuf0qPSpNSl1KjTqdOq1KvUrdOu0q/QsM+wzrHNssyyy7PKs8m0ybTItci1yLbHtse2x7fGt8a3xrfGuMa4xrjFuMW5xbnFusW6xbrFucW4xLjCt7+4u7m0uqu8nr2Munqqd5p6lHyQAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAhIKcjbub0afSqtGq0qvTrdKw0rLQtM+0zrXMtcu2ybfIt8e4xrjGuMW5xbnEusS6w7vDu8O7w7zCvMK8wrzCvMG9wb3BvsG+wL7AvsC+v76+vry/ucC0wq3Eo8eWy4DObrdynHaVeZEAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgYCPiLOczqrRrdGv0bLQtc62z7jNucu6ybvHu8a8xLzDvMK9wr3BvsC+wL6/v7+/v8C+wL7AvsC+wb3BvcG9wbzCvMK8wrvDu8O6w7jEtsWzx67Jp8yd0JHUidWHt4CZf41/iQAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgYCOiLSfzrHOtM22zbjNvMu+yr/HwMXAw8DBwMDAv8G+wb3BvMK8wrvDu8O6w7rEusS5xLnFucW4xbjFuMa3xrfGtse1x7TIs8mwyq3Mqc6j0prXi9x3z3imf4t/iH+HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgYGVjsCuy7jMu8u+ysDJx8THwsa/xb3FvMS7xbrFucW4xrfGtsa2x7XHtce1yLTItMi0ybPJs8mzybLKssqxy7DLr8ytzavOqNCl0qDWmt2O6Hvgebl7lX2IfYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAhYSvpcq+ycDHxcPJwcq/y7vKucm4yLfItci0ybPJssqxyrHKsMuwy7DLr8uvzK/MrsyuzK3Nrc2szazOq86qz6jQptGk0qLVn9ic3p3opuee0ZCvgpF9hgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgIGBop7Ew8LJwMy+0LrSts+1zbTMssyxzK/MrsytzazNq82rzqrOqs6qz6nPqc+pz6jPqNCn0KfQptGl0aTSo9Ki06DUn9ad2Z3cn+Ck3J3Hj7OGnYKPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICBgZ+iv8y70LbSsNOw0bHPsM+uz6zPqs+p0KfQptCm0KXRpdGk0aTRo9Gj0qPSotKi0qLTodOh06DUn9Se1Z3VnNab15vZnNud3prijNKMr5Kkm58=', TINT = 'OK7sO7HtPbTuQLnwQ73zRsH0ScP1S8X2S8X2SsX2R8P1QsDzPbvxO7XuOrHrOq7pOq/qObDrOLDsN6/sN67qNqzpN6rnNqjmNqXjNaLhNJ/dM5zZMpjUMJPOLo7HLYnALIS6KoC0Kn2wKXyuOrDtPbPuQLfwRLzyR8DzS8T1Tcb2T8f2Tsf2TMb1SMP0Q77yQLrwP7buPbPsPLHrO7HrOrHsOLHtN7DtNa7rNKvpNajnNqbmN6blNqTjNaHgNJ3cMprXMZXRL5HLLozFLYe+LIO5K4G1K3+zPbPuQLbwQ7rxR7/zS8P0T8f2Ucn3Usn3UMj2Tcb1SsLzRr7yRLvwQrnvQLfuP7XtPbTtO7TtObPuOLLtNrDsNq3qN6roOKjmOKfmOKbmNqTlNKLkM6DhM53cMZfUL5HMLo3GLonBLYe9LYa7P7bwQrnxRr3zScH0TcX1Ucj2U8n3U8n3Ucj2TsX1TMP0ScDzR77yRbzxQ7rwQbnvPrjvPLfvOrbvObTvOLLtOK/rOazpOaroOanoOajnN6bmNaTlNaPkNKLkNKLkM57gMpnYMZTRMZDKMY3GQrjxRLvzR770S8L1Tsb2Ucj3Usj3Ucf2UMb2TsT1TcP0S8L0SsHzSL/zRb3yQrzyP7vxPLrxOrjxOrfwOrXuOrLtO7DrO67qO6zqOqrpOKjoN6bnNqXmNqXmNaTmM6HkM5/iNJ3gN53cOp3YRLrzRr30SL/0S8L1TsX2UMf2T8b2TsT2TcP1TMP1TML1S8H0ScD0SMD0Rb/0Qr7zPr3zO7zzOrryOrnxO7fwPLXvPbPuPrLtPbDsPK7sOqzqOarpOKnoN6foNaXnNKLlM5/jNZ7gOJ7dO5/ZRbzzR770SMD1SsL1TcT2TsX2TMP2S8L1SsH1SsD0ScD0SL/0R770Rb70Q730QL30Pbz0Orz0OrvzO7ryPLnxPrjxP7bwP7XwP7TvPrLuPLDtO67sOazrOKrqNqboNKPmNKHkNaDhOKDdPKDaRLnuR73zSL/1SsH1S8P2S8L1SsH1SMD1R7/0R770Rr30RbzzRLvzQrvzQLrzPrrzO7nzObnzObjyOrjyPLfyPrfxP7fxQLbxQLXxP7TwPbLvPLDuOq7tOKvsNqjqNKXoNKPmNaLjOKLfO6LbPaTSPqbUQKnYQazbQ7LiR7zvR8D1Rr/0Rr70Rb3zRLvzQ7rzQbnzP7jyPrbyPLXyOrTyObTxOLPxObPxOrPxPLTxPbTxPrTxPrTxPrPxPbLwPLHwOq/vOKztNqnsNKbqM6ToM6TlNqTiOaTeOZnEOpvGO57KPaLOPqbUQKvaQrLkRLjtRLzyQ7vzQrrzQbjyP7fyPrXxPLPxOrHwOa/wN67wN67vN67wOK7wOK7wOa/wOrDwO7DwO7DwO7DwOq/wOK3vNqvuNKntMqfsMaXqMaXoM6XlNaXiNpG5N5K7OJW/OZrEO5/LPaTSP6nZQK7gQLLmQbXsQLfwP7fyPrXxPLLxOrDwOK3vN6vuNanuNanuNKnuNKnvNarvNarvNqvvN6zvN63vN63vNqzvNKvvM6nuMajuMKftL6bsL6bqMKboMabmNIyzNY61NpG5OJW/OprGO6DNPabVPqvdP6/jQLLoP7TsP7TuPbPwOq/vOKzuNqnuNajtM6ftM6buMqbuMqbuMqfvMqjvM6nvNKnvNKrvNKrvM6rvMqnvMKjuL6fuL6buLqbtLqbsLqbrL6bp';
     var RIVER_VS = 'attribute vec2 a;varying vec2 uv;void main(){uv=a;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}';
     var RIVER_FS = 'precision highp float;varying vec2 uv;uniform sampler2D water,flow,tint,strokes;uniform float t;' +
@@ -13122,25 +13102,17 @@ window.UnwindI18n = (function () {
       // From the picture to the water itself, seen from above.
       'vec2 ground(vec2 p){float s=size(p.y);return vec2((p.x-470.)/s,453.5*log(s)/.34);}' +
       'void main(){vec4 w=texture2D(water,uv);if(w.r<.03){gl_FragColor=vec4(0.);return;}vec2 p=uv*vec2(1168.,400.);float s=size(p.y);' +
-      'vec2 f=(texture2D(flow,uv).ra*255.-128.)/127.*1.4;float l=max(length(f),.05);vec2 v=f*s*mix(50.,30.,abs(f.y)/l);' +
-      /* Two copies of the strokes take turns: each runs along with the water for a while and fades out before the current has pulled it out of shape. The ripples
-         run a little faster than the broad strokes under them. */
-      'float c=t/5.6,a=fract(c),b=fract(c+.5),k=abs(a*2.-1.);vec2 ga=ground(p-v*(a-.5)*5.6),gb=ground(p-v*(b-.5)*5.6),da=vec2(.37,.61)*floor(c),db=vec2(.37,.61)*floor(c+.5)+.23;' +
-      'vec4 q=mix(texture2D(strokes,ga/vec2(1500.,900.)+da),texture2D(strokes,gb/vec2(1500.,900.)+db),k);' +
-      'ga=ground(p-v*(a-.5)*6.9);gb=ground(p-v*(b-.5)*6.9);vec4 r=mix(texture2D(strokes,ga/vec2(820.,470.)+da.yx),texture2D(strokes,gb/vec2(820.,470.)+db.yx),k);' +
-      // Every stroke swells and thins out again in its own time.
-      'float beat=.5+.5*sin(t*.9+p.x*.013/s-p.y*.021/s),beat2=.5+.5*sin(t*1.7-p.x*.021/s+p.y*.05/s+2.);' +
-      'vec3 o=texture2D(tint,uv).rgb;float far=smoothstep(.2,.5,s);' +
-      'o=mix(o,vec3(.13,.53,.91),smoothstep(.16,.44,q.g-.10*beat)*mix(.30,.50,far));o=mix(o,vec3(.43,.83,1.),smoothstep(.14,.40,q.r-.12*(1.-beat))*.62);' +
-      'float line=smoothstep(.30,.48,r.b-.24*beat2)*smoothstep(.30,.62,q.a+.1);o=mix(o,vec3(.88,.98,1.),line*mix(.24,.60,far));' +
-      // Now and then the sun catches one of them.
-      'o=mix(o,vec3(1.),smoothstep(.62,.95,r.b)*smoothstep(.80,1.,beat2)*smoothstep(.55,.8,q.a)*.9);' +
-      // Along the banks and the rocks: shade close to them, a moving rim of foam, and a second, broken one where it laps.
-      'float d=w.g*32./s,wob=r.a*.6+q.a*.55;o=mix(o,vec3(.14,.50,.84),(1.-smoothstep(0.,26.,d))*.30);' +
-      'float foam=1.-smoothstep(.6+wob*6.,2.2+wob*7.,d),lap=7.+wob*9.+2.4*sin(t*.85+p.x*.018/s),ring=(1.-smoothstep(.7,2.,abs(d-lap)))*smoothstep(.42,.62,r.a);' +
-      'o=mix(o,vec3(.93,.99,1.),max(foam*.70,ring*.38*far));' +
+      'vec2 f=(texture2D(flow,uv).ra*255.-128.)/127.*1.4;float l=max(length(f),.05);vec2 v=f*s*mix(50.,30.,abs(f.y)/l)*.72;' +
+      // Two copies of the strokes take turns: each runs along with the water for a while and fades out before the current has pulled it out of shape.
+      'float c=t/5.,a=fract(c),b=fract(c+.5),k=abs(a*2.-1.);vec2 ga=ground(p-v*(a-.5)*5.),gb=ground(p-v*(b-.5)*5.);' +
+      'vec4 q=mix(texture2D(strokes,ga/vec2(1900.,1150.)+vec2(.37,.61)*floor(c)),texture2D(strokes,gb/vec2(1900.,1150.)+vec2(.37,.61)*floor(c+.5)+.23),k);' +
+      // Every stroke swells and thins out again in its own time. Only a few are there at once: where the clouds in alpha are thick.
+      'float beat=.5+.5*sin(t*.55+p.x*.007/s-p.y*.012/s),some=smoothstep(.34,.62,q.a),far=smoothstep(.2,.55,s);' +
+      'vec3 o=texture2D(tint,uv).rgb;o=mix(o,vec3(.16,.57,.92),smoothstep(.20,.34,q.g-.08*beat)*.38*mix(.5,1.,far)*(1.-some*.5));o=mix(o,vec3(.40,.80,.99),smoothstep(.18,.32,q.r-.10*(1.-beat))*.55*mix(.45,1.,far)*mix(.25,1.,some));' +
+      // A thin light edge where the water meets the bank, as in the painting, breathing slowly.
+      'float d=w.g*32./s;o=mix(o,vec3(.20,.58,.90),(1.-smoothstep(0.,20.,d))*.22);o=mix(o,vec3(.66,.90,1.),(1.-smoothstep(1.2+q.a*2.5+.6*beat,3.2+q.a*3.,d))*.50);' +
       'float m=smoothstep(.12,.88,w.r);gl_FragColor=vec4(o*m,m);}';
-    // The strokes: red for the light ones, green for the dark ones, blue for the ripples (each fades from its spine to its edge), and alpha for soft clouds that say where there is more going on.
+    // The strokes: red for the light ones, green for the dark ones (each fades from its spine to its edge), and alpha for soft clouds that say where there is more going on.
     function strokePicture() {
       var W = 512, H = 256, px = new Uint8Array(W * H * 4), r = E.rng32(4711), i, c, y, x;
       var lens = function (ch, cx, cy, L, T, bend, top) {
@@ -13148,7 +13120,7 @@ window.UnwindI18n = (function () {
       };
       // Spread out evenly, each a little off its place, so that there are no heaps and no holes.
       var spread = function (ch, cols, rows, L0, L1, T0, T1, top) { for (var g = 0; g < cols * rows; g++) { var gy = Math.floor(g / cols), gx = g % cols; lens(ch, (gx + (gy % 2) * 0.5 + 0.1 + r() * 0.8) * W / cols, (gy + 0.15 + r() * 0.7) * H / rows, L0 + (L1 - L0) * r() * r(), T0 + (T1 - T0) * r(), (r() - 0.5) * 7, top * (0.6 + 0.4 * r())); } };
-      spread(0, 4, 8, 34, 104, 3.5, 11, 1); spread(1, 4, 7, 38, 110, 4, 12, 1); spread(2, 6, 10, 20, 66, 1.9, 3.9, 1);
+      spread(0, 3, 6, 46, 128, 4, 10, 1); spread(1, 3, 5, 54, 132, 4.5, 11, 1);
       var grid = [[8, 5], [19, 11]].map(function (g) { var a = []; for (var n = 0; n < g[0] * g[1]; n++) a.push(r()); return { w: g[0], h: g[1], a: a }; }), ss = function (v) { return v * v * (3 - 2 * v); };
       for (y = 0; y < H; y++) for (x = 0; x < W; x++) { c = 0; for (i = 0; i < 2; i++) { var g = grid[i], fx = x / W * g.w, fy = y / H * g.h, x0 = Math.floor(fx), y0 = Math.floor(fy), ux = ss(fx - x0), uy = ss(fy - y0), A = function (m, n) { return g.a[(n % g.h) * g.w + m % g.w]; }; c += ((A(x0, y0) * (1 - ux) + A(x0 + 1, y0) * ux) * (1 - uy) + (A(x0, y0 + 1) * (1 - ux) + A(x0 + 1, y0 + 1) * ux) * uy) * (i ? 0.35 : 0.65); } px[(y * W + x) * 4 + 3] = c * 255; }
       return px;
@@ -13174,7 +13146,7 @@ window.UnwindI18n = (function () {
       };
       img.src = 'data:image/webp;base64,' + WATER; return true;
     }
-    return { snow: snow, river: river, box: BOX };
+    return { snow: snow, leaves: leaves, river: river, box: BOX };
   })();
   /* ---------- The hens and chicks of the farm, in 3D ----------
      Modelled after Miguel's character sheet of the hen (side, front, back and 3/4), so they can turn round, look about and walk like the real thing. The
@@ -13451,12 +13423,75 @@ window.UnwindI18n = (function () {
     function startle() { (FLOCK || []).forEach(function (b, i) { b.fright = { clip: FRIGHT, t: -0.06 * (i * 3 % 5) }; b.scared = 1.95 + 0.06 * i; }); }
     return { start: start, startle: startle, box: BOX, models: models };
   })();
+  /* ---------- The carousel of the fair ----------
+     It turns: four ponies with their riders go round on their poles, up and down, in front of the column from left to right and behind it back again, and the stripes of
+     the roof go round with them. Drawn live on one small canvas. The pictures: fair-ride (column, ball and platform, which look the same from every side) and fair-riders
+     (the ponies, each from the side, from the front and from behind), made by tools/art/fair. In calm mode and in Low devices mode the still picture stays. */
+  var Carousel = (function () {
+    // The place it takes in the scene, [x, y, wide, tall], and its measures in the scene's units: middle, the roof's tip, rim and half width, how far its edge hangs, the platform's top.
+    var BOX = [1306, 200, 300, 244], CX = 1456.2, TIP = 227.5, RIM = 290.7, R = 133.8, HANG = 16.2, TOP = 406.6, RING = 90, TURN = 19, STRIPES = 14, PI = Math.PI;
+    var CELL = [100, 104], ART = 2.6, HOME = 302;   // one pony picture in units, its points per unit, and where its top belongs when the pony is half way up
+    function soft(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+    function load(n, done) { var i = new Image(); i.onload = function () { if (i.decode) i.decode().then(done, done); else done(); }; i.src = 'bg/fair-' + n + '.webp'; return i; }
+    function start(canvas, opt) {
+      var g = canvas.getContext('2d'), k = canvas.width / BOX[2], left = 2, sheet, t = opt.t0 || 0, last = 0;
+      if (!g) return false;
+      var ready = function () { if (--left || !opt.alive()) return; sheet = sized(); paint(t); opt.ready(); requestAnimationFrame(tick); }, ride = load('ride', ready), riders = load('riders', ready);
+      // The ponies at the size they have here, and a second time in the shade, for the far side.
+      function sized() {
+        var w = Math.round(CELL[0] * k * 1.05) * 3, h = Math.round(CELL[1] * k * 1.05) * 4, make = function (shade) {
+          var c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w; c.height = h; q.imageSmoothingQuality = 'high'; q.drawImage(riders, 0, 0, w, h);
+          if (shade) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = shade; q.fillRect(0, 0, w, h); } return c;
+        };
+        return { w: w / 3, h: h / 4, lit: make(), dim: make('rgba(44,22,84,.46)') };
+      }
+      function cell(n, view, x, y, wide, size, alpha, dim) {
+        if (alpha <= 0) return;
+        g.save(); g.translate(x, y); g.scale(wide * size, size); g.globalAlpha = alpha; g.drawImage(sheet.lit, view * sheet.w, n * sheet.h, sheet.w, sheet.h, -CELL[0] / 2, 0, CELL[0], CELL[1]);
+        if (dim > 0) { g.globalAlpha = alpha * dim; g.drawImage(sheet.dim, view * sheet.w, n * sheet.h, sheet.w, sheet.h, -CELL[0] / 2, 0, CELL[0], CELL[1]); } g.restore();
+      }
+      function pony(p) {
+        var z = p.z, x = CX + RING * p.x, size = 0.965 + 0.075 * z, foot = TOP + 6.5 * Math.max(0, z), dim = soft(0.25, -0.75, z), wide = Math.abs(z), w = 5 * size;
+        var pole = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); pole.addColorStop(0, '#ffdc78'); pole.addColorStop(0.5, '#ffd05a'); pole.addColorStop(1, '#dd9c34');
+        g.fillStyle = pole; g.fillRect(x - w / 2, RIM - 8, w, foot - RIM + 8); if (dim) { g.fillStyle = 'rgba(44,22,84,' + 0.46 * dim + ')'; g.fillRect(x - w / 2, RIM - 8, w, foot - RIM + 8); }
+        if (z > 0) { g.fillStyle = '#e39a2c'; g.beginPath(); g.ellipse(x, foot, w * 0.95, 1.5 * Math.min(1, z * 4), 0, 0, 7); g.fill(); }
+        // Seen from the side it gets narrower as it turns; near the end of its way we see it from the front (on the left, coming) or from behind (on the right, going).
+        var y = 372 + (HOME - 372) * size + 4.6 * Math.sin(p.up) - 1.5;
+        cell(p.n, 0, x, y, (z < 0 ? -1 : 1) * Math.max(0.26, wide), size, soft(0.26, 0.33, wide), dim); cell(p.n, p.x < 0 ? 1 : 2, x, y, 0.9 + 0.1 * Math.abs(p.x), size, 1 - soft(0.3, 0.38, wide), dim);
+      }
+      function roof(turn) {
+        var A = 0.6, at = function (a) { a = Math.max(-PI / 2, Math.min(PI / 2, a)); return CX + R * Math.sin(A * a) / Math.sin(A * PI / 2); }, step = 2 * PI / STRIPES, i, n0 = Math.floor((-PI / 2 - turn) / step), full = at(step / 2) - at(-step / 2);
+        g.fillStyle = '#fee2b5'; g.beginPath(); g.moveTo(CX, TIP); g.lineTo(CX - R, RIM); g.lineTo(CX + R, RIM); g.closePath(); g.fill();
+        for (i = n0; turn + i * step < PI / 2; i++) {
+          var a = at(turn + i * step), b = at(turn + (i + 1) * step), green = ((i % 2) + 2) % 2, h = HANG * Math.min(1, 0.35 + 0.75 * Math.sqrt((b - a) / full)) * Math.min(1, (b - a) / full * 5), m = (b - a) / 2;
+          if (b - a < 0.05) continue;
+          if (green) { g.fillStyle = '#339588'; g.beginPath(); g.moveTo(CX, TIP); g.lineTo(a, RIM); g.lineTo(b, RIM); g.closePath(); g.fill(); }
+          g.fillStyle = green ? '#0b7e77' : '#fac692'; g.beginPath(); g.moveTo(a, RIM - 0.2); g.bezierCurveTo(a + m * 0.22, RIM + h * 0.72, a + m * 0.55, RIM + h, a + m, RIM + h); g.bezierCurveTo(b - m * 0.55, RIM + h, b - m * 0.22, RIM + h * 0.72, b, RIM - 0.2); g.closePath(); g.fill();
+        }
+        // The light stays where it is.
+        var l = g.createLinearGradient(CX - R, 0, CX + R, 0); l.addColorStop(0, 'rgba(70,30,60,.16)'); l.addColorStop(0.22, 'rgba(70,30,60,0)'); l.addColorStop(0.7, 'rgba(70,30,60,0)'); l.addColorStop(1, 'rgba(70,30,60,.2)');
+        g.fillStyle = l; g.beginPath(); g.moveTo(CX, TIP); g.lineTo(CX - R, RIM); g.lineTo(CX + R, RIM); g.closePath(); g.fill();
+      }
+      function paint(t) {
+        var turn = t / TURN * 2 * PI, all = [0, 1, 2, 3].map(function (n) { var a = turn + n * PI / 2; return { n: n, x: Math.sin(a), z: Math.cos(a), up: t * 2 * PI / 3.4 + n * 2.2 }; }).sort(function (a, b) { return a.z - b.z; });
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(k, 0, 0, k, -BOX[0] * k, -BOX[1] * k); g.imageSmoothingQuality = 'high';
+        all.forEach(function (p) { if (p.z <= 0) pony(p); });
+        g.drawImage(ride, 1316, 208, 280, 230);
+        all.forEach(function (p) { if (p.z > 0) pony(p); });
+        roof(turn); g.drawImage(ride, 320, 0, 56, 62, 1316 + 320 * 280 / 694, 208, 56 * 280 / 694, 62 * 230 / 570);
+      }
+      function tick(now) { if (!opt.alive()) return; requestAnimationFrame(tick); if (last && opt.still()) { last = now; return; } if (last && now - last < 10.6) return; if (last) { t += Math.min(0.1, (now - last) / 1000); paint(t); } last = now; }
+      if (opt.hand) opt.hand.paint = paint;
+      return true;
+    }
+    return { start: start, box: BOX };
+  })();
   // ---- The challenges' own backgrounds: Fowl Play's farm, Counter-Snipe's prison escape and Golden ticket's night fair ----
   // The farm and the fair are painted (bg/farm-scene.webp, bg/fair-scene.webp), with everything that moves lifted out of the
   // painting and drawn on top. The prison is drawn. Each scene is 1672 wide; the painting starts at y = 0, so there is
   // more sky above it. Tall screens see more sky, and pan across.
   var EVENT_SCENES = { farm: 1, prison: 1, fair: 1 };
-  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'yard'], fair: ['scene-3', 'carousel', 'pony-a', 'pony-b', 'flag', 'cloud'] };
+  var EVENT_ART = { farm: ['scene-5', 'cock', 'cloud', 'yard'], fair: ['scene-4', 'carousel', 'pony-a', 'pony-b', 'ride', 'riders', 'flag', 'cloud'] };
   var eventState = {};
   function eventReady(name) { return !EVENT_ART[name] || eventState[name] === 'ok'; }
   // Loads a scene's pictures, so it can fade in whole. Calls back either way (without them, plain hills show instead).
@@ -13697,7 +13732,7 @@ window.UnwindI18n = (function () {
         for (q = 0; q < 34; q++) { a1 = R(0, 6.280); ca = R(0.350, 1.080) * R0; sa = R(1.300, 3); s2 += P('M0-' + f(sa * 2) + 'L' + f(sa * 0.500) + '-' + f(sa * 0.500) + 'L' + f(sa * 2) + ' 0L' + f(sa * 0.500) + ' ' + f(sa * 0.500) + 'L0 ' + f(sa * 2) + 'L-' + f(sa * 0.500) + ' ' + f(sa * 0.500) + 'L-' + f(sa * 2) + ' 0L-' + f(sa * 0.500) + '-' + f(sa * 0.500) + 'Z', q % 3 ? w[4] : '#fff8d8', 'transform="translate(' + f(Math.cos(a1) * ca) + ' ' + f(Math.sin(a1) * ca) + ')"'); }
         o += '<g class="xrocket" style="' + sty + '">' + at(w[0], w[1], 1, P('M-2.500 0Q0-7 2.500 0L1 46H-1Z', w[4]) + C(0, 0, 9, 'url(#frL)')) + '</g><g class="xflash" style="' + sty + '">' + C(w[0], w[1], R0 * 1.300, 'url(#frM)') + '</g><g class="xboom" style="' + sty + '">' + at(w[0], w[1], 1, s1) + '</g><g class="xglit" style="' + sty + '">' + at(w[0], w[1], 1, s2) + '</g>';
       });
-      o += P('M0 300Q400 250 840 290T1672 270V464H0Z', 'url(#frH)') + pic('scene-3', 0, 0, 1672, 573);
+      o += P('M0 300Q400 250 840 290T1672 270V464H0Z', 'url(#frH)') + pic('scene-4', 0, 0, 1672, 573);
       o += drift(436, 40, 1, 5, 230, 80);
       // Strings of lights: the wire hangs in a true curve between its hooks, and every bulb is the same, evenly spaced.
       var bulbs = [[], [], []], lamps = '', nth = 0;
@@ -13749,8 +13784,8 @@ window.UnwindI18n = (function () {
           C(1, -29, 8.600, g.skin) + '<ellipse cx="6.500" cy="-29.500" rx="1.100" ry="1.600" fill="#2a1a22"/>' + line('M4-25Q6-23.300 8-25', '#9a3f3a', 1.200) + C(3.500, -26, 1.700, '#f08a7a', 'opacity=".5"') +
           (n ? P('M-8-30Q-8-39 1-39Q9-39 9.500-32Q0-34-8-30Z', '#3fb8c9') + P('M7-33.500Q14-34 15-31.500Q10-31 6-32Z', '#23849c') + P('M-8-30Q-5-31-4-26Q-7-24-7.500-27Z', g.hair) : P('M9-33Q6-39-1-38Q-9-37-8-27Q-6-23-4-24Q-4-30 0-33Q5-32 9-33Z', g.hair) + P('M-9-34L-13-38V-31Z', '#ffd64d'));
       };
-      // The carousel: poles, ponies going up and down, then its roof and platform.
-      o += box(1374, 300, 5, 108, 'url(#frP)') + box(1531, 300, 5, 108, 'url(#frP)') + '<g class="xbob">' + pic('pony-a', 1330, 328, 94, 74) + at(1370, 350, 1, rider(0)) + '</g><g class="xbob" style="animation-delay:-1.4s">' + pic('pony-b', 1488, 325, 94, 76) + at(1527, 349, 1, rider(1)) + '</g>' + pic('carousel', 1316, 208, 280, 230);
+      // The carousel, standing still: poles, ponies, then its roof and platform. The turning one (carousel.js) takes its place.
+      o += '<g class="xride" data-box="' + Carousel.box.join(' ') + '">' + box(1374, 300, 5, 108, 'url(#frP)') + box(1531, 300, 5, 108, 'url(#frP)') + pic('pony-a', 1330, 328, 94, 74) + at(1370, 350, 1, rider(0)) + pic('pony-b', 1488, 325, 94, 76) + at(1527, 349, 1, rider(1)) + pic('carousel', 1316, 208, 280, 230) + '</g>';
       o += '<g class="xflag">' + pic('flag', 243, 28, 95, 44) + '</g>';
       // Balloons on strings, each swaying in its own time, tied to a little weight.
       var toon = function (x, y, k, c, id) { return at(x, y, k, P('M0 31L-5 39H5Z', c[1]) + P('M0 33C-20 25-27 9-27-4C-27-21-15-33 0-33S27-21 27-4C27 9 20 25 0 33Z', c[0]) + P('M0 33C-20 25-27 9-27-4C-27-10-25-16-22-20C-20 4-6 20 19 19C14 26 7 30 0 33Z', c[1], 'opacity=".55"') + P('M5-26C15-24 21-16 21-7C17-12 11-17 3-19Z', '#fff', 'opacity=".62"') + C(20, -1, 2.200, '#fff', 'opacity=".6"')); };
@@ -14041,12 +14076,12 @@ window.UnwindI18n = (function () {
   var PENG_BOX = { star: [2.0, 4.0, 98.0, 98.0] };
   // The explorer penguin, who only comes out of the water when the igloo is tapped (tools/skins/cutigloo.txt). He stands on [250, 510] of his own picture; his two wings are one
   // picture, seen in a mirror.
-  var EXP_BOX = { body: [107.2, 245, 311.1, 272], head: [102.1, 52.9, 297.5, 255], wingl: [74.9, 294.3, 95.2, 141.1], lids: [158.2, 165.1, 188.7, 66.3] };
+  var EXP_BOX = { body: [107.2, 245, 311.1, 272], head: [102.1, 52.9, 297.5, 255], wingl: [74.9, 294.3, 95.2, 141.1], lids: [158.2, 165.1, 188.7, 66.3], eyes: [158.2, 165.1, 188.7, 66.3], blank: [158.2, 165.1, 188.7, 66.3] };
   var actPic = function (who, l) { var q = (who === 'peng' ? PENG_BOX : who === 'exp' ? EXP_BOX : FISH_BOX)[l]; return '<image href="bg/coast-' + (who === 'exp' ? 'exp2' : who) + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; };
   function explorer() {
     var im = function (l) { var q = EXP_BOX[l]; return '<image href="bg/coast-exp2-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; }, g = function (c, art, more) { return '<g class="' + c + '"' + (more || '') + '>' + art + '</g>'; }, eyes = [200, 304], ink = ' fill="none" stroke="#1a1226" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
     var shut = im('lids') + '<path d="' + eyes.map(function (x) { return 'M' + (x - 17) + ' 206Q' + x + ' 182 ' + (x + 17) + ' 206'; }).join('') + '"' + ink, ouch = im('lids') + '<path d="M184 185L214 201L184 217M320 185L290 201L320 217"' + ink, swirl = im('lids') + eyes.map(function (x) { return '<g transform="translate(' + x + ' 201)"><g class="pturn"><path d="M1 1C5-4 11 1 7 7C2 13-9 9-10 0C-11-11 1-18 11-13C21-8 22 6 14 14"' + ink + '</g></g>'; }).join('');
-    return g('phead', im('head') + g('pshut', shut, ' opacity="0"') + g('pouch', ouch, ' opacity="0"') + g('pswirl', swirl, ' opacity="0"')) + im('body') + g('pw1', im('wingl')) + g('pw2', '<g transform="translate(504.4 0) scale(-1 1)">' + im('wingl') + '</g>');
+    return g('phead', im('head') + im('blank') + g('peyes', im('eyes')) + g('pshut', shut, ' opacity="0"') + g('pouch', ouch, ' opacity="0"') + g('pswirl', swirl, ' opacity="0"')) + im('body') + g('pw1', im('wingl')) + g('pw2', '<g transform="translate(504.4 0) scale(-1 1)">' + im('wingl') + '</g>');
   }
   // Loaded with the boat, unseen, so that nobody is late on stage.
   var actWait = function (l) { return '<g opacity="0" transform="scale(.001)">' + l.map(function (q) { return actPic(q[0], q[1]); }).join('') + '</g>'; }, actFish = function (who) { return ['tail', 'body', 'fin'].map(function (l) { return [who, l]; }); };
@@ -14444,7 +14479,7 @@ window.UnwindI18n = (function () {
   }
   // Falling snow and drifting leaves.
   function drawAmbience(now, season) {
-    if (reduced || (season !== 'winter' && season !== 'autumn') || season === 'winter' && snowing && snowing.isConnected) return;
+    if (reduced || (season !== 'winter' && season !== 'autumn') || snowing && snowing.isConnected) return;
     var want = season === 'winter' ? 46 : 18;
     while (ambience.length < want) ambience.push({ x: Math.random() * vw, y: Math.random() * vh, s: 0.5 + Math.random(), p: Math.random() * 7, c: ['#d65f1e', '#e0a12d', '#c0392b', '#a8501a'][Math.floor(Math.random() * 4)] });
     var boost = windAt && now - windAt < 1100 ? 5 : 1;

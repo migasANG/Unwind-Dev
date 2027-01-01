@@ -32,12 +32,12 @@
   var PENG_BOX = { star: [2.0, 4.0, 98.0, 98.0] };
   // The explorer penguin, who only comes out of the water when the igloo is tapped (tools/skins/cutigloo.txt). He stands on [250, 510] of his own picture; his two wings are one
   // picture, seen in a mirror.
-  var EXP_BOX = { body: [107.2, 245, 311.1, 272], head: [102.1, 52.9, 297.5, 255], wingl: [74.9, 294.3, 95.2, 141.1], lids: [158.2, 165.1, 188.7, 66.3] };
+  var EXP_BOX = { body: [107.2, 245, 311.1, 272], head: [102.1, 52.9, 297.5, 255], wingl: [74.9, 294.3, 95.2, 141.1], lids: [158.2, 165.1, 188.7, 66.3], eyes: [158.2, 165.1, 188.7, 66.3], blank: [158.2, 165.1, 188.7, 66.3] };
   var actPic = function (who, l) { var q = (who === 'peng' ? PENG_BOX : who === 'exp' ? EXP_BOX : FISH_BOX)[l]; return '<image href="bg/coast-' + (who === 'exp' ? 'exp2' : who) + '-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; };
   function explorer() {
     var im = function (l) { var q = EXP_BOX[l]; return '<image href="bg/coast-exp2-' + l + '.webp" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" preserveAspectRatio="none"/>'; }, g = function (c, art, more) { return '<g class="' + c + '"' + (more || '') + '>' + art + '</g>'; }, eyes = [200, 304], ink = ' fill="none" stroke="#1a1226" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
     var shut = im('lids') + '<path d="' + eyes.map(function (x) { return 'M' + (x - 17) + ' 206Q' + x + ' 182 ' + (x + 17) + ' 206'; }).join('') + '"' + ink, ouch = im('lids') + '<path d="M184 185L214 201L184 217M320 185L290 201L320 217"' + ink, swirl = im('lids') + eyes.map(function (x) { return '<g transform="translate(' + x + ' 201)"><g class="pturn"><path d="M1 1C5-4 11 1 7 7C2 13-9 9-10 0C-11-11 1-18 11-13C21-8 22 6 14 14"' + ink + '</g></g>'; }).join('');
-    return g('phead', im('head') + g('pshut', shut, ' opacity="0"') + g('pouch', ouch, ' opacity="0"') + g('pswirl', swirl, ' opacity="0"')) + im('body') + g('pw1', im('wingl')) + g('pw2', '<g transform="translate(504.4 0) scale(-1 1)">' + im('wingl') + '</g>');
+    return g('phead', im('head') + im('blank') + g('peyes', im('eyes')) + g('pshut', shut, ' opacity="0"') + g('pouch', ouch, ' opacity="0"') + g('pswirl', swirl, ' opacity="0"')) + im('body') + g('pw1', im('wingl')) + g('pw2', '<g transform="translate(504.4 0) scale(-1 1)">' + im('wingl') + '</g>');
   }
   // Loaded with the boat, unseen, so that nobody is late on stage.
   var actWait = function (l) { return '<g opacity="0" transform="scale(.001)">' + l.map(function (q) { return actPic(q[0], q[1]); }).join('') + '</g>'; }, actFish = function (who) { return ['tail', 'body', 'fin'].map(function (l) { return [who, l]; }); };

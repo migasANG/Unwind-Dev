@@ -73,6 +73,7 @@
       // On tall screens a few more clouds spread over the extra sky, sized like the first scenes' clouds.
       var cb = G.clouds.big, cs = G.clouds.small || G.clouds.big, sm = G.clouds.small ? 'small' : 'big', zk = G.master ? 0.94737 * 446 / cb[2] : k;
       clouds.push(['big', 760 * pw, 520, cb[2] * zk * 0.9, cb[3] * zk * 0.9], [sm, 120 * pw, 980, cs[2] * zk * 0.85, cs[3] * zk * 0.85], ['big', 980 * pw, 1500, cb[2] * zk * 0.7, cb[3] * zk * 0.7]);
+      if (season === 'autumn-alt') { clouds.pop(); clouds[clouds.length - 2][2] = 250; clouds[clouds.length - 1][2] = 470; }   // its tree reaches high up, and clouds do not fly in front of it
       if (pw > 1.5) clouds.push(['big', 1300 * pw, 760, cb[2] * zk * 0.8, cb[3] * zk * 0.8]);
     } else if (G.land[2] < -150) {
       // A wide picture shown whole has extra sky above it: a couple more clouds drift there.
@@ -168,6 +169,9 @@
     [[0, 0, 0], [3.5, 3, 1], [6, -2, 1], [8.5, 2, 1]].reverse().forEach(function (d, n) { var X = (d[2] ? 60 : 120) * z; out += '<g class="pduck" data-box="' + [f(home[0] - X), f(home[1] + d[1] * z - X * 0.8), f(2 * X), f(X)].join(' ') + '" style="animation-duration:' + WAY[0] + 's,' + f(2.3 + n * 0.17) + 's;animation-delay:' + f(d[0] - 24) + 's,' + f(-n * 0.7) + 's"><g transform="translate(' + f(home[0]) + ' ' + f(home[1] + d[1] * z) + ') scale(' + z.toFixed(3) + ')">' + duck(d[2]) + '</g></g>'; });
     return '<defs><style>' + css + '</style></defs>' + out;
   }
+  // The leaves of autumn, [outline, veins, size, colours]: the alternative one has them from five different trees: maple, oak, birch, ginkgo and willow.
+  var LEAVES = { autumn: [['M0-10C6-6 7 3 0 10-7 3-6-6 0-10Z', 'M0-8V9', 1.05, ['#e8642a', '#f2a23a', '#c9431f']], ['M0-10C6-6 7 3 0 10-7 3-6-6 0-10Z', 'M0-8V9', 0.95, ['#f7c548', '#d9822b', '#e8642a']]],
+    'autumn-alt': [['M0-11L2-6.500L5-8L4.500-3.500L10-4L8-.5L10 1.500L4.500 4L5 6L.8 5.200L.5 12H-.5L-.8 5.200L-5 6L-4.500 4L-10 1.500L-8-.5L-10-4L-4.500-3.500L-5-8L-2-6.500Z', 'M0-8V6M0 3L6-1.500M0 3L-6-1.500M0-1L3-5M0-1L-3-5', 1.15, ['#d8401c', '#ef6a25', '#c8331a']], ['M0-11C3-11 4-8.500 3-7C6-8 7.500-5 5-3.500C8.500-3.500 8.500.5 5 1C8 2.500 6.500 5.500 3.500 5C3 7 1.500 8 .6 8.200L.5 12H-.5L-.6 8.200C-1.500 8-3 7-3.500 5C-6.500 5.500-8 2.500-5 1C-8.500.5-8.500-3.500-5-3.500C-7.500-5-6-8-3-7C-4-8.500-3-11 0-11Z', 'M0-8V8M0-2L4-4M0-2L-4-4M0 2.500L4 1M0 2.500L-4 1', 1.12, ['#b9692a', '#d98a35', '#a5551f']], ['M0-11C5-6 8-1 5.500 3C3.500 6 1 6 .5 6L.4 11H-.4L-.5 6C-1 6-3.500 6-5.500 3C-8-1-5-6 0-11Z', 'M0-8V6M0 1L4-2M0 1L-4-2M0-3L2.500-5.500M0-3L-2.500-5.500', .95, ['#f7c548', '#f2a23a', '#ffd76a']], ['M0 12C-.3 7-.5 4-1 2C-6 0-10-3-11-7C-8-10-4-10.500-1-8.500L0-5L1-8.500C4-10.500 8-10 11-7C10-3 6 0 1 2C.5 4 .3 7 0 12Z', 'M0 3L-7-6M0 3L-3.500-7.500M0 3L3.500-7.500M0 3L7-6', 1, ['#ffd23f', '#f5b52a', '#ffe07a']], ['M0-14C3.200-8 3.400 4 0 13C-3.400 4-3.200-8 0-14Z', 'M0-11V11', 1, ['#e8842a', '#e6b03c', '#e05a24']]] };
   function photoExtras(season, W, H, U, r, f, T, k, port, full, L, z) {
     var out = '', i;
     if (season === 'pitch') {
@@ -288,29 +292,12 @@
       }
       out += bigFlowers(full, L, z, f);
     } else if (season === 'autumn') {
-      // Leaves tumbling from the trees, blown along by the wind, and the wind itself as faint streaks.
-      var cols = ['#e8642a', '#f2a23a', '#c9431f', '#f7c548', '#d9822b'];
-      var leaf = function (x, y, a, b) { var s = (8 + a * 5) * U; return '<path transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + Math.round(b * 360) + ') scale(' + f(s / 10) + ')" d="M0-10C6-6 7 3 0 10-7 3-6-6 0-10Z" fill="' + cols[Math.floor(b * 5)] + '"/><path transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + Math.round(b * 360) + ') scale(' + f(s / 10) + ')" d="M0-8V9" stroke="#8a3a14" stroke-width="1" opacity=".6"/>'; };
-      // The alternative one has leaves from five different trees: maple, oak, birch, ginkgo and willow.
-      if (full === 'autumn-alt') {
-        var shapes = [['M0-11L2-6.500L5-8L4.500-3.500L10-4L8-.5L10 1.500L4.500 4L5 6L.8 5.200L.5 12H-.5L-.8 5.200L-5 6L-4.500 4L-10 1.500L-8-.5L-10-4L-4.500-3.500L-5-8L-2-6.500Z', 'M0-8V6M0 3L6-1.500M0 3L-6-1.500M0-1L3-5M0-1L-3-5', 1.15, ['#d8401c', '#ef6a25', '#c8331a']], ['M0-11C3-11 4-8.500 3-7C6-8 7.500-5 5-3.500C8.500-3.500 8.500.5 5 1C8 2.500 6.500 5.500 3.500 5C3 7 1.500 8 .6 8.200L.5 12H-.5L-.6 8.200C-1.500 8-3 7-3.500 5C-6.500 5.500-8 2.500-5 1C-8.500.5-8.500-3.500-5-3.500C-7.500-5-6-8-3-7C-4-8.500-3-11 0-11Z', 'M0-8V8M0-2L4-4M0-2L-4-4M0 2.500L4 1M0 2.500L-4 1', 1.12, ['#b9692a', '#d98a35', '#a5551f']], ['M0-11C5-6 8-1 5.500 3C3.500 6 1 6 .5 6L.4 11H-.4L-.5 6C-1 6-3.500 6-5.500 3C-8-1-5-6 0-11Z', 'M0-8V6M0 1L4-2M0 1L-4-2M0-3L2.500-5.500M0-3L-2.500-5.500', .95, ['#f7c548', '#f2a23a', '#ffd76a']], ['M0 12C-.3 7-.5 4-1 2C-6 0-10-3-11-7C-8-10-4-10.500-1-8.500L0-5L1-8.500C4-10.500 8-10 11-7C10-3 6 0 1 2C.5 4 .3 7 0 12Z', 'M0 3L-7-6M0 3L-3.500-7.500M0 3L3.500-7.500M0 3L7-6', 1, ['#ffd23f', '#f5b52a', '#ffe07a']], ['M0-14C3.200-8 3.400 4 0 13C-3.400 4-3.200-8 0-14Z', 'M0-11V11', 1, ['#e8842a', '#c9b23a', '#e05a24']]];
-        leaf = function (x, y, a, b) { var q = shapes[Math.floor(a * 97 + b * 53) % 5], s = (8.500 + a * 5) * U / 10 * q[2]; return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + Math.round(b * 360) + ') scale(' + s.toFixed(2) + ')"><path d="' + q[0] + '" fill="' + q[3][Math.floor(b * 3) % 3] + '"/><path d="' + q[1] + '" fill="none" stroke="#6d2c10" stroke-width=".8" stroke-linecap="round" opacity=".5"/></g>'; };
-      }
+      // The leaves fall on a canvas of their own (src/weather.js, started by leafFall in game.js).
       if (full === 'autumn-alt') [[1, 820.5, 182.5, 132.5, 30, 31, -6], [2, 914, 258, 87.5, 21.5, 37, -19]].forEach(function (g) {
         // The two birds of the painting glide over the valley, with a few wingbeats now and then.
         var q = PHOTO_GEO['autumn-alt'].land[0], a = L(g[1] * q, g[2] * q), b = L((g[1] + g[3]) * q, (g[2] + g[4]) * q);
         out += '<g class="pgull" style="animation-duration:' + g[5] + 's;animation-delay:' + g[6] + 's"><g class="pgflap" style="animation-delay:' + f(g[6] * 0.37) + 's;animation-duration:' + f(5.4 + g[0] * 0.9) + 's"><image href="bg/autumn-alt-gull-' + g[0] + '.webp" x="' + f(a[0]) + '" y="' + f(a[1]) + '" width="' + f(b[0] - a[0]) + '" height="' + f(b[1] - a[1]) + '"/></g></g>';
       });
-      var trees = port ? [[250, 500], [1150, 900]] : [[300, 400], [3100, 700], [2900, 1000]];
-      for (i = 0; i < 14; i++) {
-        var t = trees[i % trees.length], lp = T(t[0] + (r() - 0.5) * 400, t[1] + (r() - 0.5) * 300);
-        out += '<g class="pflutter" style="--fx:' + Math.round((port ? 300 : 520) + r() * 400) + ';--fy:' + Math.round((port ? 900 : 700) + r() * 400) + ';--r:' + Math.round(300 + r() * 400) + ';animation-duration:' + (9 + r() * 6).toFixed(1) + 's;animation-delay:' + (-r() * 15).toFixed(1) + 's">' + leaf(lp[0], lp[1], r(), r()) + '</g>';
-      }
-      out += photoSheet('pfall', 14, W, H, r, leaf, '--g:420;animation-duration:20s');
-      for (i = 0; i < 3; i++) {
-        var wy = H * (0.3 + i * 0.2) + r() * 60, wx = W * (0.05 + r() * 0.5), wl = 300 * U;
-        out += '<path class="pgust" style="--d:' + Math.round(W * 0.55) + ';animation-delay:' + (-i * 4.7).toFixed(1) + 's;animation-duration:13s" d="M' + f(wx) + ' ' + f(wy) + 'q' + f(wl * 0.5) + ' ' + f(-26 * U) + ' ' + f(wl) + ' 0t' + f(wl * 0.7) + ' ' + f(-10 * U) + '" fill="none" stroke="#fff4e0" stroke-width="' + f(2.4 * U) + '" stroke-linecap="round" opacity=".6"/>';
-      }
     }
     return out;
   }

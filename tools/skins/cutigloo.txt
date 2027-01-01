@@ -186,3 +186,16 @@ for x,y in((738.7,539),(800,539)):
     cv2.ellipse(f2,(int(x*4),int(y*4)),(41,54),0,0,360,(28,20,34),-1,cv2.LINE_AA);cv2.circle(f2,(int((x+3)*4),int((y-5.5)*4)),14,(255,250,248),-1,cv2.LINE_AA);cv2.ellipse(f2,(int((x-3)*4),int((y+7)*4)),(9,6),0,0,360,(120,86,84),-1,cv2.LINE_AA)
 hc=cv2.resize(f2,(w,h),interpolation=cv2.INTER_AREA).astype(np.float32);dn=np.clip(1-(yy-edge)/16,0,1)*(1-up)*((xx>704)&(xx<834));hc=np.where((up<.5)[...,None],np.array((112,58,38),np.float32),hc);save('exp2-head',hc,np.maximum(a*up,np.clip(dn*3,0,1)),1.1,exp,pf);save('exp2-lids',f,la,1.1,exp,pf)
 import json;json.dump([box,exp],open('box.json','w'));print(json.dumps(box));print(json.dumps(exp))
+
+# ================ step 5: the penguin's eyes on their own, so that he can look about without twisting his neck (run in the repository)
+import cv2,numpy as np
+D='src/bg/coast-exp2-';h=cv2.imread(D+'head.webp',-1);l=cv2.imread(D+'lids.webp',-1);H=[102.1,52.9,297.5,255];L=[158.2,165.1,188.7,66.3];S=3
+k=h.shape[1]/H[2];W,Hh=int(L[2]*k*S),int(L[3]*k*S);big=cv2.resize(h,None,fx=S,fy=S,interpolation=cv2.INTER_CUBIC);x,y=int((L[0]-H[0])*k*S),int((L[1]-H[1])*k*S);p=big[y:y+Hh,x:x+W];l2=cv2.resize(l,(W,Hh),interpolation=cv2.INTER_CUBIC).astype(np.float32)
+a=l2[...,3:]/255;flat=p[...,:3]*(1-a)+l2[...,:3]*a;d=np.abs(flat-p[...,:3]).sum(2);m=(d>150).astype(np.uint8);cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);cs=sorted(cs,key=cv2.contourArea)[-2:];e=np.zeros((Hh,W),np.float32)
+for c in cs: cv2.ellipse(e,cv2.fitEllipse(cv2.convexHull(c)),1.,-1,cv2.LINE_AA)
+e=cv2.GaussianBlur(e,(0,0),1.2);eyes=np.dstack([p[...,:3],e*255]).clip(0,255).astype(np.uint8)
+# the face without eyes: also without the little lines the closed eyes had
+g=l2[...,:3].clip(0,255).astype(np.uint8);hole=np.zeros((Hh,W),np.uint8)
+for c in cs: q=cv2.fitEllipse(cv2.convexHull(c));cv2.ellipse(hole,(int(q[0][0]),int(q[0][1]+q[1][1]*.36)),(int(q[1][0]*.5),int(q[1][1]*.2)),0,0,360,1,-1)
+g=cv2.inpaint(g,hole,9,cv2.INPAINT_TELEA);blank=np.dstack([g,l2[...,3]]).clip(0,255).astype(np.uint8)
+for n,i in(('eyes',eyes),('blank',blank)): i=cv2.resize(i,None,fx=2/S,fy=2/S,interpolation=cv2.INTER_AREA);ok,b=cv2.imencode('.webp',i,[cv2.IMWRITE_WEBP_QUALITY,92]);open(D+n+'.webp','wb').write(b.tobytes());print(n,i.shape,len(b))
