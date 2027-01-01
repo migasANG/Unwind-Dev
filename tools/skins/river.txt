@@ -1,0 +1,51 @@
+# The river of the alternative Spring: mask, distance to the shore and the way the water runs, from the painting itself.
+import cv2,numpy as np,base64
+m=np.load('riv.npy');X0,Y0=940,1150;x0,y0,x1,y1=980,1160,2092,1440
+q=m[y0-Y0:y1-Y0,x0-X0:x1-X0].astype(np.uint8)
+q=np.hstack([q,np.zeros((q.shape[0],248),np.uint8)]);q[:, :]=q
+# below the picture the river goes on the way it was going
+ext=np.zeros((60,q.shape[1]),np.uint8)
+for i in range(60): k=int(round(2.7*(i+1)));ext[i,k:]=q[-1,:-k]
+pad=np.vstack([q,ext]);H,W=pad.shape;print(H,W)
+S=4;h,w=H//S,W//S;c=(cv2.resize(pad.astype(np.float32),(w,h),interpolation=cv2.INTER_AREA)>.5)
+n,lab,st,_=cv2.connectedComponentsWithStats(c.astype(np.uint8));c=lab==1+np.argmax(st[1:,4])
+# left bank 0, right bank 1: dry land touching the water is one bank or the other, parted by the water itself from its far end to the bottom edge
+dry=(~c).astype(np.uint8);top=np.where(c.any(1))[0].min();dry[:top]=0
+dry[top-1]=0
+n2,l2,st2,_=cv2.connectedComponentsWithStats(dry,connectivity=4);ids=sorted(range(1,n2),key=lambda i:-st2[i,4]);print([(i,st2[i].tolist()) for i in ids[:5]])
+L=l2==l2[h-1,0];R=l2==l2[h-1,w-1];print(L.sum(),R.sum(),(l2[h-1,0],l2[h-1,w-1]))
+psi=np.where(R,1.,np.where(L,0.,.5))
+for it in range(9000):
+    p=np.pad(psi,1,mode='edge');a=np.zeros_like(psi);k=np.zeros_like(psi)
+    known=np.pad(c|L|R,1,mode='constant',constant_values=False)
+    for dy,dx in((0,1),(2,1),(1,0),(1,2)):
+        kn=known[dy:dy+h,dx:dx+w];a+=p[dy:dy+h,dx:dx+w]*kn;k+=kn
+    psi=np.where(c,a/np.maximum(k,1),psi)
+gy,gx=np.gradient(psi);vx,vy=gy.copy(),-gx.copy()
+# which way: out of the bottom
+if (vy*c)[-12:].sum()<0: vx,vy=-vx,-vy
+mag=np.hypot(vx,vy);print('mag',np.percentile(mag[c],[5,50,95]))
+def bl(a,s):
+    k=cv2.GaussianBlur(c.astype(np.float32),(0,0),s);return cv2.GaussianBlur((a*c).astype(np.float32),(0,0),s)/np.maximum(k,1e-4)
+loc=bl(mag,10);sp=np.clip(mag/loc,.12,1.25);ux,uy=vx/np.maximum(mag,1e-6),vy/np.maximum(mag,1e-6)
+fx,fy=bl(ux*sp,1.6),bl(uy*sp,1.6);fx=np.where(c,fx,bl(ux*sp,3));fy=np.where(c,fy,bl(uy*sp,3))
+np.savez('flow.npz',fx=fx,fy=fy,c=c,psi=psi)
+v=cv2.imread('/home/claude/unwind-dev/src/bg/spring-alt-2-landscape.webp')[y0:y1,x0:x1]
+for yy in range(0,h-15,4):
+    for xx in range(0,278,5):
+        if c[yy,xx]:
+            p=(xx*S+2,yy*S+2);cv2.arrowedLine(v,p,(int(p[0]+fx[yy,xx]*16),int(p[1]+fy[yy,xx]*16)),(0,0,160),1,cv2.LINE_AA,tipLength=.35)
+small=lambda a:cv2.resize(a[:70,:278].astype(np.float32),(70,18),interpolation=cv2.INTER_AREA)
+d=np.dstack([small(fx),small(fy)]);by=np.clip(np.round(d/1.4*127+128),0,255).astype(np.uint8);open('flow64.txt','w').write(base64.b64encode(by.tobytes()).decode());print(len(by.tobytes()))
+cv2.imwrite('/tmp/v/flow.png',cv2.resize(v,None,fx=1.6,fy=1.6))
+# Where things float: followed down the river with the very speed the picture of the water moves at (src/weather.js).
+def size(y): return .22+np.clip((y-14)/300,0,1)
+def at(a,x,y): return float(cv2.remap(a.astype(np.float32),np.float32([[x/S-.5]]),np.float32([[y/S-.5]]),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)[0,0])
+dist=cv2.distanceTransform(pad,cv2.DIST_L2,5)
+out=[]
+for x in (234,249,264):
+    y=34.;t=0;P=[(x,y)]
+    while y<330 and t<200:
+        a,b=at(fx,x,y),at(fy,x,y);l=max(np.hypot(a,b),.05);s=size(y)*(44+(26-44)*abs(b)/l);x+=a*s*.05;y+=b*s*.05;t+=.05;P.append((x,y))
+    k=[P[int(i*(len(P)-1)/16)] for i in range(17)];out.append((round(t,1),[(int(round(p[0]+x0)),int(round(p[1]+y0))) for p in k]));print(out[-1],'nearest the bank',round(min(float(dist[min(int(p[1]),H-1),int(p[0])]) for p in P if p[1]<280),1))
+print('[' + ','.join('['+str(t)+',['+','.join('[%d,%d]'%p for p in k)+']]' for t,k in out)+']')

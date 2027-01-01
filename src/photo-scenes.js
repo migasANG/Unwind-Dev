@@ -124,31 +124,27 @@
       return '<g class="psway" style="animation-duration:' + f(4.6 + (i * 7 % 5) * 0.35) + 's;animation-delay:' + f(-b[0] / 420 - (i % 3) * 0.3) + 's"><path d="M' + f(e[0] - foot) + ' ' + f(e[1]) + 'H' + f(e[0] + foot) + '" stroke="none" fill="none"/><path d="M' + f(p[0]) + ' ' + f(p[1]) + 'Q' + f(p[0] + (e[0] - p[0]) * 0.15) + ' ' + f((p[1] + e[1]) / 2) + ' ' + f(e[0]) + ' ' + f(e[1]) + '" fill="none" stroke="#3c8f3d" stroke-width="' + f(w * 0.17) + '" stroke-linecap="round"/><g transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') scale(' + (w / 50).toFixed(3) + ' ' + (w / 50 * 0.95).toFixed(3) + ')">' + flowerArt(b[3], (i * 29) % 72) + '</g></g>';
     }).join('');
   }
-  /* The river of the alternative Spring. Its course, in the landscape picture's pixels (times 1.7067): from far away between the hills, round the bend by the
-     rocks, and out of the picture. Light on the water, petals from the tree and a family of ducks all follow it, slower and smaller the further away. */
-  var RIVER = [[792, 690, 4], [742, 694, 8], [702, 703, 13], [676, 717, 22], [668, 736, 32], [700, 757, 31], [768, 777, 28], [852, 795, 32], [950, 812, 35], [1060, 830, 36], [1165, 849, 36], [1270, 868, 36]];
-  function riverAt(u, side) { // u: 0 far away to 1 out of sight
-    var P = RIVER, n = P.length - 1, i, len = [0], tot = 0; for (i = 1; i <= n; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / (0.16 + (P[i][1] - 690) / 190); len.push(tot); }
-    var d = Math.max(0, Math.min(1, u)) * tot; for (i = 1; i < n && len[i] < d; i++) ; var v = (d - len[i - 1]) / (len[i] - len[i - 1]), a = P[Math.max(0, i - 2)], b = P[i - 1], c = P[i], e = P[Math.min(n, i + 1)];
-    var cr = function (q, v2) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * v2 + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * v2 * v2 + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * v2 * v2 * v2); }, x = cr(0, v), y = cr(1, v), w = cr(2, v), dx = cr(0, v + 0.01) - x, dy = cr(1, v + 0.01) - y, l = Math.hypot(dx, dy) || 1;
-    return [(x - dy / l * w * side) * 1.7067, (y + dx / l * w * side) * 1.7067, Math.atan2(dy, dx) * 57.3, 0.2 + (y - 690) / 175];
-  }
+  /* The river of the alternative Spring. The water itself is drawn live on a canvas (src/weather.js). Petals from the tree are carried down it, along three
+     ways the water really takes: [seconds from the far bend to the bottom of the picture, where it is at even steps in time], in the landscape picture's pixels. */
+  var FLOATS = [[23.3,[[1214,1194],[1210,1205],[1206,1221],[1199,1238],[1193,1255],[1192,1271],[1198,1289],[1212,1307],[1235,1324],[1271,1339],[1312,1355],[1357,1371],[1404,1388],[1453,1407],[1505,1427],[1560,1450],[1612,1491]]],[22.3,[[1229,1194],[1224,1206],[1220,1222],[1216,1240],[1216,1259],[1224,1278],[1240,1297],[1267,1314],[1302,1328],[1339,1340],[1380,1353],[1423,1367],[1468,1383],[1515,1399],[1563,1419],[1607,1448],[1634,1492]]],[24.0,[[1244,1194],[1242,1208],[1237,1224],[1235,1244],[1245,1266],[1271,1284],[1305,1298],[1342,1309],[1382,1318],[1423,1329],[1466,1341],[1511,1354],[1558,1368],[1603,1386],[1643,1413],[1673,1448],[1688,1491]]]];
   function riverLife(L, z, f, r, petal) {
-    var css = '', out = '', lanes = [-0.66, -0.3, 0.08, 0.42, 0.74], i, j, S = 26, pc = function (v) { return (v * 100).toFixed(1) + '%'; }, px = function (v) { return 'calc(var(--s,1)*' + v.toFixed(1) + 'px)'; }, o = lanes.map(function (s) { return L.apply(null, riverAt(0, s)); });
-    // The current: five lanes, each with its own keyframes; whatever floats in a lane only sets off at another moment.
-    lanes.forEach(function (s, n) { var k = ''; for (j = 0; j <= S; j++) { var q = riverAt(j / S, s), p = L(q[0], q[1]), a = q[2] < -90 ? q[2] + 360 : q[2], bend = Math.max(0, 1 - Math.abs(a - 95) / 70); k += pc(j / S) + '{transform:translate(' + px(p[0] - o[n][0]) + ',' + px(p[1] - o[n][1]) + ') rotate(' + a.toFixed(1) + 'deg) scale(' + (q[3] * (1 - 0.55 * bend)).toFixed(3) + ',' + q[3].toFixed(3) + ');opacity:' + (j === 0 || j === S ? 0 : j === 1 ? 0.6 : 1) + '}'; } css += '@keyframes rv' + n + '{' + k + '}'; });
-    for (i = 0; i < 20; i++) { var n2 = i % 5, T2 = 27 + n2 * 1.7, w = (26 + r() * 44) * z, b2 = o[n2]; out += '<g class="pflow" style="animation-name:rv' + n2 + ';animation-duration:' + f(T2) + 's;animation-delay:' + f(-T2 * ((i / 20 * 3.3 + r() * 0.05) % 1)) + 's"><path d="M' + f(b2[0] - w) + ' ' + f(b2[1] + w * 0.05) + 'Q' + f(b2[0] - w * 0.2) + ' ' + f(b2[1] - w * 0.13) + ' ' + f(b2[0] + w) + ' ' + f(b2[1] + w * 0.03) + '" fill="none" stroke="#e8f8ff" stroke-width="' + f((2.6 + r() * 1.6) * z) + '" stroke-linecap="round" opacity="' + f(0.55 + r() * 0.35) + '"/></g>'; }
-    for (i = 0; i < 6; i++) { var n3 = [1, 3, 2, 0, 3, 1][i], T3 = 34 + i * 1.3, b3 = o[n3]; out += '<g class="pflow" style="animation-name:rv' + n3 + ';animation-duration:' + f(T3) + 's;animation-delay:' + f(-T3 * i / 6) + 's"><ellipse cx="' + f(b3[0]) + '" cy="' + f(b3[1] + 5 * z) + '" rx="' + f(20 * z) + '" ry="' + f(4 * z) + '" fill="#2f86cf" opacity=".35"/>' + petal(b3[0], b3[1], 0.9, i / 6) + '</g>'; }
+    var css = '', i, pc = function (v) { return (v * 100).toFixed(2) + '%'; }, px = function (v) { return 'calc(var(--s,1)*' + v.toFixed(1) + 'px)'; }, B = Weather.box, b0 = L(B[0], B[1]), b1 = L(B[0] + B[2], B[1] + B[3]);
+    // Where the water goes; the painting's own still water until then.
+    var out = '<g class="pwater"><path d="M' + f(b0[0]) + ' ' + f(b0[1]) + 'H' + f(b1[0]) + 'V' + f(b1[1]) + 'H' + f(b0[0]) + 'Z" fill="none"/></g>';
+    FLOATS.forEach(function (q, n) {
+      var k = '', N = q[1].length - 1, o = L(q[1][0][0], q[1][0][1]);
+      q[1].forEach(function (w, j) { var p = L(w[0], w[1]), s = 0.22 + Math.max(0, Math.min(0.9, (w[1] - 1174) / 300)); k += pc(j / N) + '{transform:translate(' + px(p[0] - o[0]) + ',' + px(p[1] - o[1]) + ') scale(' + s.toFixed(3) + ');opacity:' + Math.min(1, j / 2) + '}'; });
+      css += '@keyframes rv' + n + '{' + k + '}';
+      for (i = 0; i < 2; i++) { var at = (i + n * 0.37) / 2 % 1; out += '<g class="pflow" style="animation-name:rv' + n + ';animation-duration:' + q[0] + 's;animation-delay:' + f(-q[0] * at) + 's"><ellipse cx="' + f(o[0] + 2 * z) + '" cy="' + f(o[1] + 5 * z) + '" rx="' + f(19 * z) + '" ry="' + f(5 * z) + '" fill="#1f78c4" opacity=".35"/>' + petal(o[0], o[1], 0.9, (i * 0.5 + n * 0.21 + 0.06) % 1) + '</g>'; }
+    });
     // The ducks: up the river, a rest by the bend, and home again. The little ones do what the big one does, a moment later.
     var duck = function (small) {
       return small ? '<path d="M-15-3C-19-14-6-17 4-13C12-13 19-16 21-13C20-3 12 4 0 4C-8 4-13 2-15-3Z" fill="#ffd84d"/><path d="M-2-10C6-13 13-10 13-5C9 0 0-1-2-10Z" fill="#f4bb2e"/><circle cx="-12" cy="-17" r="9.500" fill="#ffe26e"/><path d="M-20-18L-28-15.500L-19-13.500Z" fill="#f28a1f"/><circle cx="-15" cy="-19" r="1.700" fill="#33231c"/>' :
         '<path d="M-26-4C-34-22-10-28 8-22C22-20 36-32 42-27C44-10 26 7 2 7C-12 7-23 3-26-4Z" fill="#fffdf6"/><path d="M-26-4C-23 3-12 7 2 7C20 7 35-3 41-16C30-4-4 4-26-4Z" fill="#dfe7ee"/><path d="M-2-18C12-23 28-18 27-10C18 0 2-3-2-18Z" fill="#eef3f6" stroke="#cfdae3" stroke-width="1.500"/><path d="M-27-6C-34-20-33-34-26-42L-10-40C-13-30-14-22-8-14Z" fill="#fffdf6"/><circle cx="-20" cy="-43" r="12.500" fill="#fffdf6"/><path d="M-30-46C-38-46-45-42-46-39.500C-40-37-32-37-28-39Z" fill="#f7931e"/><path d="M-45-40C-40-39-34-39.500-29-41" stroke="#d9700f" stroke-width="1.300" fill="none"/><circle cx="-24" cy="-46.500" r="2.300" fill="#2c211c"/><path d="M-27-16C-22-13-15-12-9-14" stroke="#4fa8e0" stroke-width="3.500" fill="none"/>';
-    }, way = [[0, 1290, 871, 1], [5, 1165, 849, 1], [15, 1020, 822, 1], [24, 900, 801, 1], [31, 806, 786, 1], [37, 790, 783, 1], [43, 790, 784, 1], [44, 790, 785, -1], [50, 815, 789, -1], [60, 930, 812, -1], [70, 1075, 836, -1], [80, 1215, 861, -1], [84, 1290, 873, -1], [100, 1290, 873, -1]], home = L(1290 * 1.7067, 871 * 1.7067), dk = '';
-    way.forEach(function (q, n) { var p = L(q[1] * 1.7067, q[2] * 1.7067), sc = 0.62 + (q[2] - 783) / 240; dk += q[0] + '%{transform:translate(' + px(p[0] - home[0]) + ',' + px(p[1] - home[1]) + ') scale(' + (sc * q[3]).toFixed(3) + ',' + sc.toFixed(3) + ')}'; });
+    }, way = [[0, 1862, 1552, 1], [4, 1790, 1462, 1], [13, 1680, 1400, 1], [23, 1545, 1362, 1], [31, 1420, 1339, 1], [37, 1368, 1328, 1], [43, 1366, 1329, 1], [44, 1366, 1330, -1], [50, 1412, 1346, -1], [60, 1555, 1383, -1], [70, 1700, 1428, -1], [78, 1800, 1482, -1], [83, 1862, 1552, -1], [100, 1862, 1552, -1]], home = L(1862, 1552), dk = '';
+    way.forEach(function (q, n) { var p = L(q[1], q[2]), sc = 0.62 + (q[2] - 1336) / 410; dk += q[0] + '%{transform:translate(' + px(p[0] - home[0]) + ',' + px(p[1] - home[1]) + ') scale(' + (sc * q[3]).toFixed(3) + ',' + sc.toFixed(3) + ')}'; });
     css += '@keyframes rvd{' + dk + '}';
     [[0, 0, 0], [2.4, 6, 1], [3.5, -8, 1], [4.7, 4, 1]].reverse().forEach(function (d, n) { out += '<g class="pduck" style="animation-delay:' + f(d[0] - 30) + 's"><g transform="translate(' + f(home[0]) + ' ' + f(home[1] + d[1] * z) + ') scale(' + (1.45 * z).toFixed(3) + ')"><path d="M-46 9Q0 17 50 8M-30 14Q4 20 38 14" stroke="#eaf8ff" stroke-width="2.400" fill="none" stroke-linecap="round" opacity=".7"' + (d[2] ? ' transform="scale(.6)"' : '') + '/><g class="pdbob" style="animation-delay:' + f(-n * 0.7) + 's">' + duck(d[2]) + '</g></g></g>'; });
-    // Here and there the sun catches a ripple.
-    for (i = 0; i < 7; i++) { var g = riverAt(0.32 + i * 0.09, [-0.5, 0.3, -0.1, 0.6, -0.6, 0.1, 0.45][i]), gp = L(g[0], g[1]), gs = (8 + 7 * g[3]) * z; out += '<path class="pglint" style="animation-delay:' + f(-i * 1.37) + 's" transform="translate(' + f(gp[0]) + ' ' + f(gp[1]) + ')" d="M0 ' + f(-gs) + 'Q' + f(gs * 0.14) + ' ' + f(-gs * 0.14) + ' ' + f(gs) + ' 0Q' + f(gs * 0.14) + ' ' + f(gs * 0.14) + ' 0 ' + f(gs) + 'Q' + f(-gs * 0.14) + ' ' + f(gs * 0.14) + ' ' + f(-gs) + ' 0Q' + f(-gs * 0.14) + ' ' + f(-gs * 0.14) + ' 0 ' + f(-gs) + 'Z" fill="#fff"/>'; }
     return '<defs><style>' + css + '</style></defs>' + out;
   }
   function photoExtras(season, W, H, U, r, f, T, k, port, full, L, z) {
@@ -215,14 +211,7 @@
       return out;
     }
     if (season === 'winter') {
-      // Snow in three depths, with the odd gust pushing it sideways, and the gusts themselves as faint streaks.
-      [[120, 1.6, 22, 0.6, 140], [80, 2.6, 15, 0.8, 220], [36, 3.8, 10.5, 0.95, 320]].forEach(function (L) {
-        out += photoSheet('pfall', L[0], W, H, r, function (x, y, a) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(L[1] * U * (0.7 + a * 0.6)) + '" fill="#fff" opacity="' + f(L[3] * (0.6 + a * 0.4)) + '"/>'; }, '--g:' + L[4] + ';animation-duration:' + L[2] + 's');
-      });
-      for (i = 0; i < 3; i++) {
-        var gy = H * (0.25 + i * 0.22) + r() * 80, gx = W * (0.1 + r() * 0.5), gl = 260 * U;
-        out += '<path class="pgust" style="--d:' + Math.round(W * 0.5) + ';animation-delay:' + (-i * 4.3).toFixed(1) + 's" d="M' + f(gx) + ' ' + f(gy) + 'q' + f(gl * 0.5) + ' ' + f(-30 * U) + ' ' + f(gl) + ' 0t' + f(gl * 0.6) + ' ' + f(-12 * U) + '" fill="none" stroke="#fff" stroke-width="' + f(2.2 * U) + '" stroke-linecap="round" opacity=".55"/>';
-      }
+      // The snow falls on a canvas of its own (src/weather.js, started by snowfall in game.js).
     } else if (season === 'spring') {
       // Petals drifting down from the blossom, butterflies over the flowers and a bee by the pink bush.
       var petal = function (x, y, a, b) { var s = (5 + a * 4) * U; return '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(s) + '" ry="' + f(s * 0.55) + '" transform="rotate(' + Math.round(b * 180) + ' ' + f(x) + ' ' + f(y) + ')" fill="' + (b > 0.5 ? '#f7a8c4' : '#fbc8da') + '" opacity=".9"/>'; };

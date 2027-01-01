@@ -368,7 +368,7 @@ body.guideon #capTip,body.guideon #caption,body.guideon #coopNav,body.guideon #b
 .prise{animation:pfall 30s linear infinite reverse}
 @keyframes pfall{0%{transform:translate(0,calc(var(--h)*var(--s,1)*-1px))}40%{transform:translate(calc(var(--g,0)*.15*var(--s,1)*1px),calc(var(--h)*var(--s,1)*-.6px))}55%{transform:translate(calc(var(--g,0)*var(--s,1)*1px),calc(var(--h)*var(--s,1)*-.45px))}75%{transform:translate(calc(var(--g,0)*.4*var(--s,1)*1px),calc(var(--h)*var(--s,1)*-.25px))}100%{transform:translate(0,0)}}
 .pflutter{animation:pflutter 11s linear infinite;opacity:0}
-.psway{animation:psway 5s ease-in-out infinite;transform-origin:50% 100%}@keyframes psway{0%,100%{transform:rotate(-2.2deg)}22%{transform:rotate(1.2deg)}38%{transform:rotate(-.4deg)}62%{transform:rotate(2.9deg)}80%{transform:rotate(.3deg)}}.pflow{opacity:0;animation:0s linear infinite;transform-origin:50% 50%}.pduck{animation:rvd 74s linear infinite;transform-origin:50% 80%}.pdbob{animation:pdbob 2.3s ease-in-out infinite}@keyframes pdbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(2px) rotate(1.5deg)}}.pglint{opacity:0;animation:pglint 6s ease-in-out infinite;transform-origin:50% 50%}@keyframes pglint{0%,72%,100%{opacity:0;transform:scale(.3)}84%{opacity:.95;transform:scale(1)}}@keyframes pflutter{0%{transform:translate(0,0) rotate(0);opacity:0}6%{opacity:1}25%{transform:translate(calc(var(--fx)*.32*var(--s,1)*1px),calc(var(--fy)*.2*var(--s,1)*1px)) rotate(calc(var(--r,300)*.25deg))}45%{transform:translate(calc(var(--fx)*.4*var(--s,1)*1px),calc(var(--fy)*.45*var(--s,1)*1px)) rotate(calc(var(--r,300)*.45deg))}70%{transform:translate(calc(var(--fx)*.78*var(--s,1)*1px),calc(var(--fy)*.68*var(--s,1)*1px)) rotate(calc(var(--r,300)*.7deg))}92%{opacity:1}100%{transform:translate(calc(var(--fx)*var(--s,1)*1px),calc(var(--fy)*var(--s,1)*1px)) rotate(calc(var(--r,300)*1deg));opacity:0}}
+.psway{animation:psway 5s ease-in-out infinite;transform-origin:50% 100%}@keyframes psway{0%,100%{transform:rotate(-2.2deg)}22%{transform:rotate(1.2deg)}38%{transform:rotate(-.4deg)}62%{transform:rotate(2.9deg)}80%{transform:rotate(.3deg)}}.pflow{opacity:0;animation:0s linear infinite;transform-origin:50% 50%}.pduck{animation:rvd 74s linear infinite;transform-origin:50% 80%}.pdbob{animation:pdbob 2.3s ease-in-out infinite}@keyframes pdbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(2px) rotate(1.5deg)}}@keyframes pflutter{0%{transform:translate(0,0) rotate(0);opacity:0}6%{opacity:1}25%{transform:translate(calc(var(--fx)*.32*var(--s,1)*1px),calc(var(--fy)*.2*var(--s,1)*1px)) rotate(calc(var(--r,300)*.25deg))}45%{transform:translate(calc(var(--fx)*.4*var(--s,1)*1px),calc(var(--fy)*.45*var(--s,1)*1px)) rotate(calc(var(--r,300)*.45deg))}70%{transform:translate(calc(var(--fx)*.78*var(--s,1)*1px),calc(var(--fy)*.68*var(--s,1)*1px)) rotate(calc(var(--r,300)*.7deg))}92%{opacity:1}100%{transform:translate(calc(var(--fx)*var(--s,1)*1px),calc(var(--fy)*var(--s,1)*1px)) rotate(calc(var(--r,300)*1deg));opacity:0}}
 .pbutter{animation:pbutter 18s ease-in-out infinite}
 @keyframes pbutter{0%,100%{transform:translate(0,0)}15%{transform:translate(calc(60px*var(--k)*var(--s,1)),calc(-45px*var(--k)*var(--s,1)))}32%{transform:translate(calc(130px*var(--k)*var(--s,1)),calc(-20px*var(--k)*var(--s,1)))}50%{transform:translate(calc(90px*var(--k)*var(--s,1)),calc(30px*var(--k)*var(--s,1)))}68%{transform:translate(calc(-30px*var(--k)*var(--s,1)),calc(-35px*var(--k)*var(--s,1)))}84%{transform:translate(calc(-60px*var(--k)*var(--s,1)),calc(10px*var(--k)*var(--s,1)))}}
 .pwingl,.pwingr{animation:pwing .32s ease-in-out infinite alternate;transform-box:fill-box}
@@ -925,7 +925,7 @@ body.sheetopen>:not(#sheetHost):not(#loading):not(.sheet):not(.ocodebox):not(.to
 #debug table{border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums;width:100%}
 #debug td,#debug th{text-align:right;padding:2px 6px;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.lessmove :is(.capfx,#caption.news,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.boatrock,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.psway,.pflow,.pduck,.pdbob,.pglint,.hunt-alien,.huntsway,.hunttwink,.huntpeek,.hunttail,.hunthead,.huntnap,.anflag,.anlook,.anbreath,.anwink,.answing,.anbeam,.anring,.anblink,.anjet,.anorbit,.ansmoke,[class^=ig-],.rodbend,.floatbob,.fishline,.charm,.floatwake,.drip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card){transition:none;animation:none}.lessmove :is(.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke){display:none}
+.lessmove :is(.capfx,#caption.news,#caption.on.icewarn,#caption.on.goldwarn,.crableg,.crabclaw,#seasonBadge .chip.pop,.drift,.flit,.twinkle,.crab,.squirrel,.tailwag,.wave,.sway,.boatrock,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pwingl,.pwingr,.pbee,.pbwl,.pbwr,.pbird,.pstrip,.pfire,.pgust,.psway,.pflow,.pduck,.pdbob,.hunt-alien,.huntsway,.hunttwink,.huntpeek,.hunttail,.hunthead,.huntnap,.anflag,.anlook,.anbreath,.anwink,.answing,.anbeam,.anring,.anblink,.anjet,.anorbit,.ansmoke,[class^=ig-],.rodbend,.floatbob,.fishline,.charm,.floatwake,.drip,.biteRing,.lean,.bubble,#sky,#sky2,#sun,.sheet,.smoke,.boat,.rise,.fly,#timer.low,#hearts svg.lost,.winhearts svg,.sheet.side .card){transition:none;animation:none}.lessmove :is(.rise,.smoke,.pfall,.prise,.pflutter,.pgust,.pbird,.psmoke){display:none}
 /* Short screens (small phones, or with the keyboard open): everything around the board gets smaller, so the board does not. */
 @media (max-height:619px){header.ui{padding-top:calc(8px + env(safe-area-inset-top,0px))}.place h1{font-size:1.3rem}.place p{margin-top:2px;font-size:.8rem}nav.ui{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{height:50px;gap:1px}nav button svg{width:23px;height:23px}#caption{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:3px 10px;font-size:.8rem;line-height:1.2;max-width:calc(100vw - 16px)}body.season #caption.on{font-size:.8rem;padding:3px 10px;max-width:calc(100vw - 16px)}body.bgup .right{margin-right:44px}body.bgup #bgButton{right:max(8px,env(safe-area-inset-right,0px))}.card.tutorial{padding-top:16px;padding-bottom:14px;gap:7px}#guide3 .g3-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}#guide3 .g-pill{padding:2px 9px;min-height:28px;font-size:.88rem}#guide3 .g3-sailor,#guide3 .g3-sailor svg{width:22px;height:22px}#guide3 .g3-phrow{padding-bottom:4px}#guide3 .g3-phase{height:27px;font-size:.88rem}#guide3 .g-bottom{min-height:0;padding-top:4px;gap:4px}#guide3 .g-msg{font-size:.86rem;line-height:1.2}#guide3 .g-btns button{height:38px;font-size:.95rem}#guide3 .g3-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}#guide3 .g3-nav button{height:42px;flex-direction:row;gap:7px}#guide3 .g3-nav svg{width:20px;height:20px}#guide3 .g-cover{padding:8px 16px}#guide3 .g-pass{padding:10px 16px 12px;gap:5px}#guide3 .g-pass h2{font-size:1.15rem}#guide3 .g-pass p{font-size:.88rem;line-height:1.3}#guide3 .g-passicon svg{height:44px}#guide3 .g-pass .primary{margin-top:2px;min-height:42px}#guide3 .g3-picker button{height:50px}}
 .card.tutorial>*{flex-shrink:0}
@@ -7337,7 +7337,7 @@ window.UnwindI18n = (function () {
     // Two ears over the red bush, and now and then the whole face. The bush's own outline hides the rest.
     if (who === 'fox') return g(0, 0, 1, '<clipPath id="huntBush"><path d="' + FOX_BUSH + '"/></clipPath><g clip-path="url(#huntBush)"><g class="huntpeek"><g transform="translate(576 1602)"><path d="M-66 8C-74-44-66-74-52-84-30-70-14-44-8-14ZM66 8C74-44 66-74 52-84 30-70 14-44 8-14Z" fill="#ef7420" stroke="#5d2413" stroke-width="5" stroke-linejoin="round"/><path d="M-52-6C-56-36-53-54-48-62-36-52-26-34-22-16ZM52-6C56-36 53-54 48-62 36-52 26-34 22-16Z" fill="#6b2f1c"/><image href="bg/coast-fox-head.webp" x="-80" y="-38" width="160" height="127"/></g></g></g>');
     // A white seal asleep on white snow. Her tail gives her away.
-    if (who === 'igloo') return g(790, 1606, 1, '<ellipse cx="8" cy="42" rx="92" ry="13" fill="#a9c8ec" opacity=".75"/><g class="huntseal"><g class="hunttail"><image href="bg/coast-flo2-tail.webp" x="67.8" y="-13.7" width="43" height="35.9"/></g><image href="bg/coast-flo2-seal.webp" x="-100" y="-75" width="210.7" height="117"/><g class="hunthead"><image href="bg/coast-flo2-sealh.webp" x="-90.1" y="-80.6" width="113.4" height="114.1"/><g class="huntnap"><image href="bg/coast-flo2-seall.webp" x="-78.8" y="-57.4" width="64.1" height="38.8"/><path d="M-73-42Q-65-34-57-42M-36.500-35Q-28.500-27-20.500-35" fill="none" stroke="#3b2430" stroke-width="3.200" stroke-linecap="round"/></g></g></g>');
+    if (who === 'igloo') return g(790, 1606, 1, '<ellipse cx="8" cy="42" rx="92" ry="13" fill="#a9c8ec" opacity=".75"/><g class="huntseal"><g class="hunttail"><image href="bg/coast-flo2-tail.webp" x="67.8" y="-13.7" width="43" height="35.9"/></g><image href="bg/coast-flo2-seal.webp" x="-99.9" y="-80.6" width="210.7" height="122.6"/><g class="hunthead"><image href="bg/coast-flo2-sealh.webp" x="-85.8" y="-70.0" width="85.2" height="69.8"/><g class="huntnap"><image href="bg/coast-flo2-seall.webp" x="-78.8" y="-57.4" width="64.1" height="38.8"/><path d="M-73-42Q-65-34-57-42M-36.500-35Q-28.500-27-20.500-35" fill="none" stroke="#3b2430" stroke-width="3.200" stroke-linecap="round"/></g></g></g>');
     // A star that is not a star.
     return '<g class="hunt hunt-alien"><g transform="translate(345 392)"><circle r="20" fill="none"/><circle r="4.500" fill="#8dffb0" opacity=".22"/><ellipse class="hunttwink" rx="5.500" ry="1.800" fill="#c9ffd9"/><circle cy="-1.300" r="2.500" fill="#f4fff4"/></g></g>';
   }
@@ -10062,7 +10062,7 @@ window.UnwindI18n = (function () {
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.63', BUILD = '2026.12.31-b125';
+  var VERSION = '0.9.1.64', BUILD = '2027.01.01-b126';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -11727,11 +11727,33 @@ window.UnwindI18n = (function () {
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pflow,.pduck,.pglint,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xbob,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pduck,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xbob,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
     if (season === 'farm') farmYard(bg);
+    if (/^winter/.test(season)) snowfall(bg, season);
+    if (season === 'spring-alt') riverWater(bg);
+  }
+  // A canvas for something that is drawn live in a scene, laid over that place, and when it may hold still.
+  function liveCanvas(box, k) { var c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;pointer-events:none;left:' + box[0] + 'px;top:' + box[1] + 'px;width:' + box[2] + 'px;height:' + box[3] + 'px'; c.width = Math.round(box[2] * k); c.height = Math.round(box[3] * k); return c; }
+  function sceneHeld(bg) { return function () { return document.hidden || document.body.classList.contains('sheetopen') && !bg.classList.contains('bgpreview'); }; }
+  // Winter: the snow falls over the whole scene, also over what moves in it. A gust of wind on the board sweeps it along.
+  var sceneT0 = Date.now(), snowing = null;
+  function snowfall(bg, season) {
+    if (reduced || !photoSeason(season)) return;
+    var b = bg.getBoundingClientRect(), c = liveCanvas([0, 0, b.width, b.height], Math.min(window.devicePixelRatio || 1, 2)); bg.appendChild(c);
+    var on = Weather.snow(c, { w: b.width, h: b.height, t0: 40 + (Date.now() - sceneT0) / 1000, ground: 0.66, alive: function () { return c.isConnected; }, still: sceneHeld(bg), gust: function () { var g = windAt && !bg.classList.contains('bgpreview') ? (performance.now() - windAt) / 1100 : 1; return g < 0 || g >= 1 ? 0 : 420 * Math.sin(g * Math.PI); } });
+    if (!on) c.remove(); else if (!bg.classList.contains('bgpreview')) snowing = c;
+  }
+  // The river of the alternative Spring.
+  function riverWater(bg) {
+    var at = bg.querySelector('.mover.pwater'); if (!at) return;
+    if (!reduced) {
+      var c = liveCanvas(['left', 'top', 'width', 'height'].map(function (k) { return parseFloat(at.style[k]); }), Math.min(window.devicePixelRatio || 1, 1.5)); at.parentNode.insertBefore(c, at);
+      if (!Weather.river(c, { t0: 20 + (Date.now() - sceneT0) / 1000, alive: function () { return c.isConnected; }, still: sceneHeld(bg) })) c.remove();
+    }
+    at.remove();
   }
   // The hens of the farm, drawn live on a canvas over their picture. Without 3D, or when nothing should move, the picture stays.
   function farmYard(bg) {
@@ -12008,24 +12030,24 @@ window.UnwindI18n = (function () {
     },
     ice: function () {
       playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
-      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 6.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 10.6) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
       // Up like a rocket, a bonk with a wooden ring to it, and down on the snow.
       loud(3.2, slideNote, 4, 340, 980, 1.46, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.84, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.845, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.92, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.3, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.3, 0.25, 0.05);
       // The stars going round.
       for (i = 0; i < 9; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.55 + i * 0.25, 0.022, 0.5);
-      [3.05, 3.25, 3.5, 3.75, 4.0].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
-      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 4.76 + i * 0.075, 0.07, 0.03, 'triangle', 1600);
-      [5.26, 5.46].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 6.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 6.34);
+      [3.15, 3.35, 3.6, 3.85, 4.1].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
+      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 4.91 + i * 0.075, 0.07, 0.03, 'triangle', 1600);
+      [8.05, 8.32].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 10.02, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 10.34);
     }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 7.2 }[pic], pull = null;
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 11.2 }[pic], pull = null;
     // The UFO is never in the same hurry twice: when the fish is up, when it is let down, and when it is back in the water.
     // Then the ship runs out of power: fail, when the lamps start to flicker, and back, when they come on again.
-    if (pic === 'ali') { var up9 = 1.25 + 2.2 + Math.random() * 0.6; pull = { top: up9, down: up9 + 1.45, fail: up9 + 1.05, wet: up9 + 1.45 + 0.8, back: up9 + 1.45 + 0.8 + 0.5 }; LEN = pull.back + 1.35; }
+    if (pic === 'ali') { var up9 = 1.25 + 2.2 + Math.random() * 0.6; pull = { top: up9, down: up9 + 0.85, fail: up9 + 0.45, wet: up9 + 0.85 + 0.8, back: up9 + 0.85 + 0.8 + 0.5 }; LEN = pull.back + 1.35; }
     track('angler_tap', { who: pic }); if (pic === 'cap' && !skinState('boatman').found) { progress.whale = (progress.whale || 0) + 1; save('unwind.progress2', progress); checkSkins(LEN * 1000 - 400); } ANGLER_SOUNDS[pic](pull); buzz(12);
     // The music steps back a little meanwhile, unless a tune is playing over it already.
     if (!tuneBus && !ended) duckFor(LEN, 0.5);
@@ -12350,11 +12372,11 @@ window.UnwindI18n = (function () {
       // The hologram over his dashboard: the same fish, drawn in light.
       var hb = P(1040, 500), H = add('<defs><linearGradient id="' + id + 'h" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ff" stop-opacity=".34"/><stop offset="1" stop-color="#7ff5ff" stop-opacity=".04"/></linearGradient></defs><g class="holo" opacity="0"><path d="M-10 0L-74-86H74L10 0Z" fill="url(#' + id + 'h)"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="#1a6fd0" opacity=".34"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="none" stroke="#8ff6ff" stroke-width="5"/><g transform="translate(0 -122)" fill="none" stroke="#d8fdff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 0C-16-24 20-26 44 0C20 24-16 22-30 0L-52-17V17Z" fill="#7ff5ff" fill-opacity=".35"/><circle cx="25" cy="-4" r="3" fill="#d8fdff"/></g><path d="M-62-86H-34M-24-86H20M30-86H58" stroke="#8ff6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>', 'mid');
       play(H.querySelector('.holo'), O, function (t) { var v = bump(was(t), 3.2, 3.4, 4.7, 4.85); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
-      // The engine roars while it pulls, and the lantern swings about.
-      play(q('apJet'), O, function (t) { var v = on(t), z = .22 + .78 * (t < FAIL ? 1 : Math.max(power(t), 1 - dead(t))); return [0, 0, 0, z * (1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(was(t), 5.7, 5.8, 6.1, 6.4)), z * (1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(was(t), 5.7, 5.8, 6.1, 6.4))]; });
-      // Without power the whole ship goes dark, sinks and hangs a little crooked; then it pulls itself up again.
+      // The engine roars while it pulls, and keeps running, only weaker and unsteady, when the power goes. The lantern swings about.
+      play(q('apJet'), O, function (t) { var v = on(t), z = 1 - dead(t) * (.3 + .07 * sin(t * 23) + .05 * sin(t * 41)); return [0, 0, 0, z * (1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(was(t), 5.7, 5.8, 6.1, 6.4)), z * (1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(was(t), 5.7, 5.8, 6.1, 6.4))]; });
+      // Without power the beam and the cabin go dark and the ship sinks a little, crooked; the lamps in the nose and the main engine hold it up until it has recovered.
       var DK = add('<g class="dark" opacity="0"><g transform="scale(' + 1 / .18 + ') ' + far.getAttribute('transform') + '">' + [far.querySelector('image'), near.querySelector('image')].map(function (m) { return m ? m.outerHTML.replace('<image', '<image style="filter:brightness(0)"') : ''; }).join('') + '</g></g>', 'front');
-      show(DK.querySelector('.dark'), function (t) { return .58 * (t < FAIL ? 0 : t < DOWN || t > BACK ? Math.max(0, 1 - power(t)) * .9 : 1); });
+      show(DK.querySelector('.dark'), function (t) { return .36 * (t < FAIL ? 0 : t < DOWN || t > BACK ? Math.max(0, 1 - power(t)) * .9 : 1); });
       // Its own lights go out with it: the beam it always has under it, and the glow of the lantern.
       var beam0 = boat.querySelector('.apBack .anbeam'); [].slice.call(beam0 ? beam0.children : []).concat([].slice.call(far.querySelectorAll('.apLamp circle, .apLamp ellipse'))).forEach(function (e) { var b0 = +getComputedStyle(e).opacity; show(e, function (t) { return b0 * (1 - .92 * dead(t)) * (t > FAIL && t < DOWN || t > BACK && t < BACK + .4 ? .3 + .7 * power(t) : 1); }); });
       [].slice.call(boat.querySelectorAll('.apBack .anring')).forEach(function (e) { e.animate([{ opacity: 0 }, { opacity: 0 }], { delay: (FAIL + .34) * 1000, duration: (BACK - FAIL - .2) * 1000 }); });
@@ -12372,8 +12394,9 @@ window.UnwindI18n = (function () {
       shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, TOP - .8, TOP - .75, TOP - .7, TOP - .64) + bump(t, FAIL + .34, FAIL + .38, FAIL + .42, FAIL + .48) + bump(t, WET + .2, WET + .24, WET + .28, WET + .33) + bump(was(t), 5.55, 5.61, 6.2, 6.27); });
     } else if (pic === 'ice') {
       // A fish leaps out of the hole, right past the hooks, and the explorer penguin shoots up after it: too high. He bumps his head on the arch of
-      // the igloo, comes down on the snow and sits there, dazed, with stars around his head. Then he shakes it off, waves a little shyly, and hops back in.
-      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .97, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.75, WAVE = 5.2, GO = 5.85, IN = 6.42, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
+      // the igloo, comes down on the snow and sits there, dazed, with stars around his head. He shakes it off and gets his breath back, sees one child, then the
+      // other, waits a moment, and only then waves, a little shyly. He puts his wing down, has a last look, and hops back in.
+      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .97, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 4.9, LOOK1 = 5.95, LOOK2 = 6.85, WAVE = 7.95, DONE = 9.15, GO = 9.85, IN = 10.42, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
         // Up a little to the right, where the arch comes out, and back down on the snow between the two rods.
         slide = function (t) { return key(t, [[0, 0], [UP, 0], [HIT, 34], [LAND, -20], [GO + .2, -20], [IN, 0]]); };
       var STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
@@ -12382,7 +12405,9 @@ window.UnwindI18n = (function () {
       var K = add(inHole(1, 330, 60, hy, '<g class="leap1">' + fishArt('fish-char', 250) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
       // He is in front of the children and their rods, with nothing across him; only the splashes and the snow (K) come before him.
       var J = add(inHole(2, 270, 64, P(0, 1424)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
-      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 2.95, 3.15, 4.3, 4.6); };
+      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 34) * bump(t, WAKE, WAKE + .06, WAKE + .34, WAKE + .48); }, fun = function (t) { return bump(t, 3.05, 3.25, 4.4, 4.7); };
+      // Which way he looks: to the girl on his right, then to the boy on his left, and ahead again.
+      var gaze = function (t) { return key(t, [[0, 0], [LOOK1, 0], [LOOK1 + .3, -1], [LOOK2, -1], [LOOK2 + .38, 1], [WAVE - .45, 1], [WAVE - .1, .15], [DONE + .1, .1], [DONE + .35, -.4], [GO - .05, 0]]); }, breathe = function (t) { return sin((t - WAKE) * 3.1) * bump(t, WAKE + .7, WAKE + 1, GO - .3, GO - .05); };
       // Where he is: [turn, across, down, wide, tall].
       var at2 = function (t) {
         var y, rot = 0, sx = 1, sy = 1, u, c = bump(t, LAND - .02, LAND + .05, LAND + .1, LAND + .34), g = bump(t, GO - .02, GO + .12, GO + .16, GO + .26);
@@ -12391,14 +12416,15 @@ window.UnwindI18n = (function () {
         else if (t < LAND) { u = (t - HIT - .1) / (LAND - HIT - .1); y = hitY + (restY - hitY) * u * u; rot = -13 * sin(PI * u); }
         else if (t < GO + .2) { y = restY; rot = 5.5 * sin((t - LAND) * 2.7) * dazed(t) + 4 * shake(t); }
         else { u = Math.min(1.2, (t - GO - .2) / (IN - GO - .2)); y = restY - 4 * 120 * u * (1 - u) + (hy + 270 - restY) * u * u; rot = 7 * sin(PI * Math.min(1, u)); sx = sy = 1 + .05 * Math.min(1, u); }
+        c += .045 * breathe(t); rot += 2 * gaze(t) * (t < GO ? 1 : 0);
         return [rot, hx + slide(t), y + 22 * SZ * (c + g), sx * (1 + .12 * c + .06 * g), sy * (1 - .14 * c - .1 * g)];
       };
       play(one('peng'), O, function (t) { var q2 = at2(t); q2.push(t > UP && t < IN + .12 ? 1 : 0); return q2; });
       // His wings: straight up on the way, flung out as he falls, limp while he is dazed. Then one of them waves.
-      var flap = function (t, wave) { return key(t, [[0, 10], [UP, 20], [UP + .16, 118], [HIT, 128], [HIT + .12, 66], [LAND - .05, 98], [LAND + .08, 30], [LAND + .3, 6], [WAKE, 6], [WAKE + .5, 10], [GO, 10], [GO + .24, 92], [IN, 116]]) + 5 * sin(t * 2.7 + (wave ? 1 : 0)) * dazed(t) + (wave ? (112 + 20 * sin(t * 16)) * bump(t, WAVE, WAVE + .16, GO - .2, GO - .04) : 0); };
+      var flap = function (t, wave) { return key(t, [[0, 10], [UP, 20], [UP + .16, 118], [HIT, 128], [HIT + .12, 66], [LAND - .05, 98], [LAND + .08, 30], [LAND + .3, 6], [WAKE, 6], [WAKE + .6, 12], [WAVE, 10], [GO, 10], [GO + .24, 92], [IN, 116]]) + 3 * breathe(t) + 5 * sin(t * 2.7 + (wave ? 1 : 0)) * dazed(t) + (wave ? (112 + 19 * sin((t - WAVE) * 12.5)) * bump(t, WAVE, WAVE + .3, DONE - .2, DONE + .15) : 0); };
       play(one('pw1'), [140, 311], function (t) { return [flap(t, false)]; }); play(one('pw2'), [364.4, 311], function (t) { return [-flap(t, true)]; });
-      play(one('phead'), [252, 292], function (t) { return [5.5 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 7 * shake(t) + key(t, [[0, 0], [WAKE + .5, 0], [WAVE + .15, 5], [GO - .1, 4], [GO + .1, 0]]), 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 16 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 9 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
-      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE && t < GO + .1 ? 1 : 0; }, blink = function (t) { return bump(t, WAKE + .56, WAKE + .59, WAKE + .62, WAKE + .66); };
+      play(one('phead'), [252, 292], function (t) { return [5.5 * sin((t - LAND) * 2.7 - .7) * dazed(t) + 7 * shake(t) + key(t, [[0, 0], [WAVE - .05, 0], [WAVE + .3, 6], [DONE, 5], [DONE + .35, 0]]) + 7 * gaze(t), 9 * gaze(t) + 5 * sin((t - LAND) * 2.7 - .7) * dazed(t), 16 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 9 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
+      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE + .1 && t < DONE + .1 ? 1 : 0; }, blink = function (t) { return [WAKE + .62, WAKE + .84, LOOK2 + .12, WAVE - .5, DONE + .42].reduce(function (m, a) { return Math.max(m, bump(t, a, a + .04, a + .09, a + .14)); }, 0); };
       show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); show(one('pswirl'), spin); show(one('pshut'), function (t) { return Math.max(shy(t), blink(t)); }); all('pturn', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300]; }); });
       // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
       [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + slide(t) + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 192 * SZ + 34 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
@@ -12406,22 +12432,22 @@ window.UnwindI18n = (function () {
       // The fish: up on one side, over, and down on the other.
       var F1 = one('leap1').firstChild, lean = function (h, w, u) { return Math.max(-58, Math.min(58, Math.atan2(-4 * h * (1 - 2 * u), w) * 57.3)); };
       play(F1, O, function (t, u) { var h = 600; return [lean(h, 760, u), hx - 215 + 430 * u, hy + 215 - 4 * h * u * (1 - u), 1, 1, 1]; }, .3, 1.25); swim(F1, .3, 1.25, 1);
-      K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 330; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : 6.6) + b * .055, .3); });
+      K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 330; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : IN + .18) + b * .055, .3); });
       splash(K, hx - 180, .4, 8, 130, 100, hy); splash(K, hx + 4, UP + .05, 18, 340, 260, hy); splash(K, hx + 185, 1.42, 6, 110, 80, hy); splash(K, hx, IN - .04, 14, 330, 220, hy);
       // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
       K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + 60 + (r() - .5) * 260, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 90 : -120), restY + 226 * SZ] : P(k ? 1665 : 705, 735), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 3.05 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
       // The seal watches all of it, and has to laugh.
-      play(q('apSealh'), [1978, 1290], function (t) { return [key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [5.3, 8], [5.85, 6], [6.1, 10], [6.45, -5], [7, 0]]) + 4 * sin(t * 15) * fun(t), 0, -5 * Math.abs(sin(t * 7.5)) * fun(t)]; });
+      play(q('apSealh'), [1978, 1290], function (t) { var a = key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [4.6, 4], [WAVE - .1, 5], [WAVE + .3, 9], [GO, 6], [GO + .25, 11], [IN, -5], [IN + .6, 0]]); return [.35 * a + 2 * sin(t * 15) * fun(t), .5 * a, -.95 * a]; });
       play(q('apSeal'), [2044, 1421], function (t) { var h = Math.abs(sin((t - 3) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
-      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, 5.2, 5.4, 6.2, 6.5))]; });
+      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.9, 3.1, 4.4, 4.7) + bump(t, WAVE, WAVE + .2, DONE, DONE + .3))]; });
       show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 3, 3.08, 4.3, 4.4); });
       [1, 2].forEach(function (n) {
         var s = n === 1 ? 1 : -1, nk = n === 1 ? [749, 1008] : [1620, 1030], bt = n === 1 ? [691, 1306] : [1665, 1297], hop = function (t) { return Math.abs(sin((t - 3 + n * .06) * 7.5)) * fun(t); };
         // Up after the fish, up after the penguin, a wince when he hits the arch, and then straight at him: is he all right? He is, so they may laugh.
-        var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4.7, 5], [5.2, 2], [5.85, 2], [6.05, -5], [6.42, 8], [7.1, 0]];
+        var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4.7, 5], [WAVE, 2], [GO, 2], [GO + .2, -5], [IN, 8], [IN + .7, 0]];
         play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .04, look2) + 3.5 * sin(t * 15 + n) * fun(t), 0, -7 * hop(t)]; });
-        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4.6, 1.5], [5.9, 0], [6.1, -2], [6.6, 1], [7.1, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
-        show(q('apJoy' + n), function (t) { return bump(t, 2.9 + n * .06, 2.98 + n * .06, 4.55, 4.65) + bump(t, WAVE + .15 + n * .05, WAVE + .22 + n * .05, 5.95, 6.03); });
+        play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4.6, 1.5], [GO + .05, 0], [GO + .25, -2], [IN + .2, 1], [IN + .7, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
+        show(q('apJoy' + n), function (t) { return bump(t, 2.9 + n * .06, 2.98 + n * .06, 4.55, 4.65) + bump(t, WAVE + .25 + n * .05, WAVE + .32 + n * .05, DONE + .1, DONE + .18); });
         show(q('apShut' + n), function (t) { return bump(t, HIT - .01, HIT + .03, HIT + .34, HIT + .42) + bump(t, 2.5 + n * .05, 2.54 + n * .05, 2.6 + n * .05, 2.66 + n * .05); });
       });
     } else {
@@ -12803,31 +12829,27 @@ window.UnwindI18n = (function () {
       return '<g class="psway" style="animation-duration:' + f(4.6 + (i * 7 % 5) * 0.35) + 's;animation-delay:' + f(-b[0] / 420 - (i % 3) * 0.3) + 's"><path d="M' + f(e[0] - foot) + ' ' + f(e[1]) + 'H' + f(e[0] + foot) + '" stroke="none" fill="none"/><path d="M' + f(p[0]) + ' ' + f(p[1]) + 'Q' + f(p[0] + (e[0] - p[0]) * 0.15) + ' ' + f((p[1] + e[1]) / 2) + ' ' + f(e[0]) + ' ' + f(e[1]) + '" fill="none" stroke="#3c8f3d" stroke-width="' + f(w * 0.17) + '" stroke-linecap="round"/><g transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') scale(' + (w / 50).toFixed(3) + ' ' + (w / 50 * 0.95).toFixed(3) + ')">' + flowerArt(b[3], (i * 29) % 72) + '</g></g>';
     }).join('');
   }
-  /* The river of the alternative Spring. Its course, in the landscape picture's pixels (times 1.7067): from far away between the hills, round the bend by the
-     rocks, and out of the picture. Light on the water, petals from the tree and a family of ducks all follow it, slower and smaller the further away. */
-  var RIVER = [[792, 690, 4], [742, 694, 8], [702, 703, 13], [676, 717, 22], [668, 736, 32], [700, 757, 31], [768, 777, 28], [852, 795, 32], [950, 812, 35], [1060, 830, 36], [1165, 849, 36], [1270, 868, 36]];
-  function riverAt(u, side) { // u: 0 far away to 1 out of sight
-    var P = RIVER, n = P.length - 1, i, len = [0], tot = 0; for (i = 1; i <= n; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / (0.16 + (P[i][1] - 690) / 190); len.push(tot); }
-    var d = Math.max(0, Math.min(1, u)) * tot; for (i = 1; i < n && len[i] < d; i++) ; var v = (d - len[i - 1]) / (len[i] - len[i - 1]), a = P[Math.max(0, i - 2)], b = P[i - 1], c = P[i], e = P[Math.min(n, i + 1)];
-    var cr = function (q, v2) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * v2 + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * v2 * v2 + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * v2 * v2 * v2); }, x = cr(0, v), y = cr(1, v), w = cr(2, v), dx = cr(0, v + 0.01) - x, dy = cr(1, v + 0.01) - y, l = Math.hypot(dx, dy) || 1;
-    return [(x - dy / l * w * side) * 1.7067, (y + dx / l * w * side) * 1.7067, Math.atan2(dy, dx) * 57.3, 0.2 + (y - 690) / 175];
-  }
+  /* The river of the alternative Spring. The water itself is drawn live on a canvas (src/weather.js). Petals from the tree are carried down it, along three
+     ways the water really takes: [seconds from the far bend to the bottom of the picture, where it is at even steps in time], in the landscape picture's pixels. */
+  var FLOATS = [[23.3,[[1214,1194],[1210,1205],[1206,1221],[1199,1238],[1193,1255],[1192,1271],[1198,1289],[1212,1307],[1235,1324],[1271,1339],[1312,1355],[1357,1371],[1404,1388],[1453,1407],[1505,1427],[1560,1450],[1612,1491]]],[22.3,[[1229,1194],[1224,1206],[1220,1222],[1216,1240],[1216,1259],[1224,1278],[1240,1297],[1267,1314],[1302,1328],[1339,1340],[1380,1353],[1423,1367],[1468,1383],[1515,1399],[1563,1419],[1607,1448],[1634,1492]]],[24.0,[[1244,1194],[1242,1208],[1237,1224],[1235,1244],[1245,1266],[1271,1284],[1305,1298],[1342,1309],[1382,1318],[1423,1329],[1466,1341],[1511,1354],[1558,1368],[1603,1386],[1643,1413],[1673,1448],[1688,1491]]]];
   function riverLife(L, z, f, r, petal) {
-    var css = '', out = '', lanes = [-0.66, -0.3, 0.08, 0.42, 0.74], i, j, S = 26, pc = function (v) { return (v * 100).toFixed(1) + '%'; }, px = function (v) { return 'calc(var(--s,1)*' + v.toFixed(1) + 'px)'; }, o = lanes.map(function (s) { return L.apply(null, riverAt(0, s)); });
-    // The current: five lanes, each with its own keyframes; whatever floats in a lane only sets off at another moment.
-    lanes.forEach(function (s, n) { var k = ''; for (j = 0; j <= S; j++) { var q = riverAt(j / S, s), p = L(q[0], q[1]), a = q[2] < -90 ? q[2] + 360 : q[2], bend = Math.max(0, 1 - Math.abs(a - 95) / 70); k += pc(j / S) + '{transform:translate(' + px(p[0] - o[n][0]) + ',' + px(p[1] - o[n][1]) + ') rotate(' + a.toFixed(1) + 'deg) scale(' + (q[3] * (1 - 0.55 * bend)).toFixed(3) + ',' + q[3].toFixed(3) + ');opacity:' + (j === 0 || j === S ? 0 : j === 1 ? 0.6 : 1) + '}'; } css += '@keyframes rv' + n + '{' + k + '}'; });
-    for (i = 0; i < 20; i++) { var n2 = i % 5, T2 = 27 + n2 * 1.7, w = (26 + r() * 44) * z, b2 = o[n2]; out += '<g class="pflow" style="animation-name:rv' + n2 + ';animation-duration:' + f(T2) + 's;animation-delay:' + f(-T2 * ((i / 20 * 3.3 + r() * 0.05) % 1)) + 's"><path d="M' + f(b2[0] - w) + ' ' + f(b2[1] + w * 0.05) + 'Q' + f(b2[0] - w * 0.2) + ' ' + f(b2[1] - w * 0.13) + ' ' + f(b2[0] + w) + ' ' + f(b2[1] + w * 0.03) + '" fill="none" stroke="#e8f8ff" stroke-width="' + f((2.6 + r() * 1.6) * z) + '" stroke-linecap="round" opacity="' + f(0.55 + r() * 0.35) + '"/></g>'; }
-    for (i = 0; i < 6; i++) { var n3 = [1, 3, 2, 0, 3, 1][i], T3 = 34 + i * 1.3, b3 = o[n3]; out += '<g class="pflow" style="animation-name:rv' + n3 + ';animation-duration:' + f(T3) + 's;animation-delay:' + f(-T3 * i / 6) + 's"><ellipse cx="' + f(b3[0]) + '" cy="' + f(b3[1] + 5 * z) + '" rx="' + f(20 * z) + '" ry="' + f(4 * z) + '" fill="#2f86cf" opacity=".35"/>' + petal(b3[0], b3[1], 0.9, i / 6) + '</g>'; }
+    var css = '', i, pc = function (v) { return (v * 100).toFixed(2) + '%'; }, px = function (v) { return 'calc(var(--s,1)*' + v.toFixed(1) + 'px)'; }, B = Weather.box, b0 = L(B[0], B[1]), b1 = L(B[0] + B[2], B[1] + B[3]);
+    // Where the water goes; the painting's own still water until then.
+    var out = '<g class="pwater"><path d="M' + f(b0[0]) + ' ' + f(b0[1]) + 'H' + f(b1[0]) + 'V' + f(b1[1]) + 'H' + f(b0[0]) + 'Z" fill="none"/></g>';
+    FLOATS.forEach(function (q, n) {
+      var k = '', N = q[1].length - 1, o = L(q[1][0][0], q[1][0][1]);
+      q[1].forEach(function (w, j) { var p = L(w[0], w[1]), s = 0.22 + Math.max(0, Math.min(0.9, (w[1] - 1174) / 300)); k += pc(j / N) + '{transform:translate(' + px(p[0] - o[0]) + ',' + px(p[1] - o[1]) + ') scale(' + s.toFixed(3) + ');opacity:' + Math.min(1, j / 2) + '}'; });
+      css += '@keyframes rv' + n + '{' + k + '}';
+      for (i = 0; i < 2; i++) { var at = (i + n * 0.37) / 2 % 1; out += '<g class="pflow" style="animation-name:rv' + n + ';animation-duration:' + q[0] + 's;animation-delay:' + f(-q[0] * at) + 's"><ellipse cx="' + f(o[0] + 2 * z) + '" cy="' + f(o[1] + 5 * z) + '" rx="' + f(19 * z) + '" ry="' + f(5 * z) + '" fill="#1f78c4" opacity=".35"/>' + petal(o[0], o[1], 0.9, (i * 0.5 + n * 0.21 + 0.06) % 1) + '</g>'; }
+    });
     // The ducks: up the river, a rest by the bend, and home again. The little ones do what the big one does, a moment later.
     var duck = function (small) {
       return small ? '<path d="M-15-3C-19-14-6-17 4-13C12-13 19-16 21-13C20-3 12 4 0 4C-8 4-13 2-15-3Z" fill="#ffd84d"/><path d="M-2-10C6-13 13-10 13-5C9 0 0-1-2-10Z" fill="#f4bb2e"/><circle cx="-12" cy="-17" r="9.500" fill="#ffe26e"/><path d="M-20-18L-28-15.500L-19-13.500Z" fill="#f28a1f"/><circle cx="-15" cy="-19" r="1.700" fill="#33231c"/>' :
         '<path d="M-26-4C-34-22-10-28 8-22C22-20 36-32 42-27C44-10 26 7 2 7C-12 7-23 3-26-4Z" fill="#fffdf6"/><path d="M-26-4C-23 3-12 7 2 7C20 7 35-3 41-16C30-4-4 4-26-4Z" fill="#dfe7ee"/><path d="M-2-18C12-23 28-18 27-10C18 0 2-3-2-18Z" fill="#eef3f6" stroke="#cfdae3" stroke-width="1.500"/><path d="M-27-6C-34-20-33-34-26-42L-10-40C-13-30-14-22-8-14Z" fill="#fffdf6"/><circle cx="-20" cy="-43" r="12.500" fill="#fffdf6"/><path d="M-30-46C-38-46-45-42-46-39.500C-40-37-32-37-28-39Z" fill="#f7931e"/><path d="M-45-40C-40-39-34-39.500-29-41" stroke="#d9700f" stroke-width="1.300" fill="none"/><circle cx="-24" cy="-46.500" r="2.300" fill="#2c211c"/><path d="M-27-16C-22-13-15-12-9-14" stroke="#4fa8e0" stroke-width="3.500" fill="none"/>';
-    }, way = [[0, 1290, 871, 1], [5, 1165, 849, 1], [15, 1020, 822, 1], [24, 900, 801, 1], [31, 806, 786, 1], [37, 790, 783, 1], [43, 790, 784, 1], [44, 790, 785, -1], [50, 815, 789, -1], [60, 930, 812, -1], [70, 1075, 836, -1], [80, 1215, 861, -1], [84, 1290, 873, -1], [100, 1290, 873, -1]], home = L(1290 * 1.7067, 871 * 1.7067), dk = '';
-    way.forEach(function (q, n) { var p = L(q[1] * 1.7067, q[2] * 1.7067), sc = 0.62 + (q[2] - 783) / 240; dk += q[0] + '%{transform:translate(' + px(p[0] - home[0]) + ',' + px(p[1] - home[1]) + ') scale(' + (sc * q[3]).toFixed(3) + ',' + sc.toFixed(3) + ')}'; });
+    }, way = [[0, 1862, 1552, 1], [4, 1790, 1462, 1], [13, 1680, 1400, 1], [23, 1545, 1362, 1], [31, 1420, 1339, 1], [37, 1368, 1328, 1], [43, 1366, 1329, 1], [44, 1366, 1330, -1], [50, 1412, 1346, -1], [60, 1555, 1383, -1], [70, 1700, 1428, -1], [78, 1800, 1482, -1], [83, 1862, 1552, -1], [100, 1862, 1552, -1]], home = L(1862, 1552), dk = '';
+    way.forEach(function (q, n) { var p = L(q[1], q[2]), sc = 0.62 + (q[2] - 1336) / 410; dk += q[0] + '%{transform:translate(' + px(p[0] - home[0]) + ',' + px(p[1] - home[1]) + ') scale(' + (sc * q[3]).toFixed(3) + ',' + sc.toFixed(3) + ')}'; });
     css += '@keyframes rvd{' + dk + '}';
     [[0, 0, 0], [2.4, 6, 1], [3.5, -8, 1], [4.7, 4, 1]].reverse().forEach(function (d, n) { out += '<g class="pduck" style="animation-delay:' + f(d[0] - 30) + 's"><g transform="translate(' + f(home[0]) + ' ' + f(home[1] + d[1] * z) + ') scale(' + (1.45 * z).toFixed(3) + ')"><path d="M-46 9Q0 17 50 8M-30 14Q4 20 38 14" stroke="#eaf8ff" stroke-width="2.400" fill="none" stroke-linecap="round" opacity=".7"' + (d[2] ? ' transform="scale(.6)"' : '') + '/><g class="pdbob" style="animation-delay:' + f(-n * 0.7) + 's">' + duck(d[2]) + '</g></g></g>'; });
-    // Here and there the sun catches a ripple.
-    for (i = 0; i < 7; i++) { var g = riverAt(0.32 + i * 0.09, [-0.5, 0.3, -0.1, 0.6, -0.6, 0.1, 0.45][i]), gp = L(g[0], g[1]), gs = (8 + 7 * g[3]) * z; out += '<path class="pglint" style="animation-delay:' + f(-i * 1.37) + 's" transform="translate(' + f(gp[0]) + ' ' + f(gp[1]) + ')" d="M0 ' + f(-gs) + 'Q' + f(gs * 0.14) + ' ' + f(-gs * 0.14) + ' ' + f(gs) + ' 0Q' + f(gs * 0.14) + ' ' + f(gs * 0.14) + ' 0 ' + f(gs) + 'Q' + f(-gs * 0.14) + ' ' + f(gs * 0.14) + ' ' + f(-gs) + ' 0Q' + f(-gs * 0.14) + ' ' + f(-gs * 0.14) + ' 0 ' + f(-gs) + 'Z" fill="#fff"/>'; }
     return '<defs><style>' + css + '</style></defs>' + out;
   }
   function photoExtras(season, W, H, U, r, f, T, k, port, full, L, z) {
@@ -12894,14 +12916,7 @@ window.UnwindI18n = (function () {
       return out;
     }
     if (season === 'winter') {
-      // Snow in three depths, with the odd gust pushing it sideways, and the gusts themselves as faint streaks.
-      [[120, 1.6, 22, 0.6, 140], [80, 2.6, 15, 0.8, 220], [36, 3.8, 10.5, 0.95, 320]].forEach(function (L) {
-        out += photoSheet('pfall', L[0], W, H, r, function (x, y, a) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(L[1] * U * (0.7 + a * 0.6)) + '" fill="#fff" opacity="' + f(L[3] * (0.6 + a * 0.4)) + '"/>'; }, '--g:' + L[4] + ';animation-duration:' + L[2] + 's');
-      });
-      for (i = 0; i < 3; i++) {
-        var gy = H * (0.25 + i * 0.22) + r() * 80, gx = W * (0.1 + r() * 0.5), gl = 260 * U;
-        out += '<path class="pgust" style="--d:' + Math.round(W * 0.5) + ';animation-delay:' + (-i * 4.3).toFixed(1) + 's" d="M' + f(gx) + ' ' + f(gy) + 'q' + f(gl * 0.5) + ' ' + f(-30 * U) + ' ' + f(gl) + ' 0t' + f(gl * 0.6) + ' ' + f(-12 * U) + '" fill="none" stroke="#fff" stroke-width="' + f(2.2 * U) + '" stroke-linecap="round" opacity=".55"/>';
-      }
+      // The snow falls on a canvas of its own (src/weather.js, started by snowfall in game.js).
     } else if (season === 'spring') {
       // Petals drifting down from the blossom, butterflies over the flowers and a bee by the pink bush.
       var petal = function (x, y, a, b) { var s = (5 + a * 4) * U; return '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(s) + '" ry="' + f(s * 0.55) + '" transform="rotate(' + Math.round(b * 180) + ' ' + f(x) + ' ' + f(y) + ')" fill="' + (b > 0.5 ? '#f7a8c4' : '#fbc8da') + '" opacity=".9"/>'; };
@@ -12978,6 +12993,115 @@ window.UnwindI18n = (function () {
     }
     return out;
   }
+  // ---- Falling snow and running water ----
+  /* Two small moving pictures, each on a canvas of its own and drawn by the graphics card: the snow of the winter scenes, and the river of the alternative
+     Spring. Both only ever depend on the time, so they look the same at 30 or 144 frames a second. Without 3D support, or when nothing should move, the
+     painting stays as it is. opt: alive() says whether the canvas is still wanted, still() whether to hold for a moment (a menu is open, the tab is hidden). */
+  var Weather = (function () {
+    function program(gl, vs, fs) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (q) { var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s); gl.attachShader(p, s); if (window.unwindGlLog && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.log(gl.getShaderInfoLog(s)); });
+      gl.linkProgram(p); return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+    }
+    function context(canvas, opt) {
+      var gl = null; try { gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power', preserveDrawingBuffer: !!opt.keep }); } catch (e) {} return gl;
+    }
+    // Calls paint(seconds) for as long as the canvas is wanted. Time stands still while the picture does.
+    function run(canvas, gl, opt, t0, paint) {
+      var t = t0, last = 0, lost = false;
+      canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; canvas.remove(); });
+      var tick = function (now) {
+        if (lost) return; if (!opt.alive()) { var x = gl.getExtension('WEBGL_lose_context'); lost = true; if (x) x.loseContext(); return; }
+        requestAnimationFrame(tick); if (last && opt.still()) { last = now; return; }
+        if (last) t += Math.min(0.1, (now - last) / 1000); last = now; paint(t);
+      };
+      if (opt.hand) return paint;
+      requestAnimationFrame(tick); return paint;
+    }
+    /* Snow. Every flake has a depth: far ones are small, slow and pale and settle on the hills, near ones are big, quick and a little out of focus. One slow wind
+       carries them all, near ones further, and the air is not the same everywhere, so neighbours drift together and the curtain opens and closes. A few of the near
+       ones are real six-armed flakes, turning as they fall. */
+    var SNOW_VS = 'precision highp float;attribute vec4 a;attribute vec2 b;uniform vec2 size;uniform float t,wind,k,ground;varying vec4 v;varying float spin;' +
+      'void main(){float d=a.z,near=d*d,px=mix(1.5,7.4,near)*(.8+.45*b.x),fall=mix(17.,74.,d)*(.82+.36*b.x);' +
+      'float floorY=mix(ground,1.,smoothstep(.05,.55,d))*size.y+(b.y-.5)*size.y*.09*(1.-d)+px*2.;float way=floorY+px*2.,run=a.y*way+fall*t,turn=floor(run/way);float y=run-turn*way-px*2.;' +
+      'float wide=size.x+90.,h=fract(sin(turn*12.9898+a.x*78.233+a.w*37.7)*43758.5453);float x=h*wide+wind*mix(.35,1.35,d);' +
+      // The air itself: wide slow swirls, the same for everything that is close together.
+      'x+=(sin(y*.0061+t*.31+d*1.7)*26.+sin(y*.0137-t*.47+a.w*.9)*9.)*mix(.45,1.15,d);x+=sin(t*(.8+.9*b.y)+a.w*6.28)*mix(2.,9.,d);' +
+      'x=mod(x,wide)-45.;' +
+      'float up=smoothstep(-px*2.,size.y*.05,y),down=1.-smoothstep(floorY-size.y*mix(.05,.012,d),floorY,y);' +
+      'gl_Position=vec4(x/size.x*2.-1.,1.-y/size.y*2.,0.,1.);float star=step(.72,d)*step(.5,b.x);px*=1.+.55*star;gl_PointSize=(px*2.+1.5)*k;' +
+      'v=vec4(mix(.62,.95,smoothstep(.0,.45,d))*mix(1.,.8,smoothstep(.8,1.,d))*mix(.55+.45*up,1.,d)*down,mix(.42,.6,d)*(1.-star),star,px*k);spin=a.w*6.28+t*(b.y-.5)*1.5;}';
+    var SNOW_FS = 'precision mediump float;varying vec4 v;varying float spin;' +
+      'void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),c;' +
+      'if(v.z>.5){float an=atan(p.y,p.x)+spin,s=1.0471976;an=abs(mod(an,s)-s*.5);vec2 q=vec2(cos(an),sin(an))*r;float e=1.6/max(v.w,1.);' +
+      // One arm, folded six times: the stem, two pairs of twigs and a soft heart.
+      'float w=.062;float arm=(1.-smoothstep(w,w+e,q.y))*(1.-smoothstep(.84,.84+e,q.x));vec2 o=q-vec2(.44,0.);float tw=abs(o.x*.866-o.y*.5)*1.;float along=o.x*.5+o.y*.866;arm=max(arm,(1.-smoothstep(w*.9,w*.9+e,tw))*step(0.,along)*(1.-smoothstep(.27,.27+e,along)));' +
+      'o=q-vec2(.2,0.);tw=abs(o.x*.866-o.y*.5);along=o.x*.5+o.y*.866;arm=max(arm,(1.-smoothstep(w*.9,w*.9+e,tw))*step(0.,along)*(1.-smoothstep(.2,.2+e,along)));' +
+      'c=max(arm*.95,(1.-smoothstep(.0,1.,r))*.3);}' +
+      'else c=1.-smoothstep(v.y,1.,r);' +
+      'c*=v.x;gl_FragColor=vec4(c);}';
+    function windAtTime(t) { return 15 * t + 58 * Math.sin(t * 0.29) + 31 * Math.sin(t * 0.67 + 1.3) + 11 * Math.sin(t * 1.53 + 0.4); }
+    function snow(canvas, opt) {
+      var gl = context(canvas, opt), p = gl && program(gl, SNOW_VS, SNOW_FS); if (!p) return null;
+      var w = opt.w, h = opt.h, n = Math.round(Math.max(100, Math.min(380, w * h / 4600))), r = E.rng32(20261224), data = new Float32Array(n * 6);
+      // Most of the flakes are far away. Drawn from far to near.
+      for (var i = 0; i < n; i++) data.set([r(), r(), Math.pow((i + 0.5) / n, 1.55), r(), r(), r()], i * 6);
+      gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      [['a', 4, 0], ['b', 2, 16]].forEach(function (q) { var l = gl.getAttribLocation(p, q[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, q[1], gl.FLOAT, false, 24, q[2]); });
+      var u = function (k) { return gl.getUniformLocation(p, k); }, uT = u('t'), uW = u('wind');
+      gl.uniform2f(u('size'), w, h); gl.uniform1f(u('k'), canvas.width / w); gl.uniform1f(u('ground'), opt.ground || 0.62);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0);
+      var pushed = 0, was = opt.t0 || 40;
+      return run(canvas, gl, opt, was, function (t) { if (opt.gust) pushed += opt.gust() * (t - was); was = t; gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT, t); gl.uniform1f(uW, windAtTime(t) + pushed); gl.drawArrays(gl.POINTS, 0, n); });
+    }
+    /* The river. Its box in the landscape picture is BOX. WATER says for every spot whether it is water and how far the bank or the nearest rock is, and FLOW which way
+       the water runs there and how fast (both worked out from the painting, tools/skins/river.txt), so nothing can leave the river. What moves on it is painted
+       flat on the water and seen at a slant, and runs along with the flow: soft lighter and darker patches, thin ripples, and a little foam along the banks. */
+    var BOX = [980, 1160, 1112, 280], WATER = 'UklGRnALAABXRUJQVlA4IGQLAAAwUACdASosAowAPp1MnkslpKKhqXUoeLATiU3cLmgiM6uwUtp5X/A/uh7Klefvv439kHUX9H4yDin/e/yvuO/H//U/wP7//Bb6YfSr/Nf+l62v5t/fv2X98z0j/+n1EP75/kPX99TX0APLf9mP9wP3J9sr//6ybGnN+imcclj5PLDsQZsr3RL+2x9LQgZbT09VtXcnfrKuCpzbLfEYMiIiIiIiIiIiIiIiIiId4ftg9bDlucMIRBA3oB/onr/7bCuM/IhtSFrqzDNXoxhianwlC3HZERERERERERD2zR/qf/IChaDQXBCi9tUTtAsybQcAlp8L9Oe5t/ypPBPGFBZ/UARELkw4UG06iIiIiIiIiIiAYoy8eqKdt2xT0lb2vMaY+BawmGj2xwDdOaECIp/CWfNVTRz6JHVsxGD30Es+r025wT/7eTCv5kvi/MzMzMzMzMy+/Cmvg3r7dLyI87sIiCr8V3w5wPn+PxDo157p4aXQVfaF4sowQdDfn42Ycu3znrRPXG+GRlZXDxrLii6EV3OSl931SyrJJAxlDpcOZmZmZn0Vbfvz2joRQHUppx0Y4malsIn7lmbIyE0dlEC6ipMS2yPWGBVDJ+nl+j+tl/RdO6Of0AYjKYoMTe43tbyPF8318fHZERQwEOZZjvVNBWje3IAZlQORVnYfT3KfK4sG5PS0mQZuXQNp5TjzATlxUThoYm2ECzgeIHQlHkx5pQik2/i/MzMzMzM2TBJb1bDK8sh/WJ4/mXfdWkpd0dkRERDtq+Fn2tHdayGchkf75aTK9P4I/MIpuYYrairUs0WRERERERo+ycldf8v5bHX+QWiIiIiIkpgxgO4lbSOfrAd+QI/rPx/xAAD+/1r3LeZiVUd+cCTw0TgrBP+QA++flv+S/9r/rbCVyV+zUrpWb+7JKuA5vfo0AKH9njeOGqwn70/dpdNQcN1dYr4ZMtMQRRMwbDlvcbv4p5hOmbIcl38seA5nshmhSHEVN1B4czUGTtC0kzs0ToiEQ2gCxp4DtKCSDbEgl4B4fA1Scgi+pegEn0VqNgFW9g9M0e9PRo+vAxyNdM9C9T2gaAcfubknMYZEAM8L2WXZYzXiqyACvly/wJ5oOZDgJtWyUhxVGVwBYXWNJsKPp8P6uhsexeJWuyjrF9NpXxpQuNQE75wrWn+C5HzdLfqdNR0F6KfJ1tJQk2lcyfXuuYdZXx0fgJw+4YqK6xLEhtNLJt751LW9JmwdxXQdFlBa4Uc2sNyvxgkxAQeHDBrJHJzySHuUppVNYgM1KuZYJ2ZUofLDofl6UkhY/4j7zikXo02QPXqZUl4GqEB9R2C7IJFwLKrJG0ld21IasPdhd51mCQiBB7C0lhpcwtAe4E+nBtvOL9KXvf3mBdh7wa9MkUCXKMhYHDC98FpBgNSuxmBwqLPHEVe/CuktCvjDxdAAJjSvSpd6/i+MXN2LXrIOEZwaqtfeD+zqyd0XmwELdTXkmKh62jvI9jy66HfVaBgV9Y6TIkITxb2mabwPdEOhgzyQ+0qNOHEtrOcTENwZvZ5BvtN8T7eVm6zH4b0P3KQz+MukZV/IVSIUpPW/XrsEGfhMKwFuFPkcA0si270NXD+pzLEYPwwhhiAhY5vz7gbnGbzxuk+28wsJGskk2B/3mJMCEVdZTPAf2RUJ8qzCpwH35VNCRvmJ1Pq7ZvVNSVBXPXOA2OP1tQIM3N6WxbQYkoJ0giHuMV8qzY4GM/RI7B8Gqi1+fxnoq0ha+yrwcL6laWs58ztgHZ39Kxt2Uu7DdsvXb9bTt23GvqcQWVpq4mi6MnOPyTGMofsa7faQRwkFQ6Id+QtykYIqrkZ5aJxtR4VU1bH5ZY7KMGCkRZNbFf1H+QT/ftIkwWtDib9v0LcDmCgaA5iK9xw7hq3lUw341C2+vZJPal7YvZrPVXpR9eLrnHSwDIW51MGjJMvwCiChzuIQP2YR5a/I08DgWBYYAGyiFEWQLhlx176TVypaJCut9QNeWfhNwdFTocvwukvRWzi9CzykK1NdO7ra0Mx/ZhzPwmsPj/N0I4KZHyeyG89tvNLtvlblX6sn93RFIV63sREyOo67HNZOUcPU70f7r2Qs2xkv1EBk0pV7JpcKcftoli/S47fnAxvWJMhROCfJx5YelcSmE2yne/ld+Tmd9OTRBO6+49/+SvfNBJOXnKMB27kDWwnMca+1Tilxnmz/z18YQjghhF1CxIJlWdZZhnf2L5K6+8uhFnEdOkioIMnnJx7X8+O+4XJy+hDCH9uz5ouyrEbKQQft5Jr3lSGFt7HrXM2vTBlFA9GNL2gG1xjgzbCeoiYEfXYy49ZH8jhJMrRzoHTcm/atnFCXrpOx6Jwmif7NYDv6j459vbrA+qooksvwtwmm5oiPPoIdYoLQ4lHDrVHoDJ3X7K0beoBR7zrtONLPqgB5uLbFOhBsUScAWU14AXN83eWg8MKqW3KfKJ6N+Ew0GAVYGNp1q0hucT/eMjSKSUHEShiFt13hWY7/saU2u8XCUkqvapLA19ED6W9Z/lpguAme//BaDZ/gHs7VQDmx5RQu2AkeA8KICoew4auarAIpC7fAIF6fbdndhR9ZP5VLwtOkDxkhtT+v+jbdWuN+u8AFxHx4oYzY16mDhrKnKWwTBfkHVNYNOj5ON3g4kERqJ0lcCR1Jnhl57ZdsRLlZk8of5W6tlFbIObsMC7nh+N5gpsu9uDEw4EE5fbHD5EC5oxA4nhQAmjsHXUlvaR9zTxyit3mYSaJiVjLDaZuMVcMV79g1kTmfU9ywEAWSxmGtyPG0Z6YiV2ruN0HEn9c2YT6+JgWjZA1K2ouoxax+zl7ryXxuuZ0L2HqwTAWzN3ibjIQArG+OQgBYXZ8ADohrp0sjCNYYBoboZobUL8amzhSRCVSPtnF+jglF0w6O9BUKcZRJwpBnzclIChl04z1zoFzSm4Jc/3M+ILv/ldxUC8q8iwPCGV9Jw9PBNp88TGufCqs3fy4bLFT6WbIhi0IBMPVz6c2m3gzDeRJzukHdqW27BGAKIu6fleDNGbxbmsAj4GyuyCNlnDet7VvSejdtB0ztfq4AA0YmW3NjwR150Rp0B+6XrFpRy7i9jwguJGuuvvodgtLgtSoQrGzLt2uVlkGPSYwvzqt8LEguGzvQmBoa2C1tTuVp6c6VkVxalnHFyzDiSF52yfVEbQrDAeioR6nVCBRZQA/eFmHI8pBsmx9LuabztY6WtUSt7YDVac/i8/9kCoSNsihk/RifrGBDDGf28+X5nOTxl1Sw/R5joE+lOvkgA2ALDHWEmU7+3r9Yth1zLKbBnkVJhhEgrhzTrrdBkKjxQKLREeCO0FxYNwM4JrjeVrSPcS7FpuJW6fG6nZzcWiZR2xFvzePJRn0AAJiKUq56q6Pn5rDzjQYPtqSGGh73EdfSZwjsB3Hs3f9S0eqY/839oIchnnkQCiEqIQRgkxOM3INCo1FEtcM5K1uxtJcisuZqw9jRU7TAHjDpdl09n4LgKpassuOIYgDSXSGvzhLV3UyI98NKBUZE9GtbqlsXrvYAgf8ryeospp3psBoEhqk0WAA+ubo6ABCmq9m8VGrWsRgs8ITkB9bUzIOzCStjciqnwTWD8CH9N0QnbPgW7C8KGD+u/tS6i4TXWVJqSg4vushIAYjJUzCUdlVVcEiBloBZiKWZdQDX2zE6728OGJgChIYti17RwYtzHRnM+IvqpC8wLxHBql4+rBR3g2zzyaMyOaJexRl7Yx/npheABidI7/j0OV5lnYlytHTZjtwAGC0fV+XSeqOc/f/JI2t2CeTJIXwRhR9mYeUTb2CX4jprSgMEB293irtL2Dk1GS6RXgVzUkzGVmY3xh4LzQ4kRXVK0hO40M3fJ/kFLQAAAAA=', FLOW = 'gICAgICAgICAgICAgIN/in+Kfol9iXqJc4tilEakPcJT20PBMZczh1OFeoiDiYKGgIOAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAg4CKgImAiYCJfol6jmudTLA9zGLmecx3n3eLf4iCiYKIgYaAg4CBgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAf4B9gXuCd4RzhW6JcYx7in+JgImBjIaWg7hm01jhbuaOxo2ahYuCiYCJgIiAhYCCgIGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfIV5hneGdYZzh3CIa4pmjmSPY49ikWGYYa5k0WXpYuph4We/dJx7jH2JfYh+h4CEgIKAgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB7iXmIeId2h3SHcYltjGiQY5Fdk1aWTJ9AskXTYOlt72XmYcN0o4CRhYuFiYWHiYWShKuGuImuiKOGl4aIg4GAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHyJe4l5iHeHdYhyim+NapNolmOaXqFZq1i9YdJ15Intn+azyMCsyJ/PmdGT0I/QjdSN14vTjdKNzI7ElLuYrZSchpOBkIGLgoSBgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAfop9inuJe4l6i3qOepN5mnehdKhxr3C3c8N9z43Zo+DA2Nu+4qnfoeCb35XekNuO2o3Yi9WN043Nj8eWxJzQm92P24fTic+Py5DEi7uFtIiriZ6HkISHgoKBgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAACBioGKgoqCi4KMhY2JkY2ZjaOKrYe0h7uLwZPIoM2xzsXJ1brcq96i4Jrfld+P2o7cjtiL1Y7VjM2QyZjNndqZ347bh9SJ0o/VkdmN1ojQjM+Qz5HLkcKRsJGcj4iFgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAISKhIqGiYeJiIeKhZCGmZGhn6Gsm7Obt5+7pcCuwbnAxrvQs9aq2aLbnNyY3JTaktqQ2I/XkNWP0ZPPm9if35bgjduI1YrUj9iQ2ozWitGN0ZDQkcyRw5O2lqybqJykiZ+CnIOXhI6DhIGBgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAhomHiYiIiIeKhIuBj4Saj6SiqK2or6qssLKzt7i3v7TIsM+s1KfXotie2ZrZl9mV2ZTYk9eT1pTVltaa3JrgleCN2orWjNaQ2ZHcjNaJ0Y7SkdGSzJLElrics6HEn9iO04jMiceNw5G9kqqPl4yHhYCAgICAgICAgICAgICAgICAgICAgICAgICAgICFhoiIiYeJhYqDi4CNgJuNqaWpqqejr5q/qL6xvq7Dqsqm0qTVpNai15/XnNia2JjYl9iW15bXl9eY2JnamNyW25LZkNeR15LZktmQ1pDUktOU0pXNlcWZtqPEqNid247TisyLyI/Ekr2Tr5ShlpiXh4mAgICAgICAgICAgICAgICAgICAgICAgICAgICAhIOJhoqEioKKgIt+l42opqWhp5qxmb2nva2+pcSfzJrYm9qk1qPWn9ad15zXmteZ15nXmdeZ15nXmtiZ2ZjZltiV15XXldeW15bVl9SY0prRm86eyqPLr9qp4JrajtOLzYzIkcWUvZaumaGcmp2lm6iNmoWUg4+DhoKBgICAgICAgICAgICAgICAgICAgIGBhYKHgYaAg3+CgZWToZilk7GXu6e7pr6fwpjFjNaQ1KrRpNWf1p7Wndac15zXm9eb15vXm9eb15vXmteZ15jXmdaZ1prVm9Sc057RoM+izqXNqdKs2qjcnteV0pPNk8mWxpe9mqqdo6awp8qf0pfPj8eMwZG9lbOToY2Ph4KBgICAgICAgICAgICAgICAgICAgICAgICAgYGOiJ2Lrpe3pbmhvpzAlMKLxJS8pMqd1ZzYoNWg1Z7Wndad1p3Wndad1p3WnNac1pvWm9ac1Z3VntSf0qHRpM+mzqjMq8ytzq7RrNKn0KPOocugyKHFpL+otrW9ts6q1Z/TmM+Qx47Dk8OYxJnAmr2ds5mcjYmFgYGAgICAgICAgICAgICAgICAgICAgICAgYCIhaSXuJ29mb2Ruom1lbueypzUntSj0aHVntaf1p/Wn9ag1qDWn9Wf1p7Wntae1Z7VoNSh0qTRps+pzazLrsmxyLLIs8myyrDJrsisx6zFrcOvwrPGutW32abVntKZzpLHkMOVxZrEm8GcwJ++nrOaoZaPj4OEgICAgICAgICAgICAgICAgICAgICAgICAgYGLhZ6LrIuuiaqWuJvKm9Kg0aPRoNSf1aHVodai1qLWotWi1KHVoNWf1aDVoNSi06TRp8+rzK7Jsce0xbbDuMK5wrnCuMK3wbbBtsC3v7jAusS7y7fPrs+mz6DMmceXxJrGnMWcwZ7BobygsJ2emZKWjJKAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIOBjommkMKYz6LNo9Cg06HUotSi1aPVpdWm0qXSotSh1KDVodSi1KTSp9Cqza/Ks8a3wrq/vb2+u7+6wLrAur+5v7m/ub+5v7rAvL/AvcO4xbLGrcWpw6fCp8KnwqXBpcGku6GtoJ2gmp6kngAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgoGVirSYzJ/RotKj06TUpdOn0ajMp9Ch06DUoNSh1KLUpdKo0K3Ms8e4wr28wbjDtcSzxbLGscaxxrDGsMawxrHGscazxbXDuMC6vbu5u7e7tbu0u7O7srqxuq+3rKuupa2wqrWk';
+    var RIVER_VS = 'attribute vec2 a;varying vec2 uv;void main(){uv=a;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}';
+    var RIVER_FS = '#extension GL_OES_standard_derivatives : enable\nprecision highp float;varying vec2 uv;uniform sampler2D water,flow,noise;uniform float t;' +
+      'float n(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(noise,(i+f+.5)/64.).r;}' +
+      'float size(float y){return .22+clamp((y-14.)/300.,0.,1.);}' +
+      'vec2 ground(vec2 p){float s=size(p.y);return vec2((p.x-430.)/s,300.*log(s)/.36);}' +
+      // Light patches, dark patches and ripple lines at one spot.
+      'vec3 look(vec2 p,float seed){vec2 g=ground(p)+seed*vec2(371.,197.);float a=n(g/vec2(150.,92.))*.66+n(g/vec2(61.,43.)+9.)*.34;' +
+      // A ripple is a long flat lens, pointed at both ends and slightly bent. They come in loose groups.
+      'float bend=n(g/vec2(70.,300.)+vec2(3.,61.))*34.,b=n(vec2(g.x/78.,(g.y+bend)/17.)+vec2(t*.035,31.)),c=n(vec2(g.x/46.,(g.y+bend*.7)/12.)+vec2(23.,t*.05+7.));float group=smoothstep(.3,.75,n(g/vec2(210.,110.)+vec2(53.,t*.03)));' +
+      'float line=max(smoothstep(.82-.1*group,.88-.06*group,b),smoothstep(.89-.1*group,.94-.06*group,c)*.7);' +
+      'return vec3(smoothstep(.5,.72,a),smoothstep(.46,.26,a),line);}' +
+      'void main(){vec4 w=texture2D(water,uv);if(w.r<.02)discard;vec2 p=uv*vec2(1112.,280.);float s=size(p.y);' +
+      'vec2 f=(texture2D(flow,uv).ra*255.-128.)/127.*1.4;vec2 v=f*s*mix(44.,26.,abs(f.y)/max(length(f),.05));' +
+      // Two copies of the picture take turns: each runs along with the water for a while and fades out before the flow has pulled it out of shape.
+      'float c=t/5.2,a=fract(c),b=fract(c+.5);vec3 q=mix(look(p-v*(b-.5)*5.2,floor(c+.5)+.5),look(p-v*(a-.5)*5.2,floor(c)),1.-abs(a*2.-1.));' +
+      'float d=w.g*24./s;vec2 g=ground(p-v*(a-.5)*0.);float wob=n(vec2(p.x/s/21.-t*.55,p.y/s/15.))*.6+n(vec2(p.x/s/9.-t*.8,p.y/s/8.+5.))*.4;' +
+      'float foam=1.-smoothstep(1.2+wob*5.5,2.6+wob*6.5,d);float lap=8.5+2.6*sin(t*.9+p.x/s*.02);float ring=(1.-smoothstep(.5,1.5,abs(d-lap-wob*5.)))*smoothstep(.45,.62,n(vec2(p.x/s/38.-t*.28,p.y/s/30.+40.)));' +
+      'vec4 o=vec4(0.);o+=(vec4(.12,.5,.86,1.)*q.y*.26)*(1.-o.a);' +
+      'vec4 l=vec4(.66,.92,1.,1.)*q.x*.34;o=l+o*(1.-l.a);l=vec4(.93,.99,1.,1.)*q.z*mix(.28,.62,smoothstep(.2,.6,s));o=l+o*(1.-l.a);l=vec4(.95,.99,1.,1.)*max(foam*.62,ring*.3);o=l+o*(1.-l.a);' +
+      'gl_FragColor=o*smoothstep(.1,.9,w.r);}';
+    function texture(gl, unit, wrap, put) {
+      var x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); put();
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    }
+    function river(canvas, opt) {
+      var gl = context(canvas, opt); if (!gl || !gl.getExtension('OES_standard_derivatives')) return null;
+      var p = program(gl, RIVER_VS, RIVER_FS); if (!p) return null;
+      var img = new Image(), T2 = gl.TEXTURE_2D, U8 = gl.UNSIGNED_BYTE;
+      img.onload = function () {
+        gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+        var l = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+        texture(gl, 0, gl.CLAMP_TO_EDGE, function () { gl.texImage2D(T2, 0, gl.RGBA, gl.RGBA, U8, img); });
+        var s = atob(FLOW), by = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) by[i] = s.charCodeAt(i);
+        texture(gl, 1, gl.CLAMP_TO_EDGE, function () { gl.texImage2D(T2, 0, gl.LUMINANCE_ALPHA, 70, 18, 0, gl.LUMINANCE_ALPHA, U8, by); });
+        var r = E.rng32(77), nz = new Uint8Array(64 * 64); for (i = 0; i < nz.length; i++) nz[i] = r() * 256;
+        texture(gl, 2, gl.REPEAT, function () { gl.texImage2D(T2, 0, gl.LUMINANCE, 64, 64, 0, gl.LUMINANCE, U8, nz); });
+        ['water', 'flow', 'noise'].forEach(function (k, n) { gl.uniform1i(gl.getUniformLocation(p, k), n); });
+        var uT = gl.getUniformLocation(p, 't'); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0);
+        var paint = run(canvas, gl, opt, opt.t0 || 20, function (t) { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT, t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); if (opt.ready) opt.ready(paint);
+      };
+      img.src = 'data:image/webp;base64,' + WATER; return true;
+    }
+    return { snow: snow, river: river, box: BOX };
+  })();
   /* ---------- The hens and chicks of the farm, in 3D ----------
      Modelled after Miguel's character sheet of the hen (side, front, back and 3/4), so they can turn round, look about and walk like the real thing. The
      shapes are made here out of soft blobs and drawn on one small canvas, by the graphics card, a little different every time: nothing is recorded and
@@ -13076,66 +13200,99 @@ window.UnwindI18n = (function () {
     var BROWN = { low: '#c9581e', high: '#f79b4b', tailLow: '#a9431a', tailHigh: '#d56a2a', wingLow: '#c4561f', wingHigh: '#f0924a', pink: '#ff8d72', line: '#7c3212' };
     var WHITE = { low: '#d9cbd6', high: '#fffaf2', tailLow: '#c4b6c8', tailHigh: '#f3ebe8', wingLow: '#cdbfcf', wingHigh: '#faf3ee', pink: '#ffb3ae', line: '#6f5662' };
     // Where the parts turn, in the measures of each model.
-    var HEN = { hip: [0.2, 0.95, 0], neck: [0.85, 2.1, 0], head: [1.22, 2.9, 0], wing: [0.75, 2.3, 0.95], tail: [-1.0, 1.95, 0], eye: 3.4, leg: [0.25, 0.8, 0.46], bend: [40, 50, -16], stride: 0.42, lift: 0.3 };
-    var CHICK = { hip: [0, 0.4, 0], neck: [0.1, 0.75, 0], head: [0.25, 1.0, 0], wing: [0.15, 0.85, 0.45], tail: [0, 0, 0], eye: 1.35, leg: [0.04, 0.34, 0.2], bend: [38, 42, -10], stride: 0.16, lift: 0.14 };
+    var HEN = { hip: [0.2, 0.95, 0], neck: [0.85, 2.1, 0], head: [1.22, 2.9, 0], wing: [0.75, 2.3, 0.95], tail: [-1.0, 1.95, 0], eye: 3.4, leg: [0.25, 0.8, 0.46], bend: [40, 50, -16], stride: 0.56, lift: 0.36 };
+    var CHICK = { hip: [0, 0.4, 0], neck: [0.1, 0.75, 0], head: [0.25, 1.0, 0], wing: [0.15, 0.85, 0.45], tail: [0, 0, 0], eye: 1.35, leg: [0.04, 0.34, 0.2], bend: [38, 42, -10], stride: 0.2, lift: 0.16 };
 
-    /* ---- How they live. Everything they do is a wish (where to look, how low to bend), and springs carry it out, so no movement starts or stops with a jerk. ---- */
+    /* ---- How they live. Everything they do is a wish (where to go, where to look, how low to bend), and springs carry it out, so no movement starts or stops with a
+       jerk. They walk on their own feet: a foot stays exactly where it stands until the body has gone too far from it; then it is lifted, swung ahead and put down,
+       never two at once. They keep out of each other's way, and the chicks run after the brown hen. Places are in units of their own model: X to the right, Z towards us. ---- */
+    var TILT = 17 * D, GROUND = SIN(TILT), any = function (a, b) { return a + (b - a) * Math.random(); }, one = function (l) { return l[Math.floor(Math.random() * l.length)]; };
     var glide = function (o, k, to, w, dt) { var v = '_' + k, a = Math.exp(-w * dt), x = o[k] - to, u = (o[v] + w * x) * dt; o[v] = (o[v] - w * u) * a; o[k] = to + (x + u) * a; };
-    function Bird(kind, o) {
-      this.kind = kind; this.K = kind === 'chick' ? CHICK : HEN; this.o = o; this.x = o.x; this.yaw = o.yaw * D; this._yaw = 0; this.to = { yaw: o.yaw * D, x: o.x, low: 0, hy: 0, hp: 0, hr: 0, up: 0 };
-      ['low', 'hy', 'hp', 'hr', 'up', 'flap', 'tail', 'run', 'gait'].forEach(function (k) { this[k] = 0; this['_' + k] = 0; }, this); this.step = 0; this.t = Math.random() * 9; this.blinkAt = 1 + Math.random() * 3; this.plan = []; this.wait = o.wait || 0; this.breath = Math.random() * 6;
+    // The grass where they live, in the scene: free of the crates on the left and the bales on the right.
+    var inYard = function (x, y) { return y > 436 && y < 480 && x > 1262 + (y < 446 ? 62 : 0) && x < 1502 - (y < 447 ? 26 : 0); };
+    function Bird(kind, o, flock) {
+      this.kind = kind; this.small = kind === 'chick'; this.K = this.small ? CHICK : HEN; this.o = o; this.k = o.k; this.flock = flock; this.to = { low: 0, hy: 0, hp: 0, hr: 0, up: 0 };
+      ['yaw', 'low', 'hy', 'hp', 'hr', 'up', 'run', 'bob'].forEach(function (k) { this[k] = 0; this['_' + k] = 0; }, this);
+      this.t = Math.random() * 9; this.blinkAt = 1 + Math.random() * 3; this.plan = []; this.wait = o.wait || 0; this.breath = Math.random() * 6; this.flap = this.shiver = 0; this.put(o.at[0], o.at[1], o.yaw * D);
     }
-    var any = function (a, b) { return a + (b - a) * Math.random(); }, one = function (l) { return l[Math.floor(Math.random() * l.length)]; };
-    // A few seconds of life at a time: [seconds, what changes].
-    Bird.prototype.think = function () {
-      var me = this, o = this.o, small = this.kind === 'chick', p = this.plan, r = Math.random(), say = function (s, w) { p.push([s, w]); }, look = function (n) { for (var i = 0; i < n; i++) say(any(0.7, 1.9), { hy: any(-52, 52) * D, hp: any(-6, 10) * D, hr: any(-9, 9) * D, up: any(0, 0.6) }); say(any(0.4, 0.9), { hy: 0, hp: 0, hr: 0, up: 0 }); };
-      var peck = function () { say(small ? 0.3 : 0.62, { low: 0.84, hy: any(-14, 14) * D, hp: 0, hr: 0, up: 0 }); for (var i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { say(small ? 0.13 : 0.2, { low: 1 }); say(any(0.16, small ? 0.3 : 0.5), { low: any(0.72, 0.86), hy: any(-16, 16) * D }); } say(small ? 0.35 : 0.75, { low: 0, hy: 0 }); };
-      // Now and then she walks to another spot, on her own patch of grass; most of the time she faces us or half turns away.
-      var go = function () { var x = any(o.from, o.till), d = x - me.x; if (Math.abs(d) < (small ? 0.5 : 0.7)) x = me.x + (me.x - o.from > o.till - me.x ? -1 : 1) * any(0.5, 0.9) * (o.till - o.from); x = clamp(x, o.from, o.till); d = x - me.x; var a = d > 0 ? any(-24, 6) : any(174, 204); say(0.05, { yaw: me.near(a * D), hy: 0, hp: 0, up: 0.2 }); say(small ? 0.3 : 0.6, {}); say(Math.abs(d) / o.pace + 0.25, { x: x, up: 0 }); };
-      var turn = function () { say(any(0.6, 1), { yaw: me.near(one(small ? [-20, 200, -60, -120, 30] : [-18, -34, -62, 198, 214, 242, -90, 20, 160]) * D), hy: 0, up: 0.15 }); };
-      if (r < 0.34) { peck(); if (Math.random() < 0.5) look(1); } else if (r < 0.62) look(1 + Math.floor(Math.random() * 2)); else if (r < 0.8) { go(); if (Math.random() < 0.6) peck(); } else if (r < 0.94) { turn(); look(1); } else say(0.7, { shake: 1 });
-      say(any(small ? 0.5 : 1, small ? 1.6 : 2.8), {});
-    };
-    // The nearest way round to an angle.
+    Bird.prototype.put = function (x, y, yaw) { this.X = x / this.k; this.Z = y / this.k / GROUND; this.yaw = this.face = yaw; this.goal = null; this.feet = [1, -1].map(function (s) { var r = this.rest(s, 0, 0); return { x: r[0], z: r[1], yaw: yaw, up: 0, u: -1 }; }, this); };
+    Bird.prototype.spot = function () { return [this.X * this.k, this.Z * this.k * GROUND]; };
+    // Where a foot belongs under the body, so many units further along.
+    Bird.prototype.rest = function (s, dx, dz) { var l = this.K.leg, c = COS(this.yaw), n = SIN(this.yaw); return [this.X + dx + l[0] * c + s * l[2] * n, this.Z + dz - l[0] * n + s * l[2] * c]; };
     Bird.prototype.near = function (a) { while (a - this.yaw > PI) a -= 2 * PI; while (a - this.yaw < -PI) a += 2 * PI; return a; };
+    // Is there room for me at this place of the scene? Side by side they need more of it than one behind the other.
+    Bird.prototype.room = function (x, y) { var me = this; return inYard(x, y) && !this.flock.some(function (b) { if (b === me) return false; var q = b.goal && !b.small ? [b.goal[0], b.goal[1]] : b.spot(), w = me.small ? b.small ? 15 : 34 : b.small ? 30 : 74; return Math.hypot((x - q[0]) / w, (y - q[1]) / (me.small ? 9 : b.small ? 15 : 30)) < 1; }); };
+    Bird.prototype.think = function () {
+      var me = this, small = this.small, p = this.plan, r = Math.random(), say = function (s, w) { p.push([s, w]); }, here = this.spot();
+      var look = function (n) { for (var i = 0; i < n; i++) say(any(0.7, 1.8), { hy: any(-50, 50) * D, hp: any(-5, 9) * D, hr: any(-8, 8) * D, up: any(0, 0.6) }); say(any(0.3, 0.7), { hy: 0, hp: 0, hr: 0, up: 0 }); };
+      var peck = function () { say(small ? 0.45 : 0.8, { side: 1 }); say(small ? 0.3 : 0.6, { low: 0.82, hy: any(-10, 10) * D, hp: 0, hr: 0, up: 0 }); for (var i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { say(small ? 0.13 : 0.2, { low: 1 }); say(any(0.16, small ? 0.3 : 0.5), { low: any(0.7, 0.84), hy: any(-12, 12) * D }); } say(small ? 0.35 : 0.7, { low: 0, hy: 0 }); };
+      var walk = function (far) { for (var i = 0; i < 30; i++) { var x = any(1262, 1502), y = any(437, 479), d = Math.hypot(x - here[0], (y - here[1]) * 2); if (d > far * (1 - i / 40) && me.room(x, y)) { say(0, { goal: [x, y], up: 0.1, hy: 0, hp: 0, hr: 0, low: 0 }); return true; } } return false; };
+      if (small) {
+        // Near their mother, or off to her: each has a place of its own around her.
+        var m = this.flock[this.o.mum], q = m.spot(), a = m.yaw + this.o.slot[0] * D, home = [q[0] + COS(a) * this.o.slot[1], q[1] - SIN(a) * this.o.slot[1] * 0.42];
+        home[1] = clamp(home[1], 438, 479); home[0] = clamp(home[0], 1266, 1498);
+        if (Math.hypot(home[0] - here[0], (home[1] - here[1]) * 2) > 30 && inYard(home[0], home[1])) { say(0, { goal: home, low: 0, hy: 0, up: 0 }); say(0.1, {}); return; }
+        if (r < 0.5) peck(); else if (r < 0.72) look(1); else walk(14);
+        say(any(0.3, 1), {}); return;
+      }
+      if (r < 0.55) { if (walk(60)) { if (Math.random() < 0.65) peck(); else say(0.8, { side: 1 }); } else look(1); } else if (r < 0.82) peck(); else look(1 + Math.floor(Math.random() * 2));
+      say(any(0.4, 1.5), {});
+    };
+    // She turns to where we see her from the side, or nearly, so that it is plain that she picks at the ground; and never with her beak in someone else's feathers. No such place, no pecking.
+    Bird.prototype.side = function () {
+      var me = this, p = this.spot(), c = COS(this.yaw) < 0 ? 1 : 0, n, best = null;
+      for (n = 0; n < 6 && best === null; n++) { var left = (n % 2 ? 1 - c : c), a = left ? any(186, 216) : any(-36, -6), t = [p[0] + COS(a * D) * 2.2 * this.k, p[1] - SIN(a * D) * 2.2 * this.k * GROUND]; if (!this.flock.some(function (b) { if (b === me) return false; var q = b.spot(); return Math.abs(t[0] - q[0]) < (b.small ? 16 : me.small ? 34 : 46) && Math.abs(t[1] - q[1]) < (b.small ? 7 : 20); })) best = a; }
+      if (best === null) { this.plan = [[any(0.5, 1), {}]]; return; }
+      this.face = this.near(best * D);
+    };
     Bird.prototype.live = function (dt) {
-      var o = this.o, w = this.to, small = this.kind === 'chick', k; this.t += dt; this.wait -= dt;
-      if (this.wait <= 0) { if (!this.plan.length) this.think(); var s = this.plan.shift(); this.wait = s[0]; for (k in s[1]) if (k === 'shake') this.shakeAt = this.t; else w[k] = s[1][k]; }
-      var x0 = this.x, y0 = this.yaw, dx = clamp(w.x - this.x, -1, 1), pace = o.pace * clamp(Math.abs(dx) / 0.35, 0, 1) * (dx < 0 ? -1 : 1);
-      glide(this, 'run', Math.abs(dx) > 0.01 ? pace : 0, 9, dt); this.x += this.run * dt; glide(this, 'yaw', w.yaw, small ? 6 : 3.3, dt);
-      glide(this, 'low', w.low, small ? 17 : w.low === 1 || w.low > 0.7 && this.low > 0.65 ? 15 : 6.5, dt); glide(this, 'hy', w.hy, small ? 16 : 11, dt); glide(this, 'hp', w.hp, 9, dt); glide(this, 'hr', w.hr, 8, dt); glide(this, 'up', w.up, 7, dt);
-      var sh = this.shakeAt !== undefined ? this.t - this.shakeAt : 9; this.flap = soft(sh / 0.12) * (1 - soft((sh - 0.55) / 0.3)); this.shiver = this.flap * SIN(this.t * 46);
-      // Feet: as fast as she walks or turns; standing still they stand still.
-      var way = Math.abs(this.x - x0) + Math.abs(this.yaw - y0) * (small ? 0.16 : 0.42), v = way / dt / o.pace; glide(this, 'gait', clamp(v * 1.5, 0, 1), 12, dt); this.step += way / (2 * this.K.stride) * PI * 1.05;
-      if (this.gait < 0.05) this.step = mixv(this.step, Math.round(this.step / PI) * PI, 0.2);
+      var w = this.to, small = this.small, K = this.K, me = this, k; this.t += dt;
+      // On the way: turn towards the place, round whoever stands there, and walk as fast as she is facing it.
+      var vx = 0, vz = 0, speed = 0;
+      if (this.goal) {
+        var p = this.spot(), gx = this.goal[0] - p[0], gy = (this.goal[1] - p[1]) / GROUND, d = Math.hypot(gx, gy), ax = gx / (d || 1), ay = gy / (d || 1);
+        this.flock.forEach(function (b) { if (b === me || b.small && !small) return; var q = b.spot(), x = p[0] - q[0], y = (p[1] - q[1]) / GROUND, e = Math.hypot(x, y) || 1, R = small ? b.small ? 16 : 40 : 78; if (e < R) { var f = (R - e) / R * 1.5; ax += x / e * f - y / e * f * 0.5; ay += y / e * f + x / e * f * 0.5; } });
+        if (d < (small ? 4 : 7) || (this.late += dt) > 9) { this.goal = null; this.wait = 0.15; } else { this.face = this.near(Math.atan2(-ay, ax)); var off = Math.abs(this.face - this.yaw); speed = this.o.pace * clamp(1.25 - off / 1.1, 0, 1) * clamp(d / (small ? 10 : 20), 0.35, 1); }
+      } else { this.wait -= dt; if (this.wait <= 0) { if (!this.plan.length) this.think(); var s = this.plan.shift(); this.wait = s[0]; for (k in s[1]) if (k === 'side') this.side(); else if (k === 'goal') { this.goal = s[1][k]; this.late = 0; } else w[k] = s[1][k]; } }
+      glide(this, 'run', speed, small ? 9 : 5.5, dt); glide(this, 'yaw', this.face, small ? 8 : 3.6, dt); vx = COS(this.yaw) * this.run; vz = -SIN(this.yaw) * this.run; this.X += vx * dt; this.Z += vz * dt;
+      glide(this, 'low', w.low, small ? 17 : w.low === 1 || w.low > 0.65 && this.low > 0.62 ? 15 : 6.5, dt); glide(this, 'hy', w.hy, small ? 16 : 10, dt); glide(this, 'hp', w.hp, 9, dt); glide(this, 'hr', w.hr, 8, dt); glide(this, 'up', w.up, 7, dt);
+      // The feet. T: how long one is in the air; ahead: how far in front of its place it comes down.
+      var T = small ? 0.13 : 0.24, air = this.feet[0].u >= 0 ? 0 : this.feet[1].u >= 0 ? 1 : -1, v = Math.abs(this.run);
+      if (air < 0) { var worst = -1, most = v > 0.15 ? K.stride * 0.42 : K.stride * 0.2; [1, -1].forEach(function (s2, i) { var f = me.feet[i], r = me.rest(s2, 0, 0), e = Math.hypot(r[0] - f.x, r[1] - f.z) + Math.abs(me.near(f.yaw) - me.yaw) * K.stride * 0.35 - (i === me.lastFoot ? K.stride * 0.12 : 0); if (e > most) { most = e; worst = i; } }); if (worst >= 0) { air = worst; var g = this.feet[air]; g.u = 0; g.fx = g.x; g.fz = g.z; g.fy = g.yaw; this.lastFoot = air; this.reach = Math.min(1, v / this.o.pace + 0.25); } }
+      if (air >= 0) {
+        var h = this.feet[air], lead = T * (1 - h.u) + (v > 0.1 ? K.stride / Math.max(v, this.o.pace * 0.5) * 0.52 : 0), to = this.rest(air ? -1 : 1, vx * lead, vz * lead); h.u = Math.min(1, h.u + dt / T); var e2 = soft(h.u);
+        h.x = mixv(h.fx, to[0], e2); h.z = mixv(h.fz, to[1], e2); h.yaw = mixv(this.near(h.fy), this.yaw, e2); h.up = SIN(PI * Math.pow(h.u, 0.85)) * K.lift * this.reach; this.phase = h.u; if (h.u >= 1) { h.u = -1; h.up = 0; }
+      }
+      glide(this, 'bob', air >= 0 ? (air ? -1 : 1) * SIN(PI * clamp(this.phase, 0, 1)) * this.reach : 0, 22, dt);
+      var sh = this.shakeAt !== undefined ? this.t - this.shakeAt : 9; this.flap = soft(sh / 0.12) * (1 - soft((sh - 0.5) / 0.3)); this.shiver = this.flap * SIN(this.t * 40);
       if (this.t > this.blinkAt + 0.16) this.blinkAt = this.t + any(1.6, 5);
     };
     Bird.prototype.pose = function (out) {
-      var K = this.K, small = this.kind === 'chick', g = this.gait, st = this.step, low = this.low, up = this.up, br = SIN((this.t + this.breath) * (small ? 5 : 2.6)), bob = Math.abs(SIN(st)) * g * K.lift * 0.32, B = K.bend, hipY = -low * 0.06;
-      var root = chain(move(this.x, 0, 0), ry(this.yaw)), m = [];
-      var thrust = SIN(st * 2) * g;   // the head waits while the body walks on, and then catches up
-      var body = chain(root, move(0, bob + hipY, 0), about(K.hip, chain(rz((-low * B[0] + up * 3) * D), rx(SIN(st) * g * 4 * D + this.shiver * 5 * D), size(1 + 0.004 * br, 1 + 0.012 * br, 1 + 0.014 * br + this.flap * 0.05))));
-      m[BODY] = body; m[NECK] = mul(body, about(K.neck, chain(ry(this.hy * 0.32 + this.shiver * 0.12), rz((-low * B[1] + up * 7 + thrust * 7) * D)))); m[HEAD] = mul(m[NECK], about(K.head, chain(ry(this.hy * 0.68), rx(this.hr), rz(this.hp - (low * B[2] + up * 6 + thrust * 6) * D))));
+      var K = this.K, small = this.small, low = this.low, up = this.up, br = SIN((this.t + this.breath) * (small ? 5 : 2.6)), B = K.bend, m = [], pace = clamp(Math.abs(this.run) / this.o.pace, 0, 1), sway = this.bob;
+      var root = ry(this.yaw);
+      // Walking, the head goes ahead quickly and then waits, level, while the body comes after it.
+      var u = this.feet[0].u >= 0 || this.feet[1].u >= 0 ? this.phase : 1, nod = pace * (u < 0.45 ? mixv(-1, 1, soft(u / 0.45)) : mixv(1, -1, (u - 0.45) / 0.55)) * (small ? 5 : 8);
+      var body = chain(root, move(0, Math.abs(sway) * K.lift * 0.2 - low * 0.06, sway * K.leg[2] * -0.12), about(K.hip, chain(rz((-low * B[0] + up * 3 - pace * 3) * D), rx((sway * 3.5 + this.shiver * 4) * D), ry(sway * 2.5 * D), size(1 + 0.004 * br, 1 + 0.012 * br, 1 + 0.014 * br + this.flap * 0.04))));
+      m[BODY] = body; m[NECK] = mul(body, about(K.neck, chain(ry(this.hy * 0.32 - sway * 2.5 * D), rz((-low * B[1] + up * 7 - nod) * D)))); m[HEAD] = mul(m[NECK], about(K.head, chain(ry(this.hy * 0.68), rx(this.hr - sway * 3.5 * D), rz(this.hp - (low * B[2] + up * 6 - nod - pace * 3) * D))));
       var b = this.t - this.blinkAt, shut = b > 0 && b < 0.16 ? 1 - 0.9 * SIN(PI * b / 0.16) : 1; m[EYES] = mul(m[HEAD], about([0, K.eye, 0], size(1, shut, 1)));
       [1, -1].forEach(function (s) {
-        var f = this.flap, w = K.wing, i = s > 0 ? 0 : 1; m[WINGL + i] = mul(body, about([w[0], w[1], s * w[2]], chain(rx(-s * (f * (34 + 16 * SIN(this.t * 40)) + 1.2 * br + low * 5) * D), rz(-f * 8 * D))));
-        // One foot forward while the other pushes back.
-        var a = st + (s > 0 ? 0 : PI), fx = K.leg[0] + COS(a) * K.stride * g * 0.9, fy = Math.max(0, SIN(a)) * K.lift * g, foot = chain(root, move(fx, fy, s * K.leg[2]), rz(-fy * 1.1)); m[FOOTL + i] = foot;
-        var h = mul(body, move(K.leg[0], K.leg[1], s * K.leg[2])), p = [foot[12] - foot[4] * 0, foot[13] + 0.05, foot[14]], d = [h[12] - p[0], h[13] - p[1], h[14] - p[2]];
+        var f = this.flap, w = K.wing, i = s > 0 ? 0 : 1, q = this.feet[i]; m[WINGL + i] = mul(body, about([w[0], w[1], s * w[2]], chain(rx(-s * (f * (26 + 14 * SIN(this.t * 40)) + 1.2 * br + low * 4) * D), rz(-f * 6 * D))));
+        var foot = chain(move(q.x - this.X, q.up, q.z - this.Z), ry(q.yaw), rz(-q.up / K.lift * 0.5)); m[FOOTL + i] = foot;
+        var h = mul(body, move(K.leg[0], K.leg[1], s * K.leg[2])), p = [foot[12], foot[13] + 0.05, foot[14]], d = [h[12] - p[0], h[13] - p[1], h[14] - p[2]];
         m[LEGL + i] = [1, 0, 0, 0, d[0], d[1], d[2], 0, 0, 0, 1, 0, p[0], p[1], p[2], 1];
       }, this);
-      m[TAIL] = mul(body, about(K.tail, chain(rz((low * 12 - up * 3 + 1.5 * br) * D), ry((this.shiver * 14 + SIN(st) * g * 5) * D))));
+      m[TAIL] = mul(body, about(K.tail, chain(rz((low * 12 - up * 3 + 1.5 * br + Math.abs(sway) * 2) * D), ry((this.shiver * 10 - sway * 5) * D))));
       for (var i = 0; i < BONES; i++) for (var j = 0; j < 16; j++) out[i * 16 + j] = m[i][j]; return out;
     };
 
     var VS = 'attribute vec3 p,n,c;attribute vec4 b;uniform mat4 B[11];uniform vec4 view;uniform vec4 at;uniform float line;varying vec3 vn,vc;void main(){mat4 M=B[int(b.x+.5)]*(1.-b.z)+B[int(b.y+.5)]*b.z;vec4 q=M*vec4(p,1.);vec3 m=normalize((M*vec4(n,0.)).xyz);float s=view.z,k=view.w;vec3 e=vec3(q.x,q.y*s+q.z*k*-1.,q.z*s+q.y*k);vec3 f=vec3(m.x,m.y*s-m.z*k,m.z*s+m.y*k);vn=f;vc=c;vec2 o=e.xy*at.z;if(line>0.){o+=normalize(f.xy+1e-5)*line*b.w;}gl_Position=vec4((at.x+o.x)*view.x-1.,(at.y+o.y)*view.y-1.,at.w-e.z*.018+(line>0.?.0035:0.),1.);}';
     var FS = 'precision mediump float;varying vec3 vn,vc;uniform vec4 ink;void main(){if(ink.a>0.){gl_FragColor=ink;return;}vec3 n=normalize(vn);float l=dot(n,normalize(vec3(-.38,.72,.58)));vec3 c=vc*(.80+.24*smoothstep(-.45,.75,l));c+=(1.-c)*.10*smoothstep(.62,1.,l);c*=1.-.12*pow(1.-clamp(n.z,0.,1.),2.);gl_FragColor=vec4(c,1.);}';
     var SVS = 'attribute vec2 p;uniform vec4 view;uniform vec4 at;varying vec2 u;void main(){u=p;gl_Position=vec4((at.x+p.x*at.z)*view.x-1.,(at.y+p.y*at.w)*view.y-1.,.98,1.);}', SFS = 'precision mediump float;varying vec2 u;uniform vec4 ink;void main(){float d=length(u);gl_FragColor=ink*smoothstep(1.,.55,d);}';
-    // at: the middle of its feet [x, y] in the scene; k: units of the scene for one unit of the model; from, till: how far it may walk (in its own units, from there).
+    // at: the middle of its feet [x, y] in the scene; k: units of the scene for one unit of the model; slot: where a chick likes to be, seen from its mother [degrees, distance].
     var YARD = [
-      { kind: 'hen', look: WHITE, at: [1458, 424], k: 14.9, x: 0, yaw: 206, from: -1.3, till: 0.9, pace: 1.5, wait: 1.6 }, { kind: 'hen', look: BROWN, at: [1362, 446], k: 16.6, x: 0, yaw: -22, from: -1.4, till: 1.7, pace: 1.5, wait: 0.7 },
-      { kind: 'chick', at: [1424, 458], k: 14.2, x: 0, yaw: 200, from: -0.7, till: 1.1, pace: 1.7, wait: 1.1 }, { kind: 'chick', at: [1456, 464], k: 14.2, x: 0, yaw: -25, from: -0.8, till: 1, pace: 1.7, wait: 2 }, { kind: 'chick', at: [1493, 459], k: 14.2, x: 0, yaw: 215, from: -1, till: 0.9, pace: 1.7, wait: 0.4 }];
-    var BOX = [1276, 332, 262, 150], MODELS = null, FLOCK = null, clock = 0;
+      { kind: 'hen', look: WHITE, at: [1452, 440], k: 15.2, yaw: 198, pace: 1.5, wait: 1.2 }, { kind: 'hen', look: BROWN, at: [1352, 452], k: 16.4, yaw: -20, pace: 1.5, wait: 0.5 },
+      { kind: 'chick', mum: 1, slot: [150, 52], at: [1318, 470], k: 14.2, yaw: 15, pace: 2.5, wait: 0.9 }, { kind: 'chick', mum: 1, slot: [215, 46], at: [1398, 470], k: 14.2, yaw: -25, pace: 2.6, wait: 1.5 }, { kind: 'chick', mum: 1, slot: [180, 84], at: [1428, 476], k: 14.2, yaw: 210, pace: 2.7, wait: 0.3 }];
+    var BOX = [1188, 346, 364, 148], MODELS = null, FLOCK = null, clock = 0;
     function models() { return MODELS || (MODELS = { brown: henShape(BROWN), white: henShape(WHITE), chick: chickShape() }); }
     // canvas lies over BOX of the scene. alive() says whether it is still wanted, still() whether to hold for a moment (a menu is open, the tab is hidden).
     function start(canvas, opt) {
@@ -13145,19 +13302,19 @@ window.UnwindI18n = (function () {
       var L = function (p, n) { return gl.getUniformLocation(p, n); }, U = { B: L(P, 'B[0]') || L(P, 'B'), view: L(P, 'view'), at: L(P, 'at'), line: L(P, 'line'), ink: L(P, 'ink') }, R = { view: L(Q, 'view'), at: L(Q, 'at'), ink: L(Q, 'ink') }, A = ['p', 'n', 'c', 'b'].map(function (n) { return gl.getAttribLocation(P, n); }), AP = gl.getAttribLocation(Q, 'p');
       var set = models(), mesh = {}; Object.keys(set).forEach(function (k) { var v = gl.createBuffer(), i = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(set[k].v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(set[k].i), gl.STATIC_DRAW); mesh[k] = { v: v, i: i, n: set[k].i.length }; });
       var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      var hatch = function () { return YARD.map(function (o) { var b = new Bird(o.kind, o); b.mesh = o.kind === 'chick' ? 'chick' : o.look === BROWN ? 'brown' : 'white'; b.ink = hex(o.kind === 'chick' ? '#a8650f' : o.look.line); return b; }); };
+      var hatch = function () { var flock = []; YARD.forEach(function (o) { var b = new Bird(o.kind, o, flock); b.mesh = o.kind === 'chick' ? 'chick' : o.look === BROWN ? 'brown' : 'white'; b.ink = hex(o.kind === 'chick' ? '#a8650f' : o.look.line); flock.push(b); }); return flock; };
       // When the screen changes size a new canvas takes over, but they are the same birds, in the middle of whatever they were doing.
-      var birds = opt.hand ? hatch() : FLOCK || (FLOCK = hatch()), bones = new Float32Array(BONES * 16), tilt = 13 * D, lost = false, first = true;
+      var birds = opt.hand ? hatch() : FLOCK || (FLOCK = hatch()), bones = new Float32Array(BONES * 16), lost = false, first = true;
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; if (opt.lost) opt.lost(); });
       var draw = function () {
         var W = canvas.width, H = canvas.height, s = W / BOX[2]; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        var place = birds.map(function (b) { return [(b.o.at[0] - BOX[0]) * s, H - (b.o.at[1] - BOX[1]) * s, b.o.k * s]; });
+        var order = birds.slice().sort(function (a, b) { return a.Z * a.k - b.Z * b.k; }), place = order.map(function (b) { var q = b.spot(); return [(q[0] - BOX[0]) * s, H - (q[1] - BOX[1]) * s, b.k * s]; });
         // Their shadows on the grass.
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(Q); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(AP); gl.vertexAttribPointer(AP, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(R.view, 2 / W, 2 / H, 0, 0);
-        birds.forEach(function (b, i) { var q = place[i], small = b.kind === 'chick', c = Math.abs(COS(b.yaw)), wide = small ? 0.62 + 0.12 * c : 1.35 + 0.6 * c; gl.uniform4f(R.ink, 0.10 * 0.42, 0.30 * 0.42, 0.08 * 0.42, 0.42); gl.uniform4f(R.at, q[0] + (b.x + (small ? 0.05 : 0.15) * COS(b.yaw)) * q[2], q[1], wide * q[2], (small ? 0.2 : 0.42) * q[2]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
-        gl.disableVertexAttribArray(AP); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(P); gl.uniform4f(U.view, 2 / W, 2 / H, COS(tilt), SIN(tilt)); A.forEach(function (a) { gl.enableVertexAttribArray(a); });
+        order.forEach(function (b, i) { var q = place[i], small = b.small, c = Math.abs(COS(b.yaw)), wide = small ? 0.62 + 0.12 * c : 1.35 + 0.6 * c; gl.uniform4f(R.ink, 0.10 * 0.42, 0.30 * 0.42, 0.08 * 0.42, 0.42); gl.uniform4f(R.at, q[0] + (small ? 0.05 : 0.15) * COS(b.yaw) * q[2], q[1], wide * q[2], (small ? 0.2 : 0.42) * q[2]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
+        gl.disableVertexAttribArray(AP); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(P); gl.uniform4f(U.view, 2 / W, 2 / H, COS(TILT), SIN(TILT)); A.forEach(function (a) { gl.enableVertexAttribArray(a); });
         gl.enable(gl.CULL_FACE); gl.frontFace(gl.CCW);
-        birds.forEach(function (b, i) {
+        order.forEach(function (b, i) {
           var q = place[i], m = mesh[b.mesh]; b.pose(bones); gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); A.forEach(function (a, n) { gl.vertexAttribPointer(a, n === 3 ? 4 : 3, gl.FLOAT, false, 52, n * 12); });
           gl.uniformMatrix4fv(U.B, false, bones); gl.uniform4f(U.at, q[0], q[1], q[2], 0.6 - i * 0.28);
           gl.cullFace(gl.BACK); gl.uniform1f(U.line, 0); gl.uniform4f(U.ink, 0, 0, 0, 0); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
@@ -13175,7 +13332,7 @@ window.UnwindI18n = (function () {
       return { birds: birds, draw: draw, live: function (dt) { birds.forEach(function (b) { b.live(dt); }); } };
     }
     // Something big has just happened: heads up, a flutter, and a look round before they go on.
-    function startle() { (FLOCK || []).forEach(function (b) { b.plan = [[any(0.7, 1.1), { hy: any(-40, 40) * D }], [any(0.5, 0.9), { hy: any(-30, 30) * D }], [0.6, { hy: 0, up: 0 }]]; b.wait = any(0.3, 0.5); b.to.low = 0; b.to.up = 1; b.to.hy = 0; b.to.x = b.x; b.shakeAt = b.t + any(0, 0.15); }); }
+    function startle() { (FLOCK || []).forEach(function (b) { b.plan = [[any(0.7, 1.1), { hy: any(-40, 40) * D }], [any(0.5, 0.9), { hy: any(-30, 30) * D }], [0.6, { hy: 0, up: 0 }]]; b.wait = any(0.3, 0.5); b.goal = null; b.to.low = 0; b.to.up = 1; b.to.hy = 0; b.shakeAt = b.t + any(0, 0.15); }); }
     return { start: start, startle: startle, box: BOX };
   })();
   // ---- The challenges' own backgrounds: Fowl Play's farm, Counter-Snipe's prison escape and Golden ticket's night fair ----
@@ -13321,7 +13478,7 @@ window.UnwindI18n = (function () {
         var id2 = 'fw' + (++routines), t = 0, X = 0, Y = 0, side = 1, K = { x: [], z: [], y: [], b: [], h: [], e: [], u: [], o: [], c: [], s: [], f: [] };
         var put = function (k, dt, v, ez) { K[k].push([t + dt, v + (ez || '')]); }, pos = function (dt, ez) { put('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px)', ez || LINW); }, up = function (dt, h, ez) { put('y', dt, 'translateY(' + f(-h) + 'px) scale(' + side + ',1)', ez); }, body = function (dt, a, tall) { put('b', dt, 'rotate(' + f(a) + 'deg) scale(1,' + (tall || 1) + ')'); }, on = function (k, dt, v) { put(k, dt, 'none;opacity:' + v); }, swap = function (a, b, dt) { on(a, dt, 1); on(a, dt + 0.01, 0); on(b, dt, 0); on(b, dt + 0.01, 1); };
         // Where the face can be: ahead, up, half way round to us, down at the ground, tilted.
-        var POSE = [[0, 0, 0, 1], [-0.8, -1.2, -11, 1], [-3.2, 0.2, 2, 0.84], [-1, 2.6, 15, 1], [-1.6, -0.4, -15, 0.95], [-1.4, 4.4, 24, 1]], cur = 0, face = function (dt, n) { var q = POSE[n]; put('h', dt, 'translate(' + q[0] + 'px,' + q[1] + 'px) rotate(' + q[2] + 'deg) scale(' + q[3] + ',1)'); }, turnTo = function (n, d) { face(0, cur); cur = n; face(d || 0.16, n); };
+        var POSE = [[0, 0, 0, 1], [-0.8, -1.2, -11, 1], [-1.2, 0.1, 1, 0.95], [-1, 2.6, 15, 1], [-1.6, -0.4, -15, 0.95], [-1.4, 4.4, 24, 1]], cur = 0, face = function (dt, n) { var q = POSE[n]; put('h', dt, 'translate(' + q[0] + 'px,' + q[1] + 'px) rotate(' + q[2] + 'deg) scale(' + q[3] + ',1)'); }, turnTo = function (n, d) { face(0, cur); cur = n; face(d || 0.16, n); };
         var blink = function (dt) { [[0, 0], [0.07, 1], [0.13, 1], [0.21, 0]].forEach(function (e) { put('e', dt + e[0], 'scale(1,' + e[1] + ')'); }); }, wings = function (dt, a) { put('u', dt, 'rotate(' + a + 'deg) scale(1,' + (Math.abs(a) > 30 ? 0.82 : 1) + ')'); };
         var rest2 = function () { pos(0); put('z', 0, 'scale(1);opacity:1'); up(0, 0); body(0, 0); face(0, 0); cur = 0; put('e', 0, 'scale(1,0)'); wings(0, 40); on('o', 0, 0); on('c', 0, 1); on('s', 0, 1); on('f', 0, 0); };
         var hop = function (d, h, T, turnIt) {
@@ -13355,7 +13512,7 @@ window.UnwindI18n = (function () {
         var wing = function (dx, dy, sc, col) { return '<g transform="translate(' + dx + ' ' + dy + ') scale(' + sc + ')">' + q.part('u', P('M2-3.400C-4-7.200-11-6.400-15.500-2.600Q-13-1.200-15.200.4Q-12.400 1.200-13.600 2.800Q-10.400 3-10.600 4.600C-6 5-1.500 4.400 2 3Z', col), 0, 0, ' bu') + '</g>'; };
         var tail = [[-0.55, 8.5], [-0.15, 9.5], [0.25, 8.5]].map(function (e) { return '<g transform="translate(-8 0) rotate(' + f((Math.PI + e[0]) * 57.296) + ')">' + el(f(e[1] * 0.55), 0, f(e[1] * 0.62), 2.9, dk) + '</g>'; }).join(''), INK = '" fill="none" stroke="#e8902a" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>';
         var legs = '<path d="' + [-3.5, 3].map(function (fx) { return 'M' + fx + ' 7V12.500M' + (fx - 2.6) + ' 13.600L' + fx + ' 12.500L' + (fx + 2.8) + ' 13.600M' + fx + ' 12.500L' + (fx + 0.4) + ' 14.400'; }).join('') + INK, tucked = '<path d="M-3.500 8.500L-6 11M3 8.500L.500 11' + INK;
-        var head = P('M9.500-4Q15-3.600 19 0L9.500.6Z', '#f5a524') + P('M9.300.6L18.200.08Q13.400 3.400 9.300 3Z', '#e08a1a') + '<path d="M9.600.58L18.400.05" stroke="#96500a" stroke-opacity=".55" stroke-width=".5" fill="none"/>' + el(6.4, -3.8, 2.1, 2.3, '#1a1a24') + C(7.1, -4.7, 0.85, '#fff') + C(5.8, -3.1, 0.38, '#fff', 'opacity=".7"') + q.part('e', el(6.4, -3.8, 2.500, 2.700, mixColor(color, '#1d1d2a', 0.2)), 6.4, -6.5);
+        var head = P('M9.500-4Q15-3.600 19 0L9.500.6Z', '#f5a524') + P('M9.300.6L18.200.08Q13.400 3.400 9.300 3Z', '#e08a1a') + '<path d="M9.600.58L18.400.05" stroke="#96500a" stroke-opacity=".55" stroke-width=".5" fill="none"/>' + el(6.4, -3.8, 2.1, 2.3, '#1a1a24') + C(7.1, -4.7, 0.85, '#fff') + C(5.8, -3.1, 0.38, '#fff', 'opacity=".7"') + q.part('e', el(6.4, -3.8, 2.350, 2.550, color) + '<path d="M4.300-2.900Q6.400-1.300 8.500-2.900" fill="none" stroke="' + mixColor(color, '#1d1d2a', 0.6) + '" stroke-width=".7" stroke-linecap="round"/>', 6.4, -6.5);
         var fold = '<g transform="translate(-2 -1) rotate(-17.200)">' + el(-2, 0, 6.8, 4.4, dk, ' transform="rotate(11.500 -2 0)"') + '</g>', belly = el(0, 0, 11.5, 10.2, color) + el(2.5, 4.2, 7.2, 5, lt);
         var art = q.part('c', legs, 0, 0, ' bc') + q.part('b', q.part('o', tucked + wing(-1, -4, 0.95, far), 0, 0, ' bf') + tail + belly + q.part('c', fold, 0, 0, ' bc') + q.part('o', wing(-3, -1.5, 1.12, dk), 0, 0, ' bf') + q.part('h', head, 5, -1), 0, 11);
         // From the front, for the moment of a turn.
@@ -13732,7 +13889,7 @@ window.UnwindI18n = (function () {
     pir: { flag: [850, 74, 893, 434], charm: [2271, 598, 187, 298], rod: [1673, 433, 935, 671], torso: [1228, 949, 570, 650], head: [1122, 566, 534, 497], lids: [1510, 798, 59, 82], wing: [803, 1075, 251, 238], parrot: [706, 1035, 436, 480], poll: [858, 792, 318, 284], plid: [1022, 932, 64, 83], far: [35, 32, 2243, 1882], near: [1184, 1392, 671, 262], float: [98, 23, 874, 1111] },
     wiz: { charm: [1991, 477, 92, 298], charm1: [2233, 334, 111, 286], charm2: [2395, 252, 91, 250], rod: [1481, 143, 1178, 906], torso: [783, 844, 802, 595], head: [725, 257, 805, 796], lids: [1162, 642, 158, 103], owl: [447, 1035, 390, 338], hoot: [557, 895, 266, 218], olid: [656, 968, 143, 81], far: [28, 101, 2243, 1711], near: [758, 1332, 892, 247], float: [44, 22, 742, 762] },
     ali: { rod: [843, 212.5, 507.5, 294], torso: [750.5, 328.5, 185.5, 183], head: [749, 175.5, 141, 190], lids: [791, 270, 98.5, 63], far: [302.5, 82, 903.5, 684], near: [673, 440, 456.5, 143.5], lamp: [444, 127, 85, 142], float: [1292, 610.5, 168, 136] },
-    ice: { far: [-67.7, 143.9, 2499.8, 1592.2], lip: [658.3, 1402.9, 1090.6, 193], rod1: [815, 835.3, 212.8, 242.6], kid1: [488.3, 987.1, 424, 331.6], head1: [506.5, 703.3, 392.7, 366.3], lids1: [681.4, 856.7, 148.5, 82.5], float1: [935.5, 1386.4, 122.1, 105.6], rod2: [1352.9, 866.6, 203, 226], kid2: [1465.1, 1003.6, 419.1, 318.4], head2: [1463.5, 723.1, 399.3, 341.5], lids2: [1532.8, 888.1, 150.2, 80.8], float2: [1318.3, 1386.4, 122.1, 105.6], tail: [2211, 1308.8, 100.6, 84.1], seal: [1818.2, 1165.3, 493.4, 273.9], sealh: [1841.3, 1152.1, 265.6, 267.3], seall: [1867.7, 1206.5, 150.2, 90.8] }
+    ice: { far: [-67.7, 143.9, 2499.8, 1592.2], lip: [658.3, 1402.9, 1090.6, 193], rod1: [815, 835.3, 212.8, 242.6], kid1: [488.3, 987.1, 424, 331.6], head1: [506.5, 703.3, 392.7, 366.3], lids1: [681.4, 856.7, 148.5, 82.5], float1: [935.5, 1386.4, 122.1, 105.6], rod2: [1352.9, 866.6, 203, 226], kid2: [1465.1, 1003.6, 419.1, 318.4], head2: [1463.5, 723.1, 399.3, 341.5], lids2: [1532.8, 888.1, 150.2, 80.8], float2: [1318.3, 1386.4, 122.1, 105.6], tail: [2211, 1308.8, 100.6, 84.1], seal: [1818.2, 1152.1, 493.4, 287.1], sealh: [1851.2, 1176.8, 199.6, 163.4], seall: [1867.7, 1206.5, 150.2, 90.8] }
   };
   // Who else turns up when a boat is tapped (painted by tools/skins/paint): the parts of the two fish and of the penguin, [x, y, width, height].
   var FISH_BOX = { tail: [22.0, 36.0, 110.0, 144.0], body: [103.0, 4.0, 281.0, 208.0], fin: [201.0, 111.0, 79.0, 57.0] };
@@ -13869,7 +14026,7 @@ window.UnwindI18n = (function () {
       out.water = '<ellipse cx="' + m + '" cy="23" rx="' + (W + 11) + '" ry="7.500" fill="none" stroke="#86a5f2" stroke-width="1.600" opacity=".4"/><ellipse cx="' + m + '" cy="23" rx="' + W + '" ry="6" fill="#ffcf7a" opacity=".2"/><ellipse cx="' + m + '" cy="23" rx="' + (W - 14) + '" ry="4" fill="none" stroke="#ffe2a0" stroke-width="1.300" opacity=".5"/>'; out.fit = [.8, 6, 13];
     } else {
       out.far = actWait(actFish('fish-char').concat([['peng', 'star']], Object.keys(EXP_BOX).map(function (l) { return ['exp', l]; }))) + '<g class="apBack">' + back + smoke(1818, 176, 1) + '</g><g class="apFar"' + own + ' ' + T + '>' + im('far') + '</g>' + shine;
-      var pup = g('apSeal', look([2236, 1368], -7, 10, g('apTail', im('tail'))) + im('seal') + look([1978, 1290], 7, 12, g('apSealh', im('sealh') + g('apSeall', im('seall') + smile([[1900, 1246], [1986, 1262]], 17, 8), ' opacity="0"'))));
+      var pup = g('apSeal', look([2236, 1368], -7, 10, g('apTail', im('tail'))) + im('seal') + look([1978, 1290], 5, 12, g('apSealh', im('sealh') + g('apSeall', im('seall') + smile([[1900, 1246], [1986, 1262]], 17, 8), ' opacity="0"'))));
       // Eyes shut: a line that hangs down (a blink, a wince) or one that arches up (laughing).
       var arcs = function (eyes, up) { return '<path d="' + eyes.map(function (e) { return 'M' + (e[0] - 19) + ' ' + (e[1] + (up ? 9 : 0)) + 'Q' + e[0] + ' ' + (e[1] + (up ? -21 : 17)) + ' ' + (e[0] + 19) + ' ' + (e[1] + (up ? 9 : 0)); }).join('') + '" fill="none" stroke="#2c1418" stroke-width="9" stroke-linecap="round"/>'; };
       out.body = '<g ' + T + '><g class="apAll" data-pic="ice">' + ICE_KIDS.map(function (d, i) { i++; return g('apKid' + i, g('ig-r' + i, im('rod' + i)) + im('kid' + i) + g('ig-h' + i, g('apHd' + i, im('head' + i) + g('apShut' + i, im('lids' + i) + arcs(d.eyes), ' opacity="0"') + g('apJoy' + i, im('lids' + i) + arcs(d.eyes, true), ' opacity="0"')))); }).join('') + pup + '</g>' +
@@ -14142,7 +14299,7 @@ window.UnwindI18n = (function () {
   }
   // Falling snow and drifting leaves.
   function drawAmbience(now, season) {
-    if (reduced || (season !== 'winter' && season !== 'autumn')) return;
+    if (reduced || (season !== 'winter' && season !== 'autumn') || season === 'winter' && snowing && snowing.isConnected) return;
     var want = season === 'winter' ? 46 : 18;
     while (ambience.length < want) ambience.push({ x: Math.random() * vw, y: Math.random() * vh, s: 0.5 + Math.random(), p: Math.random() * 7, c: ['#d65f1e', '#e0a12d', '#c0392b', '#a8501a'][Math.floor(Math.random() * 4)] });
     var boost = windAt && now - windAt < 1100 ? 5 : 1;

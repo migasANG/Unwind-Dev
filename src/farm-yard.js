@@ -96,66 +96,99 @@
     var BROWN = { low: '#c9581e', high: '#f79b4b', tailLow: '#a9431a', tailHigh: '#d56a2a', wingLow: '#c4561f', wingHigh: '#f0924a', pink: '#ff8d72', line: '#7c3212' };
     var WHITE = { low: '#d9cbd6', high: '#fffaf2', tailLow: '#c4b6c8', tailHigh: '#f3ebe8', wingLow: '#cdbfcf', wingHigh: '#faf3ee', pink: '#ffb3ae', line: '#6f5662' };
     // Where the parts turn, in the measures of each model.
-    var HEN = { hip: [0.2, 0.95, 0], neck: [0.85, 2.1, 0], head: [1.22, 2.9, 0], wing: [0.75, 2.3, 0.95], tail: [-1.0, 1.95, 0], eye: 3.4, leg: [0.25, 0.8, 0.46], bend: [40, 50, -16], stride: 0.42, lift: 0.3 };
-    var CHICK = { hip: [0, 0.4, 0], neck: [0.1, 0.75, 0], head: [0.25, 1.0, 0], wing: [0.15, 0.85, 0.45], tail: [0, 0, 0], eye: 1.35, leg: [0.04, 0.34, 0.2], bend: [38, 42, -10], stride: 0.16, lift: 0.14 };
+    var HEN = { hip: [0.2, 0.95, 0], neck: [0.85, 2.1, 0], head: [1.22, 2.9, 0], wing: [0.75, 2.3, 0.95], tail: [-1.0, 1.95, 0], eye: 3.4, leg: [0.25, 0.8, 0.46], bend: [40, 50, -16], stride: 0.56, lift: 0.36 };
+    var CHICK = { hip: [0, 0.4, 0], neck: [0.1, 0.75, 0], head: [0.25, 1.0, 0], wing: [0.15, 0.85, 0.45], tail: [0, 0, 0], eye: 1.35, leg: [0.04, 0.34, 0.2], bend: [38, 42, -10], stride: 0.2, lift: 0.16 };
 
-    /* ---- How they live. Everything they do is a wish (where to look, how low to bend), and springs carry it out, so no movement starts or stops with a jerk. ---- */
+    /* ---- How they live. Everything they do is a wish (where to go, where to look, how low to bend), and springs carry it out, so no movement starts or stops with a
+       jerk. They walk on their own feet: a foot stays exactly where it stands until the body has gone too far from it; then it is lifted, swung ahead and put down,
+       never two at once. They keep out of each other's way, and the chicks run after the brown hen. Places are in units of their own model: X to the right, Z towards us. ---- */
+    var TILT = 17 * D, GROUND = SIN(TILT), any = function (a, b) { return a + (b - a) * Math.random(); }, one = function (l) { return l[Math.floor(Math.random() * l.length)]; };
     var glide = function (o, k, to, w, dt) { var v = '_' + k, a = Math.exp(-w * dt), x = o[k] - to, u = (o[v] + w * x) * dt; o[v] = (o[v] - w * u) * a; o[k] = to + (x + u) * a; };
-    function Bird(kind, o) {
-      this.kind = kind; this.K = kind === 'chick' ? CHICK : HEN; this.o = o; this.x = o.x; this.yaw = o.yaw * D; this._yaw = 0; this.to = { yaw: o.yaw * D, x: o.x, low: 0, hy: 0, hp: 0, hr: 0, up: 0 };
-      ['low', 'hy', 'hp', 'hr', 'up', 'flap', 'tail', 'run', 'gait'].forEach(function (k) { this[k] = 0; this['_' + k] = 0; }, this); this.step = 0; this.t = Math.random() * 9; this.blinkAt = 1 + Math.random() * 3; this.plan = []; this.wait = o.wait || 0; this.breath = Math.random() * 6;
+    // The grass where they live, in the scene: free of the crates on the left and the bales on the right.
+    var inYard = function (x, y) { return y > 436 && y < 480 && x > 1262 + (y < 446 ? 62 : 0) && x < 1502 - (y < 447 ? 26 : 0); };
+    function Bird(kind, o, flock) {
+      this.kind = kind; this.small = kind === 'chick'; this.K = this.small ? CHICK : HEN; this.o = o; this.k = o.k; this.flock = flock; this.to = { low: 0, hy: 0, hp: 0, hr: 0, up: 0 };
+      ['yaw', 'low', 'hy', 'hp', 'hr', 'up', 'run', 'bob'].forEach(function (k) { this[k] = 0; this['_' + k] = 0; }, this);
+      this.t = Math.random() * 9; this.blinkAt = 1 + Math.random() * 3; this.plan = []; this.wait = o.wait || 0; this.breath = Math.random() * 6; this.flap = this.shiver = 0; this.put(o.at[0], o.at[1], o.yaw * D);
     }
-    var any = function (a, b) { return a + (b - a) * Math.random(); }, one = function (l) { return l[Math.floor(Math.random() * l.length)]; };
-    // A few seconds of life at a time: [seconds, what changes].
-    Bird.prototype.think = function () {
-      var me = this, o = this.o, small = this.kind === 'chick', p = this.plan, r = Math.random(), say = function (s, w) { p.push([s, w]); }, look = function (n) { for (var i = 0; i < n; i++) say(any(0.7, 1.9), { hy: any(-52, 52) * D, hp: any(-6, 10) * D, hr: any(-9, 9) * D, up: any(0, 0.6) }); say(any(0.4, 0.9), { hy: 0, hp: 0, hr: 0, up: 0 }); };
-      var peck = function () { say(small ? 0.3 : 0.62, { low: 0.84, hy: any(-14, 14) * D, hp: 0, hr: 0, up: 0 }); for (var i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { say(small ? 0.13 : 0.2, { low: 1 }); say(any(0.16, small ? 0.3 : 0.5), { low: any(0.72, 0.86), hy: any(-16, 16) * D }); } say(small ? 0.35 : 0.75, { low: 0, hy: 0 }); };
-      // Now and then she walks to another spot, on her own patch of grass; most of the time she faces us or half turns away.
-      var go = function () { var x = any(o.from, o.till), d = x - me.x; if (Math.abs(d) < (small ? 0.5 : 0.7)) x = me.x + (me.x - o.from > o.till - me.x ? -1 : 1) * any(0.5, 0.9) * (o.till - o.from); x = clamp(x, o.from, o.till); d = x - me.x; var a = d > 0 ? any(-24, 6) : any(174, 204); say(0.05, { yaw: me.near(a * D), hy: 0, hp: 0, up: 0.2 }); say(small ? 0.3 : 0.6, {}); say(Math.abs(d) / o.pace + 0.25, { x: x, up: 0 }); };
-      var turn = function () { say(any(0.6, 1), { yaw: me.near(one(small ? [-20, 200, -60, -120, 30] : [-18, -34, -62, 198, 214, 242, -90, 20, 160]) * D), hy: 0, up: 0.15 }); };
-      if (r < 0.34) { peck(); if (Math.random() < 0.5) look(1); } else if (r < 0.62) look(1 + Math.floor(Math.random() * 2)); else if (r < 0.8) { go(); if (Math.random() < 0.6) peck(); } else if (r < 0.94) { turn(); look(1); } else say(0.7, { shake: 1 });
-      say(any(small ? 0.5 : 1, small ? 1.6 : 2.8), {});
-    };
-    // The nearest way round to an angle.
+    Bird.prototype.put = function (x, y, yaw) { this.X = x / this.k; this.Z = y / this.k / GROUND; this.yaw = this.face = yaw; this.goal = null; this.feet = [1, -1].map(function (s) { var r = this.rest(s, 0, 0); return { x: r[0], z: r[1], yaw: yaw, up: 0, u: -1 }; }, this); };
+    Bird.prototype.spot = function () { return [this.X * this.k, this.Z * this.k * GROUND]; };
+    // Where a foot belongs under the body, so many units further along.
+    Bird.prototype.rest = function (s, dx, dz) { var l = this.K.leg, c = COS(this.yaw), n = SIN(this.yaw); return [this.X + dx + l[0] * c + s * l[2] * n, this.Z + dz - l[0] * n + s * l[2] * c]; };
     Bird.prototype.near = function (a) { while (a - this.yaw > PI) a -= 2 * PI; while (a - this.yaw < -PI) a += 2 * PI; return a; };
+    // Is there room for me at this place of the scene? Side by side they need more of it than one behind the other.
+    Bird.prototype.room = function (x, y) { var me = this; return inYard(x, y) && !this.flock.some(function (b) { if (b === me) return false; var q = b.goal && !b.small ? [b.goal[0], b.goal[1]] : b.spot(), w = me.small ? b.small ? 15 : 34 : b.small ? 30 : 74; return Math.hypot((x - q[0]) / w, (y - q[1]) / (me.small ? 9 : b.small ? 15 : 30)) < 1; }); };
+    Bird.prototype.think = function () {
+      var me = this, small = this.small, p = this.plan, r = Math.random(), say = function (s, w) { p.push([s, w]); }, here = this.spot();
+      var look = function (n) { for (var i = 0; i < n; i++) say(any(0.7, 1.8), { hy: any(-50, 50) * D, hp: any(-5, 9) * D, hr: any(-8, 8) * D, up: any(0, 0.6) }); say(any(0.3, 0.7), { hy: 0, hp: 0, hr: 0, up: 0 }); };
+      var peck = function () { say(small ? 0.45 : 0.8, { side: 1 }); say(small ? 0.3 : 0.6, { low: 0.82, hy: any(-10, 10) * D, hp: 0, hr: 0, up: 0 }); for (var i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { say(small ? 0.13 : 0.2, { low: 1 }); say(any(0.16, small ? 0.3 : 0.5), { low: any(0.7, 0.84), hy: any(-12, 12) * D }); } say(small ? 0.35 : 0.7, { low: 0, hy: 0 }); };
+      var walk = function (far) { for (var i = 0; i < 30; i++) { var x = any(1262, 1502), y = any(437, 479), d = Math.hypot(x - here[0], (y - here[1]) * 2); if (d > far * (1 - i / 40) && me.room(x, y)) { say(0, { goal: [x, y], up: 0.1, hy: 0, hp: 0, hr: 0, low: 0 }); return true; } } return false; };
+      if (small) {
+        // Near their mother, or off to her: each has a place of its own around her.
+        var m = this.flock[this.o.mum], q = m.spot(), a = m.yaw + this.o.slot[0] * D, home = [q[0] + COS(a) * this.o.slot[1], q[1] - SIN(a) * this.o.slot[1] * 0.42];
+        home[1] = clamp(home[1], 438, 479); home[0] = clamp(home[0], 1266, 1498);
+        if (Math.hypot(home[0] - here[0], (home[1] - here[1]) * 2) > 30 && inYard(home[0], home[1])) { say(0, { goal: home, low: 0, hy: 0, up: 0 }); say(0.1, {}); return; }
+        if (r < 0.5) peck(); else if (r < 0.72) look(1); else walk(14);
+        say(any(0.3, 1), {}); return;
+      }
+      if (r < 0.55) { if (walk(60)) { if (Math.random() < 0.65) peck(); else say(0.8, { side: 1 }); } else look(1); } else if (r < 0.82) peck(); else look(1 + Math.floor(Math.random() * 2));
+      say(any(0.4, 1.5), {});
+    };
+    // She turns to where we see her from the side, or nearly, so that it is plain that she picks at the ground; and never with her beak in someone else's feathers. No such place, no pecking.
+    Bird.prototype.side = function () {
+      var me = this, p = this.spot(), c = COS(this.yaw) < 0 ? 1 : 0, n, best = null;
+      for (n = 0; n < 6 && best === null; n++) { var left = (n % 2 ? 1 - c : c), a = left ? any(186, 216) : any(-36, -6), t = [p[0] + COS(a * D) * 2.2 * this.k, p[1] - SIN(a * D) * 2.2 * this.k * GROUND]; if (!this.flock.some(function (b) { if (b === me) return false; var q = b.spot(); return Math.abs(t[0] - q[0]) < (b.small ? 16 : me.small ? 34 : 46) && Math.abs(t[1] - q[1]) < (b.small ? 7 : 20); })) best = a; }
+      if (best === null) { this.plan = [[any(0.5, 1), {}]]; return; }
+      this.face = this.near(best * D);
+    };
     Bird.prototype.live = function (dt) {
-      var o = this.o, w = this.to, small = this.kind === 'chick', k; this.t += dt; this.wait -= dt;
-      if (this.wait <= 0) { if (!this.plan.length) this.think(); var s = this.plan.shift(); this.wait = s[0]; for (k in s[1]) if (k === 'shake') this.shakeAt = this.t; else w[k] = s[1][k]; }
-      var x0 = this.x, y0 = this.yaw, dx = clamp(w.x - this.x, -1, 1), pace = o.pace * clamp(Math.abs(dx) / 0.35, 0, 1) * (dx < 0 ? -1 : 1);
-      glide(this, 'run', Math.abs(dx) > 0.01 ? pace : 0, 9, dt); this.x += this.run * dt; glide(this, 'yaw', w.yaw, small ? 6 : 3.3, dt);
-      glide(this, 'low', w.low, small ? 17 : w.low === 1 || w.low > 0.7 && this.low > 0.65 ? 15 : 6.5, dt); glide(this, 'hy', w.hy, small ? 16 : 11, dt); glide(this, 'hp', w.hp, 9, dt); glide(this, 'hr', w.hr, 8, dt); glide(this, 'up', w.up, 7, dt);
-      var sh = this.shakeAt !== undefined ? this.t - this.shakeAt : 9; this.flap = soft(sh / 0.12) * (1 - soft((sh - 0.55) / 0.3)); this.shiver = this.flap * SIN(this.t * 46);
-      // Feet: as fast as she walks or turns; standing still they stand still.
-      var way = Math.abs(this.x - x0) + Math.abs(this.yaw - y0) * (small ? 0.16 : 0.42), v = way / dt / o.pace; glide(this, 'gait', clamp(v * 1.5, 0, 1), 12, dt); this.step += way / (2 * this.K.stride) * PI * 1.05;
-      if (this.gait < 0.05) this.step = mixv(this.step, Math.round(this.step / PI) * PI, 0.2);
+      var w = this.to, small = this.small, K = this.K, me = this, k; this.t += dt;
+      // On the way: turn towards the place, round whoever stands there, and walk as fast as she is facing it.
+      var vx = 0, vz = 0, speed = 0;
+      if (this.goal) {
+        var p = this.spot(), gx = this.goal[0] - p[0], gy = (this.goal[1] - p[1]) / GROUND, d = Math.hypot(gx, gy), ax = gx / (d || 1), ay = gy / (d || 1);
+        this.flock.forEach(function (b) { if (b === me || b.small && !small) return; var q = b.spot(), x = p[0] - q[0], y = (p[1] - q[1]) / GROUND, e = Math.hypot(x, y) || 1, R = small ? b.small ? 16 : 40 : 78; if (e < R) { var f = (R - e) / R * 1.5; ax += x / e * f - y / e * f * 0.5; ay += y / e * f + x / e * f * 0.5; } });
+        if (d < (small ? 4 : 7) || (this.late += dt) > 9) { this.goal = null; this.wait = 0.15; } else { this.face = this.near(Math.atan2(-ay, ax)); var off = Math.abs(this.face - this.yaw); speed = this.o.pace * clamp(1.25 - off / 1.1, 0, 1) * clamp(d / (small ? 10 : 20), 0.35, 1); }
+      } else { this.wait -= dt; if (this.wait <= 0) { if (!this.plan.length) this.think(); var s = this.plan.shift(); this.wait = s[0]; for (k in s[1]) if (k === 'side') this.side(); else if (k === 'goal') { this.goal = s[1][k]; this.late = 0; } else w[k] = s[1][k]; } }
+      glide(this, 'run', speed, small ? 9 : 5.5, dt); glide(this, 'yaw', this.face, small ? 8 : 3.6, dt); vx = COS(this.yaw) * this.run; vz = -SIN(this.yaw) * this.run; this.X += vx * dt; this.Z += vz * dt;
+      glide(this, 'low', w.low, small ? 17 : w.low === 1 || w.low > 0.65 && this.low > 0.62 ? 15 : 6.5, dt); glide(this, 'hy', w.hy, small ? 16 : 10, dt); glide(this, 'hp', w.hp, 9, dt); glide(this, 'hr', w.hr, 8, dt); glide(this, 'up', w.up, 7, dt);
+      // The feet. T: how long one is in the air; ahead: how far in front of its place it comes down.
+      var T = small ? 0.13 : 0.24, air = this.feet[0].u >= 0 ? 0 : this.feet[1].u >= 0 ? 1 : -1, v = Math.abs(this.run);
+      if (air < 0) { var worst = -1, most = v > 0.15 ? K.stride * 0.42 : K.stride * 0.2; [1, -1].forEach(function (s2, i) { var f = me.feet[i], r = me.rest(s2, 0, 0), e = Math.hypot(r[0] - f.x, r[1] - f.z) + Math.abs(me.near(f.yaw) - me.yaw) * K.stride * 0.35 - (i === me.lastFoot ? K.stride * 0.12 : 0); if (e > most) { most = e; worst = i; } }); if (worst >= 0) { air = worst; var g = this.feet[air]; g.u = 0; g.fx = g.x; g.fz = g.z; g.fy = g.yaw; this.lastFoot = air; this.reach = Math.min(1, v / this.o.pace + 0.25); } }
+      if (air >= 0) {
+        var h = this.feet[air], lead = T * (1 - h.u) + (v > 0.1 ? K.stride / Math.max(v, this.o.pace * 0.5) * 0.52 : 0), to = this.rest(air ? -1 : 1, vx * lead, vz * lead); h.u = Math.min(1, h.u + dt / T); var e2 = soft(h.u);
+        h.x = mixv(h.fx, to[0], e2); h.z = mixv(h.fz, to[1], e2); h.yaw = mixv(this.near(h.fy), this.yaw, e2); h.up = SIN(PI * Math.pow(h.u, 0.85)) * K.lift * this.reach; this.phase = h.u; if (h.u >= 1) { h.u = -1; h.up = 0; }
+      }
+      glide(this, 'bob', air >= 0 ? (air ? -1 : 1) * SIN(PI * clamp(this.phase, 0, 1)) * this.reach : 0, 22, dt);
+      var sh = this.shakeAt !== undefined ? this.t - this.shakeAt : 9; this.flap = soft(sh / 0.12) * (1 - soft((sh - 0.5) / 0.3)); this.shiver = this.flap * SIN(this.t * 40);
       if (this.t > this.blinkAt + 0.16) this.blinkAt = this.t + any(1.6, 5);
     };
     Bird.prototype.pose = function (out) {
-      var K = this.K, small = this.kind === 'chick', g = this.gait, st = this.step, low = this.low, up = this.up, br = SIN((this.t + this.breath) * (small ? 5 : 2.6)), bob = Math.abs(SIN(st)) * g * K.lift * 0.32, B = K.bend, hipY = -low * 0.06;
-      var root = chain(move(this.x, 0, 0), ry(this.yaw)), m = [];
-      var thrust = SIN(st * 2) * g;   // the head waits while the body walks on, and then catches up
-      var body = chain(root, move(0, bob + hipY, 0), about(K.hip, chain(rz((-low * B[0] + up * 3) * D), rx(SIN(st) * g * 4 * D + this.shiver * 5 * D), size(1 + 0.004 * br, 1 + 0.012 * br, 1 + 0.014 * br + this.flap * 0.05))));
-      m[BODY] = body; m[NECK] = mul(body, about(K.neck, chain(ry(this.hy * 0.32 + this.shiver * 0.12), rz((-low * B[1] + up * 7 + thrust * 7) * D)))); m[HEAD] = mul(m[NECK], about(K.head, chain(ry(this.hy * 0.68), rx(this.hr), rz(this.hp - (low * B[2] + up * 6 + thrust * 6) * D))));
+      var K = this.K, small = this.small, low = this.low, up = this.up, br = SIN((this.t + this.breath) * (small ? 5 : 2.6)), B = K.bend, m = [], pace = clamp(Math.abs(this.run) / this.o.pace, 0, 1), sway = this.bob;
+      var root = ry(this.yaw);
+      // Walking, the head goes ahead quickly and then waits, level, while the body comes after it.
+      var u = this.feet[0].u >= 0 || this.feet[1].u >= 0 ? this.phase : 1, nod = pace * (u < 0.45 ? mixv(-1, 1, soft(u / 0.45)) : mixv(1, -1, (u - 0.45) / 0.55)) * (small ? 5 : 8);
+      var body = chain(root, move(0, Math.abs(sway) * K.lift * 0.2 - low * 0.06, sway * K.leg[2] * -0.12), about(K.hip, chain(rz((-low * B[0] + up * 3 - pace * 3) * D), rx((sway * 3.5 + this.shiver * 4) * D), ry(sway * 2.5 * D), size(1 + 0.004 * br, 1 + 0.012 * br, 1 + 0.014 * br + this.flap * 0.04))));
+      m[BODY] = body; m[NECK] = mul(body, about(K.neck, chain(ry(this.hy * 0.32 - sway * 2.5 * D), rz((-low * B[1] + up * 7 - nod) * D)))); m[HEAD] = mul(m[NECK], about(K.head, chain(ry(this.hy * 0.68), rx(this.hr - sway * 3.5 * D), rz(this.hp - (low * B[2] + up * 6 - nod - pace * 3) * D))));
       var b = this.t - this.blinkAt, shut = b > 0 && b < 0.16 ? 1 - 0.9 * SIN(PI * b / 0.16) : 1; m[EYES] = mul(m[HEAD], about([0, K.eye, 0], size(1, shut, 1)));
       [1, -1].forEach(function (s) {
-        var f = this.flap, w = K.wing, i = s > 0 ? 0 : 1; m[WINGL + i] = mul(body, about([w[0], w[1], s * w[2]], chain(rx(-s * (f * (34 + 16 * SIN(this.t * 40)) + 1.2 * br + low * 5) * D), rz(-f * 8 * D))));
-        // One foot forward while the other pushes back.
-        var a = st + (s > 0 ? 0 : PI), fx = K.leg[0] + COS(a) * K.stride * g * 0.9, fy = Math.max(0, SIN(a)) * K.lift * g, foot = chain(root, move(fx, fy, s * K.leg[2]), rz(-fy * 1.1)); m[FOOTL + i] = foot;
-        var h = mul(body, move(K.leg[0], K.leg[1], s * K.leg[2])), p = [foot[12] - foot[4] * 0, foot[13] + 0.05, foot[14]], d = [h[12] - p[0], h[13] - p[1], h[14] - p[2]];
+        var f = this.flap, w = K.wing, i = s > 0 ? 0 : 1, q = this.feet[i]; m[WINGL + i] = mul(body, about([w[0], w[1], s * w[2]], chain(rx(-s * (f * (26 + 14 * SIN(this.t * 40)) + 1.2 * br + low * 4) * D), rz(-f * 6 * D))));
+        var foot = chain(move(q.x - this.X, q.up, q.z - this.Z), ry(q.yaw), rz(-q.up / K.lift * 0.5)); m[FOOTL + i] = foot;
+        var h = mul(body, move(K.leg[0], K.leg[1], s * K.leg[2])), p = [foot[12], foot[13] + 0.05, foot[14]], d = [h[12] - p[0], h[13] - p[1], h[14] - p[2]];
         m[LEGL + i] = [1, 0, 0, 0, d[0], d[1], d[2], 0, 0, 0, 1, 0, p[0], p[1], p[2], 1];
       }, this);
-      m[TAIL] = mul(body, about(K.tail, chain(rz((low * 12 - up * 3 + 1.5 * br) * D), ry((this.shiver * 14 + SIN(st) * g * 5) * D))));
+      m[TAIL] = mul(body, about(K.tail, chain(rz((low * 12 - up * 3 + 1.5 * br + Math.abs(sway) * 2) * D), ry((this.shiver * 10 - sway * 5) * D))));
       for (var i = 0; i < BONES; i++) for (var j = 0; j < 16; j++) out[i * 16 + j] = m[i][j]; return out;
     };
 
     var VS = 'attribute vec3 p,n,c;attribute vec4 b;uniform mat4 B[11];uniform vec4 view;uniform vec4 at;uniform float line;varying vec3 vn,vc;void main(){mat4 M=B[int(b.x+.5)]*(1.-b.z)+B[int(b.y+.5)]*b.z;vec4 q=M*vec4(p,1.);vec3 m=normalize((M*vec4(n,0.)).xyz);float s=view.z,k=view.w;vec3 e=vec3(q.x,q.y*s+q.z*k*-1.,q.z*s+q.y*k);vec3 f=vec3(m.x,m.y*s-m.z*k,m.z*s+m.y*k);vn=f;vc=c;vec2 o=e.xy*at.z;if(line>0.){o+=normalize(f.xy+1e-5)*line*b.w;}gl_Position=vec4((at.x+o.x)*view.x-1.,(at.y+o.y)*view.y-1.,at.w-e.z*.018+(line>0.?.0035:0.),1.);}';
     var FS = 'precision mediump float;varying vec3 vn,vc;uniform vec4 ink;void main(){if(ink.a>0.){gl_FragColor=ink;return;}vec3 n=normalize(vn);float l=dot(n,normalize(vec3(-.38,.72,.58)));vec3 c=vc*(.80+.24*smoothstep(-.45,.75,l));c+=(1.-c)*.10*smoothstep(.62,1.,l);c*=1.-.12*pow(1.-clamp(n.z,0.,1.),2.);gl_FragColor=vec4(c,1.);}';
     var SVS = 'attribute vec2 p;uniform vec4 view;uniform vec4 at;varying vec2 u;void main(){u=p;gl_Position=vec4((at.x+p.x*at.z)*view.x-1.,(at.y+p.y*at.w)*view.y-1.,.98,1.);}', SFS = 'precision mediump float;varying vec2 u;uniform vec4 ink;void main(){float d=length(u);gl_FragColor=ink*smoothstep(1.,.55,d);}';
-    // at: the middle of its feet [x, y] in the scene; k: units of the scene for one unit of the model; from, till: how far it may walk (in its own units, from there).
+    // at: the middle of its feet [x, y] in the scene; k: units of the scene for one unit of the model; slot: where a chick likes to be, seen from its mother [degrees, distance].
     var YARD = [
-      { kind: 'hen', look: WHITE, at: [1458, 424], k: 14.9, x: 0, yaw: 206, from: -1.3, till: 0.9, pace: 1.5, wait: 1.6 }, { kind: 'hen', look: BROWN, at: [1362, 446], k: 16.6, x: 0, yaw: -22, from: -1.4, till: 1.7, pace: 1.5, wait: 0.7 },
-      { kind: 'chick', at: [1424, 458], k: 14.2, x: 0, yaw: 200, from: -0.7, till: 1.1, pace: 1.7, wait: 1.1 }, { kind: 'chick', at: [1456, 464], k: 14.2, x: 0, yaw: -25, from: -0.8, till: 1, pace: 1.7, wait: 2 }, { kind: 'chick', at: [1493, 459], k: 14.2, x: 0, yaw: 215, from: -1, till: 0.9, pace: 1.7, wait: 0.4 }];
-    var BOX = [1276, 332, 262, 150], MODELS = null, FLOCK = null, clock = 0;
+      { kind: 'hen', look: WHITE, at: [1452, 440], k: 15.2, yaw: 198, pace: 1.5, wait: 1.2 }, { kind: 'hen', look: BROWN, at: [1352, 452], k: 16.4, yaw: -20, pace: 1.5, wait: 0.5 },
+      { kind: 'chick', mum: 1, slot: [150, 52], at: [1318, 470], k: 14.2, yaw: 15, pace: 2.5, wait: 0.9 }, { kind: 'chick', mum: 1, slot: [215, 46], at: [1398, 470], k: 14.2, yaw: -25, pace: 2.6, wait: 1.5 }, { kind: 'chick', mum: 1, slot: [180, 84], at: [1428, 476], k: 14.2, yaw: 210, pace: 2.7, wait: 0.3 }];
+    var BOX = [1188, 346, 364, 148], MODELS = null, FLOCK = null, clock = 0;
     function models() { return MODELS || (MODELS = { brown: henShape(BROWN), white: henShape(WHITE), chick: chickShape() }); }
     // canvas lies over BOX of the scene. alive() says whether it is still wanted, still() whether to hold for a moment (a menu is open, the tab is hidden).
     function start(canvas, opt) {
@@ -165,19 +198,19 @@
       var L = function (p, n) { return gl.getUniformLocation(p, n); }, U = { B: L(P, 'B[0]') || L(P, 'B'), view: L(P, 'view'), at: L(P, 'at'), line: L(P, 'line'), ink: L(P, 'ink') }, R = { view: L(Q, 'view'), at: L(Q, 'at'), ink: L(Q, 'ink') }, A = ['p', 'n', 'c', 'b'].map(function (n) { return gl.getAttribLocation(P, n); }), AP = gl.getAttribLocation(Q, 'p');
       var set = models(), mesh = {}; Object.keys(set).forEach(function (k) { var v = gl.createBuffer(), i = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(set[k].v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(set[k].i), gl.STATIC_DRAW); mesh[k] = { v: v, i: i, n: set[k].i.length }; });
       var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      var hatch = function () { return YARD.map(function (o) { var b = new Bird(o.kind, o); b.mesh = o.kind === 'chick' ? 'chick' : o.look === BROWN ? 'brown' : 'white'; b.ink = hex(o.kind === 'chick' ? '#a8650f' : o.look.line); return b; }); };
+      var hatch = function () { var flock = []; YARD.forEach(function (o) { var b = new Bird(o.kind, o, flock); b.mesh = o.kind === 'chick' ? 'chick' : o.look === BROWN ? 'brown' : 'white'; b.ink = hex(o.kind === 'chick' ? '#a8650f' : o.look.line); flock.push(b); }); return flock; };
       // When the screen changes size a new canvas takes over, but they are the same birds, in the middle of whatever they were doing.
-      var birds = opt.hand ? hatch() : FLOCK || (FLOCK = hatch()), bones = new Float32Array(BONES * 16), tilt = 13 * D, lost = false, first = true;
+      var birds = opt.hand ? hatch() : FLOCK || (FLOCK = hatch()), bones = new Float32Array(BONES * 16), lost = false, first = true;
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; if (opt.lost) opt.lost(); });
       var draw = function () {
         var W = canvas.width, H = canvas.height, s = W / BOX[2]; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        var place = birds.map(function (b) { return [(b.o.at[0] - BOX[0]) * s, H - (b.o.at[1] - BOX[1]) * s, b.o.k * s]; });
+        var order = birds.slice().sort(function (a, b) { return a.Z * a.k - b.Z * b.k; }), place = order.map(function (b) { var q = b.spot(); return [(q[0] - BOX[0]) * s, H - (q[1] - BOX[1]) * s, b.k * s]; });
         // Their shadows on the grass.
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(Q); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(AP); gl.vertexAttribPointer(AP, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(R.view, 2 / W, 2 / H, 0, 0);
-        birds.forEach(function (b, i) { var q = place[i], small = b.kind === 'chick', c = Math.abs(COS(b.yaw)), wide = small ? 0.62 + 0.12 * c : 1.35 + 0.6 * c; gl.uniform4f(R.ink, 0.10 * 0.42, 0.30 * 0.42, 0.08 * 0.42, 0.42); gl.uniform4f(R.at, q[0] + (b.x + (small ? 0.05 : 0.15) * COS(b.yaw)) * q[2], q[1], wide * q[2], (small ? 0.2 : 0.42) * q[2]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
-        gl.disableVertexAttribArray(AP); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(P); gl.uniform4f(U.view, 2 / W, 2 / H, COS(tilt), SIN(tilt)); A.forEach(function (a) { gl.enableVertexAttribArray(a); });
+        order.forEach(function (b, i) { var q = place[i], small = b.small, c = Math.abs(COS(b.yaw)), wide = small ? 0.62 + 0.12 * c : 1.35 + 0.6 * c; gl.uniform4f(R.ink, 0.10 * 0.42, 0.30 * 0.42, 0.08 * 0.42, 0.42); gl.uniform4f(R.at, q[0] + (small ? 0.05 : 0.15) * COS(b.yaw) * q[2], q[1], wide * q[2], (small ? 0.2 : 0.42) * q[2]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
+        gl.disableVertexAttribArray(AP); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(P); gl.uniform4f(U.view, 2 / W, 2 / H, COS(TILT), SIN(TILT)); A.forEach(function (a) { gl.enableVertexAttribArray(a); });
         gl.enable(gl.CULL_FACE); gl.frontFace(gl.CCW);
-        birds.forEach(function (b, i) {
+        order.forEach(function (b, i) {
           var q = place[i], m = mesh[b.mesh]; b.pose(bones); gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); A.forEach(function (a, n) { gl.vertexAttribPointer(a, n === 3 ? 4 : 3, gl.FLOAT, false, 52, n * 12); });
           gl.uniformMatrix4fv(U.B, false, bones); gl.uniform4f(U.at, q[0], q[1], q[2], 0.6 - i * 0.28);
           gl.cullFace(gl.BACK); gl.uniform1f(U.line, 0); gl.uniform4f(U.ink, 0, 0, 0, 0); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
@@ -195,6 +228,6 @@
       return { birds: birds, draw: draw, live: function (dt) { birds.forEach(function (b) { b.live(dt); }); } };
     }
     // Something big has just happened: heads up, a flutter, and a look round before they go on.
-    function startle() { (FLOCK || []).forEach(function (b) { b.plan = [[any(0.7, 1.1), { hy: any(-40, 40) * D }], [any(0.5, 0.9), { hy: any(-30, 30) * D }], [0.6, { hy: 0, up: 0 }]]; b.wait = any(0.3, 0.5); b.to.low = 0; b.to.up = 1; b.to.hy = 0; b.to.x = b.x; b.shakeAt = b.t + any(0, 0.15); }); }
+    function startle() { (FLOCK || []).forEach(function (b) { b.plan = [[any(0.7, 1.1), { hy: any(-40, 40) * D }], [any(0.5, 0.9), { hy: any(-30, 30) * D }], [0.6, { hy: 0, up: 0 }]]; b.wait = any(0.3, 0.5); b.goal = null; b.to.low = 0; b.to.up = 1; b.to.hy = 0; b.shakeAt = b.t + any(0, 0.15); }); }
     return { start: start, startle: startle, box: BOX };
   })();

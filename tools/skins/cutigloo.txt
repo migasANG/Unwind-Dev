@@ -162,10 +162,9 @@ for l in(B([(870,810),(1060,800),(1070,850),(1100,940),(1095,995),(1000,1000),(9
 plain=cv2.inpaint(np.uint8(f),m,7,cv2.INPAINT_TELEA);plain=np.where((cv2.dilate(m,np.ones((9,9)))>0)[...,None],cv2.GaussianBlur(plain,(0,0),9),plain).astype(np.float32)
 tl=poly(B([(1424,985),(1440,960),(1560,960),(1560,1130),(1400,1130),(1400,1085),(1412,1040)]),.6)*a;save('flo2-tail',c,tl)
 hd=np.clip((hr-np.hypot(xx-hx,(yy-hy)*1.0))/1.5,0,1);inner=np.clip((hr-9-np.hypot(xx-hx,yy-hy))/16,0,1)
-# his head: a round piece that melts into the body on the right and below, and keeps its outline on the left and above
-ang=np.degrees(np.arctan2(yy-hy,xx-hx));edge=np.interp(ang,[-180,-60,-25,60,130,165,180],[1,1,0,0,0,1,1]);ha=a*np.maximum(np.clip((np.hypot(xx-hx,yy-hy)<hr+6).astype(np.float32),0,1)*edge,np.clip((hr-4-np.hypot(xx-hx,yy-hy))/18,0,1));ha=cv2.GaussianBlur(ha,(0,0),.7)*(a>0);save('flo2-sealh',c,ha*a)
-shr=np.clip((np.hypot(xx-hx,yy-hy)-(hr-7))/1.5,0,1)
-sb=a*(1-np.clip(edge*(np.hypot(xx-hx,yy-hy)>hr-8),0,1))*(1-tl);sb=np.where((xx<1200)&(yy>770),a,sb);sb=np.where((edge>0)&(np.hypot(xx-hx,yy-hy)<=hr-6),a,sb);sb=np.clip(cv2.GaussianBlur(sb.astype(np.float32),(0,0),.7),0,1)*a*(1-tl);save('flo2-seal',plain,sb)
+# Only his face moves, over the plain round head: no seam, nothing that could come loose at the neck.
+fm=np.zeros((h,w),np.uint8);cv2.fillPoly(fm,[np.int32(curve(B([(842,905),(852,840),(905,800),(960,812),(1040,820),(1085,880),(1100,965),(1060,1002),(985,985),(930,1000),(862,962)])))],255)
+fa2=cv2.GaussianBlur(fm.astype(np.float32)/255,(0,0),3.2);save('flo2-sealh',c,fa2*a);save('flo2-seal',plain,a*(1-tl))
 sf,sl=eyeless([(1202.3,707.3),(1254.6,717.3)],14,17);save('flo2-seall',plain,sl)
 # ------ the explorer penguin: head, body with scarf and bag, one wing for both sides
 a,c=M['peng'];A=lambda l:[(340+x/3,370+y/3) for x,y in l];pf=(lambda x,y:((x-768)*1.7+250,(y-716)*1.7+500),1.7)
