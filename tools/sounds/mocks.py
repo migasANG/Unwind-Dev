@@ -4,6 +4,7 @@ from band import *
 from scipy.ndimage import gaussian_filter1d
 OUT,WHICH=sys.argv[2],sys.argv[3]
 T={};K={}
+for m_ in(25,28): BASS[m_]=[f for f in BASS[m_] if not f.endswith('1_2.wav')] # (these two takes slide down from too high, so they never sound quite in tune)
 def tr(k): return T.setdefault(k,Track(2))
 def P(w,**k):
     if w not in K: K[w]=Player(w,**k)
@@ -33,16 +34,16 @@ def growl(B,grit=1.): # a bass that cuts through a metal band: a clean deep end,
 def scoop(L,Rr,g=.1): # metal rhythm guitars, far left and far right, hollowed out in the middle, where the bass and the lead guitar are
     o=[fx(amp(unit(x.x[0]),a,k),HighpassFilter(125),PeakFilter(320,-3,.9),PeakFilter(850,-3.5,.7),PeakFilter(3300,-5,.9),LowpassFilter(7000))[0] for x,a,k in((L,'left',g),(Rr,'right',g*1.05))]
     a,b=[q/(np.sqrt((q**2).mean())+1e-9) for q in o];return np.vstack([a,b])*.1
-def wail(T_,L_,bar0,n,v=1.,g='green'): # a singing metal lead: struck notes, long ones bent up into place, and a wide vibrato of the left hand
+def wail(T_,L_,bar0,n,v=1.,g='green',sway=1.,late=0.): # a singing metal lead: struck notes, long ones bent up into place, and a wide vibrato of the left hand
     N_=[((bar0+k)*n+q,m,d) for k,b in enumerate(L_) for q,m,d in b]
     for i,(st,m,d) in enumerate(N_):
         D_=NOTE[(g,'ord','f')];b=min(D_,key=lambda q:(abs(q-m),q));fl=D_[b][rr((g,'ord',b),len(D_[b]))-1];x=load(fl)[0];x=x[onset(x):];k=int((d*S16*(.97 if d>=4 else .93)+.05)*SR);t=np.arange(k)/SR;prev=N_[i-1][1] if i else m
         c=np.full(k,(m-b-off(fl,b))*100.);c-=(200 if 0<m-prev<=5 and d>=6 else 35 if d>=4 else 0)*np.clip(1-t/(.13 if d>=6 else .06),0,1)**1.5
-        deep_=46 if d>=6 else 34 if d>=4 else 12;e=np.clip((t-(.16 if d>=6 else .09))/.14,0,1);rate=5.7+.25*np.sin(st);c+=deep_*e*np.sin(2*np.pi*rate*(t-.09))
+        deep_=(46 if d>=6 else 34 if d>=4 else 12)*sway;e=np.clip((t-(.16 if d>=6 else .09))/.14,0,1);rate=5.7+.25*np.sin(st);c+=deep_*e*np.sin(2*np.pi*rate*(t-.09))
         y=np.interp(np.cumsum(2**(c/1200)),np.arange(len(x)),x,right=0.);f=int(.05*SR);y[-f:]*=np.linspace(1,0,f)**1.3;y[:40]*=np.linspace(0,1,40);y/=np.sqrt((y[:int(.09*SR)]**2).mean())+1e-9
-        w=np.sqrt(np.maximum(np.convolve(y**2,np.ones(2205)/2205,'same'),1e-6));y*=np.maximum(w,.05)**-.5;y*=1+.1*e*np.sin(2*np.pi*rate*(t-.09)+.6);T_.put(y*.1*v*rng.normal(1,.02),max(0,st*S16+rng.normal(0,.002)))
+        w=np.sqrt(np.maximum(np.convolve(y**2,np.ones(2205)/2205,'same'),1e-6));y*=np.maximum(w,.05)**-.5;y*=1+.1*e*np.sin(2*np.pi*rate*(t-.09)+.6);T_.put(y*.1*v*rng.normal(1,.02),max(0,st*S16+late+rng.normal(0,.002)))
 def scream(x,pan=0.,dr=.05,wet=.17): # more amplifier, more sustain, and a little echo behind it
-    y=fx(amp(unit(fx(x.x,LowpassFilter(3200),PeakFilter(600,2,.7))[0]),'lead',dr),HighpassFilter(210),PeakFilter(1000,3,.7),PeakFilter(3100,-5,.8),LowpassFilter(5200),Compressor(-20,2.5,8,150))[0];n=int(3*S16*SR);e=np.r_[np.zeros(n),y[:-n]];y=side(y,pan);return y+np.vstack([e*.5,e])*.16+air(y,1.5,.03,4300,350)*wet
+    y=fx(amp(unit(fx(x.x,LowpassFilter(3200),PeakFilter(600,2,.7))[0]),'lead',dr),HighpassFilter(150),PeakFilter(260,-2,.8),PeakFilter(1200,3.5,.7),PeakFilter(3100,-4,.8),LowpassFilter(5000),Compressor(-20,2.5,8,150))[0];n=int(3*S16*SR);e=np.r_[np.zeros(n),y[:-n]];y=side(y,pan);return y+np.vstack([e*.5,e])*.16+air(y,1.5,.03,4300,350)*wet
 def tight(L,Rr,g=.045): # rhythm guitars with less dirt, and out of the way of the bass and of the tune
     o=[fx(amp(unit(x.x[0]),a,k),HighpassFilter(135),PeakFilter(260,-3,.8),PeakFilter(720,2,.7),PeakFilter(2000,-3.5,.7),PeakFilter(3600,-5,.8),LowpassFilter(6200))[0] for x,a,k in((L,'left',g),(Rr,'right',g*1.05))]
     a,b=[q/(np.sqrt((q**2).mean())+1e-9) for q in o];return np.vstack([a+.05*b,b+.05*a])*.1
@@ -62,14 +63,14 @@ def tune(T_,M,bar0,n,v=1.,harm=None,up=0,late=.004,g='green'): # a tune for a le
 def line(p,t,M,beat0,n,v=1.,pan=0.,up=0,join=.08,**k): # a tune for anybody else, in beats
     for j,b in enumerate(M):
         for q,m,d in b: p.play(tr(t),m+up,beat0+j*n+q,d+join,v,pan,**k)
-def finish(bus,wet,lev,name,strength=.4,target=-16.5,room=2.4):
+def finish(bus,wet,lev,name,strength=.4,target=-16.5,room=2.4,cut=0.):
     mix=0
     for k,x in bus.items():
         x=to(x,lev[k]);w=wet.get(k,0)
         if 'stems' in sys.argv: np.save(OUT+'/stem-'+WHICH+'-'+k+'.npy',x.astype('float32'))
         mix=mix+x+(air(x,room,.03 if room>1.5 else .015,4600,200)*w if w else 0)
     x=fx(mix,HighpassFilter(32),PeakFilter(320,-1.5,.7),HighShelfFilter(6500,1.5),Compressor(-15,1.5,35,220));x=even(x,target,strength,7,until=LEN-1.5)
-    k=int(1.8*SR);e=int((LEN+TAIL)*SR);x=x[:,:e];x[:,-k:]*=np.linspace(1,0,k)**1.5;x=ceiling(x,.9);print(name,report(x));save(x,OUT+'/'+name+'.mp3')
+    k=int(1.8*SR);e=int((LEN+TAIL-cut)*SR);x=x[:,:e];x[:,-k:]*=np.linspace(1,0,k)**1.5;x=ceiling(x,.9);print(name,report(x));save(x,OUT+'/'+name+'.mp3')
 def letgo(beat,beats,*tracks): # the last chord dies away
     a=int(beat*BEAT*SR);n=int(beats*BEAT*SR)
     for t in tracks: t.x[:,a:a+n]*=np.linspace(1,0,min(n,t.x.shape[1]-a))**1.3;t.x[:,a+n:]=0
@@ -170,17 +171,31 @@ if WHICH=='s2': # Crosshairs: E minor, 140. A clock, a music box, a choir; then 
         if j%4==0: D.hit('crash' if j%8==0 else 'crash2',s,.9)
         if j==7: drum(D,b,16,snare='..........6.6.78',t1='........7.......')
         if j==15: drum(D,b,16,t1='........7.77....',t2='............8888')
-    M=[[(0,76,8),(8,79,4),(12,78,4)],[(0,76,4),(4,75,4),(8,76,4),(12,71,4)],[(0,72,8),(8,76,4),(12,79,4)],[(0,78,8),(8,74,8)],[(0,76,2),(2,78,2),(4,79,4),(8,83,8)],[(0,81,4),(4,79,4),(8,78,2),(10,79,2),(12,76,4)],[(0,81,8),(8,84,4),(12,81,4)],[(0,83,8),(8,78,4),(12,75,4)]]
+    # Three riffs for the two lead guitars, all an octave lower than the first one, and every held note belongs to its chord.
+    TRI={40:[4,7,11],36:[0,4,7],38:[2,6,9],45:[9,0,4],47:[11,3,6]}
+    def over(m,R): # the second guitar: the next note of the chord above, or a third up the scale for the notes in passing
+        if m%12 in TRI[R]: q=m+3;k=TRI[R]
+        else: q=m+3;k=[4,6,7,9,11,0,3 if R==47 else 2]
+        while q%12 not in k: q+=1
+        return q
     run=lambda a:[(i*2,m,2) for i,m in enumerate(a)]
-    N=[run([76,79,83,79,76,71,76,79]),run([75,78,83,78,75,71,75,78]),run([76,79,84,79,76,72,76,79]),run([74,78,81,78,74,69,74,78]),[(0,79,4),(4,83,4),(8,88,8)],[(0,86,4),(4,84,2),(6,83,2),(8,81,2),(10,79,2),(12,78,4)],[(0,81,4),(4,84,4),(8,88,8)],[(0,87,8),(8,83,4),(12,87,4)]]
-    wail(ld,M+N,20,16)
+    RIFF_={'':[[(0,64,8),(8,67,4),(12,66,4)],[(0,64,4),(4,62,4),(8,64,4),(12,59,4)],[(0,60,8),(8,64,4),(12,67,4)],[(0,66,8),(8,62,8)],[(0,64,2),(2,66,2),(4,67,4),(8,71,8)],[(0,67,4),(4,66,2),(6,64,2),(8,67,4),(12,64,4)],[(0,69,8),(8,72,4),(12,69,4)],[(0,71,8),(8,66,4),(12,63,4)],
+            run([64,67,71,67,64,59,64,67]),run([63,66,71,66,63,59,63,66]),run([64,67,72,67,64,60,64,67]),run([62,66,69,66,62,57,62,66]),[(0,67,4),(4,71,4),(8,76,8)],[(0,74,4),(4,72,2),(6,71,2),(8,69,4),(12,66,4)],[(0,69,4),(4,72,4),(8,76,8)],[(0,75,8),(8,71,8)]],
+        'riff B':[[(0,64,2),(2,64,1),(3,67,1),(4,64,2),(6,69,2),(8,70,2),(10,69,2),(12,67,2),(14,64,2)],[(0,64,2),(2,64,1),(3,67,1),(4,64,2),(6,71,2),(8,74,4),(12,71,2),(14,69,2)],[(0,67,2),(2,67,1),(3,72,1),(4,67,2),(6,76,2),(8,74,2),(10,72,2),(12,71,2),(14,67,2)],[(0,69,4),(4,66,2),(6,69,2),(8,74,6),(14,71,2)],[(0,64,2),(2,64,1),(3,67,1),(4,64,2),(6,69,2),(8,70,2),(10,69,2),(12,67,2),(14,64,2)],[(0,64,2),(2,67,2),(4,71,2),(6,74,2),(8,76,6),(14,74,2)],[(0,72,4),(4,69,2),(6,72,2),(8,76,4),(12,72,2),(14,69,2)],[(0,71,4),(4,66,2),(6,71,2),(8,75,4),(12,71,4)],
+            [(0,64,2),(2,64,1),(3,67,1),(4,64,2),(6,69,2),(8,70,2),(10,69,2),(12,67,2),(14,64,2)],[(0,63,2),(2,63,1),(3,66,1),(4,63,2),(6,71,2),(8,75,4),(12,71,2),(14,66,2)],[(0,67,2),(2,67,1),(3,72,1),(4,67,2),(6,76,2),(8,74,2),(10,72,2),(12,71,2),(14,67,2)],[(0,69,4),(4,66,2),(6,69,2),(8,74,6),(14,71,2)],[(0,64,2),(2,67,2),(4,71,2),(6,74,2),(8,76,6),(14,74,2)],[(0,74,4),(4,69,2),(6,74,2),(8,78,4),(12,74,2),(14,69,2)],[(0,72,2),(2,76,2),(4,72,2),(6,69,2),(8,72,4),(12,76,4)],[(0,75,8),(8,71,8)]],
+        'riff C':[[(0,64,12),(12,66,4)],[(0,67,8),(8,66,4),(12,64,4)],[(0,67,12),(12,69,4)],[(0,69,8),(8,66,8)],[(0,71,12),(12,69,4)],[(0,67,8),(8,66,4),(12,67,4)],[(0,69,8),(8,72,8)],[(0,71,8),(8,66,8)],
+            [(0,71,6),(6,69,2),(8,67,6),(14,66,2)],[(0,66,8),(8,63,8)],[(0,67,6),(6,69,2),(8,72,8)],[(0,74,8),(8,69,8)],[(0,71,12),(12,76,4)],[(0,74,8),(8,69,4),(12,66,4)],[(0,69,4),(4,72,4),(8,76,8)],[(0,75,8),(8,71,8)]]}
     s=36*16
     for q,m,d in((0,40,1.8),(2,43,1.8),(4,45,1.8),(6,46,1.8),(8,45,3.4),(12,43,1.7),(14,42,1.7),(16,40,30)): chord5(L,Rr,m,s+q,d,1.);bass(B,m-12,s+q,d,1.);D.hit('kick',s+q,.95);D.hit('snare' if q%4 else 'crash',s+q,.85)
-    D.hit('crash',s+16,1.);D.hit('crash2',s+16,1.);wail(ld,[[(0,88,22)]],37,16)
+    D.hit('crash',s+16,1.);D.hit('crash2',s+16,1.);pass
     for b in range(37,42): clock(b,1.1-.12*(b-37)+.1);[BOX().play(tr('box'),m,b*4+i*.5,1.5,.9,-.2+.05*i,r=.5,cut=6500) for i,m in enumerate(box[0]) if b>=38 and(b<41 or i==0)]
     BOX().play(tr('box'),76,168,4,1.,r=1.5,cut=6500)
-    letgo(149,7,B,L,Rr);bus=rockbus(D,L,Rr,B,None,None,cl);bus['drums']=fx(bus['drums'],PeakFilter(3800,2.5,.7));bus.update(bass=growl(B,.68),bass2=growl(B3,.95),bass3=growl(B4,1.),guitars2=scoop(L3,R3),lead=scream(ld));bus.update({k:t.x for k,t in T.items()})
-    finish(bus,dict(box=.45,strings=.4,choir=.5,timp=.4,tick=.25,up=.1,sweep=.3),dict(drums=-18,bass=-19.8,bass2=-17.3,bass3=-17.5,guitars=-20.2,guitars2=-18.8,lead=-19.5,clean=-25.5,box=-25.5,strings=-31.5,choir=-28.5,timp=-27.5,tick=-30,up=-25,sweep=-30),'Counter-Snipe mock 2 - Crosshairs')
+    letgo(149,7,B,L,Rr);bus=rockbus(D,L,Rr,B,None,None,cl);bus['drums']=fx(bus['drums'],PeakFilter(3800,2.5,.7));bus.update(bass=growl(B,.68),bass2=growl(B3,.95),bass3=growl(B4,1.),guitars2=scoop(L3,R3));bus.update({k:t.x for k,t in T.items()})
+    for name,A_ in RIFF_.items():
+        a,b=Track(1),Track(1);wail(a,A_,20,16);wail(a,[[(0,76,22)]],37,16)
+        wail(b,[[(q,over(m,W[j]) if name!='riff B' else m-12,d) for q,m,d in bar] for j,bar in enumerate(A_)],20,16,.95,g='black',sway=.6,late=.006);wail(b,[[(0,71,22)]],37,16,.9,g='black',sway=.6)
+        bus.update(lead=scream(a,-.3),lead2=scream(b,.38,.045))
+        finish(bus,dict(box=.45,strings=.4,choir=.5,timp=.4,tick=.25,up=.1,sweep=.3),dict(drums=-18,bass=-19.8,bass2=-17.6,bass3=-17.5,guitars=-20.2,guitars2=-19,lead=-19.8,lead2=-21.3,clean=-25.5,box=-25.5,strings=-31.5,choir=-28.5,timp=-27.5,tick=-30,up=-25,sweep=-30),'Counter-Snipe mock 2 - Crosshairs'+(' '+name if name else ''),cut=3.)
 if WHICH=='s3': # Showdown at the Tower: C minor, 80. A bell, somebody whistling, a trembling guitar; then it gets very heavy.
     tempo(80,27*4,4.);seed(13);D=Kit();L,Rr,B,ld,l2=[Track(1) for _ in range(5)];cl=Track(2)
     CC=[(48,[55,60,63]),(48,[55,60,63]),(44,[56,60,63]),(43,[55,59,62]),(48,[55,60,63]),(46,[53,58,62]),(44,[56,60,63]),(43,[55,59,65])]
@@ -282,12 +297,12 @@ if WHICH in('g2','g2b'): # Midnight Ride: A minor, a rock waltz. The music box a
         b=32+j;R=[41,41,48,48,38,38,40,40][j];c=Q[R];UP().play(tr('up'),R-12,b*3,2.6,1.,r=.3);[PIZ().play(tr('pizz'),m,b*3+q,.5,.9,-.3+.3*i,r=.2) for q in(1,2) for i,m in enumerate(c)];[CH().play(tr('choir'),m+12,b*3,3,.8,p,held=True,a=.2,r=.4) for m,p in zip(c,(-.4,0,.4))]
         line(CEL(),'celesta',[[[(0,81,1),(1,84,1),(2,89,1)],[(0,88,2),(2,84,1)],[(0,79,1),(1,84,1),(2,88,1)],[(0,86,2),(2,84,1)],[(0,77,1),(1,81,1),(2,86,1)],[(0,84,2),(2,81,1)],[(0,80,1),(1,83,1),(2,88,1)],[(0,86,1),(1,83,1),(2,80,1)]][j]],b*3,3,1.,.2,r=.8,cut=7000);D.hit('chik',b*12+4,.4);D.hit('chik',b*12+8,.35)
     for i in range(12): D.hit('snare',39*12+i,.2+.06*i)
-    sweep(tr('sweep'),120,1.1);ride(40,True);H={9,11,0,2,4,5,8};tune(ld,M,40,12,1.);tune(l2,M if not ALT else [[(q,under(m,Q[C_[j]]),d) for q,m,d in b] for j,b in enumerate(M)],40,12,.9,harm=None if ALT else H,late=.008,g='black');line(CAL(),'organ',[beats(b) for b in M[8:]],48*3,3,.7,-.1,up=12,join=-.04,held=True,a=.015,r=.08,vib=9,rate=6.2,late=.05,cut=5200)
+    sweep(tr('sweep'),120,1.1);ride(40,True);H={9,11,0,2,4,5,8};tune(ld,M,40,12,1.);tune(l2,[[(q,under(m,Q[C_[j]]),d) for q,m,d in b] for j,b in enumerate(M)],40,12,.9,late=.008,g='black');line(CAL(),'organ',[beats(b) for b in M[8:]],48*3,3,.7,-.1,up=12,join=-.04,held=True,a=.015,r=.08,vib=9,rate=6.2,late=.05,cut=5200)
     s=56*12
     for q,m,d in((0,45,3.4),(4,45,1.7),(8,44,3.4),(12,45,30)): chord5(L,Rr,m,s+q,d,1.);bass(B,m-12,s+q,d,1.);D.hit('kick',s+q,1.);D.hit('snare',s+q,.8);D.hit('crash',s+q,.8)
     tune(ld,[[(0,81,4),(4,81,2),(8,80,4)],[(0,81,24)]],56,12);letgo(57*3+1,7,B,L,Rr);line(BOX(),'box',[[(0,81,1),(1,84,1),(2,88,1)],[(0,93,3)]],59*3,3,1.,.1,r=1.2,cut=6500)
     bus=rockbus(D,L,Rr,B,ld,l2);bus.update({k:t.x for k,t in T.items()})
-    finish(bus,dict(box=.5,strings=.4,choir=.5,organ=.25,organ2=.3,pizz=.3,celesta=.5,sweep=.3,up=.1),dict(drums=-19,bass=-22.5,guitars=-22,lead=-20.5,lead2=-22.5,box=-25,strings=-32,choir=-30,organ=-20.5,organ2=-29,pizz=-26,celesta=-25,up=-26,sweep=-30),'Golden Ticket mock 2 - Midnight Ride'+(' (new tune)' if ALT else ''),strength=.55)
+    finish(bus,dict(box=.5,strings=.4,choir=.5,organ=.25,organ2=.3,pizz=.3,celesta=.5,sweep=.3,up=.1),dict(drums=-19,bass=-22.5,guitars=-22,lead=-20.5,lead2=-22.5,box=-25,strings=-32,choir=-30,organ=-20.5,organ2=-29,pizz=-26,celesta=-25,up=-26,sweep=-30),'Golden Ticket mock 2 - Midnight Ride'+(' (new tune)' if ALT else ''),strength=.55,cut=2.)
 if WHICH=='g3': # Moonlit Fair: E minor, dreamy and a little spooky: a celesta, a harp, plucked strings, a clarinet and far voices.
     tempo(112,(4+16+16+8+3)*3,4.5,3);seed(55);D=Kit()
     EC=[(40,[59,64,67]),(36,[60,64,67]),(45,[57,60,64]),(47,[57,63,66]),(40,[59,64,67]),(36,[60,64,67]),(38,[57,62,66]),(43,[59,62,67]),(45,[57,60,64]),(38,[57,62,66]),(43,[59,62,67]),(36,[60,64,67]),(42,[57,60,64]),(47,[57,63,66]),(40,[59,64,67]),(40,[59,64,67])]
