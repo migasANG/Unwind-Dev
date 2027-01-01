@@ -1,21 +1,20 @@
 Unwind - the recorded instruments in this folder
 
-piano, guitar, bass, whistle, harmonica, timpani, and most of kit:
+guitar, bass, whistle, harmonica, and most of kit:
   single notes from MuseScore_General.sf2 (MIT licence, see below), taken from the note set of @nice2dev/assets-audio-gm 1.0.0 (MIT),
   then trimmed, evened out and packed together. The whistle also has breath and movement added.
-cello, flute, folkharp, tpt, bone, tenor, and the bass drum, wood block and claves of kit:
+flute, folkharp, tpt, bone, tenor, and the bass drum, wood block and claves of kit:
   VSCO 2 Community Edition and VCSL by Sam Gossner / Versilian Studios, released under CC0 1.0 (public domain).
 nylon: Spanish Classical Guitar by Roberto, FreePats project (freepats.zenvoid.org), CC0 1.0.
 upright, alto, sousa and most of rockkit: Meatbass, Weresax, War Tuba (played by Jakub Lewicki) and Big Rusty Drums by
   Karoryfer Samples (D. Smolken), CC0 1.0. The ride cymbals of rockkit: Virtuosity Drums by Versilian Studios
   and Karoryfer (played by Austin McMahon), CC0 1.0.
-jazzbox: Electric Guitar FSBS, FreePats project, CC0 1.0.
-searchlight: the band of Counter-Snipe, played and mixed by tools/sounds/searchlight.py from Unruly Drums, Black And Green Guitars and Growlybass by
-  Karoryfer Samples (D. Smolken), and the tenor sax of VCSL by Versilian Studios, all CC0 1.0. The guitars were played through
+crosshairs: the theme of Counter-Snipe, played and mixed by tools/sounds/mocks.py from Unruly Drums, Black And Green Guitars, Growlybass and Meatbass by Karoryfer
+  Samples (D. Smolken), all CC0 1.0, and the clock, music box, strings, voices and timpani of MuseScore_General.sf2 (MIT, see below). The guitars were played through
   captures of real amplifiers made by Phillipe P. for the Neural Amp Modeler community (github.com/pelennor2170/NAM_models); the captures themselves are not in the game.
 midnight: the rock waltz of Golden ticket, played and mixed by tools/sounds/mocks.py from Unruly Drums, Black And Green Guitars, Growlybass and Meatbass by Karoryfer
   Samples (D. Smolken), all CC0 1.0, and the music box, organs, strings, voices and celesta of MuseScore_General.sf2 (MIT, see below). Its guitars went through the same
-  captures of real amplifiers as those of searchlight.
+  captures of real amplifiers as those of crosshairs.
 golden: the waltz of the alternative Autumn, played and mixed by tools/sounds/autumn_song.py from Upright Piano KW by Roberto and Gonzalo, FreePats project
   (CC0 1.0), the harp of VCSL and the strings and flute of VSCO 2 Community Edition by Versilian Studios (CC0 1.0), Meatbass by Karoryfer Samples (CC0 1.0), and
   the solo cello of MuseScore_General.sf2 (MIT, see below).

@@ -32,7 +32,7 @@ if (vy*c)[-16:].sum()<0: vx,vy=-vx,-vy
 mag=np.hypot(vx,vy)
 def bl(a,s): k=cv2.GaussianBlur(c.astype(np.float32),(0,0),s);return cv2.GaussianBlur((a*c).astype(np.float32),(0,0),s)/np.maximum(k,1e-4)
 sp=np.clip(mag/bl(mag,11),.1,1.3);ux,uy=vx/np.maximum(mag,1e-6),vy/np.maximum(mag,1e-6);fx,fy=bl(ux*sp,1.6),bl(uy*sp,1.6);fx=np.where(c,fx,bl(ux*sp,3));fy=np.where(c,fy,bl(uy*sp,3))
-GW,GH=73,25;small=lambda a:cv2.resize(a[:BH//S,:BW//S].astype(np.float32),(GW,GH),interpolation=cv2.INTER_AREA);by=np.clip(np.round(np.dstack([small(fx),small(fy)])/1.4*127+128),0,255).astype(np.uint8);open(D+'/flow.txt','w').write(base64.b64encode(by.tobytes()).decode());print('flow',by.nbytes)
+GW,GH=73,25;small=lambda a:cv2.resize(a[:BH//S,:BW//S].astype(np.float32),(GW,GH),interpolation=cv2.INTER_AREA);fx,fy=np.nan_to_num(fx),np.nan_to_num(fy);by=np.clip(np.round(np.dstack([small(fx),small(fy)])/1.4*127+128),0,255).astype(np.uint8);open(D+'/flow.txt','w').write(base64.b64encode(by.tobytes()).decode());print('flow',by.nbytes)
 v=b[BY:,BX:BX+BW].copy()
 for yy in range(0,BH//S,5):
     for xx in range(0,BW//S,6):

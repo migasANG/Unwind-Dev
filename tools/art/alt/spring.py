@@ -1,4 +1,4 @@
-# The alternative Spring from Miguel's refined picture (spring.png, 1 January 2027), made twice as large first (spring2.png).
+# The alternative Spring from Miguel's refined picture (spring.png, 1 January 2027, the second one, with the path that reaches the door), made twice as large first (spring2.png).
 # Takes out everything that moves by itself: the clouds, the heads of the big flowers and the duck family; what was behind them is filled in
 # (LaMa: github.com/enesmsahin/simple-lama-inpainting, big-lama.pt). Tall screens get more sky on top.
 #   python3 spring.py <folder with spring2.png> <folder for the pictures> <big-lama.pt>
@@ -13,11 +13,11 @@ def lift(x0,y0,x1,y1,strong):
     solid=al>.97;k=cv2.blur(solid.astype(np.float32),(13,13));inner=cv2.blur(box*solid[...,None],(13,13))/np.maximum(k,1e-3)[...,None];col=np.where(solid[...,None]|(k[...,None]<.01),box,inner)
     a[y0:y1,x0:x1]=sky;ys,xs=np.where(al>.02);q=[xs.min(),ys.min(),xs.max()+1,ys.max()+1];return np.dstack([col,al*255]).clip(0,255).astype(np.uint8)[q[1]:q[3],q[0]:q[2]],[float(v) for v in((x0+q[0])/S,(y0+q[1])/S,(q[2]-q[0])/S,(q[3]-q[1])/S)]
 info={'clouds':{}}
-for name,box in(('big',(262,80,500,190)),('small',(678,288,894,384)),('third',(1146,20,1370,122))):
+for name,box in(('big',(262,80,500,190)),('small',(678,286,894,384)),('third',(1138,18,1368,122))):
     im,b=lift(*box,120);info['clouds'][name]=b
     if name!='third': cv2.imwrite(out+'/spring-alt-cloud-'+name+'.png',im)
 # ---- the big flowers: [middle, reach] in the picture's own pixels; kind tells its petals from the leaves
-F=[(52,727,38,'w'),(89,817,50,'w'),(159,755,40,'t'),(223,802,38,'y'),(317,871,38,'h'),(547,812,33,'p'),(609,841,33,'h'),(706,858,33,'w'),(772,893,21,'o'),(814,873,22,'o'),(1490,785,29,'w'),(1548,825,39,'p'),(1445,842,34,'y'),(1492,882,26,'y'),(1399,869,18,'y'),(1619,753,39,'t')]
+F=[(59,727,38,'w'),(90,817,50,'w'),(159,755,40,'t'),(224,801,38,'y'),(317,871,37,'h'),(560,808,33,'p'),(620,839,33,'h'),(714,855,33,'w'),(783,893,21,'o'),(825,873,22,'o'),(1490,784,29,'w'),(1549,824,39,'p'),(1445,840,34,'y'),(1492,881,26,'y'),(1399,867,18,'y'),(1621,753,39,'t')]
 hsv=cv2.cvtColor(a0,cv2.COLOR_BGR2HSV).astype(int);hole=np.zeros((H,W),np.uint8);heads=[]
 yy,xx=np.mgrid[0:H,0:W]
 for i,(cx,cy,r,kind) in enumerate(F):
@@ -31,7 +31,7 @@ for i,(cx,cy,r,kind) in enumerate(F):
     hole[y0:y1,x0:x1]|=cv2.dilate(f,cv2.getStructuringElement(2,(13,13)))
 np.save('heads_hole.npy',hole)
 # ---- the ducks and the rings round them
-duck=np.zeros((H,W),np.uint8);cv2.ellipse(duck,(1057*S,814*S),(94*S,54*S),0,0,360,1,-1);DX,DY,DR,DB=950,768,1150,862
+duck=np.zeros((H,W),np.uint8);cv2.ellipse(duck,(1062*S,815*S),(96*S,54*S),0,0,360,1,-1);DX,DY,DR,DB=950,768,1150,862
 # all heads side by side in one picture
 x=0;hh=max(h[0].shape[0] for h in heads);sheet=np.zeros((hh,sum(h[0].shape[1]+4 for h in heads),4),np.uint8);info['heads']=[]
 for im,p,c in heads:

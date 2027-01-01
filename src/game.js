@@ -92,7 +92,7 @@
   SEASONS.prison = Object.assign({}, CHAPTERS[4], { name: 'Counter-Snipe', a: '#143463', b: '#34647f', ink: '#eaf3ff', card: '#172a4c', music: 9 });
   SEASONS.fair = Object.assign({}, CHAPTERS[3], { name: 'Golden ticket', a: '#23237f', b: '#7a4690', ink: '#fff1d9', card: '#2a1c5a' });
   // Every background has a song of its own.
-  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'golden-hour'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'searchlight'], ['fair', 'midnight-ride']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
+  [['winter-alt', 'frozen-lake'], ['spring-alt', 'cherry-brook'], ['summer-alt', 'sea-breeze'], ['autumn-alt', 'golden-hour'], ['pitch', 'kick-off'], ['farm', 'barnyard-hop'], ['prison', 'crosshairs'], ['fair', 'midnight-ride']].forEach(function (x) { SEASONS[x[0]].music = M.THEMES.map(function (t) { return t.id; }).indexOf(x[1]); });
   // Dark scenes (Dusk, Night, Coast, Counter-Snipe, Golden ticket) write in light ink: everything that picks between a light
   // and a dark colour asks this, so a new background only has to choose its ink.
   function isDark(ch) { if (ch._dark === undefined) { var v = parseInt(ch.ink.slice(1), 16); ch._dark = (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11 > 140; } return ch._dark; }
@@ -652,6 +652,7 @@
     if ((old.getAttribute('data-season') || null) === next && !old.hidden === !!next) { commitBackground(ask, null, next); return; }
     // A painted season fades in only once its picture has loaded.
     if (next && photoSeason(next) && !photoReady(next)) { photoLoad(next, function () { if (ask === bgRequest) applyBackgroundNow(); }); return; }
+    if (next === 'coast' && !coastReady()) { coastLoad(function () { if (ask === bgRequest) applyBackgroundNow(); }); return; }
     if (EVENT_SCENES[next] && !eventReady(next)) { eventLoad(next, function () { if (ask === bgRequest) applyBackgroundNow(); }); return; }
     var fresh = document.createElement('div');
     fresh.className = 'scenebg pending';
@@ -848,7 +849,7 @@
   var FOX_BUSH = 'M0 0H1300V1741L659 1741L673 1709L668 1670L646 1637L611 1618L575 1615L536 1628L504 1653L479 1685L0 1700Z';
   var FOCUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2"/></svg>';
   // Every background that can be customised, each with a small live view of how it looks now.
-  var CUSTOM_SCENES = [{ key: 'coast', name: 'Coast', view: function () { return coastScene().replace('viewBox="0 0 1000 800"', skinOf('coast') === 'alien' ? 'viewBox="160 202 810 468"' : 'viewBox="190 300 640 370"'); }, now: function () { return ANGLERS[skinOf('coast')].name; }, open: function () { coastSheet(); } }];
+  var CUSTOM_SCENES = [{ key: 'coast', name: 'Coast', view: function () { return coastScene(skinOf('coast') === 'alien' ? [160, 202, 810, 468] : [208, 300, 640, 370]); }, now: function () { return ANGLERS[skinOf('coast')].name; }, open: function () { coastSheet(); } }];
   function customSheet() {
     var s = sheet('<div class="row"><h2>Customise your backgrounds</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
       '<p class="note">Choose a background to customise.</p>' +
@@ -898,7 +899,8 @@
       (pick ? '<p class="note" data-bgnote="Change it any time. Your board stays as it is.">' + bgNote('Change it any time. Your board stays as it is.') + '</p>' + backgroundButtons('inlevel') : ''));
     s.querySelector('#bgCustom').onclick = customSheet;
     s.querySelector('#x').onclick = closeSheet;
-    s.querySelector('#bgFocus').onclick = function () { focusBackground(); };
+    // Coming back returns to this menu, just as with the skins.
+    s.querySelector('#bgFocus').onclick = function () { focusBackground(null, backgroundSheet); };
     if (pick) wireBackgrounds(s, function () { bgCycle.waiting = 0; bgCycle.gapUntil = backgroundChoice() === 'default' ? performance.now() + 1 : 0; applyBackgroundNow(); refresh(); });
   }
   function endlessOpts() {
@@ -3567,7 +3569,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.1.67', BUILD = '2027.01.01-b129';
+  var VERSION = '0.9.1.68', BUILD = '2027.01.01-b130';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -5232,10 +5234,11 @@
   }
   // A scene is split into stacked pieces, each cropped to what it shows. Moving pieces then glide on their own
   // layer, so the browser never has to repaint the whole picture. It looks identical, in the same stacking order.
-  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pduck,.pgull,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xride,.xboom,.hunt';
+  var SCENE_MOVERS = '.boatrock,.drift,.flit,.twinkle,.crab,.wave,.sway,.squirrel,.sweep,.glowpulse,.fishj,.fring,.pdrift,.psmoke,.pglow,.pfall,.prise,.pflutter,.pbutter,.pbee,.pbird,.pfire,.pgust,.psway,.pwater,.pflow,.pducks,.pduck,.ptree,.pflag,.ppass,.xvane,.xspin,.xband,.xcab,.xrocket,.xflash,.xglit,.xball,.xaway,.xqueue,.xvendor,.xguard,.xsniper,.xlaser,.xhop,.xflag,.xrope,.xgrip,.xlamp,.xbeam,.xpool,.fw,.yard,.xbreathe,.xride,.xboom,.hunt';
   function bakeScene(bg, season) {
     bakeLayers(bg, season);
     if (season === 'pitch') pitchSidelines(bg);
+    if (season === 'coast') anglerLines(bg, sceneHeld(bg));
     if (season === 'farm') farmYard(bg);
     if (season === 'fair') carouselRide(bg);
     if (/^winter/.test(season)) snowfall(bg, season);
@@ -5262,7 +5265,14 @@
       var c = liveCanvas(['left', 'top', 'width', 'height'].map(function (k) { return parseFloat(at.style[k]); }), Math.min(window.devicePixelRatio || 1, 1.5)); at.parentNode.insertBefore(c, at);
       if (!Weather.river(c, { t0: 20 + (Date.now() - sceneT0) / 1000, alive: function () { return c.isConnected; }, still: sceneHeld(bg) })) c.remove();
     }
-    at.remove();
+    at.remove(); riverDucks(bg);
+  }
+  // The ducks on it, in 3D, in the place of their pictures.
+  function riverDucks(bg) {
+    var at = bg.querySelector('.mover.pducks'); if (!at) return; at.remove(); if (reduced) return;
+    var pics = bg.querySelectorAll('.mover.pduck'), see = function (v) { pics.forEach(function (p) { p.style.visibility = v; }); };
+    var c = liveCanvas(['left', 'top', 'width', 'height'].map(function (k) { return parseFloat(at.style[k]); }), Math.min(window.devicePixelRatio || 1, 2)); if (pics.length) pics[pics.length - 1].after(c);
+    if (!Ducks.start(c, { way: DUCK_WAY, t0: 24 + (Date.now() - sceneT0) / 1000, alive: function () { return c.isConnected; }, still: sceneHeld(bg), ready: function () { see('hidden'); }, lost: function () { see(''); c.remove(); } })) c.remove();
   }
   // The carousel of the fair goes round, on a canvas in the place of its picture.
   function carouselRide(bg) {
@@ -5320,7 +5330,7 @@
   function flagAt(x, y) {
     var hit = -1;
     // Things to tap in the other scenes: the guard (100), the sniper (101), the slingshot (102), whoever is fishing on the coast (105).
-    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8], [coastBody() && coastBody().closest('.boatrock').querySelector('.apFar'), 105, 0], [huntEl(), 106, 10]].forEach(function (q) {
+    [[guardEl(), 100, 6], [sceneEl('prison', '.mover.xsniper'), 101, 4], [sceneEl('farm', '.mover.xband'), 102, 16], [sceneEl('fair', '.mover.xwheel'), 103, 0], [sceneEl('fair', '.mover.xride'), 107, 0], [sceneEl('farm', '.mover.xvane'), 104, 6], [coastBody(), 105, 8], [coastBody() && coastBody().closest('.boatrock').querySelector('.apFar'), 105, 0], [huntEl(), 106, 10]].forEach(function (q) {
       if (!q[0]) return; var b = q[0].getBoundingClientRect(), pw = Math.max(q[2], (52 - b.width) / 2), ph = Math.max(q[2], (52 - b.height) / 2); if (x >= b.left - pw && x <= b.right + pw && y >= b.top - ph && y <= b.bottom + ph) hit = q[1];
     });
     if (hit >= 0) return hit;
@@ -5485,6 +5495,30 @@
     };
     requestAnimationFrame(step);
   }
+  // A tap on the carousel: it goes faster and faster (each tap a little more), and whoever sits on it squeals, half thrilled and half scared.
+  var SQUEALS = [['WHEEEE!', '#ffd23f'], ['WAAAH!', '#ffffff'], ['WOOOAH!', '#9fe8ff'], ['EEEEK!', '#ffb0cf'], ['TOO FAST!', '#ffffff'], ['AAAAAH!', '#ffd23f'], ['HOLD ON!', '#c9f7d4'], ['HELP! HAHA!', '#ffb0cf'], ['MY TUMMY!', '#c9f7d4'], ['AGAIN!', '#ffd23f']], squealTimer = 0, lastSqueal = -1, lastKid = -1;
+  function ridePlay() {
+    var at = sceneEl('fair', '.mover.xride'); if (!at) return;
+    var c = at.nextSibling && at.nextSibling.ride ? at.nextSibling : null, ride = c && c.ride, before = ride ? ride.push() : 1; track('fair_carousel', {}); buzz(12);
+    loud(2.4, rushNote, 4, 380, 1500, 0, 1.1, 0.05, 0.7); [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { pluck(f * (before > 5 ? 1.125 : 1), i * 0.09, 0.04, 0.4); });
+    var say = function () {
+      if (!at.isConnected || activeScene !== 'fair') return;
+      var k = parseFloat(at.style.width) / Carousel.box[2], heads = ride ? ride.heads() : [[1377, 330, 1], [1531, 330, 1]], near = [], i, n;
+      heads.forEach(function (h, j) { if (h && h[2] > -0.35 && j !== lastKid) near.push(j); }); if (!near.length) return;
+      n = lastKid = near[Math.floor(Math.random() * near.length)]; do i = Math.floor(Math.random() * SQUEALS.length); while (i === lastSqueal || SQUEALS[i][0] === 'AGAIN!' && !(ride && ride.rush() < 3)); lastSqueal = i;
+      // It pops up over the child's head and flies off to the side it is on.
+      var h = heads[n], el = document.createElement('span'), away = (h[0] - 1456) / 90; el.className = 'ridesay'; el.setAttribute('aria-hidden', 'true'); el.textContent = T0(SQUEALS[i][0]);
+      el.style.cssText = 'left:' + (parseFloat(at.style.left) + (h[0] - Carousel.box[0]) * k) + 'px;top:' + (parseFloat(at.style.top) + (h[1] - 14 - Carousel.box[1]) * k) + 'px;font-size:' + Math.max(15, 23 * k).toFixed(1) + 'px;--c:' + SQUEALS[i][1] + ';--x:' + (away * 62 * k).toFixed(0) + 'px;--y:' + (-(54 + 26 * Math.random()) * k).toFixed(0) + 'px;--r:' + (away * 9).toFixed(1) + 'deg';
+      at.parentNode.appendChild(el); setTimeout(function () { el.remove(); }, 1500);
+      // Never off the edge of the screen.
+      var half = el.offsetWidth / 2 + 10, mid = at.getBoundingClientRect().left + (h[0] - Carousel.box[0]) * k, to = Math.max(half, Math.min(scrW() - half, mid + away * 62 * k)); el.style.setProperty('--x', (to - mid).toFixed(0) + 'px');
+      // A slide whistle for a voice, each child at its own height.
+      var f = [880, 620, 820, 560][n] * (0.94 + Math.random() * 0.12); loud(2.6, slideNote, 4, f, f * 1.5, 0, 0.16, 0.034, 'triangle', 3200); loud(2.6, slideNote, 4, f * 1.5, f * (i % 2 ? 1.1 : 1.35), 0.15, 0.34, 0.03, 'triangle', 3200);
+    };
+    clearTimeout(squealTimer); if (!ride) { say(); return; }
+    var more = function (ms) { squealTimer = setTimeout(function () { if (!at.isConnected || activeScene !== 'fair' || ride.rush() < 1.7) return; say(); more(ride.rush() < 3 ? 900 : 420 + Math.random() * 380); }, ms); };
+    more(450);
+  }
   // A tap on the weathercock sends it round and round, creaking.
   function vanePlay() {
     var el = sceneEl('farm', '.mover.xvane'), now = performance.now(); if (!el || now < vaneUntil) return;
@@ -5544,22 +5578,22 @@
       [0, 1, 2, 3].forEach(function (i) { loud(3, slideNote, 4, 1400, 1900, T.top + 0.1 + i * 0.28, 0.08, 0.02, 'sine', 5000); }); playSample('plunge', 0.6, T.wet - 0.1); [880, 1174.66, 987.77, 1318.5].forEach(function (f, i) { loud(3.4, slideNote, 4, f, f * 1.25, T.back + 0.16 + i * 0.14, 0.11, 0.035, 'sine', 4000); });
     },
     ice: function () {
-      playSample('plunge', 0.4, 0.34); playSample('plunge', 0.3, 1.36); playSample('plunge', 0.7, 1.4);
-      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 1 : 8.3) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
+      playSample('plunge', 0.4, 0.14); playSample('plunge', 0.3, 1.16); playSample('plunge', 0.7, 1.2);
+      for (var i = 0; i < 14; i++) loud(3.4, slideNote, 4, 300 + (i % 7) * 40, 520 + (i % 7) * 60, (i < 7 ? 0.8 : 5.9) + (i % 7) * 0.055, 0.06, 0.028, 'sine', 3000);
       // Up like a rocket, a bonk with a wooden ring to it, and down on the snow.
-      loud(3.2, slideNote, 4, 340, 980, 1.46, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.84, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.845, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.92, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.3, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.3, 0.25, 0.05);
+      loud(3.2, slideNote, 4, 340, 980, 1.26, 0.36, 0.03, 'sine', 4000); loud(3.6, pluck, 2, 174.61, 1.64, 0.13, 0.22); loud(3.4, pluck, 2, 698.46, 1.645, 0.07, 0.14); loud(3.2, slideNote, 4, 760, 250, 1.72, 0.34, 0.035, 'sine', 3000); loud(3.4, pluck, 2, 110, 2.1, 0.1, 0.2); loud(3, rushNote, 4, 900, 400, 2.1, 0.25, 0.05);
       // The stars going round.
-      for (i = 0; i < 5; i++) loud(3, pluck, 2, [1318.5, 1568, 1760, 1568][i % 4], 2.5 + i * 0.22, 0.022, 0.5);
-      [2.85, 3.05, 3.28, 3.52, 3.75].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
-      for (i = 0; i < 6; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 3.61 + i * 0.085, 0.07, 0.03, 'triangle', 1600);
-      [5.8, 6.07].forEach(function (w, i) { loud(3, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 7.72, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 8.04);
+      for (i = 0; i < 3; i++) loud(3, pluck, 2, [1318.5, 1568, 1760][i], 2.28 + i * 0.22, 0.022, 0.5);
+      [2.5, 2.7, 2.92, 3.14].forEach(function (w, i) { loud(3.2, slideNote, 4, 430 + (i % 2) * 40, 300, w, 0.11, 0.04, 'sawtooth', 1100); });
+      for (i = 0; i < 5; i++) loud(3, slideNote, 4, i % 2 ? 330 : 420, i % 2 ? 420 : 330, 2.96 + i * 0.085, 0.07, 0.03, 'triangle', 1600);
+      [4.25, 4.5].forEach(function (w, i) { loud(3.2, slideNote, 4, 620 * (i ? 1.12 : 1), 520 * (i ? 1.12 : 1), w, 0.13, 0.045, 'triangle', 2400); }); loud(3.2, slideNote, 4, 420, 700, 5.32, 0.22, 0.025, 'sine', 4000); playSample('plunge', 0.8, 5.64);
     }
   };
   function anglerAct() {
     var body = coastBody(), now = performance.now(); if (!body || now < anglerUntil) return;
     var pic = body.getAttribute('data-pic'), boat = body.closest('.boatrock'), far = boat.querySelector('.apFar'), near = boat.querySelector('.apNear');
     if (!ANGLER_SOUNDS[pic] || !far || !near) return;
-    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 8.9 }[pic], pull = null;
+    var LEN = { cap: 5.7, girl: 5.4, gent: 4.6, fox: 8.8, gon: 5, tug: 4, pir: 5, wiz: 7.2, ali: 6.7, ice: 6.25 }[pic], pull = null;
     // The UFO is never in the same hurry twice: when the fish is up, when it is let down, and when it is back in the water.
     // Then the ship runs out of power: fail, when the lamps start to flicker, and back, when they come on again.
     if (pic === 'ali') { var up9 = 1.25 + 2.2 + Math.random() * 0.6; pull = { top: up9, down: up9 + 0.85, fail: up9 + 0.45, wet: up9 + 0.85 + 0.8, back: up9 + 0.85 + 0.8 + 0.5 }; LEN = pull.back + 1.35; }
@@ -5585,14 +5619,16 @@
     var ring = function (t, at, amp, every, fade) { return t < at ? 0 : amp * Math.exp(-(t - at) / fade) * sin(2 * PI * (t - at) / every) * ease((LEN - t) / 0.3); };
     var bump = function (t, a, b, c, d) { return ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c))); };
     // f(t) gives [degrees, across, down, scale x, scale y, opacity]; the part turns around `at`.
+    // early: the igloo's act is played from its second moment on, when the first thing happens.
+    var early = pic === 'ice' ? .2 : 0;
     var play = function (el, at, f, from, len) {
-      if (!el) return; from = from || 0; len = len || LEN; var fr = [], N = Math.ceil(len * 30);
-      for (var i = 0; i <= N; i++) { var p = f(len * i / N, i / N), o = { transform: 'translate(' + (at[0] + (p[1] || 0)).toFixed(2) + 'px,' + (at[1] + (p[2] || 0)).toFixed(2) + 'px) rotate(' + (p[0] || 0).toFixed(2) + 'deg) scale(' + (p[3] === undefined ? 1 : p[3]).toFixed(3) + ',' + (p[4] === undefined ? 1 : p[4]).toFixed(3) + ') translate(' + -at[0] + 'px,' + -at[1] + 'px)' }; if (p[5] !== undefined) o.opacity = +p[5].toFixed(3); fr.push(o); }
+      if (!el) return; var all = !len; from = Math.max(0, (from || 0) - early); len = len || LEN; var fr = [], N = Math.ceil(len * 30);
+      for (var i = 0; i <= N; i++) { var p = f(len * i / N + (all ? early : 0), i / N), o = { transform: 'translate(' + (at[0] + (p[1] || 0)).toFixed(2) + 'px,' + (at[1] + (p[2] || 0)).toFixed(2) + 'px) rotate(' + (p[0] || 0).toFixed(2) + 'deg) scale(' + (p[3] === undefined ? 1 : p[3]).toFixed(3) + ',' + (p[4] === undefined ? 1 : p[4]).toFixed(3) + ') translate(' + -at[0] + 'px,' + -at[1] + 'px)' }; if (p[5] !== undefined) o.opacity = +p[5].toFixed(3); fr.push(o); }
       if (len < LEN && fr[0].opacity !== undefined && !el.closest('.apAll')) el.style.opacity = 0;
       el.animate(fr, { duration: len * 1000, delay: from * 1000 });
     };
-    var show = function (el, f) { if (!el) return; var fr = [], N = Math.ceil(LEN * 30); for (var i = 0; i <= N; i++) fr.push({ opacity: +f(LEN * i / N).toFixed(3) }); el.animate(fr, { duration: LEN * 1000 }); };
-    var O = [0, 0], hands = { cap: [1477, 1312], pir: [1722, 1030], wiz: [1500, 977], ali: [905, 455] }[pic] || [292, 273], NECK = { pir: [1488, 1017], wiz: [1203, 934], ali: [828, 356], cap: [1260, 1267], girl: [200, 208], gent: [180, 212], fox: [238, 250], gon: [150, 184], tug: [165, 240] }[pic];
+    var show = function (el, f) { if (!el) return; var fr = [], N = Math.ceil(LEN * 30); for (var i = 0; i <= N; i++) fr.push({ opacity: +f(LEN * i / N + early).toFixed(3) }); el.animate(fr, { duration: LEN * 1000 }); };
+    var O = [0, 0], hands = { cap: [1477, 1172], pir: [1722, 1030], wiz: [1500, 977], ali: [905, 455] }[pic] || [292, 273], NECK = { pir: [1488, 1017], wiz: [1203, 934], ali: [828, 356], cap: [1260, 1127], girl: [200, 208], gent: [180, 212], fox: [238, 250], gon: [150, 184], tug: [165, 240] }[pic];
     var head = function (f) { play(q('apHd'), NECK, f); }, frame = function (f) { play(q('apAll'), hands, f); }, shut = function (f) { show(q('apShut'), f); };
     var glow = function (a, b, c) { return '<defs><radialGradient id="' + id + 'g"><stop offset="0" stop-color="' + a + '"/><stop offset=".35" stop-color="' + b + '" stop-opacity=".7"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>'; };
     var above = function (html) { return '<clipPath id="' + id + 'w"><path d="M-900-3000H2400V' + sea + 'H-900Z"/></clipPath><g clip-path="url(#' + id + 'w)">' + html + '</g>'; };
@@ -5626,9 +5662,9 @@
       [].slice.call(W.querySelectorAll('.drop')).slice(22).forEach(function (p, i) { p.classList.remove('drop'); var r = E.rng32(i * 41 + 3), dx = (i % 2 ? 1 : -1) * (90 + r() * 150), h = 110 + r() * 90, s = .7 + r() * .6; play(p, O, function (t, u) { return [0, WX - 10 + dx * u, 20 - 4 * h * u * (1 - u) + 420 * u * u, s, s, Math.min(1, u * 8, (1 - u) * 6)]; }, 2.05 + i * .05, 1.1); });
       splash(W, WX, .8, 9, 260, 110); splash(W, WX, 4.85, 9, 260, 110);
       // He turns to look, is delighted, and nods back to her.
-      // First a start: a little jump on his seat, leaning away from her. Then he sees who it is, leans over to her, laughs with his eyes shut, and nods twice.
-      head(function (t) { t = T(t); return [key(t, [[0, 0], [.42, 0], [.6, -9], [.85, -7], [1.15, 10], [1.6, 8], [2.2, 5], [2.95, 7], [3.12, 1], [3.28, 15], [3.46, 3], [3.64, 14], [3.9, 7], [4.4, 6], [5.1, 0]]) + 2.2 * sin(t * 8) * bump(t, 1.8, 2.1, 2.7, 3), 0, key(t, [[0, 0], [.42, 0], [.56, -8], [.72, 2], [.85, 0]]) + 2 * sin(t * 8 + 1) * bump(t, 1.8, 2.1, 2.7, 3)]; });
-      frame(function (t) { t = T(t); return [key(t, [[0, 0], [.42, 0], [.6, -4.5], [.85, -3.5], [1.2, 5], [1.7, 3.5], [2.9, 3.5], [3.12, 1], [3.28, 5.5], [3.46, 2], [3.64, 5], [3.9, 3], [4.9, 0]]), 0, key(t, [[0, 0], [.42, 0], [.55, -15], [.7, 2], [.8, 0]])]; });
+      // First a start: he leans away from her. Then he sees who it is, leans over to her, laughs with his eyes shut, and nods twice. He stays on his barrel: it all comes from the hips, and the rod goes with him.
+      head(function (t) { t = T(t); return [key(t, [[0, 0], [.42, 0], [.6, -9], [.85, -7], [1.15, 9], [1.6, 8], [2.2, 5], [2.95, 7], [3.12, 1], [3.28, 14], [3.46, 3], [3.64, 13], [3.9, 7], [4.4, 6], [5.1, 0]]) + 2.2 * sin(t * 8) * bump(t, 1.8, 2.1, 2.7, 3), 0, 0]; });
+      var hips = q('apUp'); play(hips, hips.getAttribute('data-seat').split(',').map(Number), function (t) { t = T(t); return [key(t, [[0, 0], [.42, 0], [.62, -5], [.9, -4], [1.3, 3.5], [1.7, 2.6], [2.9, 2.6], [3.12, .8], [3.28, 4.2], [3.46, 1.4], [3.64, 3.8], [3.9, 2.2], [4.9, 0]]) + .8 * sin(t * 16) * bump(t, 1.8, 2.1, 2.7, 3)]; });
       shut(function (t) { t = T(t); return bump(t, 1.68, 1.74, 3.3, 3.36); });
     } else if (pic === 'girl') {
       // The big flower takes a breath and opens. Its petals dance once and a half around her, then leave with the wind.
@@ -5882,9 +5918,9 @@
       [].slice.call(G2.querySelectorAll('.mote')).forEach(function (p, i) { var r = E.rng32(i * 29 + 5), a = (r() - .5) * 1.7, ph = r() * 6, s = .8 + r() * .8, len = 1.5 + r() * .7, at = .75 + r() * (DOWN - 1.2); play(p, O, function (t, u) { var y = low - 20 - (gap - 60) * u; return [0, bx + a * half(y) + 10 * sin(t * 4 + ph), y, s * (.7 + .3 * sin(t * 13 + ph)), s * (.7 + .3 * sin(t * 13 + ph)), Math.min(1, u * 6, (1 - u) * 5)]; }, at, len); });
       [].slice.call(G2.querySelectorAll('.boom')).forEach(function (p, i) { var r = E.rng32(i * 17 + 3), a = PI * (i + .5) / 12, v = 190 + r() * 130, s = .8 + r() * .7; play(p, O, function (t, u) { var e = 1 - Math.pow(1 - u, 2.6); return [0, bx + cos(a) * v * 1.5 * e, foot[1] + 20 + sin(a) * v * .7 * e + 90 * u * u, s * (1 - .5 * u), s * (1 - .5 * u), Math.min(1, (1 - u) * 2.5)]; }, BACK + .2, .85); });
       splash(G2, bx, 1.22, 9, 90, 70); splash(G2, bx, WET - .04, 10, 120, 80); splash(G2, bx, WET + .16, 6, 70, 40);
-      // The hologram over his dashboard: the same fish, drawn in light.
+      // The hologram over his dashboard: the same fish, drawn in light, from the moment the beam has got it until the power goes.
       var hb = P(1040, 500), H = add('<defs><linearGradient id="' + id + 'h" x2="0" y2="1"><stop offset="0" stop-color="#7ff5ff" stop-opacity=".34"/><stop offset="1" stop-color="#7ff5ff" stop-opacity=".04"/></linearGradient></defs><g class="holo" opacity="0"><path d="M-10 0L-74-86H74L10 0Z" fill="url(#' + id + 'h)"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="#1a6fd0" opacity=".34"/><rect x="-78" y="-166" width="156" height="92" rx="14" fill="none" stroke="#8ff6ff" stroke-width="5"/><g transform="translate(0 -122)" fill="none" stroke="#d8fdff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 0C-16-24 20-26 44 0C20 24-16 22-30 0L-52-17V17Z" fill="#7ff5ff" fill-opacity=".35"/><circle cx="25" cy="-4" r="3" fill="#d8fdff"/></g><path d="M-62-86H-34M-24-86H20M30-86H58" stroke="#8ff6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>', 'mid');
-      play(H.querySelector('.holo'), O, function (t) { var v = bump(was(t), 3.2, 3.4, 4.7, 4.85); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
+      play(H.querySelector('.holo'), O, function (t) { var v = ease((t - 1.5) / .25) * (t < BACK ? power(t) : 0); return [0, hb[0], hb[1] - 30 - 4 * sin(t * 3), .5 + .5 * v, v < .02 ? .02 : v, v * (.88 + .12 * sin(t * 41))]; });
       // The engine roars while it pulls, and keeps running, only weaker and unsteady, when the power goes. The lantern swings about.
       play(q('apJet'), O, function (t) { var v = on(t), z = 1 - dead(t) * (.3 + .07 * sin(t * 23) + .05 * sin(t * 41)); return [0, 0, 0, z * (1 + v * (.2 + .06 * sin(t * 31)) + .2 * bump(was(t), 5.7, 5.8, 6.1, 6.4)), z * (1 + v * (.1 + .05 * sin(t * 27)) + .12 * bump(was(t), 5.7, 5.8, 6.1, 6.4))]; });
       // Without power the beam and the cabin go dark and the ship sinks a little, crooked; the lamps in the nose and the main engine hold it up until it has recovered.
@@ -5902,14 +5938,14 @@
       LG.querySelectorAll('.lite').forEach(function (l, i) { show(l, function (t) { var first = bump(t, .05 + i * .045, .1 + i * .045, .16 + i * .045, .42 + i * .045), run = on(t) * Math.pow(Math.max(0, sin(t * 5.2 - i * .55)), 4) * .95, end = t > BACK + .1 ? Math.pow(Math.max(0, sin((t - BACK - .1) * 14 - i * .6)), 2) * bump(t, BACK + .12, BACK + .22, BACK + .75, BACK + 1.05) : 0; return Math.min(1, first + run + end); }); });
       [[540, 372, .5], [1108, 520, 1.7], [372, 356, 2.9], [742, 170, BACK + .4]].forEach(function (g, i) { var p = P(g[0], g[1]), e = LG.querySelectorAll('.glint')[i]; play(e, O, function (t, u) { var v = sin(PI * u); return [0, p[0], p[1], 1.7 * v + .01, 1.7 * v + .01, v]; }, g[2], .7); });
       head(function (t) { return [key(was(t), [[0, 0], [.4, 6], [1, 11], [2.4, 7], [2.95, 12], [3.4, 11], [3.7, -5], [4.3, -3], [4.7, 11], [5.4, 11], [6, 0]]) + 7 * dead(t) + 3 * sin(t * 18) * bump(was(t), 5.6, 5.7, 6.1, 6.3)]; });
-      [boat.querySelector('.apBack'), far, boat.querySelector('.lean'), near, H, LG, DK].forEach(sink);
+      [boat.querySelector('.apBack'), far, boat.querySelector('.leanwrap'), near, H, LG, DK].forEach(sink);
       frame(function (t) { return [key(was(t), [[0, 0], [.6, 2], [2.9, 2.5], [3.7, 0], [4.7, 2.5], [6, 0]]) + .03 * sim('x', t), 0, 16 * sim('j', t)]; }); // the ship feels every jerk
       shut(function (t) { return bump(t, 1.5, 1.55, 1.6, 1.66) + bump(t, TOP - .8, TOP - .75, TOP - .7, TOP - .64) + bump(t, FAIL + .34, FAIL + .38, FAIL + .42, FAIL + .48) + bump(t, WET + .2, WET + .24, WET + .28, WET + .33) + bump(was(t), 5.55, 5.61, 6.2, 6.27); });
     } else if (pic === 'ice') {
       // A fish leaps out of the hole, right past the hooks, and the explorer penguin shoots up after it: too high. He bumps his head on the arch of
       // the igloo, comes down on the snow and sits there, dazed, with stars around his head. He shakes it off and gets his breath back, sees one child, then the
-      // other, waits a moment, and only then waves, a little shyly. He puts his wing down, has a last look, and hops back in.
-      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .85, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 3.6, LOOK1 = 4.6, LOOK2 = 5.12, WAVE = 5.7, DONE = 6.9, GO = 7.55, IN = 8.12, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
+      // other, and waves, a little shyly. Then he hops back in.
+      var hole = P(1204, 1424), hx = hole[0], hy = hole[1], SZ = .85, UP = 1.42, HIT = 1.84, LAND = 2.3, WAKE = 3.15, LOOK1 = 3.65, LOOK2 = 4, WAVE = 4.35, DONE = 5.15, GO = 5.35, IN = 5.92, arch = P(1250, 560)[1], hitY = arch + 226 * SZ, restY = P(0, 1262)[1] - 226 * SZ,
         // Up a little to the right, where the arch comes out, and back down on the snow between the two rods.
         slide = function (t) { return key(t, [[0, 0], [UP, 0], [HIT, 34], [LAND, -20], [GO + .2, -20], [IN, 0]]); };
       var STAR5 = '<g transform="translate(-50 -52)">' + actPic('peng', 'star') + '</g>';
@@ -5918,9 +5954,9 @@
       var K = add(inHole(1, 330, 60, hy, '<g class="leap1">' + fishArt('fish-char', 250) + '</g>') + '<g class="pow" opacity="0"><path d="M0-86L16-34L62-58L38-14L92 0L38 14L62 58L16 34L0 86L-16 34L-62 58L-38 14L-92 0L-38-14L-62-58L-16-34Z" fill="#fff" stroke="#ffd34d" stroke-width="9" stroke-linejoin="round"/></g>' + many(46, function () { return DROP; }) + many(4, function () { return RING; }) + many(34, function (i) { return '<circle class="flake" r="' + (9 + i % 3 * 3) + '" fill="#fff" stroke="#c3d2ff" stroke-width="2" opacity="0"/>'; }) + many(14, function () { return '<circle class="bubb" r="13" fill="#dff4ff" stroke="#7db9ee" stroke-width="3" opacity="0"/>'; }) + many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }), 'front');
       // He is in front of the children and their rods, with nothing across him; only the splashes and the snow (K) come before him.
       var J = add(inHole(2, 270, 64, P(0, 1424)[1], many(4, function () { return '<g class="ostar" opacity="0">' + STAR5 + '</g>'; }) + '<g class="peng" opacity="0"><g transform="scale(' + SZ + ') translate(-250 -282)">' + explorer() + '</g></g>'), 'front');
-      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 27) * bump(t, WAKE, WAKE + .08, WAKE + .3, WAKE + .5); }, fun = function (t) { return bump(t, 2.75, 2.95, 3.9, 4.2); };
+      var one = function (c) { return J.querySelector('.' + c) || K.querySelector('.' + c); }, all = function (c, f) { J.querySelectorAll('.' + c).forEach(f); }, dazed = function (t) { return bump(t, LAND + .1, LAND + .35, WAKE - .1, WAKE + .1); }, shake = function (t) { return sin((t - WAKE) * 27) * bump(t, WAKE, WAKE + .08, WAKE + .3, WAKE + .5); }, fun = function (t) { return bump(t, 2.6, 2.8, 3.5, 3.8); };
       // Which way he looks: to the girl on his right, then to the boy on his left, and ahead again.
-      var gaze = function (t) { return key(t, [[0, 0], [LOOK1, 0], [LOOK1 + .22, -1], [LOOK2, -1], [LOOK2 + .28, 1], [WAVE - .1, 1], [WAVE + .14, .15], [DONE + .1, .1], [DONE + .35, -.4], [GO - .05, 0]]); }, breathe = function (t) { return sin((t - WAKE) * 3.1) * bump(t, WAKE + .7, WAKE + 1, GO - .3, GO - .05); };
+      var gaze = function (t) { return key(t, [[0, 0], [LOOK1, 0], [LOOK1 + .22, -1], [LOOK2, -1], [LOOK2 + .28, 1], [WAVE - .05, 1], [WAVE + .14, .15], [DONE, .1], [GO, 0]]); }, breathe = function (t) { return sin((t - WAKE) * 3.1) * bump(t, WAKE + .7, WAKE + 1, GO - .3, GO - .05); };
       // Where he is: [turn, across, down, wide, tall].
       var at2 = function (t) {
         var y, rot = 0, sx = 1, sy = 1, u, c = bump(t, LAND - .02, LAND + .05, LAND + .1, LAND + .34), g = bump(t, GO - .02, GO + .12, GO + .16, GO + .26);
@@ -5939,7 +5975,7 @@
       // He looks about with his eyes; the head only goes along a little, and it never leaves the collar. It nods with the weight of a landing.
       play(one('phead'), [252, 262], function (t) { return [3 * sin((t - LAND) * 3.1 - .6) * dazed(t) + 3.5 * shake(t) + key(t, [[0, 0], [WAVE - .05, 0], [WAVE + .35, 3.5], [DONE, 3], [DONE + .4, 0]]) + 1.8 * gaze(t), 1.5 * gaze(t), 7 * bump(t, HIT - .01, HIT + .04, HIT + .08, HIT + .26) + 5 * bump(t, LAND, LAND + .06, LAND + .1, LAND + .3)]; });
       play(one('peyes'), O, function (t) { return [0, 8.5 * gaze(t), 1.5 * Math.abs(gaze(t))]; });
-      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE + .1 && t < DONE + .1 ? 1 : 0; }, blink = function (t) { return [WAKE + .62, WAKE + .84, LOOK2 + .1, DONE + .42].reduce(function (m, a) { return Math.max(m, bump(t, a, a + .04, a + .09, a + .14)); }, 0); };
+      var ouch = function (t) { return t > HIT - .01 && t < LAND + .14 ? 1 : 0; }, spin = function (t) { return t >= LAND + .14 && t < WAKE + .06 ? 1 : 0; }, squeeze = function (t) { return t >= WAKE + .06 && t < WAKE + .46 ? 1 : 0; }, shy = function (t) { return t > WAVE + .1 && t < DONE + .1 ? 1 : 0; }, blink = function (t) { return [WAKE + .58, LOOK2 + .1].reduce(function (m, a) { return Math.max(m, bump(t, a, a + .04, a + .09, a + .14)); }, 0); };
       show(one('pouch'), function (t) { return ouch(t) || squeeze(t); }); show(one('pswirl'), spin); show(one('pshut'), function (t) { return Math.max(shy(t), blink(t)); }); all('pturn', function (e, i) { play(e, O, function (t) { return [(i ? -1 : 1) * t * 300]; }); });
       // Four stars go round his head, behind it and in front of it; when he shakes it, they fly off.
       [].slice.call(J.querySelectorAll('.ostar')).concat([].slice.call(K.querySelectorAll('.ostar'))).forEach(function (e, i) { var front = i > 3, n = i % 4; play(e, O, function (t) { var a = t * 4.2 + n * PI / 2, q2 = at2(t), off = ease((t - WAKE - .08) / .42), v = bump(t, LAND + .1, LAND + .4, 20, 21) * (1 - off), s = .74 + .16 * sin(a); return [24 * sin(t * 3 + n), hx + slide(t) + (150 + 170 * off) * SZ * cos(a) * 1.18 + q2[0] * 3, q2[2] - 192 * SZ + 34 * SZ * sin(a) - 70 * off, Math.max(.01, s * (1 - .5 * off)), Math.max(.01, s * (1 - .5 * off)), v > .01 && front === sin(a) >= 0 ? Math.min(1, v * 1.4) : 0]; }); });
@@ -5950,20 +5986,20 @@
       K.querySelectorAll('.bubb').forEach(function (p, i) { var b = i % 7, x = hx + (((b * 37) % 100) / 100 - .5) * 330; play(p, O, function (t, u) { var v = .3 + u * (.7 + (b % 3) * .25); return [0, x, hy + 10 - 16 * u, v, v, u < .85 ? .9 : 0]; }, (i < 7 ? 1 : IN + .18) + b * .055, .3); });
       splash(K, hx - 180, .4, 8, 130, 100, hy); splash(K, hx + 4, UP + .05, 18, 340, 260, hy); splash(K, hx + 185, 1.42, 6, 110, 80, hy); splash(K, hx, IN - .04, 14, 330, 220, hy);
       // Snow comes down from the arch where he hit it, puffs up where he lands, and flies off the children's hoods when they laugh.
-      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + 60 + (r() - .5) * 260, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 90 : -120), restY + 226 * SZ] : P(k ? 1665 : 705, 735), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 2.8 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
+      K.querySelectorAll('.flake').forEach(function (p, i) { var r = E.rng32(i * 13 + 5), k = i % 2, kind = i < 14 ? 0 : i < 24 ? 1 : 2, b = kind === 0 ? [hx + 60 + (r() - .5) * 260, arch + 6 + r() * 20] : kind === 1 ? [hx + (k ? 90 : -120), restY + 226 * SZ] : P(k ? 1665 : 705, 735), w = kind === 0 ? (r() - .5) * 90 : kind === 1 ? (k ? 1 : -1) * (40 + r() * 110) : (r() - .5) * 230, h = kind === 0 ? 14 + r() * 26 : 24 + r() * 40, fall = kind === 0 ? restY + 180 * SZ - b[1] : kind === 1 ? 10 : 190; play(p, O, function (t, u) { return [0, b[0] + w * u, b[1] - 4 * h * u * (1 - u) + fall * u * u, .6 + (i % 3) * .25, .6 + (i % 3) * .25, Math.min(1, u * 9, (1 - u) * 5)]; }, kind === 0 ? HIT + r() * .14 : kind === 1 ? LAND : 2.65 + (i % 6) * .06, kind === 0 ? .7 + r() * .25 : kind === 1 ? .5 : .95); });
       // The seal watches all of it, and has to laugh.
-      play(q('apSealh'), [1978, 1290], function (t) { var a = key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [3.9, 4], [WAVE - .1, 5], [WAVE + .3, 9], [GO, 6], [GO + .25, 11], [IN, -5], [IN + .6, 0]]); return [.35 * a + 2 * sin(t * 15) * fun(t), .5 * a, -.95 * a]; });
-      play(q('apSeal'), [2044, 1421], function (t) { var h = Math.abs(sin((t - 2.75) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
-      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.7, 2.9, 3.8, 4.1) + bump(t, WAVE, WAVE + .2, DONE, DONE + .3))]; });
-      show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 2.78, 2.86, 3.9, 4); });
+      play(q('apSealh'), [1978, 1290], function (t) { var a = key(t, [[0, 0], [.3, 0], [.75, 12], [1.2, 5], [1.45, 0], [1.84, 17], [2.02, 19], [2.35, 2], [2.9, 6], [3.7, 4], [WAVE - .1, 5], [WAVE + .3, 9], [GO, 6], [GO + .25, 11], [IN, -5], [IN + .6, 0]]); return [.35 * a + 2 * sin(t * 15) * fun(t), .5 * a, -.95 * a]; });
+      play(q('apSeal'), [2044, 1421], function (t) { var h = Math.abs(sin((t - 2.6) * 7.5)) * fun(t); return [0, 0, -13 * h, 1 - .02 * h, 1 + .04 * h]; });
+      play(q('apTail'), [2236, 1368], function (t) { return [16 * sin(t * 13) * (bump(t, .6, .8, 1.3, 1.6) + bump(t, 2.6, 2.8, 3.5, 3.8) + bump(t, WAVE, WAVE + .2, DONE, DONE + .3))]; });
+      show(q('apSeall'), function (t) { return bump(t, HIT, HIT + .05, HIT + .3, HIT + .4) + bump(t, 2.63, 2.71, 3.5, 3.6); });
       [1, 2].forEach(function (n) {
-        var s = n === 1 ? 1 : -1, nk = n === 1 ? [749, 1008] : [1620, 1030], bt = n === 1 ? [691, 1306] : [1665, 1297], hop = function (t) { return Math.abs(sin((t - 2.75 + n * .06) * 7.5)) * fun(t); };
+        var s = n === 1 ? 1 : -1, nk = n === 1 ? [749, 1008] : [1620, 1030], bt = n === 1 ? [691, 1306] : [1665, 1297], hop = function (t) { return Math.abs(sin((t - 2.6 + n * .06) * 7.5)) * fun(t); };
         // Up after the fish, up after the penguin, a wince when he hits the arch, and then straight at him: is he all right? He is, so they may laugh.
         var look2 = [[0, 0], [.25, 0], [.7, -12], [1.1, -6], [1.42, 7], [1.7, -15], [1.95, -17], [2.35, 3], [2.8, 6], [4, 5], [WAVE, 2], [GO, 2], [GO + .2, -5], [IN, 8], [IN + .7, 0]];
         play(q('apHd' + n), nk, function (t) { return [s * key(t - n * .04, look2) + 3.5 * sin(t * 15 + n) * fun(t), 0, -7 * hop(t)]; });
         play(q('apKid' + n), bt, function (t) { return [s * key(t, [[0, 0], [.35, 0], [.75, -2.5], [1.4, .5], [1.8, -4], [2.2, -3], [2.6, 1.5], [4, 1.5], [GO + .05, 0], [GO + .25, -2], [IN + .2, 1], [IN + .7, 0]]), 0, 0, 1 - .02 * hop(t), 1 + .04 * hop(t) - .03 * bump(t, HIT, HIT + .07, HIT + .2, HIT + .4)]; });
-        show(q('apJoy' + n), function (t) { return bump(t, 2.72 + n * .06, 2.8 + n * .06, 4, 4.1) + bump(t, WAVE + .25 + n * .05, WAVE + .32 + n * .05, DONE + .1, DONE + .18); });
-        show(q('apShut' + n), function (t) { return bump(t, HIT - .01, HIT + .03, HIT + .34, HIT + .42) + bump(t, 2.5 + n * .05, 2.54 + n * .05, 2.6 + n * .05, 2.66 + n * .05); });
+        show(q('apJoy' + n), function (t) { return bump(t, 2.57 + n * .06, 2.65 + n * .06, 3.6, 3.7) + bump(t, WAVE + .25 + n * .05, WAVE + .32 + n * .05, DONE + .1, DONE + .18); });
+        show(q('apShut' + n), function (t) { return bump(t, HIT - .01, HIT + .03, HIT + .34, HIT + .42); });
       });
     } else {
       // The dog has something to say, and the boatman finds it very funny.
@@ -5987,7 +6023,7 @@
     setTimeout(function () { made.forEach(function (g) { g.remove(); }); bubbles.forEach(function (b) { b.style.visibility = ''; }); }, LEN * 1000 + 40);
   }
   function flagPlay(i) {
-    if (i >= 100) { (i === 106 ? huntFound : i === 105 ? anglerAct : i === 100 ? guardWake : i === 101 ? sniperShot : i === 102 ? slingPlay : i === 103 ? wheelPlay : vanePlay)(); return; }
+    if (i >= 100) { (i === 106 ? huntFound : i === 107 ? ridePlay : i === 105 ? anglerAct : i === 100 ? guardWake : i === 101 ? sniperShot : i === 102 ? slingPlay : i === 103 ? wheelPlay : vanePlay)(); return; }
     var el = pitchFlags()[i], now = performance.now(); if (!el || now < flagBusy) return;
     flagBusy = now + (reduced ? 700 : 1500);
     var side = i ? 1 : -1, layer = flagLayer();
@@ -6153,11 +6189,12 @@
   }
   /* Fish leaping out of the sea at night, in several spots. Each fish has its own place in a 16-second cycle, so one
      or two jump at a time. A ring spreads where it leaves the water and where it dives back in. */
-  function coastFish() {
-    var spots = [[110, 556, 1, 0], [250, 520, -1, 2.6], [232, 606, 1, 5.0], [660, 548, -1, 5.3], [858, 528, 1, 8.1], [905, 642, -1, 10.6], [190, 690, 1, 12.9], [770, 600, 1, 13.2]];
+  function coastFish(V) {
+// [across, down, which way, when]. They keep clear of whoever is out fishing: on a wide screen to the left of them and on the open water to the right, on a phone below them.
+    var spots = V.w > 700 ? [[24, 572, 1, 0], [470, 562, 1, 2.6], [40, 668, 1, 5.0], [640, 592, -1, 5.3], [846, 596, 1, 8.1], [905, 660, -1, 10.6], [505, 700, 1, 12.9], [740, 636, 1, 13.2]].map(function (f) { f[0] += V.x; return f; }) : [[375, 712, 1, 0], [600, 740, -1, 3.4], [430, 770, 1, 7.1], [630, 704, -1, 10.6], [520, 758, 1, 13.2]];
     var fish = 'M-11 0 Q-4 -6 7 -3.2 Q11 -2 12 0 Q11 2 7 3.2 Q-4 6 -11 0 Z M-10 0 L-17 -5 L-15.5 0 L-17 5 Z M-1 -4.4 L3 -8 L5 -3.8 Z';
     return spots.map(function (f) {
-      var x = f[0], y = f[1], dir = f[2], k = (0.55 + (y - 490) / 300).toFixed(2), d = f[3], span = 56 * k;
+      var x = Math.round(f[0]), y = f[1], dir = f[2], k = (0.55 + (y - 531) / 260).toFixed(2), d = f[3], span = 56 * k;
       var ring = function (rx, dl) { return '<ellipse class="fring" style="animation-delay:' + dl.toFixed(2) + 's" cx="' + rx.toFixed(1) + '" cy="' + y + '" rx="' + (14 * k).toFixed(1) + '" ry="' + (4 * k).toFixed(1) + '" fill="none" stroke="#c4d0ff" stroke-width="1.6"/>'; };
       return ring(x, -d) + ring(x + dir * span, -d + 1.12) +
         '<g class="fishj' + (dir < 0 ? ' l' : '') + '" style="animation-delay:' + (-d).toFixed(2) + 's;--k:' + k + '"><path transform="translate(' + x + ' ' + y + ') scale(' + (dir * k) + ' ' + k + ')" d="' + fish + '" fill="#05081c"/></g>';
@@ -6169,55 +6206,55 @@
     return svgWrap('<defs>' + gradient('pitS', [[0, '#3aa6ff'], [1, '#c4ecff']]) + gradient('pitG', [[0, '#9ad94a'], [1, '#6fbf3a']]) + '</defs><rect width="1000" height="440" fill="url(#pitS)"/>' + cloud(180, 120, 1.2) + cloud(721, 90, 1) +
       '<path d="M0 420Q250 330 520 410T1000 380V460H0Z" fill="#7cc98a"/><rect y="420" width="1000" height="380" fill="url(#pitG)"/>' + mown + '<ellipse cx="500" cy="540" rx="190" ry="40" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>');
   }
-  function coastScene() {
+  /* The Coast at night is a painting (tools/art/coast.py), 1672 by 941, with everything that moves lifted out of it: the stars [x, y, size, how bright], the clouds,
+     the beam, the light on the water and the lines of the swell. All places here are its own pixels. */
+  var COAST_STARS = [[1461.5,21.3,1.13,1.0],[537.8,30.7,3.11,1.0],[618.8,38.0,1.37,1.0],[1038.8,39.2,3.6,1.0],[147.9,47.8,1.34,1.0],[1576.2,49.6,1.87,1.0],[969.7,53.4,1.5,1.0],[60.6,62.3,3.94,1.0],[1205.0,68.0,2.75,1.0],[1124.6,67.8,0.7,0.56],[328.0,71.5,4.01,1.0],[1047.4,85.0,0.8,1.0],[462.8,90.4,1.21,1.0],[1392.1,92.1,3.4,1.0],[576.9,111.2,3.66,1.0],[197.5,119.7,1.72,1.0],[1107.7,125.2,2.67,1.0],[651.0,139.5,1.97,1.0],[1005.4,139.1,1.87,1.0],[1310.1,146.0,3.46,1.0],[103.1,157.3,3.4,1.0],[518.6,156.5,0.7,0.79],[322.5,167.9,1.41,1.0],[1556.8,167.8,0.7,0.06],[1547.2,168.8,0.7,0.05],[1458.4,181.8,0.7,0.05],[1162.6,185.9,3.48,1.0],[1426.2,199.0,0.7,0.05],[478.4,211.4,4.01,1.0],[627.3,216.7,1.99,1.0],[1440.0,215.5,0.7,0.06],[1068.2,230.9,1.38,1.0],[1283.5,237.6,1.54,1.0],[237.6,238.2,0.7,0.07],[531.9,255.4,2.0,1.0],[964.1,280.8,0.92,1.0],[1495.7,285.0,2.85,1.0],[672.0,286.3,1.28,1.0],[1089.2,294.9,0.7,0.05],[354.1,299.0,0.7,0.09],[345.3,299.8,0.7,0.08],[329.4,301.0,0.7,0.07],[314.6,301.7,0.7,0.07],[323.7,301.5,0.7,0.06],[304.7,302.4,0.7,0.06],[1600.2,314.9,2.59,1.0],[1120.2,314.0,0.7,0.06],[774.0,321.5,1.87,1.0],[925.7,332.9,2.38,1.0],[1218.7,340.1,0.7,0.06],[1208.7,341.0,0.7,0.05],[1038.8,342.0,0.7,0.06],[1044.9,342.4,0.7,0.06],[1070.2,343.5,0.7,0.06],[187.2,356.5,1.69,1.0],[452.5,375.6,1.2,0.27],[1543.3,393.3,1.52,1.0],[669.2,401.5,0.7,0.07],[673.7,401.0,0.7,0.06],[657.0,402.5,0.7,0.06],[662.8,402.0,0.7,0.08],[80.5,409.4,3.05,1.0],[260.0,415.1,3.09,1.0],[394.3,416.3,1.56,1.0],[745.5,468.7,1.84,1.0],[155.6,474.5,1.64,1.0],[40.6,489.9,1.88,1.0],[1219.8,493.8,1.14,1.0],[348.2,503.4,2.57,1.0],[1079.2,511.3,1.63,1.0],[195.6,527.4,2.12,1.0],[1004.2,563.0,1.84,1.0],[1230.5,616.2,0.7,0.06]];
+  var COAST_PIECES = ['sea', 'cloud-1', 'cloud-2', 'cloud-3', 'beam', 'trail', 'lamp', 'swell'], coastPics = 0;
+  function coastReady() { return coastPics === 2; }
+  function coastLoad(done) { var left = COAST_PIECES.length, end = function () { if (coastPics === 2) return; coastPics = 2; if (done) done(); }; coastPics = 1; COAST_PIECES.forEach(function (n) { var p = new Image(); p.onload = p.onerror = function () { if (!--left) end(); }; p.src = 'bg/coast-' + n + '.webp'; }); setTimeout(end, 6000); }
+  /* What the screen shows of it. Whoever is out fishing stays at (470, 616) in the scene's own units, with the horizon behind them at 531; the painting is laid under them so that it
+     fills the screen, on a wide one whole, with them on the open water to the left, on a phone with the moon over them. S: units for one of its pixels. */
+  function coastView(view) {
+    var HY = 531, a = (window.innerWidth || 1000) / Math.max(1, window.innerHeight || 800), w, h, S, x, y, see, from;
+    if (view) { x = view[0]; y = view[1]; w = view[2]; h = view[3]; S = Math.max(w / 1672, (HY - y) / 620.7, (y + h - HY) / 320.3); return { x: x, y: y, w: w, h: h, S: S, X: Math.max(x + w - 1672 * S, Math.min(x, 208)), Y: HY - 620.7 * S }; }
+    if (a > 1.25) { w = 1000; h = 1000 / a; } else { h = 800; w = 800 * a; }
+    S = Math.max(w / 1672, h / 941); see = w / S; x = 470 - Math.min(262, 0.42 * w); y = HY - 620.7 * S + 0.72 * (941 * S - h);
+    from = Math.max(0, Math.min(1672 - see, see >= 1100 ? 1584 - see : 835 - 0.77 * see));
+    return { x: x, y: y, w: w, h: h, S: S, X: x - from * S, Y: HY - 620.7 * S };
+  }
+  function coastScene(view) {
     var who = ANGLERS[skinOf('coast')], tackle = anglerTackle(who, skinOf('coast')), mv = who.move, hand = who.hand || [10, -30], box = who.box || [400, 430];
     // Everyone moves in their own way: small boats rock more and quicker, the heavy ones slowly, and each leans from their own seat.
     var pace = '--fc:' + mv.t + 's;--rock:' + mv.rock + 'deg;--bob:' + mv.bob + 'px;--lean:' + -mv.lean + 'deg';
-    var stars = '', r = E.rng32(1234);
-    for (var i = 0; i < 70; i++) {
-      var sx = Math.round(r() * 1000), sy = Math.round(r() * 430), sr = (0.8 + r() * 1.8).toFixed(1);
-      stars += '<circle class="twinkle' + ['', ' b', ' c'][i % 3] + '" cx="' + sx + '" cy="' + sy + '" r="' + sr + '" fill="#fff"/>';
-    }
-    var trail = '';
-    for (var k = 0; k < 9; k++) {
-      var ty = 492 + k * 26, tw = 20 + k * 9;
-      trail += '<rect class="wave' + (k % 2 ? ' b' : '') + '" x="' + (612 - tw / 2) + '" y="' + ty + '" width="' + tw + '" height="4" rx="2" fill="#fff4d6" opacity="' + (0.55 - k * 0.045).toFixed(2) + '"/>';
-    }
-    var swells = '';
-    [[530, 0.16], [575, 0.12], [640, 0.1], [700, 0.08]].forEach(function (w, i) {
-      swells += '<path class="wave' + (i % 2 ? ' b' : '') + '" d="M-40 ' + w[0] + ' Q 120 ' + (w[0] - 8) + ' 260 ' + w[0] + ' T 560 ' + w[0] + ' T 860 ' + w[0] + ' T 1160 ' + w[0] + '" fill="none" stroke="#b8c6ff" stroke-width="2" opacity="' + w[1] + '"/>';
-    });
-    return svgWrap('<defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1130"/><stop offset="1" stop-color="#2b3770"/></linearGradient>' +
-      '<linearGradient id="cSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a5e"/><stop offset="1" stop-color="#0a1230"/></linearGradient>' +
-      '<radialGradient id="cGlow"><stop offset="0" stop-color="#fff4c8" stop-opacity=".38"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="cLamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="cBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff1c2" stop-opacity="0"/></linearGradient>' + tackle.css + '</defs>' +
-      '<rect width="1000" height="490" fill="url(#cSky)"/>' + stars +
-      '<circle cx="612" cy="170" r="150" fill="url(#cGlow)"/><circle cx="612" cy="170" r="46" fill="#fbf6e4"/><circle cx="596" cy="158" r="9" fill="#e3e1d6" opacity=".7"/><circle cx="628" cy="186" r="6" fill="#e3e1d6" opacity=".6"/>' +
-      '<rect y="486" width="1000" height="314" fill="url(#cSea)"/>' + trail + swells +
-      // The headland on the right, with the lighthouse and its beam sweeping out to sea.
-      '<path d="M690 492 C730 452 790 440 840 446 C900 452 960 470 1040 476 L1040 520 L690 520 Z" fill="#141b3c"/>' +
-      // The beam starts at the lamp and sweeps slowly over the sea. The clear circle centres its layer on the lamp,
-      // so the layer turns around the lamp itself.
-      '<g class="sweep"><circle cx="760" cy="361" r="470" fill="#000" opacity="0"/><path d="M760 361 L300 397 A470 470 0 0 1 306 475 Z" fill="url(#cBeam)"/></g>' +
-      '<g transform="translate(760 446)">' + lighthouseArt() + '</g><circle class="glowpulse" cx="760" cy="361" r="54" fill="url(#cLamp)"/>' +
-      // A small rise of the headland in front, so the lighthouse's stone base sits firmly in the ground.
-      '<path d="M712 470 C730 456 744 452 760 452 C776 452 792 455 812 466 L812 480 L712 480 Z" fill="#141b3c"/>' +
+    var V = coastView(view), S = V.S, f = function (v) { return Math.round(v * 10) / 10; }, X = function (x) { return f(V.X + x * S); }, Y = function (y) { return f(V.Y + y * S); };
+    var pic = function (n, b, more) { return '<image href="bg/coast-' + n + '.webp" x="' + X(b[0]) + '" y="' + Y(b[1]) + '" width="' + f(b[2] * S) + '" height="' + f(b[3] * S) + '" preserveAspectRatio="none"' + (more || '') + '/>'; };
+    // One strip of a picture, between two heights.
+    var strip = function (n, b, y0, y1) { return '<svg x="' + X(b[0]) + '" y="' + (V.Y + y0 * S).toFixed(2) + '" width="' + f(b[2] * S) + '" height="' + ((y1 - y0) * S).toFixed(2) + '" viewBox="0 ' + (y0 - b[1]) + ' ' + b[2] + ' ' + (y1 - y0) + '" preserveAspectRatio="none"><image href="bg/coast-' + n + '.webp" width="' + b[2] + '" height="' + b[3] + '" preserveAspectRatio="none"/></svg>'; };
+    var strips = function (n, b, at, more) { return at.slice(1).map(function (y, i) { return '<g class="wave' + (i % 2 ? ' b' : '') + '" style="animation-name:wavelet;animation-duration:' + (2.6 + (i * 5 % 7) * 0.22).toFixed(2) + 's">' + strip(n, b, at[i], y) + '</g>'; }).join(''); };
+    var stars = COAST_STARS.map(function (q, i) { return '<circle class="twinkle' + ['', ' b', ' c'][i % 3] + '" cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="' + (q[2] * S).toFixed(2) + '" fill="#fff" fill-opacity="' + q[3] + '"/>'; }).join('');
+    var C1 = [13, 179, 377, 130], clouds = [['cloud-1', C1], ['cloud-2', [421, 313, 276, 96]], ['cloud-3', [1013, 257, 239, 90]], ['cloud-1', [1374, 101, 335, 115.5]]].map(function (c, i) { return pic(c[0], c[1], ' class="pdrift" style="--a:' + (-18 - i * 5) + ';--b:' + (24 + i * 5) + ';animation-duration:' + (70 + i * 17) + 's;animation-delay:' + (-31 - i * 23) + 's"'); }).join('');
+    var lx = X(1376), ly = Y(400), TR = [700, 621, 270, 320], LR = [1310, 676, 135, 265], SW = [-26, 645, 1724, 296];
+    return '<svg viewBox="' + [V.x, V.y, V.w, V.h].map(f).join(' ') + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#021042"/><stop offset=".66" stop-color="#113597"/><stop offset=".661" stop-color="#021a66"/><stop offset="1" stop-color="#020f4c"/></linearGradient>' +
+      '<radialGradient id="cLamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>' + tackle.css + '</defs>' +
+      '<rect x="' + X(0) + '" y="' + Y(0) + '" width="' + f(1672 * S) + '" height="' + f(941 * S) + '" fill="url(#cSky)"/>' + pic('sea', [0, 0, 1672, 941]) + stars + clouds +
+      // The beam sweeps slowly over the sea, around the lamp: the clear circle centres its layer there.
+      '<g class="sweep" style="animation-name:sweepsea"><circle cx="' + lx + '" cy="' + ly + '" r="' + f(1180 * S) + '" fill="#000" opacity="0"/>' + pic('beam', [200, 370, 1152, 242]) + '</g>' +
+      '<circle class="glowpulse" cx="' + lx + '" cy="' + ly + '" r="' + f(66 * S) + '" fill="url(#cLamp)"/>' +
+      // The lines of the swell, the light of the lamp and the moon's on the water, each in strips that go to and fro.
+      strips('swell', SW, [645, 682, 730, 783, 838, 898, 941]) + strips('lamp', LR, [676, 702, 722.5, 743.5, 762.5, 785, 800, 819.5, 842.5, 873, 941]) + strips('trail', TR, [621, 654, 681, 701.5, 728.5, 763, 782.5, 813.5, 834.5, 858.5, 889.5, 941]) +
       // The fisherman in his boat, gently rocking.
       // The water stays level; only the boat rocks, around the middle of its own waterline (the clear box centres it there).
       '<g transform="translate(470 616)">' + who.water + '</g>' +
       '<g class="boatrock ang-' + skinOf('coast') + '" style="' + pace + '"><g transform="translate(470 616)"><rect x="' + (who.wl[0] - box[0] / 2) + '" y="' + (who.wl[1] - box[1] * .5302) + '" width="' + box[0] + '" height="' + box[1] + '" fill="none"/>' + who.far +
       // The fisherman leans back a little when he strikes.
       // Rod, line and float turn together around his hands, and lean with him; the clear square centres them on the hands.
-      '<g class="lean"><rect x="' + (who.seat[0] - 170) + '" y="' + (who.seat[1] - 190) + '" width="340" height="380" fill="none"/><g transform="translate(' + hand[0] + ' ' + hand[1] + ')"><g class="rodbend"><rect x="-112" y="-112" width="224" height="224" fill="none"/>' +
-      '<g transform="translate(' + -hand[0] + ' ' + -hand[1] + ')">' + who.rod + '</g>' + tackle.charms + '</g></g>' + who.body +
+      (who.legs || '') + '<g class="leanwrap"><g class="lean"><rect x="' + (who.seat[0] - 170) + '" y="' + (who.seat[1] - 190) + '" width="340" height="380" fill="none"/><g class="apUp" data-seat="' + who.seat + '"><g transform="translate(' + hand[0] + ' ' + hand[1] + ')"><g class="rodbend"><rect x="-112" y="-112" width="224" height="224" fill="none"/>' +
+      '<g transform="translate(' + -hand[0] + ' ' + -hand[1] + ')">' + who.rod + '</g>' + (who.kids ? '' : mark('tip', who.tip[0], who.tip[1])) + tackle.charms + '</g></g>' + who.body +
       // He thinks he has a bite... and then, nothing.
       '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble bang"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M0 -7 V2" stroke="#c0394b" stroke-width="3.4" stroke-linecap="round"/><circle cy="6" r="1.9" fill="#c0394b"/></g></g>' +
-      '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble huh"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g></g></g>' + who.near +
+      '<g transform="translate(' + who.say[0] + ' ' + who.say[1] + ')"><g class="bubble huh"><path d="M-11 -12 H11 Q15 -12 15 -8 V6 Q15 10 11 10 H2 L-3 16 L-3 10 H-11 Q-15 10 -15 6 V-8 Q-15 -12 -11 -12 Z" fill="#fffaf0"/><path d="M-3.6 -4.6 Q-3.6 -8.6 0 -8.6 Q4 -8.6 4 -5.2 Q4 -2.6 0.6 -1.4 V1.2" stroke="#3a3f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0.6" cy="5.6" r="1.7" fill="#3a3f66"/></g></g></g></g></g>' + who.near +
       '</g></g><g class="ang-' + skinOf('coast') + '" transform="translate(470 616)" style="' + pace + '">' + who.front + tackle.art + '</g>' +
-      coastFish() + huntArt('coast') +
-      // Dark rocks along the near shore give the board a calm, deep backdrop.
-      '<path d="M-40 800 L-40 742 C60 724 140 736 220 730 C320 722 380 744 470 738 C560 732 640 718 740 728 C840 738 920 724 1040 732 L1040 800 Z" fill="#0c1130"/>');
+      coastFish(V) + huntArt('coast') + '</svg>';
   }
   /*__PHOTO_SCENES__*/
   function seasonScene(season) {
