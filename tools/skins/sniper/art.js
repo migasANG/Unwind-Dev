@@ -1,0 +1,64 @@
+// Mock-ups of the sniper: art(name) -> svg markup; (0, 0) is his grip, the top of the wall is y = 44, he aims to the left and down.
+const R=s=>{let x=s*7919+13;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}},f=v=>+v.toFixed(2),P=(d,c,m='')=>`<path d="${d}" fill="${c}" ${m}/>`,E=(x,y,a,b,c,m='')=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(a)}" ry="${f(b)}" fill="${c}" ${m}/>`,L=(d,c,w,m='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${m}/>`;
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+// one tuft, lying along its angle (0: to the right)
+const tuft={leaf:(x,y,a,s,c,d)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(s)})">${P('M0 0C5-7 15-8 24 0C15 8 5 7 0 0Z',c)}${P('M0 0C8-1 16-1 24 0C15 8 5 7 0 0Z',d,'opacity=".55"')}${L('M2 0H19',d,1.1,'opacity=".8"')}</g>`,
+ oak:(x,y,a,s,c,d)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(s)})">${P('M0 0C3-4 5-3 6-6C9-8 11-5 12-5C15-9 19-6 19-4C23-5 26-2 27 0C26 2 23 5 19 4C19 6 15 9 12 5C11 5 9 8 6 6C5 3 3 4 0 0Z',c)}${L('M1 0H23M7 0L10-4M7 0L10 4M14 0L17-3M14 0L17 3',d,1,'opacity=".8"')}</g>`,
+ strand:(x,y,a,s,c,d)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(s)})">${P('M0-2.200C9-4 19-2 30 3C20 3 9 4 0 2.200Z',c)}${P('M0 0C9 0 19 1 30 3C20 3 9 4 0 2.200Z',d,'opacity=".6"')}</g>`,
+ pine:(x,y,a,s,c,d)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(s)})">${L('M0 0H26',d,2)}${[3,7,11,15,19,23].map(q=>L(`M${q} 0L${q+6}-${8-q*.15}M${q} 0L${q+6} ${8-q*.15}`,c,2.3)).join('')}${L('M25 0H31',c,2.3)}</g>`,
+ rag:(x,y,a,s,c,d)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(s)})">${P('M0-5L22-4L20-1L26 1L21 5L0 5Z',c)}${P('M0 1L24 1L21 5L0 5Z',d,'opacity=".6"')}</g>`};
+const inside=(x,y,B)=>{let n=false;for(let i=0,j=B.length-1;i<B.length;j=i++){const[a,b]=B[i],[c,e]=B[j];if((b>y)!==(e>y)&&x<(c-a)*(y-b)/(e-b)+a)n=!n}return n};
+const BODY=[[22,-84],[46,-92],[72,-86],[92,-66],[118,-50],[144,-22],[162,16],[168,46],[-22,46],[-18,22],[6,10],[10,-30],[8,-62]];
+function suit(o){const r=R(o.seed);let s='',T=[];for(let i=0;i<o.n;i++){let x,y,g=0;do{x=-26+r()*200;y=-96+r()*142}while(!inside(x,y,BODY)&&g++<60);T.push([x,y])}T.sort((a,b)=>a[1]-b[1]);
+ s+=P('M'+BODY.map(p=>p.join(' ')).join('L')+'Z',o.base);T.forEach(([x,y],i)=>{const u=(x-60)/110,lit=(y<-40?1:y<0?.5:0)+r()*.9,c=o.ink[Math.min(o.ink.length-1,Math.floor(lit*o.ink.length/1.9))],a=(o.up?-90+u*70+(r()-.5)*60:90-u*50+(r()-.5)*70);const k=pick(r,o.kind);s+=tuft[k](x,y,a,(o.size||.9)*(.75+r()*.5),c,o.dark)});
+ // edges that break the outline
+ for(let i=0;i<BODY.length-4;i++){const[a,b]=BODY[i],[c,d]=BODY[i+1];for(let j=0;j<(o.edge||3);j++){const t=(j+r()*.8)/(o.edge||3),x=a+(c-a)*t,y=b+(d-b)*t,an=Math.atan2(y+10,x-60)*57.3+(r()-.5)*50;s+=tuft[pick(r,o.kind)](x,y,an,(o.size||.9)*(.8+r()*.5),o.ink[Math.floor(r()*o.ink.length)],o.dark)}}return s}
+// the rifle, along x; o: metal, metal2 (lit), body, body2, wrap [colours], lens
+function rifle(o){const r=R(o.seed||5);let s='';
+ // stock with a cheek rest and a thumb hole, forend, barrel, muzzle, two legs
+ s+=P('M6-6L24-8L64-7Q74-7 74 2L73 17Q72 22 64 21L44 13Q34 9 27 12L21 20Q17 25 11 23L7 21Q5 16 9 8L4 4Z',o.body)+P('M40 1Q47-1 54 1Q57 7 52 9Q43 9 38 5Z',o.hole||'#0c1226')+P('M28-8L50-12Q60-12 62-7Z',o.body2)+P('M70-7Q78-6 78 3L77 18Q76 22 70 21Z','#171a2b');
+ s+=P('M6-7H-70Q-78-6-80 0Q-78 6-68 6H4Z',o.body)+P('M6-7H-70Q-76-6-78-3H6Z',o.body2,'opacity=".8"');s+=P('M-76-4.200H-150V1.800H-76Z',o.metal)+P('M-76-4.200H-150V-2.200H-76Z',o.metal2)+P('M-148-7H-188Q-191-7-191-4V2Q-191 5-188 5H-148Z',o.metal)+P('M-148-7H-188Q-191-7-191-4H-148Z',o.metal2)+L('M-156-6V4M-166-6V4M-176-6V4',o.metal2,1,'opacity=".6"');
+ s+=P('M-26-11H12V-5H-26Z',o.metal)+P('M-10 5H6L4 20H-7Z',o.metal)+L('M9-6L18 1',o.metal2,3)+E(19,2,3.400,3.400,o.metal2);
+ if(!o.nolegs)s+=L('M-62 6L-74 34M-60 6L-52 35',o.metal,3.400)+L('M-77 35H-70M-55 36H-48',o.metal2,3);
+ // the glass
+ s+=P('M-18-14H-12V-10H-18ZM2-14H8V-10H2Z',o.metal)+P('M-30-22H20V-14H-30Z',o.metal)+P('M-30-22H20V-19.500H-30Z',o.metal2)+P('M-30-25L-50-27V-9L-30-11Z',o.metal)+P('M-30-25L-50-27V-23L-30-22Z',o.metal2)+P('M20-24L31-25V-11L20-12Z',o.metal)+P('M-8-28H2V-22H-8Z',o.metal2)+E(-50,-18,2.600,9,o.lens||'#8fe3ff')+E(-50.400,-21,1.200,3.200,'#fff','opacity=".9"');
+ // wraps of cloth, and what is tied to it
+ if(o.wrap)for(const[x,w]of[[-142,10],[-118,14],[-96,9],[-66,12],[-40,10],[-38,7]]){const c=pick(r,o.wrap);s+=P(`M${x}-${x<-78?6.5:8.5}L${x+w} -${x<-78?6:8}L${x+w-3} ${x<-78?4:7.5}L${x-3} ${x<-78?4.500:8}Z`,c)+L(`M${x+3}-${x<-78?6:8}L${x} ${x<-78?4:7.5}M${x+7}-${x<-78?6:8}L${x+4} ${x<-78?4:7.5}`,'#0008',1)}
+ return s+(o.extra?o.extra(r):'')}
+// his head, looking along the gun to the left: o.skin, stripes [colours], eyes only...
+function face(o){let s=E(46,-40,21,24,o.skin)+P('M27-50Q20-40 19-36Q17-32 22-31Q21-25 26-20Q34-12 46-14Q40-30 42-60Z',o.skin)+P('M44-16Q56-16 64-28Q68-44 62-56Q70-34 60-20Q52-12 44-16Z','#0005');
+ (o.stripes||[]).forEach((c,i)=>{s+=P([`M24-56Q40-50 62-54L64-47Q42-44 23-49Z`,`M20-34Q34-32 46-36L66-40L66-33Q44-26 21-27Z`,`M26-21Q38-20 54-24L50-15Q36-12 29-16Z`][i%3],c)});
+ // one eye shut, one at the glass
+ s+=E(30,-41,4.200,4,'#fbf7ea')+E(28.800,-41,2.300,2.700,'#20160f')+E(28,-42.200,.9,.9,'#fff')+L('M23.500-48.500L36-45.500',o.brow||'#1d150f',4)+L('M25-22.500Q31-21 36-24.500',o.mouth||'#3a1d16',2.200);return s}
+const glove=(x,y,c,d)=>E(x,y,10,8,c)+L(`M${x-7} ${y-4}Q${x-10} ${y+2} ${x-5} ${y+6}M${x-1} ${y-6}Q${x-4} ${y+1} ${x} ${y+6}M${x+5} ${y-5}Q${x+2} ${y+1} ${x+6} ${y+5}`,d,1.600);
+const bags=(c,d,n=6)=>{let s='';[[-34,41,27,8.5],[14,43,28,9],[64,42,27,8.5],[113,43,28,9],[-8,27,26,8.5],[136,29,24,8.5]].slice(0,n).forEach(([x,y,w,h],i)=>{s+=`<g transform="translate(${x} ${y}) rotate(${[-2,1,-1,2,3,-4][i]})"><ellipse rx="${w}" ry="${h*1.35}" fill="${i%2?c:d}" stroke="#4b3c2a" stroke-opacity=".75" stroke-width="2.4"/>`+P(`M${-w+2} 2Q0 9 ${w-2} 2Q${w-6} ${h*1.25} 0 ${h*1.28}Q${-w+6} ${h*1.25} ${-w+2} 2Z`,'#000','opacity=".16"')+L(`M${-w*.55} ${-h*.5}Q0 ${-h*.95} ${w*.55} ${-h*.45}`,'#fff',2.2,'opacity=".35"')+'</g>'});return s};
+const aim=s=>`<g transform="rotate(-17)">${s}</g>`;
+module.exports={
+ // A. Leaf ghost: broad leaves from head to foot, painted face, a wooden rifle wrapped in cloth and leaves.
+ A(){const g=['#2f5a33','#3f7440','#5b9450','#86b65e'],arm=suitArm=>'';let s=suit({seed:3,n:190,kind:['leaf','leaf','oak'],base:'#1f3d27',dark:'#1c3a24',ink:g,size:.95,edge:4});
+  s+=face({skin:'#b98a5e',stripes:['#3c5b33','#26402a','#4b6c3b']});const r=R(9);for(let i=0;i<30;i++){const a=-178+i*6.400;s+=tuft[i%3?'leaf':'oak'](47+Math.cos(a/57.3)*19,-45+Math.sin(a/57.3)*21,a+(r()-.5)*40-10,.8+r()*.35,g[1+Math.floor(r()*3)],'#1c3a24')}
+  s+=aim(rifle({body:'#7a4d2c',body2:'#a06b3e',metal:'#2a3040',metal2:'#4d566e',wrap:['#6b7d47','#8a7a4c','#4c6438'],extra:r=>[[-104,-4,-150],[-98,-4,-60],[-60,-7,-120],[-56,6,70],[-132,2,110],[30,-10,-50]].map(([x,y,a])=>tuft.leaf(x,y,a,.62,g[1+Math.floor(r()*3)],'#1c3a24')).join('')}));
+  s+=glove(-46,24,'#4a5a34','#2c3820')+glove(10,12,'#4a5a34','#2c3820');for(let i=0;i<26;i++){s+=tuft.leaf(-20+i*7.200,24+r()*12,-100+(r()-.5)*90,.9,g[Math.floor(r()*4)],'#1c3a24')}return s+bags('#b0966c','#c2a87e')},
+ // B. Stone shadow: he is dressed as the wall itself, hood and all; the gun is wrapped in the same grey.
+ B(){const g=['#4b5a80','#5a6a92','#6b7ca5','#8495bd'];let s=P('M-30 46Q-28 18-4 8Q8 2 8-22Q4-74 42-88Q82-92 98-62Q140-44 156-4Q166 22 170 46Z','#4d5c84');
+  // the cloak's stones
+  s+='<clipPath id="bk"><path d="M-30 46Q-28 18-4 8Q8 2 8-22Q4-74 42-88Q82-92 98-62Q140-44 156-4Q166 22 170 46Z"/></clipPath><g clip-path="url(#bk)">';const r=R(21);for(let j=0;j<10;j++)for(let i=-1;i<8;i++){const x=-34+i*31+(j%2)*15,y=-96+j*15,c=g[Math.floor(r()*3)];s+=`<rect x="${f(x)}" y="${y}" width="29" height="13" rx="2.500" fill="${c}"/><path d="M${f(x+2)} ${y+1.600}H${f(x+27)}" stroke="#a9b8da" stroke-width="1.600" opacity=".4"/>`}
+  s+=P('M98-62Q140-44 156-4Q166 22 170 46H120Q128-10 86-62Z','#1c2750','opacity=".38"')+L('M60-20Q92 0 100 46M30 0Q26 20 30 46','#25315c',3,'opacity=".55"')+'</g>';
+  s+=P('M12-58Q18-84 44-86Q72-86 76-54Q78-30 62-14Q70-44 50-62Q32-72 20-52Q16-44 17-36Q10-46 12-58Z','#3a4870')+P('M22-50Q32-70 52-60Q68-46 60-16Q44-8 28-18Q18-28 22-50Z','#141b36');
+  // only the eyes, and a scarf
+  s+=P('M21-48Q32-56 54-50Q62-44 61-34Q40-30 20-35Z','#c99a72')+E(30,-42,4.400,3.900,'#fdfaf0')+E(28.700,-42,2.400,2.700,'#1b1410')+E(27.900,-43.200,.9,.9,'#fff')+E(46,-42,4,3.400,'#fdfaf0')+E(44.600,-42,2.300,2.500,'#1b1410')+L('M23-49.500L36-46.500M41-46.500L54-49','#1b1410',3.600)+P('M19-36Q40-29 62-35Q64-16 46-10Q26-10 19-36Z','#56658c')+L('M24-29Q40-22 58-28M28-20Q40-15 52-19','#3a4870',2);
+  s+=aim(rifle({body:'#4f5d80',body2:'#7485ab',metal:'#29335a',metal2:'#4e5c86',wrap:['#7f8fb5','#66769e','#96a5c8'],lens:'#9fe6ff',hole:'#1a2344'}));return s+glove(-46,24,'#3a4870','#232d50')+glove(10,12,'#3a4870','#232d50')+[[-30,34,40,13],[14,35,38,12],[56,34,44,13],[104,35,40,12],[-10,22,34,12],[78,22,38,12]].map(([x,y,w,h],i)=>`<g transform="rotate(${[-4,3,-2,5,-7,4][i]} ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.500" fill="${g[i%4]}"/><path d="M${x+2} ${y+2}H${x+w-2}" stroke="#b4c2e2" stroke-width="1.800" opacity=".55"/></g>`).join('')},
+ // C. Pine shadow: needles in the blue-green of the hills behind him, and an owl who thinks he is a tree.
+ C(){const g=['#173f4a','#1f5560','#2c6f74','#4a9488'];let s=suit({seed:8,n:120,kind:['pine'],base:'#12323c',dark:'#0f2b34',ink:g,size:1.05,edge:3});s+=face({skin:'#a97c58',stripes:['#1f4a50','#173840','#27585c'],brow:'#10222a'});const r=R(4);for(let i=0;i<20;i++){const a=-176+i*9.200;s+=tuft.pine(47+Math.cos(a/57.3)*18,-46+Math.sin(a/57.3)*20,a+(r()-.5)*36-8,.72+r()*.25,g[1+Math.floor(r()*3)],'#0f2b34')}
+  s+=aim(rifle({body:'#23404a',body2:'#3d6a70',metal:'#1b2536',metal2:'#3b4a60',wrap:['#2c6f74','#1f5560','#4a7a5c'],lens:'#ffe08a',hole:'#0c1a22',extra:r=>[[-110,-4,-160],[-100,2,150],[-70,-7,-130],[-58,6,80],[34,-10,-40]].map(([x,y,a])=>tuft.pine(x,y,a,.55,g[2+Math.floor(r()*2)],'#0f2b34')).join('')}));s+=glove(-46,24,'#22464c','#102a30')+glove(10,12,'#22464c','#102a30');
+  // the owl
+  s+=`<g transform="translate(86 -88)">`+E(0,-16,15,19,'#8a6a4c')+P('M-15-20Q-22-2-10 4Q-4-8-8-26Z','#6b4f38')+P('M15-20Q22-2 10 4Q4-8 8-26Z','#6b4f38')+E(0,-9,9,11,'#d8c19a')+L('M-5-12Q0-9 5-12M-5-6Q0-3 5-6','#a98a5e',1.500)+P('M-13-31L-12-42L-4-35ZM13-31L12-42L4-35Z','#8a6a4c')+E(-6,-28,6.400,6.400,'#f3e2ba')+E(6,-28,6.400,6.400,'#f3e2ba')+E(-6,-28,3.600,3.800,'#ffb52e')+E(6,-28,3.600,3.800,'#ffb52e')+E(-6.500,-28,2,2.400,'#1a130e')+E(5.500,-28,2,2.400,'#1a130e')+P('M-2-25L2-25L0-20Z','#e89a2a')+L('M-5 3V7M5 3V7','#e89a2a',2.600)+'</g>';
+  for(let i=0;i<14;i++)s+=tuft.pine(-22+i*13.500,32+r()*8,-95+(r()-.5)*80,.85,g[Math.floor(r()*4)],'#0f2b34');return s+bags('#54707c','#668490')},
+ // D. Nothing but a bush: two eyes, a barrel, and a few flowers that overdo it.
+ D(){const g=['#2c6b3a','#3d8745','#57a552','#82c46a'],r=R(31);let s='';const B=[[-8,10,34],[30,-34,42],[74,-44,46],[118,-14,42],[146,20,32],[60,4,54],[104,20,44],[14,-4,36]];B.forEach(([x,y,q])=>s+=E(x,y,q,q*.92,'#1e4c2b'));B.forEach(([x,y,q])=>s+=E(x-3,y-4,q*.9,q*.8,'#2c6b3a'));
+  for(let i=0;i<150;i++){const b=pick(r,B),a=r()*6.283,q=Math.sqrt(r())*b[2],x=b[0]+Math.cos(a)*q,y=b[1]+Math.sin(a)*q*.9;if(y>40)continue;const lit=(-y+30)/120+r()*.5;s+=tuft.leaf(x,y,a*57.3+(r()-.5)*60,.8+r()*.4,g[Math.max(0,Math.min(3,Math.floor(lit*4)))],'#1e4c2b')}
+  s+=P('M14-46Q26-62 50-56Q66-48 62-30Q48-18 28-22Q12-28 14-46Z','#0d2016')+E(29,-40,7.400,7.800,'#fffdf2')+E(26.600,-39,3.900,4.600,'#17110c')+E(25.300,-41.400,1.500,1.500,'#fff')+E(49,-41,7,7.400,'#fffdf2')+E(46.600,-40,3.800,4.500,'#17110c')+E(45.300,-42.400,1.400,1.400,'#fff')+L('M20-52L36-48M43-49L58-52','#17110c',4.200);
+  s+=aim(rifle({body:'#3b6a3c',body2:'#5f9a55',metal:'#2b3324',metal2:'#566347',wrap:['#82c46a','#2c6b3a','#57a552'],hole:'#12261a',extra:r=>[[-120,-4,-150],[-112,-3,-50],[-96,3,120],[-70,-7,-130],[-62,-7,-70],[-40,7,80],[-150,-4,-120]].map(([x,y,a])=>tuft.leaf(x,y,a,.7,g[1+Math.floor(r()*3)],'#1e4c2b')).join('')}));
+  for(let i=0;i<34;i++){const x=-34+i*6.200+r()*4;s+=tuft.leaf(x,30+r()*14,-90+(r()-.5)*110,.9+r()*.35,g[Math.floor(r()*4)],'#1e4c2b')}
+  const fl=(x,y,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-5.500" rx="3.800" ry="5" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3.200" fill="#ffd24a"/></g>`;return s+fl(78,-78,'#ff8fb0',1.25)+fl(104,-52,'#fff',1)+fl(92,-84,'#fff',.8)+fl(132,8,'#ff8fb0',1)+fl(0,22,'#fff',.9)+fl(70,26,'#b9a2ff',1)}
+};

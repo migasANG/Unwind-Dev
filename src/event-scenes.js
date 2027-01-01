@@ -47,6 +47,18 @@
     // The leather pouch: stitched round its edge, with the cords through its two eyelets.
     return o + '<g transform="translate(' + f(px) + ' ' + f(py) + ') rotate(' + f(ang) + ')"><path d="M-20-6.500Q-10-2 0-1.500Q10-2 20-6.500Q25 2 16 10.500Q0 18.500-16 10.500Q-25 2-20-6.500Z" fill="#4f2815"/><path d="M-18.500-4.500Q-9-.200 0 .200Q9-.200 18.500-4.500Q21.500 2 14.500 8.700Q0 15.700-14.500 8.700Q-21.500 2-18.500-4.500Z" fill="#94532f"/><path d="M-13.500 .500Q0 5.500 13.500 .500Q11 7 0 8.200Q-11 7-13.500 .500Z" fill="#bf7a4a"/><path d="M-17.500 1.500Q-15 7.500 0 11.800Q15 7.500 17.500 1.500" fill="none" stroke="#f0cf9a" stroke-width="1.200" stroke-dasharray="2.600 2.200" stroke-linecap="round"/><circle cx="-15.500" cy="-1.500" r="2.700" fill="#e0b13f"/><circle cx="15.500" cy="-1.500" r="2.700" fill="#e0b13f"/><circle cx="-15.500" cy="-1.500" r="1.300" fill="#2f170c"/><circle cx="15.500" cy="-1.500" r="1.300" fill="#2f170c"/></g>';
   }
+  // Counter-Snipe's two snipers; from: the muzzle, where the laser and the shot start.
+  var SNIPERS = { wall: { name: 'The sniper', where: 'On the wall, behind sandbags', from: [1227, 138] }, bush: { name: 'The bush', where: 'In the forest', from: [1200, 290] } }, SNIPER_ORDER = ['wall', 'bush'], BRICK_SEED = 53;
+  // Unfolds their art: a strip of cloth hangs from a point (turn, length, width, shade), a leaf lies along its own line. tint: a little of the evening over all its colours.
+  function sniperArt(k, tint, much) {
+    var INK = ['#2a4229', '#34502f', '#3f5f38', '#48683d', '#567843', '#5f8248', '#6d9150', '#88a85a'], f = function (v) { return Math.round(v * 100) / 100; }, P = function (d, c) { return '<path d="' + d + '" fill="' + c + '"/>'; };
+    var t = SNIPER_ART[k].replace(/~(\w)([^;]*);/g, function (m, kind, v) {
+      v = v.split(','); var put = '<g transform="translate(' + v[0] + ' ' + v[1] + ') rotate(' + v[2] + ')', l, w;
+      if (kind === 'l') return put + ' scale(' + v[3] + ')">' + P('M0 0C5-7 15-8 24 0C15 8 5 7 0 0Z', '#' + v[4]) + P('M0 0C8-1 16-1 24 0C15 8 5 7 0 0Z', '#' + v[5]) + '</g>';
+      l = +v[3]; w = +v[4]; return put + '">' + P('M' + f(-w * 0.7) + ' 0Q' + f(-w * 1.25) + ' ' + f(l * 0.5) + ' ' + f(w * 0.1) + ' ' + f(l) + 'Q' + f(w * 1.25) + ' ' + f(l * 0.5) + ' ' + f(w * 0.7) + ' 0Z', INK[+v[5]]) + P('M0 0Q' + f(w * 0.2) + ' ' + f(l * 0.5) + ' ' + f(w * 0.1) + ' ' + f(l) + 'Q' + f(w * 1.25) + ' ' + f(l * 0.5) + ' ' + f(w * 0.7) + ' 0Z', INK[Math.max(0, +v[5] - 2)]) + '</g>';
+    });
+    return tint ? t.replace(/#[0-9a-f]{6}/g, function (c) { return c === '#ffffff' || c === '#fffdf2' || c === '#ffdf4d' ? c : mixColor(c, tint, much); }) : t;
+  }
   function eventScene(name) {
     var port = photoPortrait(), top = port ? -570 : -380, W = 1672, H = 560 - top, r = E.rng32({ farm: 41, prison: 87, fair: 129 }[name]);
     var f = function (v) { return Math.round(v * 10) / 10; }, R = function (a, b) { return a + r() * (b - a); };
@@ -136,14 +148,14 @@
       /* The game's own small birds. Each has a routine of its own, put together from small animations made beforehand: hops, looks, pecks, a tug at a worm, tidying
          the breast feathers, scratching the chin with a foot, stretching a wing, puffing up, singing, and short flights. Tracks: x (where), z (the shadow), y (height,
          and which way it looks), b (the body), h (the face), e (the eyelid), m (the lower half of the beak), t (the tail), w (the folded wing), g (the front leg),
-         k (the worm), u (the wings beating), q (the whole beak), j (the front leg held up), and what is showing: o (wings spread, for flying) or c (wings folded, feet down), s (from the side) or f (from the front,
+         k (the worm), u (the wings beating), q (the whole beak), j (the front leg held up), n (the face's own colour behind the beak, which comes down with it over the pale belly), and what is showing: o (wings spread, for flying) or c (wings folded, feet down), s (from the side) or f (from the front,
          for the moment of a turn). */
       var UPW = ';animation-timing-function:cubic-bezier(.25,.6,.5,1)', DOWNW = ';animation-timing-function:cubic-bezier(.5,0,.75,.4)', LINW = ';animation-timing-function:linear';
       var flit = function (list, o2) {
-        var id2 = 'fw' + (++routines), t = 0, X = 0, Y = 0, Z = 1, side = 1, K = { x: [], z: [], y: [], b: [], h: [], e: [], m: [], t: [], w: [], g: [], k: [], u: [], q: [], j: [], o: [], c: [], s: [], f: [] };
+        var id2 = 'fw' + (++routines), t = 0, X = 0, Y = 0, Z = 1, side = 1, K = { x: [], z: [], y: [], b: [], h: [], e: [], m: [], t: [], w: [], g: [], k: [], u: [], q: [], j: [], n: [], o: [], c: [], s: [], f: [] };
         var put = function (k, dt, v, ez) { K[k].push([t + dt, v + (ez || '')]); }, pos = function (dt, ez) { put('x', dt, 'translate(' + f(X) + 'px,' + f(Y) + 'px) scale(' + Z + ')', ez || LINW); }, up = function (dt, h, ez) { put('y', dt, 'translateY(' + f(-h) + 'px) scale(' + side + ',1)', ez); }, body = function (dt, a, tall, wide) { put('b', dt, 'rotate(' + f(a) + 'deg) scale(' + (wide || 1) + ',' + (tall || 1) + ')'); }, turn3 = function (k, dt, a, w, h) { put(k, dt, 'rotate(' + f(a) + 'deg) scale(' + (w || 1) + ',' + (h || 1) + ')'); }, lid = function (dt, v) { put('e', dt, 'scale(1,' + v + ')'); }, on = function (k, dt, v) { put(k, dt, 'none;opacity:' + v); }, swap = function (a, b, dt) { on(a, dt, 1); on(a, dt + 0.01, 0); on(b, dt, 0); on(b, dt + 0.01, 1); };
         // Where the face can be: ahead, up, half way round to us, down at the ground, tilted, beak on the ground, beak in its breast feathers, tilted towards its foot.
-        var POSE = [[0, 0, 0, 1], [-0.8, -1.2, -11, 1], [-1.2, 0.1, 1, 0.95], [-1, 2.6, 15, 1], [-1.6, -0.4, -15, 0.95], [-1.4, 4.4, 24, 1], [-0.1, 2.25, 26, 1], [-0.1, 2.1, 24, 1]], cur = 0, face = function (dt, n) { var q = POSE[n]; put('h', dt, 'translate(' + q[0] + 'px,' + q[1] + 'px) rotate(' + q[2] + 'deg) scale(' + q[3] + ',1)'); }, turnTo = function (n, d) { face(0, cur); cur = n; face(d || 0.16, n); };
+        var POSE = [[0, 0, 0, 1], [-0.8, -1.2, -11, 1], [-1.2, 0.1, 1, 0.95], [-1, 2.6, 15, 1], [-1.6, -0.4, -15, 0.95], [-1.4, 4.4, 24, 1], [-2.2, 2.3, 40, 1], [-0.1, 2.1, 24, 1]], cur = 0, face = function (dt, n) { var q = POSE[n]; put('n', dt, 'scale(' + [0.5, 0.5, 0.5, 0.95, 0.6, 1, 1.12, 1][n] + ')'); put('h', dt, 'translate(' + q[0] + 'px,' + q[1] + 'px) rotate(' + q[2] + 'deg) scale(' + q[3] + ',1)'); }, turnTo = function (n, d) { face(0, cur); cur = n; face(d || 0.16, n); };
         var blink = function (dt) { [[0, 0], [0.07, 1], [0.13, 1], [0.21, 0]].forEach(function (e) { put('e', dt + e[0], 'scale(1,' + e[1] + ')'); }); }, wings = function (dt, a) { put('u', dt, 'rotate(' + a + 'deg) scale(1,' + (Math.abs(a) > 30 ? 0.82 : 1) + ')'); };
         var rest2 = function () { pos(0); put('z', 0, 'scale(1);opacity:1'); up(0, 0); body(0, 0); face(0, 0); cur = 0; put('e', 0, 'scale(1,0)'); turn3('m', 0, 0); turn3('t', 0, 0); turn3('w', 0, 0); turn3('g', 0, 0); turn3('q', 0, 0); on('j', 0, 0); put('k', 0, 'scale(1,.1);opacity:0'); wings(0, 40); on('o', 0, 0); on('c', 0, 1); on('s', 0, 1); on('f', 0, 0); };
         var hop = function (d, h, T, turnIt) {
@@ -164,10 +176,10 @@
             body(0, -7, 1.03, 1.02); body(0.3, 0); turnTo(0, 0.25); t += 0.5;
           } else if (q[0] === 'tidy') {
             // The chin goes down, the beak bends to the breast feathers and nibbles through them; a break, and once more. Nothing is pulled out of shape: the face turns with the round body, and only the beak bends down.
-            var dip = function (d, back) { turn3('q', 0, back ? 76 : 0, back ? 0.9 : 1); turn3('q', d, back ? 0 : 76, back ? 1 : 0.9); };
+            var dip = function (d, back) { turn3('q', 0, back ? 80 : 0, back ? 0.82 : 1); turn3('q', d, back ? 0 : 80, back ? 1 : 0.82); };
             turnTo(6, 0.34); body(0, 0); body(0.34, 5, 0.99, 1.01); dip(0.34); turn3('m', 0, 0); turn3('m', 0.3, 0); lid(0.16, 0); lid(0.32, 1); t += 0.38;
             for (i = 0; i < a; i++) {
-              [0, 1, 2, 3].forEach(function (i2) { turn3('q', i2 * 0.1, 76 + (i2 % 2 ? 14 : 0), 0.9); put('h', i2 * 0.1, 'translate(-.1px,' + (i2 % 2 ? 2.7 : 2.25) + 'px) rotate(' + (i2 % 2 ? 28.5 : 26) + 'deg)'); }); t += 0.4; turn3('q', 0, 76, 0.9); turn3('m', 0, 0); face(0, 6);
+              [0, 1, 2, 3].forEach(function (i2) { turn3('q', i2 * 0.1, 80 + (i2 % 2 ? 13 : 0), 0.82); put('h', i2 * 0.1, 'translate(-2.2px,' + (i2 % 2 ? 2.75 : 2.3) + 'px) rotate(' + (i2 % 2 ? 42.5 : 40) + 'deg)'); }); t += 0.4; turn3('q', 0, 80, 0.82); turn3('m', 0, 0); face(0, 6);
               if (i % 3 === 2 && i < a - 1) { dip(0.24, true); face(0.24, 2); lid(0.04, 1); lid(0.16, 0); t += 0.95; face(0, 2); face(0.28, 6); dip(0.28); turn3('m', 0.24, 0); lid(0.1, 0); lid(0.26, 1); t += 0.34; } else t += 0.1;
             }
             lid(0.06, 1); lid(0.2, 0); cur = 6; turnTo(0, 0.28); dip(0.26, true); body(0, 5, 0.99, 1.01); body(0.28, 0); t += 0.5;
@@ -210,7 +222,7 @@
         var tail = [[-0.55, 8.5], [-0.15, 9.5], [0.25, 8.5]].map(function (e) { return '<g transform="translate(-8 0) rotate(' + f((Math.PI + e[0]) * 57.296) + ')">' + el(f(e[1] * 0.55), 0, f(e[1] * 0.62), 2.9, dk) + '</g>'; }).join(''), INK = '" fill="none" stroke="#e8902a" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>';
         var leg = function (fx, top) { return '<path d="M' + fx + ' ' + top + 'V12.500M' + (fx - 2.6) + ' 13.600L' + fx + ' 12.500L' + (fx + 2.8) + ' 13.600M' + fx + ' 12.500L' + (fx + 0.4) + ' 14.400' + INK; }, legs = leg(-3.5, 7) + leg(3, 7), tucked = '<path d="M-3.500 8.500L-6 11M3 8.500L.500 11' + INK;
         var head = q.part('q', q.part('m', P('M9.700 2.200L17 .150L9.700-3.200Z', '#8e2f2b') + P('M9.300.6L18.200.08Q13.400 3.400 9.300 3Z', '#e08a1a'), 9.3, 1.2) + P('M9.500-4Q15-3.600 19 0L9.500.6Z', '#f5a524') + '<path d="M9.600.58L18.400.05" stroke="#96500a" stroke-opacity=".55" stroke-width=".5" fill="none"/>', 9.5, -0.6) + el(6.4, -3.8, 2.1, 2.3, '#1a1a24') + C(7.1, -4.7, 0.85, '#fff') + C(5.8, -3.1, 0.38, '#fff', 'opacity=".7"') + q.part('e', el(6.4, -3.8, 2.350, 2.550, color) + '<path d="M4.300-2.900Q6.400-1.300 8.500-2.900" fill="none" stroke="' + mixColor(color, '#1d1d2a', 0.6) + '" stroke-width=".7" stroke-linecap="round"/>', 6.4, -6.5);
-        var fold = '<g transform="translate(-2 -1) rotate(-17.200)">' + el(-2, 0, 6.8, 4.4, dk, ' transform="rotate(11.500 -2 0)"') + '</g>', belly = el(0, 0, 11.5, 10.2, color) + P(BELLY, lt);
+        var fold = '<g transform="translate(-2 -1) rotate(-17.200)">' + el(-2, 0, 6.8, 4.4, dk, ' transform="rotate(11.500 -2 0)"') + '</g>', belly = el(0, 0, 11.5, 10.2, color) + P(BELLY, lt) + q.part('h', q.part('n', el(4.8, -0.6, 6.4, 5.9, color), 4.8, -1.6), 5, -1);
         var art = q.part('k', '<path d="M15.500 14.600C14.200 12.200 17.400 10.600 16 8.400" fill="none" stroke="#e88a93" stroke-width="1.900" stroke-linecap="round"/>', 15.6, 14.6) + q.part('c', leg(-3.5, 7) + q.part('g', leg(3, 7), 3, 9.4), 0, 0, ' bc') + q.part('b', q.part('o', tucked + wing(-1, -4, 0.95, far), 0, 0, ' bf') + q.part('t', tail, -6, 0) + belly + q.part('c', q.part('w', fold, 3, -2), 0, 0, ' bc') + q.part('o', wing(-3, -1.5, 1.12, dk), 0, 0, ' bf') + q.part('h', head, 5, -1), 0, 11) + q.part('c', q.part('j', leg(3, 9.6), 3, 9.4), 0, 0, ' bc');
         // From the front, for the moment of a turn.
         var front = legs + el(-10.2, 0.6, 2.8, 5.8, dk, ' transform="rotate(8 -10.200 .6)"') + el(10.2, 0.6, 2.8, 5.8, dk, ' transform="rotate(-8 10.200 .6)"') + el(0, 0, 10.8, 10.2, color) + P('M-6.900 7.847C-5.400 2.600 5.400 2.600 6.900 7.847A10.800 10.200 0 0 1-6.900 7.847Z', lt) + [-4.6, 4.6].map(function (ex) { return el(ex, -3.8, 2, 2.3, '#1a1a24') + C(ex + 0.7, -4.7, 0.85, '#fff'); }).join('') + P('M-3.800-1.200Q0-4.400 3.800-1.200L0 .4Z', '#f5a524') + P('M-3.800-1.200L0 .4L3.800-1.200Q1.600 2.600 0 3Q-1.600 2.600-3.800-1.200Z', '#e08a1a');
@@ -386,11 +398,24 @@
       // The outer wall, with wire along the top and a hole someone has made in it.
       o += box(430, 150, 1242, 192, 'url(#prW)') + stones(430, 150, 1242, 192, 24, 54, '#35456b', '#a9bbd2');
       o += P('M1136 336L1130 292L1146 270L1142 244L1166 226L1188 214L1214 222L1236 214L1258 238L1254 262L1272 284L1264 336Z', '#2c3b60', 'stroke="#2c3b60" stroke-width="13" stroke-linejoin="round"');
+      // Whose turn it is: the man on the wall, or the bush out there in the forest.
+      var who = skinOf('prison');
+      var fir = function (x, y, h, lit, dark) {
+        var w = h * 0.3, a = '', b = ''; [[1, 0, 0.44], [0.8, 0.26, 0.72], [0.56, 0.52, 1]].forEach(function (t) { var top2 = y - h * t[2], foot = y - h * (0.1 + t[1]), e = w * t[0]; a += 'M' + f(x) + ' ' + f(top2) + 'L' + f(x - e) + ' ' + f(foot) + 'Q' + f(x) + ' ' + f(foot + h * 0.05) + ' ' + f(x + e) + ' ' + f(foot) + 'Z'; b += 'M' + f(x) + ' ' + f(top2) + 'L' + f(x + e) + ' ' + f(foot) + 'Q' + f(x + e * 0.5) + ' ' + f(foot + h * 0.03) + ' ' + f(x + e * 0.16) + ' ' + f(foot + h * 0.03) + 'Z'; });
+        return box(x - h * 0.03, y - h * 0.14, h * 0.06, h * 0.14, '#4a3a36') + P(a, lit) + P(b, dark);
+      }, shrub = function (x, y, k) {
+        return at(x, y, k, '<ellipse cx="0" cy=".5" rx="12" ry="2" fill="#163a48" opacity=".45"/>' + P('M-11 0Q-14-6-8-8Q-7-13-1-12Q4-15 7-10Q13-9 11-3Q12 0 9 0Z', '#2f7a55') + P('M-9-3Q-10-7-6-8Q-4-12 0-10.500Q3-13 6-9Q2-9 0-6Q-4-8-6-4Z', '#57a874') + P('M2-3Q6-7 9-5Q11-2 9 0H1Z', '#245f4b'));
+      };
       // Through it: the path runs on over the meadow, winds up the hill, and ends at a small house with its light on.
       o += '<g clip-path="url(#prO)">' + box(1120, 200, 160, 140, 'url(#prJ)') + P('M1120 262Q1150 240 1186 250T1280 238V340H1120Z', '#3c7f88') + P('M1120 276Q1166 252 1206 254T1280 268V340H1120Z', '#2f7069') + P('M1120 300Q1190 284 1280 296V340H1120Z', '#3b8270') +
         P('M1172 340C1176 322 1238 318 1236 306C1234 296 1180 298 1184 286C1187 277 1214 275 1213 266C1212.500 261 1209 258 1207.500 254.300H1210.500C1213 257.500 1219 261 1219.500 266C1221 279 1197 281 1196 287C1195 294 1254 292 1256 306C1258 322 1236 326 1240 340Z', '#e4cf9c') + P('M1172 340C1176 322 1238 318 1236 306C1240 318 1190 324 1186 340Z', '#b79c6b', 'opacity=".6"') +
-        P('M1120 276Q1166 252 1206 254T1280 268', 'none', 'stroke="#4d938a" stroke-width="1.600" opacity=".8"') + [[1160, 318], [1262, 322], [1168, 280], [1228, 279], [1206, 312]].map(function (q) { return tuft(q[0], q[1], 0.260, '#57a07f'); }).join('') + [[1168, 240], [1188, 230], [1226, 236], [1204, 243], [1244, 249]].map(function (q, n) { return C(q[0], q[1], n % 2 ? 0.9 : 1.300, '#fff'); }).join('') +
-        P('M1136 300L1146 256L1156 300ZM1244 296L1254 250L1264 296ZM1228 262L1233 244L1238 262Z', '#1f4c58') + P('M1146 256L1156 300H1147ZM1254 250L1264 296H1255Z', '#163a48') + '</g>';
+        P('M1120 276Q1166 252 1206 254T1280 268', 'none', 'stroke="#4d938a" stroke-width="1.600" opacity=".8"') + [[1160, 318], [1262, 322], [1168, 280], [1228, 279], [1206, 312]].map(function (q) { return tuft(q[0], q[1], 0.260, '#57a07f'); }).join('') + [[1176, 236], [1196, 226], [1220, 232], [1207, 241], [1190, 244]].map(function (q, n) { return C(q[0], q[1], n % 2 ? 0.9 : 1.300, '#fff'); }).join('') +
+        // A real forest: small firs along the far ridge, taller ones on the hill, and two big ones close by. Bushes grow at their feet.
+        [[1139, 266, 27], [1151, 262, 33], [1163, 259, 27], [1175, 257, 32], [1186, 255, 24], [1226, 256, 28], [1238, 258, 35], [1250, 261, 29], [1262, 264, 33]].map(function (q) { return fir(q[0], q[1], q[2], '#35757d', '#2c666f'); }).join('') +
+        [[1174, 277, 50], [1157, 286, 64], [1231, 274, 48], [1250, 281, 63]].map(function (q) { return fir(q[0], q[1], q[2], '#27606a', '#1e505b'); }).join('') +
+        shrub(1216, 281, 0.8) + shrub(1254, 292, 1.050) + '</g>';
+      if (who === 'bush') o += '<g class="xsniper"><g clip-path="url(#prO)"><g transform="translate(1231 287) scale(.165)">' + sniperArt('bush', '#23525c', 0.2) + '</g></g></g>';
+      o += '<g clip-path="url(#prO)">' + fir(1141, 328, 104, '#1f4c58', '#163a48') + fir(1268, 324, 98, '#1f4c58', '#163a48') + shrub(1160, 325, 1.250) + shrub(1252, 334, 1.300) + '</g>';
       o += line('M1130 292L1146 270L1142 244L1166 226L1188 214L1214 222L1236 214L1258 238L1254 262', '#b9c8dc', 3, 'opacity=".7"');
       o += box(424, 138, 1248, 16, '#8da0bd', 3) + box(424, 138, 1248, 5, '#b7c7db', 2);
       // Razor wire on short posts: one coil, whose far side is dark and whose near side catches the light, over two taut strands.
@@ -485,52 +510,33 @@
       o += '<g transform="translate(' + LX + ' ' + LY + ')">' + moves + '<g class="xpool" transform="' + tr7(first.pool) + '"><circle r="1.250" fill="url(#prP)"/></g><g class="xbeam" transform="' + first.beam + '">' + cone(1) + cone(0.86) + cone(0.62) + '</g>' +
         C(0, 0, 40, 'url(#prL)') + '<g class="xlamp" transform="' + tr7(first.lamp) + '">' + C(-26, 0, 30, 'url(#prL)') + P('M14-9Q20 0 14 9L2 13V-13Z', '#1b2747') + P('M4-13L-20-17V17L4 13Z', '#3c4d78') + P('M4-13L-20-17V-9L4-7Z', '#8296bb') + line('M-3-14.500V14.500M-10-15.700V15.700', '#2a3759', 1.600) + box(-25, -19, 7, 38, '#93a5c0', 3) + '<ellipse cx="-25" cy="0" rx="5" ry="15" fill="#fffbe0"/><ellipse cx="-26" cy="-4" rx="2" ry="6" fill="#fff"/></g></g>' + C(LX, LY, 5, '#93a5c0');
       // A sniper on the wall, behind sandbags, with the escapee in his sights.
-      var gx3 = 1330, gy3 = 104, aim = Math.atan2(371 - gy3, gx3 - 512) * 180 / Math.PI;
-      o += box(1286, 118, 104, 22, '#5b4a3a', 3) + box(1286, 118, 104, 5, '#8d7355', 2);
-// The ghillie suit is thatched like a roof: rows of leafy strips, the lower rows first, darker away from the light.
-      var gg = [['#2f4530', '#3b5636', '#54633a', '#46402c'], ['#48683d', '#5b7d45', '#75803f', '#5d5334'], ['#6d9150', '#88a85a', '#a0a052', '#7c7044']];
-      var shag = function (cx, cy, rx4, ry4, rows, len, from, to) {
-        var out = '';
-        for (var row = rows; row >= 1; row--) {
-          var by = {}, k5 = row / rows, n5 = Math.round((to - from) * rx4 * k5 / 4.200) + 3;
-          for (var q = 0; q < n5; q++) {
-            var a = from + (to - from) * (q + 0.5 + R(-0.35, 0.35)) / n5, x = cx + Math.cos(a) * rx4 * k5, y = cy + Math.sin(a) * ry4 * k5, dir = Math.PI / 2 + (Math.PI / 2 - ((a % 6.283) + 6.283) % 6.283 > 0 || a < 0 && a > -1.571 ? -1 : 1) * Math.abs(Math.cos(a)) * 0.75 + R(-0.25, 0.25), L = len * R(0.75, 1.25), wd = R(1.500, 2.700);
-            var ux = Math.cos(dir), uy = Math.sin(dir), tone = gg[Math.max(0, Math.min(2, Math.round((cx - x) / rx4 * 0.9 + (cy - y) / ry4 * 0.7 + 0.75 + R(-0.5, 0.5))))][Math.floor(r() * 4)];
-            by[tone] = (by[tone] || '') + 'M' + f(x - uy * wd * 0.6) + ' ' + f(y + ux * wd * 0.6) + 'Q' + f(x + ux * L * 0.5 - uy * wd * 1.500) + ' ' + f(y + uy * L * 0.5 + ux * wd * 1.500) + ' ' + f(x + ux * L) + ' ' + f(y + uy * L) + 'Q' + f(x + ux * L * 0.5 + uy * wd * 1.500) + ' ' + f(y + uy * L * 0.5 - ux * wd * 1.500) + ' ' + f(x + uy * wd * 0.6) + ' ' + f(y - ux * wd * 0.6) + 'Z';
-          }
-          for (var t5 in by) out += P(by[t5], t5);
-        }
-        return out;
-      };
-      var sprig = function (x, y, a, k6) { return at(x, y, k6, line('M0 0Q-1-9 1-19', '#5d5334', 1.800) + P('M1-19Q-4-24 0-30Q6-25 1-19ZM0-12Q-8-13-10-20Q-1-20 0-12ZM0-8Q7-10 10-17Q1-17 0-8Z', '#88a85a') + P('M1-19Q-1-24 0-30Q6-25 1-19ZM0-12Q-6-16-10-20Q-1-20 0-12Z', '#6d9150'), a); };
-      o += '<g class="xsniper">' + C(1330, 96, 70, '#000', 'opacity="0"') +
-        '<g class="xbreathe" style="animation-duration:3.400s">' + P('M1312 134Q1308 104 1340 92Q1384 88 1398 122L1402 134Z', '#2f4530') + shag(1356, 126, 40, 34, 6, 13, -3.200, 0.060) + '</g>' +
-        '<g transform="translate(0 -8)"><g class="shead">' + sprig(1352, 60, 14, 0.9) + sprig(1362, 66, 44, 0.75) + sprig(1338, 61, -12, 0.7) + C(1343, 84, 23, '#2f4530') + shag(1346, 86, 26, 27, 5, 12, -3.500, 1.300) +
-        // His face: hard as nails, with bands of green face paint, looking out over the sight.
-        '<clipPath id="prF"><path d="M1312 89Q1311 70 1329 70Q1347 70 1347.500 89Q1347.500 108 1330 110Q1313 108 1312 89Z"/></clipPath><g clip-path="url(#prF)">' + box(1306, 64, 48, 50, '#dcab80') + P('M1340 66Q1352 90 1332 112H1354V66Z', '#b9855c', 'opacity=".55"') +
-        P('M1306 78Q1326 68 1352 74V64H1306Z', '#4f7f3f') + P('M1306 96Q1314 88 1321 92Q1323 96 1318 99Q1312 100 1306 106ZM1354 88Q1343 86 1338 91Q1338 96 1343 97Q1349 97 1354 102Z', '#4f7f3f') + P('M1306 99Q1312 95 1318 95.500Q1312 98 1306 104ZM1354 92Q1347 90 1342 92.500Q1349 94 1354 98ZM1318 72Q1330 69 1344 71.500Q1330 71.500 1318 74.500Z', '#2f5a33') + P('M1322 112Q1323 104 1330 104Q1338 104 1339 112Z', '#4f7f3f') + '</g>' +
-        P('M1327 85Q1323.500 91.500 1326 93Q1329 94.500 1332 92.500', '#e9bd94') + line('M1325.500 92.500Q1328.500 94.500 1331.500 92.500', '#a06a45', 1.300) +
-        '<g class="sshut">' + line('M1316.500 83.500L1324 84.500', '#3a2420', 2) + '<ellipse cx="1335.500" cy="83.300" rx="3.900" ry="2.300" fill="#fff"/>' + C(1334.500, 83.500, 1.800, '#1a1418') + '</g>' +
-        '<g class="sopen"><ellipse cx="1336" cy="83" rx="4.100" ry="3.700" fill="#fff"/><ellipse cx="1320.500" cy="83" rx="3.700" ry="3.700" fill="#fff"/>' + '<g class="slook">' + C(1333.700, 84.800, 1.900, '#1a1418') + C(1318.600, 84.800, 1.900, '#1a1418') + '</g></g>' +
-        // Heavy brows driven down to the nose, a frown between them and a tight, straight mouth.
-        P('M1313.500 75L1326 80.500L1325.500 84L1313 79.500ZM1344 74.500L1330 80.500L1330.500 84L1344.500 79Z', '#dcab80') + P('M1312.500 74.500Q1320 74.500 1327 81L1326 84Q1319 79.500 1312.500 79ZM1345 74Q1336 74.500 1329 81L1330 84Q1338 79.500 1345 78.500Z', '#2c1f16') + line('M1327.300 76V79M1329.300 76V79M1318.500 88.500Q1321.500 89.500 1324 88M1333 88Q1336 89.500 1339.500 88.200M1322.500 95.500L1320.500 100M1335 95.500L1337.500 100', '#9a6238', 1.200) +
-        line('M1323 101.500Q1329 99.300 1335.500 101', '#6b3226', 1.900) + line('M1326.500 105Q1329.500 104.200 1332.500 105', '#9a6238', 1.100) +
-        shag(1333, 71, 20, 7, 1, 6, -3.100, 0.050) + shag(1335, 67, 17, 7, 1, 7, -3.100, 0.050) + '</g></g>' +
-        '<g transform="translate(' + gx3 + ' ' + gy3 + ') rotate(' + f(-aim) + ')"><g class="srifle">' + P('M10-5L46-3Q54 4 50 16L38 15L30 5L10 6Z', '#6b452b') + P('M12-4L44-2L46 1L12 1Z', '#94633e') + box(-30, -5, 44, 10, '#2a3040', 2) + box(-30, -5, 44, 3, '#56607a', 1) + box(-96, -3, 68, 5, '#2a3040', 1.500) + box(-96, -3, 68, 1.600, '#6a7590', 1) + box(-106, -5, 12, 9, '#1d2230', 2) + [-84, -72, -60, -48].map(function (x, n) { return P('M' + x + '-4h7l1 7l-3 6l-2-5l-2 7l-2-8Z', gg[1 + n % 2][n % 4]); }).join('') + box(-22, -17, 34, 8, '#1d2230', 3) + box(-28, -19, 9, 12, '#2f374a', 2) + box(9, -18, 7, 10, '#2f374a', 2) + box(-14, -10, 4, 6, '#1d2230') + box(2, -10, 4, 6, '#1d2230') + P('M-6 4H2L4 15H-3Z', '#1d2230') + '<g class="xglance2">' + P('M-28-25L-26.500-14.500L-16-13L-26.500-11.500L-28-1L-29.500-11.500L-40-13L-29.500-14.500Z', '#ffffff') + '</g><g class="sflash">' + P('M-106 0L-122-12L-119-4L-140-6L-126 0L-140 6L-119 4L-122 12Z', '#ffd84d') + P('M-106 0L-116-6L-124 0L-116 6Z', '#fffbe0') + '</g></g></g>' +
-        line('M1364 110Q1350 122 1337 114', '#3b5636', 10) + shag(1352, 113, 13, 4, 1, 9, -3.100, 0.050) + C(1335, 113, 5, '#4a3f33') + line('M1330 124Q1316 122 1305 114', '#3b5636', 9) + shag(1318, 117, 11, 4, 1, 8, -3.100, 0.050) + C(1303, 113, 5, '#4a3f33') + '<g class="shuh">' + line('M1374 48Q1374 38 1383 38T1391 47Q1390 53 1383 56V61', '#ffdf4d', 5) + C(1383, 69, 3.200, '#ffdf4d') + '</g></g>';
-      [[1290, 134], [1318, 137], [1346, 136], [1374, 134], [1304, 124], [1382, 122]].forEach(function (q, n) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="17" ry="8.500" fill="' + (n % 2 ? '#a98d66' : '#c0a47a') + '" stroke="#6f5a40" stroke-width="1.800"/>' + line('M' + (q[0] - 9) + ' ' + (q[1] - 2) + 'q8-3 17 0', '#dcc59c', 1.600); });
+      if (who === 'wall') o += '<g class="xsniper">' + sniperArt('wall') + '</g>';
+      // Footprints lead from the tunnel to the hole.
+      for (i = 1; i < 11; i++) { var u4 = i / 10, fx4 = 690 + u4 * 440 - Math.sin(u4 * 3.1) * 10, fy4 = 452 - u4 * 84 - Math.sin(u4 * 3.1) * 16, fk = 1 - u4 * 0.4; if (fx4 > 925 && fx4 < 1065) continue; o += '<ellipse cx="' + f(fx4) + '" cy="' + f(fy4 + (i % 2 ? 5 : -5)) + '" rx="' + f(8 * fk) + '" ry="' + f(3.6 * fk) + '" fill="#1c2f45" opacity=".5"/>'; }
       // Fallen bricks by the hole, and the guard dog, asleep at its kennel.
-      // Each lies on the ground with a front, a top and an end, on a shadow of its own; [x, foot, turned, how long, broken end, lifted onto others].
-      var brick = function (x, y, rot, w, torn, up) {
-        var a = -w / 2, b = w / 2, h = 13, d = 8, e = 5.5;
-        var front = torn ? 'M' + a + ' 0V' + -h + 'H' + (b - 4) + 'L' + (b - 1) + ' ' + (-h + 4) + 'L' + (b - 5) + ' ' + (-h + 7) + 'L' + b + ' -2L' + (b - 2) + ' 0Z' : 'M' + a + ' 0V' + -h + 'H' + b + 'V0Z';
-        return (up ? '' : P('M' + (x + a - 3) + ' ' + (y + 1) + 'Q' + (x + a) + ' ' + (y + 4.500) + ' ' + x + ' ' + (y + 4.800) + 'T' + (x + b + d + 9) + ' ' + (y + 0.500) + 'L' + (x + b + d + 4) + ' ' + (y - e - 1) + 'L' + (x + a) + ' ' + (y - 3) + 'Z', '#14233a', 'opacity=".5"')) +
-          at(x, y, 1, P('M' + a + ' ' + -h + 'L' + (a + d) + ' ' + (-h - e) + 'H' + (b + d - (torn ? 5 : 0)) + 'L' + (b - (torn ? 4 : 0)) + ' ' + -h + 'Z', '#b3c2d8') + (torn ? P('M' + (b - 4) + ' ' + -h + 'L' + (b + d - 5) + ' ' + (-h - e) + 'L' + (b + d - 3) + ' ' + (-h + 1) + 'L' + (b + d - 1) + ' ' + (-e - 1) + 'L' + (b - 2) + ' 0L' + b + ' -2L' + (b - 5) + ' ' + (-h + 7) + 'L' + (b - 1) + ' ' + (-h + 4) + 'Z', '#52648a') : P('M' + b + ' ' + -h + 'L' + (b + d) + ' ' + (-h - e) + 'V' + -e + 'L' + b + ' 0Z', '#52648a')) +
-            P(front, '#788cae') + line('M' + (a + 1) + ' ' + (-h + 0.700) + 'H' + (b - (torn ? 5 : 1)), '#cad6e8', 1.200) + P('M' + a + ' 0V-3.500H' + (b - 2) + 'V0Z', '#5f7296', 'opacity=".55"') + line('M' + (a + 5) + ' -8.500h5M' + (a + w * 0.5) + ' -5.500h4', '#5f7296', 1, 'opacity=".6"'), rot);
-      }, rubble = function (x, y, k) { return P('M' + (x - 5 * k) + ' ' + (y + 1.200 * k) + 'Q' + x + ' ' + (y + 3 * k) + ' ' + (x + 7 * k) + ' ' + (y + 0.600 * k) + 'L' + (x + 4 * k) + ' ' + (y - 2 * k) + 'Z', '#14233a', 'opacity=".45"') + P('M' + (x - 5 * k) + ' ' + y + 'L' + (x - 3.500 * k) + ' ' + (y - 4.500 * k) + 'L' + (x + 1.500 * k) + ' ' + (y - 5 * k) + 'L' + (x + 4.500 * k) + ' ' + (y - 1.500 * k) + 'L' + (x + 3.500 * k) + ' ' + (y + 0.800 * k) + 'Z', '#788cae') + P('M' + (x - 3.500 * k) + ' ' + (y - 4.500 * k) + 'L' + (x + 1.500 * k) + ' ' + (y - 5 * k) + 'L' + (x + 4.500 * k) + ' ' + (y - 1.500 * k) + 'L' + (x - 0.500 * k) + ' ' + (y - 2.600 * k) + 'Z', '#b3c2d8'); };
-      o += '<ellipse cx="1118" cy="353" rx="62" ry="9" fill="#9fb0c8" opacity=".14"/><ellipse cx="1290" cy="355" rx="56" ry="9" fill="#9fb0c8" opacity=".14"/>' +
-        rubble(1078, 347, 0.8) + brick(1096, 350, 0, 28) + brick(1127, 352, 0, 28) + brick(1113, 337.500, 2, 28, 0, 1) + brick(1150, 361, 0, 19, 1) + rubble(1083, 360, 1.1) + rubble(1118, 364, 1) + rubble(1172, 365, 0.7) + rubble(1136, 367, 0.6) +
-        brick(1271, 350, 0, 28) + brick(1305, 352, 0, 28) + brick(1293, 352.500, -27, 28, 0, 1) + brick(1262, 362, 0, 20, 1) + rubble(1330, 356, 1) + rubble(1290, 364, 0.9) + rubble(1241, 361, 0.7) + rubble(1317, 365, 0.6);
+      // Each is a block of its own that fell where it fell, turned any way, some of them broken: [x, y, turned, half its length, broken, lying on others].
+      var brick = function (x, y, turn, l, torn, lift) {
+        var w = 6.5, h = 10.5, c = Math.cos(turn), n = Math.sin(turn), flat = function (q, up) { var gx = q[0] * c - q[1] * n, gz = q[0] * n + q[1] * c; return [x + gx + gz * 0.25, y - gz * 0.44 - up]; }, path2 = function (a) { return 'M' + a.map(function (q) { return f(q[0]) + ' ' + f(q[1]); }).join('L') + 'Z'; };
+        var base = torn ? [[-l, -w], [l - 3, -w], [l + 0.5, -w * 0.45], [l - 4, w * 0.1], [l - 0.5, w * 0.5], [l - 3.5, w], [-l, w]] : [[-l, -w], [l, -w], [l, w], [-l, w]];
+        var low = base.map(function (q) { return flat(q, lift || 0); }), high = base.map(function (q) { return flat(q, (lift || 0) + h); }), t = lift ? '' : P(path2(low.map(function (q) { return [x + (q[0] - x) * 1.1 + 4, y + (q[1] - y) * 1.15 + 1.8]; })), '#14233a', 'opacity=".45"'), edge = '';
+        low.forEach(function (q, k) {
+          var k2 = (k + 1) % low.length, p = low[k2], dx = p[0] - q[0], dy = p[1] - q[1]; if (dx <= 0.05) return;
+          var lean = Math.max(-1, Math.min(1, -dy / dx * 1.3)), rough = torn && k > 0 && k < 5;
+          t += P(path2([q, p, high[k2], high[k]]), rough ? mixColor('#93a4c0', '#55678d', 0.5 + lean * 0.5) : lean > 0 ? mixColor('#788cae', '#4a5c82', lean) : mixColor('#788cae', '#8b9ebd', -lean));
+          edge += 'M' + f(high[k][0]) + ' ' + f(high[k][1]) + 'L' + f(high[k2][0]) + ' ' + f(high[k2][1]);
+        });
+        return t + P(path2(high), '#b3c2d8') + line(edge, '#d6e0ec', 1);
+      }, rubble = function (x, y, k) { return P('M' + f(x - 5 * k) + ' ' + f(y + 1.200 * k) + 'Q' + x + ' ' + f(y + 3 * k) + ' ' + f(x + 7 * k) + ' ' + f(y + 0.600 * k) + 'L' + f(x + 4 * k) + ' ' + f(y - 2 * k) + 'Z', '#14233a', 'opacity=".45"') + P('M' + f(x - 5 * k) + ' ' + y + 'L' + f(x - 3.500 * k) + ' ' + f(y - 4.500 * k) + 'L' + f(x + 1.500 * k) + ' ' + f(y - 5 * k) + 'L' + f(x + 4.500 * k) + ' ' + f(y - 1.500 * k) + 'L' + f(x + 3.500 * k) + ' ' + f(y + 0.800 * k) + 'Z', '#788cae') + P('M' + f(x - 3.500 * k) + ' ' + f(y - 4.500 * k) + 'L' + f(x + 1.500 * k) + ' ' + f(y - 5 * k) + 'L' + f(x + 4.500 * k) + ' ' + f(y - 1.500 * k) + 'L' + f(x - 0.500 * k) + ' ' + f(y - 2.600 * k) + 'Z', '#b3c2d8'); };
+      // Thrown out of the wall: thick round the hole, thinner further off, and the way through it stays open.
+      var fell = E.rng32(BRICK_SEED), down = [], tries = 0, heap = [];
+      while (down.length < 17 && tries++ < 900) {
+        var away = Math.pow(fell(), 1.5), sd3 = fell() < 0.5 ? -1 : 1, bx3 = 1201 + sd3 * (44 + away * 128), by3 = 346 + Math.pow(fell(), 1.2) * 38, long = fell(), torn3 = fell() < 0.45;
+        if (down.some(function (q) { return Math.hypot(q[0] - bx3, (q[1] - by3) * 2.2) < 16 + long * 12; })) continue;
+        down.push([bx3, by3, (fell() - 0.5) * 2.6, torn3 ? 7 + long * 4 : 13, torn3]);
+      }
+      down.forEach(function (q) { heap.push([q[1], brick(q[0], q[1], q[2], q[3], q[4])]); });
+      for (i = 0; i < 20; i++) { var rs = fell() < 0.5 ? -1 : 1, rx3 = 1201 + rs * (36 + Math.pow(fell(), 1.3) * 150), ry3 = 346 + fell() * 36; if (!down.some(function (q) { return Math.hypot(q[0] - rx3, (q[1] - ry3) * 2) < 15; })) heap.push([ry3, rubble(Math.round(rx3), Math.round(ry3), 0.5 + fell() * 0.7)]); }
+      heap.sort(function (a, b) { return a[0] - b[0]; }); o += '<ellipse cx="1201" cy="356" rx="150" ry="17" fill="#9fb0c8" opacity=".1"/>' + heap.map(function (q) { return q[1]; }).join('');
       o += shade(850, 361, 88, 8, '#1a2b42', 0.45) + at(850, 359, 0.94, P('M-38 0V-58L8-94L54-58V0Z', '#9a6a45') + P('M36 0V-72L54-58V0Z', '#6d4630', 'opacity=".6"') + line('M-38-20H54M-38-40H54', '#7d5236', 1.800, 'opacity=".6"') + P('M-12 0V-38A20 20 0 0 1 28-38V0Z', '#33221f') + line('M-48-52L8-98L64-52', '#c4493c', 11) + line('M-46-55L8-100L62-55', '#e87a63', 3.500));
       o += '<g class="xbreathe">' + at(850, 361, 0.94, P('M-108 0Q-112-26-80-30Q-44-34-32-16Q-26-6-30 0Z', '#c9966a')) + '</g>' + at(850, 361, 0.94, C(-102, -14, 15, '#d9a87c') + '<ellipse cx="-113" cy="-8" rx="10" ry="7.500" fill="#ecc9a4"/>' + C(-121, -11, 3.400, '#33221f') + P('M-98-26Q-84-30-84-12Q-88-2-96-8Q-102-16-98-26Z', '#8f5f3e') + line('M-109-16q4 3 7 0', '#4a2f22', 2));
       o += '<g class="psmoke" style="--dx:-24;--dy:-66;animation-duration:4.800s">' + line('M738 326h8l-8 10h8', '#e8f1ff', 2.800) + '</g>';
@@ -566,12 +572,10 @@
         P('M618 454Q626 440 640 441Q648 434 660 439Q672 438 678 446Q690 449 692 455Q654 464 618 454Z', '#7a5b45') + P('M618 454Q626 440 640 441Q648 434 660 439Q668 438.500 673 442Q650 441 634 447Q624 450 618 454Z', '#a88464', 'opacity=".75"') + [[630, 451, 4], [668, 449, 5], [684, 453, 3.4], [650, 446, 3]].map(function (q) { return C(q[0], q[1], q[2], '#9b7a5c') + C(q[0] - 1, q[1] - 1.300, q[2] * 0.5, '#c4a07c'); }).join('');
       o += '<g class="xgrip">' + fist(446) + fist(562) + '</g>';
       // The sniper's laser rests on his headband.
-      o += '<g class="xlaser">' + line('M1262 128L512 371', '#ff4a4a', 1.700, 'opacity=".8"') + C(512, 371, 10, 'url(#prA)') + C(512, 371, 3, '#ff8a7a') + '</g>';
+      o += '<g class="xlaser">' + line('M' + SNIPERS[who].from.join(' ') + 'L512 371', '#ff4a4a', 1.700, 'opacity=".8"') + C(512, 371, 10, 'url(#prA)') + C(512, 371, 3, '#ff8a7a') + '</g>';
       // A lantern, and the ball and chain that got left behind.
       o += '<g class="pglow">' + C(340, 424, 104, 'url(#prL)') + '</g>' + at(340, 450, 1.600, line('M-9-30Q0-46 9-30', '#33426a', 3) + box(-12, -32, 24, 6, '#465680', 2) + box(-10, -26, 20, 22, '#ffd46a', 2) + C(0, -15, 6, '#fff6cc') + line('M-10-26V-4M10-26V-4', '#465680', 3) + box(-13, -5, 26, 7, '#465680', 2));
       o += '<ellipse cx="1010" cy="452" rx="62" ry="9" fill="#1a2b42" opacity=".45"/>' + C(1034, 432, 22, '#26324f') + C(1027, 424, 8, '#6b7ea3', 'opacity=".7"'); var ch3 = ''; for (i = 0; i < 6; i++) ch3 += '<ellipse cx="' + (1006 - i * 13) + '" cy="' + (446 + (i % 2) * 3) + '" rx="8" ry="' + (i % 2 ? 3 : 5) + '" fill="none" stroke="#8fa2c2" stroke-width="3"/>'; o += ch3 + line('M930 440a13 9 0 1 1-6 14', '#8fa2c2', 6);
-      // Footprints lead from the tunnel to the hole.
-      for (i = 1; i < 11; i++) { var u4 = i / 10, fx4 = 690 + u4 * 440 - Math.sin(u4 * 3.1) * 10, fy4 = 452 - u4 * 84 - Math.sin(u4 * 3.1) * 16, fk = 1 - u4 * 0.4; if (fx4 > 925 && fx4 < 1065) continue; o += '<ellipse cx="' + f(fx4) + '" cy="' + f(fy4 + (i % 2 ? 5 : -5)) + '" rx="' + f(8 * fk) + '" ry="' + f(3.6 * fk) + '" fill="#1c2f45" opacity=".5"/>'; }
       o += photoSheet('prise', 20, W, H, r, function (x, y, a) { return C(x, y + top, 1.5 + a * 1.8, '#dfffa0', 'opacity="' + f(0.25 + a * 0.5) + '"'); }, '--g:90;animation-duration:64s');
     }
     return '<svg viewBox="0 ' + top + ' ' + W + ' ' + H + '" preserveAspectRatio="xM' + (port ? 'in' : 'id') + 'YMax slice"' + (port ? ' data-pan="1"' : '') + ' aria-hidden="true"><defs>' + defs + '</defs>' + o + '</svg>';
