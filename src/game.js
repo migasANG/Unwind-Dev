@@ -777,9 +777,18 @@
     setTimeout(function () { ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, back, true); }); }, 250);
     track('background_focus', {});
   }
-  /* What the player has chosen to see inside a background: { coast: who is out fishing, prison: which sniper }. */
+  /* What the player has chosen to see inside a background: { coast: who is out fishing, light: what lights the sea there, prison: which sniper }. */
   var skins = load('unwind.skins', {});
   function skinOf(scene) { var k = skins[scene]; if (scene === 'prison') return SNIPERS[k] && skinState(k).open ? k : SNIPER_ORDER[0]; return ANGLERS[k] && skinState(k).open ? k : ANGLER_ORDER[0]; }
+  /* What lights the sea from the headland: the lighthouse of the painting, or a painted structure laid over it (tools/art/coast-lights). pic: its picture and place in the painting (1672 x 941);
+     at: its lamp; beam and glow: its light; sea: what shines on the water under it, [where, colour, how wide]; to: how far right a screen that cannot show the whole painting must reach. */
+  var COAST_LIGHTS = {
+    lighthouse: { name: 'Lighthouse', what: 'The old light on the headland', at: [1376, 400], glow: '#ffe9a8', sea: [[1376, '#ffc46a', 1]] },
+    wtower: { name: 'Wizard\u2019s tower', what: 'A blue light from a glass orb', pic: 'wtower', box: [1237.7, 223, 268.3, 391.6], at: [1264.8, 433.6], beam: 'beam-blue', glow: '#62dcff', sea: [[1264.8, '#63dcff', 1], [1368, '#ffc46a', 0.6]] },
+    skullrock: { name: 'Skull Rock', what: 'A pirate lantern by the sea', pic: 'skullrock', box: [1269.9, 246, 402.5, 371.5], at: [1295.3, 471.6], to: 1664, beam: 'beam', glow: '#ffd88a', sea: [[1295.3, '#ffc46a', 1], [1424, '#ffb95a', 0.7]] },
+    cinema: { name: 'Open-air cinema', what: 'Tonight\u2019s film, out over the waves', pic: 'cinema', box: [1234.5, 316.1, 439.1, 311.2], at: [1485.5, 396.2], to: 1672, beam: 'beam-film', front: true, glow: '#ffe7a6', sea: [[1366, '#ffe3b0', 1], [1485.5, '#ffc46a', 0.7]] }
+  };
+  function lightOf() { return COAST_LIGHTS[skins.light] ? skins.light : 'lighthouse'; }
   /* Only the old captain is there from the start. The others have to be found: some hide inside a background and wait to be
      tapped (scene), the rest turn up once the player has done something (count, of). say is the clue on their locked card. */
   var SKIN_FIND = {
@@ -859,6 +868,7 @@
       '<div class="scenes">' + CUSTOM_SCENES.map(function (c, i) { return '<button type="button" data-scene="' + i + '">' + c.view() + '<span><b>' + c.name + '</b><small>' + c.now() + '</small><i aria-hidden="true">›</i></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
     s.querySelector('#x').onclick = leavePlace(s, customSheet, 'Customise'); stepBack(s, backgroundSheet);
+    Object.keys(COAST_LIGHTS).forEach(function (k) { new Image().src = 'bg/skin-light-' + k + '.webp'; });
     ANGLER_ORDER.forEach(function (k) { new Image().src = 'bg/skin-' + k + (skinState(k).open ? '' : '-lock') + '.webp'; });   // the next window's cards, ready before it opens
     s.querySelector('#skinBack').onclick = backgroundSheet;
     // The one that is chosen here also becomes the background that is on, so every change shows at once.
@@ -877,7 +887,8 @@
     ANGLER_ORDER.forEach(function (k) { if (skinState(k).ready) foundSkin(k); });
     var s = sheet('<div class="row"><h2>Coast</h2><button class="close" id="x" aria-label="Close">×</button></div>' +
       '<button class="bgfocusbtn" id="skinFocus" type="button">' + FOCUS_ICON + 'Focus background</button>' +
-      '<p class="note">Choose who is out fishing by the lighthouse.</p>' +
+      '<p class="note">Choose what lights the sea.</p><div class="skins" role="group" aria-label="What lights the sea">' + Object.keys(COAST_LIGHTS).map(function (k) { var L = COAST_LIGHTS[k]; return '<button type="button" data-light="' + k + '" aria-pressed="' + (k === lightOf()) + '"><img src="bg/skin-light-' + k + '.webp" width="584" height="316" alt="" decoding="async"><span>' + L.name + '<small>' + L.what + '</small></span></button>'; }).join('') + '</div>' +
+      '<p class="note">Choose who is out fishing.</p>' +
       '<p class="note skincount">Found ' + ANGLER_ORDER.filter(function (k) { return skinState(k).open; }).length + ' of ' + ANGLER_ORDER.length + '</p><div class="skins" role="group" aria-label="Who is out fishing">' + ANGLER_ORDER.map(function (k) { if (!skinState(k).open) return lockedSkin(k); return '<button type="button" data-skin="' + k + '" aria-pressed="' + (k === skinOf('coast')) + '">' + skinCard(k, false, function () { return anglerPicture(k); }) + '<span>' + ANGLERS[k].name + '<small>' + ANGLERS[k].boat + '</small></span></button>'; }).join('') + '</div>' +
       '<button class="primary" id="skinBack" type="button">Back</button>');
     s.querySelector('#x').onclick = leavePlace(s, coastSheet, 'Skins'); stepBack(s, customSheet);
@@ -885,6 +896,13 @@
     // Coming back returns to this menu, so the next one is a tap away.
     s.querySelector('#skinFocus').onclick = function () { focusBackground('coast', coastSheet); };
     wireLocked(s);
+    s.querySelectorAll('[data-light]').forEach(function (b) {
+      b.onclick = function () {
+        skins.light = b.getAttribute('data-light'); save('unwind.skins', skins); track('skin', { light: skins.light });
+        s.querySelectorAll('[data-light]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        coastLoad(function () { var bg = $('seasonBg'); if (!bg.hidden && bg.getAttribute('data-season') === 'coast') bakeScene(bg, 'coast'); });
+      };
+    });
     s.querySelectorAll('[data-skin]').forEach(function (b) {
       b.onclick = function () {
         skins.coast = b.getAttribute('data-skin'); save('unwind.skins', skins); track('skin', { coast: skins.coast });
@@ -3592,7 +3610,7 @@
   // Shown in the main menu, to check that a phone has the newest page and not a cached one.
   // VERSION is the number players see. BUILD is ours: it goes along with bug reports.
   // VERSION goes up by 0.0.0.1 with every update of the dev page. For the other pages Miguel names it: VERSION=… node tools/build-public.js
-  var VERSION = '0.9.2.0', BUILD = '2027.01.02-b137';
+  var VERSION = '0.9.2.1', BUILD = '2027.01.02-b138';
   var net = { ws: null, code: '', leaving: false, retries: 0, timer: null, ping: null };
   function netBase() { var b = ''; try { b = localStorage.getItem('unwind.server') || ''; } catch (e) {} return (b || NET_DEFAULT).replace(/\/+$/, ''); }
   function netPid() {
@@ -6259,20 +6277,27 @@
   /* The Coast at night is a painting (tools/art/coast.py), 1672 by 941, with everything that moves lifted out of it: the stars [x, y, size, how bright], the clouds,
      the beam, the light on the water and the lines of the swell. All places here are its own pixels. */
   var COAST_STARS = [[1461.5,21.3,1.13,1.0],[537.8,30.7,3.11,1.0],[618.8,38.0,1.37,1.0],[1038.8,39.2,3.6,1.0],[147.9,47.8,1.34,1.0],[1576.2,49.6,1.87,1.0],[969.7,53.4,1.5,1.0],[60.6,62.3,3.94,1.0],[1205.0,68.0,2.75,1.0],[1124.6,67.8,0.7,0.56],[328.0,71.5,4.01,1.0],[1047.4,85.0,0.8,1.0],[462.8,90.4,1.21,1.0],[1392.1,92.1,3.4,1.0],[576.9,111.2,3.66,1.0],[197.5,119.7,1.72,1.0],[1107.7,125.2,2.67,1.0],[651.0,139.5,1.97,1.0],[1005.4,139.1,1.87,1.0],[1310.1,146.0,3.46,1.0],[103.1,157.3,3.4,1.0],[518.6,156.5,0.7,0.79],[322.5,167.9,1.41,1.0],[1556.8,167.8,0.7,0.06],[1547.2,168.8,0.7,0.05],[1458.4,181.8,0.7,0.05],[1162.6,185.9,3.48,1.0],[1426.2,199.0,0.7,0.05],[478.4,211.4,4.01,1.0],[627.3,216.7,1.99,1.0],[1440.0,215.5,0.7,0.06],[1068.2,230.9,1.38,1.0],[1283.5,237.6,1.54,1.0],[237.6,238.2,0.7,0.07],[531.9,255.4,2.0,1.0],[964.1,280.8,0.92,1.0],[1495.7,285.0,2.85,1.0],[672.0,286.3,1.28,1.0],[1089.2,294.9,0.7,0.05],[354.1,299.0,0.7,0.09],[345.3,299.8,0.7,0.08],[329.4,301.0,0.7,0.07],[314.6,301.7,0.7,0.07],[323.7,301.5,0.7,0.06],[304.7,302.4,0.7,0.06],[1600.2,314.9,2.59,1.0],[1120.2,314.0,0.7,0.06],[774.0,321.5,1.87,1.0],[925.7,332.9,2.38,1.0],[1218.7,340.1,0.7,0.06],[1208.7,341.0,0.7,0.05],[1038.8,342.0,0.7,0.06],[1044.9,342.4,0.7,0.06],[1070.2,343.5,0.7,0.06],[187.2,356.5,1.69,1.0],[452.5,375.6,1.2,0.27],[1543.3,393.3,1.52,1.0],[669.2,401.5,0.7,0.07],[673.7,401.0,0.7,0.06],[657.0,402.5,0.7,0.06],[662.8,402.0,0.7,0.08],[80.5,409.4,3.05,1.0],[260.0,415.1,3.09,1.0],[394.3,416.3,1.56,1.0],[745.5,468.7,1.84,1.0],[155.6,474.5,1.64,1.0],[40.6,489.9,1.88,1.0],[1219.8,493.8,1.14,1.0],[348.2,503.4,2.57,1.0],[1079.2,511.3,1.63,1.0],[195.6,527.4,2.12,1.0],[1004.2,563.0,1.84,1.0],[1230.5,616.2,0.7,0.06]];
-  var COAST_PIECES = ['sea', 'cloud-1', 'cloud-2', 'cloud-3', 'beam', 'swell'], coastPics = 0;
-  function coastReady() { return coastPics === 2; }
-  function coastLoad(done) { var left = COAST_PIECES.length, end = function () { if (coastPics === 2) return; coastPics = 2; if (done) done(); }; coastPics = 1; COAST_PIECES.forEach(function (n) { var p = new Image(); p.onload = p.onerror = function () { if (!--left) end(); }; p.src = 'bg/coast-' + n + '.webp'; }); setTimeout(end, 6000); }
+  var COAST_PIECES = ['sea', 'cloud-1', 'cloud-2', 'cloud-3', 'beam', 'swell'], coastGot = {};
+  // What it needs: its own pieces, and those of the light that is chosen.
+  function coastFiles() { var L = COAST_LIGHTS[lightOf()]; return L.pic ? COAST_PIECES.concat(['bare', L.pic, L.beam]) : COAST_PIECES; }
+  function coastReady() { return coastFiles().every(function (n) { return coastGot[n]; }); }
+  function coastLoad(done) {
+    var want = coastFiles().filter(function (n) { return !coastGot[n]; }), left = want.length, over = false, end = function () { if (over) return; over = true; want.forEach(function (n) { coastGot[n] = 1; }); if (done) done(); };
+    if (!left) { end(); return; }
+    want.forEach(function (n) { var p = new Image(); p.onload = p.onerror = function () { if (!--left) end(); }; p.src = 'bg/coast-' + n + '.webp'; }); setTimeout(end, 6000);
+  }
   /* What the screen shows of it. Whoever is out fishing stays at (470, 616) in the scene's own units, with the horizon behind them at 531; the painting is laid under them so that it
      fills the screen, on a wide one whole, with them on the open water half way between the edge of the screen and the edge of the puzzle (measured on Boarding Up 1),
      on a phone with the moon over them. S: units for one of its pixels. */
   function coastView(view) {
     var HY = 531, a = (window.innerWidth || 1000) / Math.max(1, window.innerHeight || 800), w, h, S, x, y, see, from;
-    if (view) { x = view[0]; y = view[1]; w = view[2]; h = view[3]; S = Math.max(w / 1672, (HY - y) / 620.7, (y + h - HY) / 320.3); return { x: x, y: y, w: w, h: h, S: S, X: Math.max(x + w - 1672 * S, Math.min(x, 208)), Y: HY - 620.7 * S }; }
+    if (view) { x = view[0]; y = view[1]; w = view[2]; h = view[3]; S = Math.max(w / 1672, (HY - y) / 620.7, (y + h - HY) / 320.3); return { x: x, y: y, w: w, h: h, S: S, X: lightOf() === 'lighthouse' ? Math.max(x + w - 1672 * S, Math.min(x, 208)) : x + w - 1672 * S, Y: HY - 620.7 * S }; }
     if (a > 1.25) { w = 1000; h = 1000 / a; } else { h = 800; w = 800 * a; }
     S = Math.max(w / 1672, h / 941); see = w / S; x = 470 - (a > 1.15 ? Math.max(150, w * (a > 1.778 ? 0.5 - 0.1705 / a : 0.404 - (1.778 - a) * 0.189) / 2 - 10) : Math.min(262, 0.42 * w)); y = HY - 620.7 * S + 0.72 * (941 * S - h);
-    from = Math.max(0, Math.min(1672 - see, see >= 1100 ? 1584 - see : 835 - 0.77 * see));
+    from = Math.max(0, Math.min(1672 - see, see >= 1100 ? (COAST_LIGHTS[lightOf()].to || 1584) - see : 835 - 0.77 * see));
     return { x: x, y: y, w: w, h: h, S: S, X: x - from * S, Y: HY - 620.7 * S };
   }
+  var COAST_BARE = [1228.53, 283.46, 337.67, 333.75];   // the headland's empty ground, over the lighthouse and the cottage
   function coastScene(view) {
     var who = ANGLERS[skinOf('coast')], tackle = anglerTackle(who, skinOf('coast')), mv = who.move, hand = who.hand || [10, -30], box = who.box || [400, 430];
     // Everyone moves in their own way: small boats rock more and quicker, the heavy ones slowly, and each leans from their own seat.
@@ -6287,15 +6312,16 @@
     var light = function (cx, ink, bars) { return [0, 1].map(function (g) { return '<g class="wave' + (g ? ' b' : '') + '" style="animation-name:wavelet;animation-duration:' + (g ? 2.7 : 3.3) + 's">' + bars.map(function (q, i) { var h = 4.4 + i * 0.35; return i % 2 === g ? '<rect x="' + X(cx + q[2] - q[1] / 2) + '" y="' + Y(q[0]) + '" width="' + f(q[1] * S) + '" height="' + f(h * S) + '" rx="' + f(h * S / 2) + '" fill="' + ink + '" opacity="' + (0.95 - 0.62 * i / bars.length).toFixed(2) + '"/>' : ''; }).join('') + '</g>'; }).join(''); };
     var stars = COAST_STARS.map(function (q, i) { return '<circle class="twinkle' + ['', ' b', ' c'][i % 3] + '" cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="' + (q[2] * S).toFixed(2) + '" fill="#fff" fill-opacity="' + q[3] + '"/>'; }).join('');
     var C1 = [13, 179, 377, 130], clouds = [['cloud-1', C1], ['cloud-2', [421, 313, 276, 96]], ['cloud-3', [1013, 257, 239, 90]], ['cloud-1', [1374, 101, 335, 115.5]]].map(function (c, i) { return pic(c[0], c[1], ' class="pdrift" style="--a:' + (-18 - i * 5) + ';--b:' + (24 + i * 5) + ';animation-duration:' + (70 + i * 17) + 's;animation-delay:' + (-31 - i * 23) + 's"'); }).join('');
-    var lx = X(1376), ly = Y(400), SW = [-26, 645, 1724, 296];
+    var L = COAST_LIGHTS[lightOf()], at = L.at, lx = X(at[0]), ly = Y(at[1]), SW = [-26, 645, 1724, 296], own = !!L.pic;
+    // The beam sweeps slowly over the sea, around the lamp: the lighthouse's lies just outside the right edge of its picture, the others' on that edge, behind their lamp (the projector's in front).
+    var beam = '<g class="sweep" style="animation-name:sweepsea;transform-box:fill-box;transform-origin:' + (own ? '100% 13.2%' : '102.1% 12.4%') + '">' + pic(L.beam || 'beam', own ? [at[0] - 1152, at[1] - 32, 1152, 242] : [200, 370, 1152, 242]) + '</g>';
     return '<svg viewBox="' + [V.x, V.y, V.w, V.h].map(f).join(' ') + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#021042"/><stop offset=".66" stop-color="#113597"/><stop offset=".661" stop-color="#021a66"/><stop offset="1" stop-color="#020f4c"/></linearGradient>' +
-      '<radialGradient id="cLamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>' + tackle.css + '</defs>' +
-      '<rect x="' + X(0) + '" y="' + Y(0) + '" width="' + f(1672 * S) + '" height="' + f(941 * S) + '" fill="url(#cSky)"/>' + pic('sea', [0, 0, 1672, 941]) + stars + clouds +
-      // The beam sweeps slowly over the sea, around the lamp, which lies just outside the right edge of its picture.
-      '<g class="sweep" style="animation-name:sweepsea;transform-box:fill-box;transform-origin:102.1% 12.4%">' + pic('beam', [200, 370, 1152, 242]) + '</g>' +
-      '<circle class="glowpulse" cx="' + lx + '" cy="' + ly + '" r="' + f(66 * S) + '" fill="url(#cLamp)"/>' +
+      '<radialGradient id="cLamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><radialGradient id="cLight"><stop offset="0" stop-color="' + L.glow + '" stop-opacity=".6"/><stop offset="1" stop-color="' + L.glow + '" stop-opacity="0"/></radialGradient>' + tackle.css + '</defs>' +
+      '<rect x="' + X(0) + '" y="' + Y(0) + '" width="' + f(1672 * S) + '" height="' + f(941 * S) + '" fill="url(#cSky)"/>' + pic('sea', [0, 0, 1672, 941]) + (own ? pic('bare', COAST_BARE) : '') + stars + clouds + (own ? '<circle cx="' + lx + '" cy="' + ly + '" r="' + f(104 * S) + '" fill="url(#cLight)" opacity=".75"/>' : '') +
+      (L.front ? pic(L.pic, L.box) + beam : beam + (own ? pic(L.pic, L.box) : '')) +
+      '<circle class="glowpulse" cx="' + lx + '" cy="' + ly + '" r="' + f((own ? 50 : 66) * S) + '" fill="url(#cLight)"/>' +
       swell([645, 682, 730, 783, 838, 898, 941]) + light(835, '#ffe7ba', [[627, 112, 0], [643, 84, 9], [661, 120, -6], [682, 72, 10], [705, 102, -9], [730, 58, 7], [758, 82, -4], [789, 44, 8], [823, 58, -6], [861, 30, 4], [901, 18, -2]]) +
-      light(1376, '#ffc46a', [[681, 46, 0], [696, 30, 4], [712, 50, -4], [731, 26, 5], [752, 36, -3], [776, 20, 3], [804, 13, -1]]) +
+      L.sea.map(function (q) { return light(q[0], q[1], [[681, 46, 0], [696, 30, 4], [712, 50, -4], [731, 26, 5], [752, 36, -3], [776, 20, 3], [804, 13, -1]].slice(0, q[2] < 1 ? 5 : 7).map(function (b) { return [b[0], b[1] * q[2], b[2]]; })); }).join('') +
       // The fisherman in his boat, gently rocking.
       // The water stays level; only the boat rocks, around the middle of its own waterline (the clear box centres it there).
       '<g transform="translate(470 616)">' + who.water + '</g>' +
