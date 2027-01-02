@@ -11,7 +11,7 @@ sea=cv2.cvtColor(cv2.imread(OUT+'coast-sea.webp'),cv2.COLOR_BGR2RGB)[432:1123,15
 d=np.abs(N.gaussian_filter(sea-bare,(1,1,0))).max(2);m=N.binary_dilation(N.binary_closing(d>2.2,iterations=3),iterations=9);m=N.binary_fill_holes(m);m[520:]=0;a=N.gaussian_filter(m.astype(float),4)
 ys,xs=np.where(a>.01);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;print('bare box in the scene',[round(v,2) for v in ((1587+x0)/K,(432+y0)/K,(x1-x0)/K,(y1-y0)/K)]);out('coast-bare',bare[y0:y1,x0:x1],a[y0:y1,x0:x1],90)
 # 2. the three, with their shade and the light of their doors on the grass
-SP={'tower':('wtower',(1200,140),(1400,646),(1368,599),.78,[(1385,655,46,7,.34)],24),'rock':('skullrock',(1090,160),(1350,668),(1440.5,601),.72,[(1328,676,62,9,.42)],26),'cinema':('cinema',(900,220),(1002,703),(1271,604),.63,[(1160,706,120,14,.16)],26)}
+SP={'tower':('wtower',(1200,140),(1400,646),(1368,599),.78,[(1385,655,46,7,.34)],24),'rock':('skullrock',(1090,160),(1350,668),(1440.5,601),.72,[(1328,676,62,9,.42)],26),'lantern':('skullrock-lamp',(1090,160),(1350,668),(1440.5,601),.72,[],0),'cinema':('cinema',(900,220),(1002,703),(1271,604),.63,[(1160,706,120,14,.16)],26)}
 for n,(name,(ox,oy),(px,py),(tx,ty),s,warm,down) in SP.items():
     A=cv2.cvtColor(cv2.imread(n+'-cut.png',-1),cv2.COLOR_BGRA2RGBA).astype(float);A=np.pad(A,((0,down),(0,0),(0,0)));H,W=A.shape[:2];a=A[...,3]/255;yy,xx=np.mgrid[:H,:W];X=xx+ox;Y=yy+oy
     # the feet go softly into the grass
